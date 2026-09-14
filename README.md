@@ -20,6 +20,35 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Project Structure
+
+```text
+src/
+├── app/
+├── components/
+├── lib/
+├── repositories/
+└── services/
+```
+
+- `app`: Contains application pages, layouts, routes, and Next.js App Router related files.
+- `components`: Contains reusable UI components.
+- `services`: Contains business logic and service-layer code.
+- `repositories`: Contains data access logic and repository-layer code.
+- `lib`: Contains shared configuration, utilities, and external service integrations such as Supabase or OpenRouter.
+
+The project follows a simple layered separation of responsibilities:
+
+```text
+Presentation / UI
+        ↓
+Services (Business Logic)
+        ↓
+Repositories (Data Access)
+        ↓
+Database / External Services
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
