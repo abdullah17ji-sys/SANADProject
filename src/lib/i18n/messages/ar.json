@@ -4,6 +4,16 @@
     "tagline": "نظام إدارة تعلم بسيط.",
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
-    "toggle": "English"
+    "startNow": "ابدأ الآن",
+    "toggle": "English",
+    "nav": {
+      "features": "المزايا",
+      "institutions": "للمؤسسات",
+      "pricing": "الأسعار"
+    },
+    "theme": {
+      "toggleToLight": "التبديل إلى الوضع الفاتح",
+      "toggleToDark": "التبديل إلى الوضع الداكن"
+    }
   }
 }

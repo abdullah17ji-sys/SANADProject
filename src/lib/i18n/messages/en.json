@@ -4,6 +4,16 @@
     "tagline": "A simple learning management system.",
     "login": "Log in",
     "register": "Register",
-    "toggle": "العربية"
+    "startNow": "Start now",
+    "toggle": "العربية",
+    "nav": {
+      "features": "Features",
+      "institutions": "For institutions",
+      "pricing": "Pricing"
+    },
+    "theme": {
+      "toggleToLight": "Switch to light mode",
+      "toggleToDark": "Switch to dark mode"
+    }
   }
 }
