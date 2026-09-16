@@ -3,13 +3,16 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu as MenuIcon, X, Check, Sun, Moon } from "lucide-react";
+import { Menu as MenuIcon, X, Check, Sun, Moon, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { Menu } from "@base-ui/react/menu";
 import { useTranslations } from "next-intl";
 import { useLocaleSwitcher } from "@/components/locale-provider";
 import { useTheme } from "@/components/theme-provider";
 
-const NAV_ITEMS = ["features", "institutions", "pricing"];
+const NAV_ITEMS = [
+  { key: "home", href: "/" },
+  { key: "terms", href: "/terms" },
+];
 
 const LOCALES = [
   { code: "ar", name: "العربية", country: "sa" },
@@ -114,15 +117,37 @@ export function Header() {
   const t = useTranslations("Home");
   const { locale, setLocale } = useLocaleSwitcher();
   const [open, setOpen] = useState(false);
+  const ArrowIcon = locale === "ar" ? ArrowUpLeft : ArrowUpRight;
+
+  const navLinks = NAV_ITEMS.map(({ key, href }) => (
+    <Link
+      key={key}
+      href={href}
+      onClick={() => setOpen(false)}
+      className={`text-[13px] font-medium leading-[18px] transition-colors duration-200 hover:text-ink ${
+        key === "home" ? "text-ink" : "text-ink-soft"
+      }`}
+    >
+      {t(`nav.${key}`)}
+    </Link>
+  ));
+
+  const creatorLogin = (
+    <Link
+      href="/login"
+      onClick={() => setOpen(false)}
+      className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-[18px] text-[13px] font-semibold leading-[18px] text-paper transition-opacity duration-200 hover:opacity-90"
+    >
+      <ArrowIcon className="h-[13px] w-[13px]" strokeWidth={1.75} />
+      {t("creatorLogin")}
+    </Link>
+  );
 
   return (
-    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
-      <div className="mx-auto flex max-w-6xl items-stretch gap-3">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2.5 rounded-2xl border border-border bg-paper-raised/90 px-4 py-3 shadow-soft backdrop-blur-md"
-        >
-          <Image src="/logo.png" alt="" width={34} height={34} priority className="h-[34px] w-[34px]" />
+    <header className="sticky top-0 z-50 bg-paper/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-9 sm:py-[21.6px]">
+        <Link href="/" className="flex h-9 shrink-0 items-center gap-2.5">
+          <Image src="/logo.png" alt="" width={36} height={36} priority className="h-9 w-9" />
           <span
             className={
               locale === "ar"
@@ -134,80 +159,41 @@ export function Header() {
           </span>
         </Link>
 
-        <div className="flex flex-1 items-stretch justify-center">
-        <div className="w-full overflow-hidden rounded-2xl border border-border bg-paper-raised/90 shadow-soft backdrop-blur-md md:w-auto">
-          <div className="flex h-full items-center gap-8 px-5 py-3 sm:px-6">
-            <nav className="hidden items-center gap-8 md:flex">
-              {NAV_ITEMS.map((key) => (
-                <a
-                  key={key}
-                  href={`#${key}`}
-                  className="text-sm font-medium text-ink-soft transition-colors duration-200 hover:text-primary"
-                >
-                  {t(`nav.${key}`)}
-                </a>
-              ))}
-            </nav>
+        <nav className="hidden items-center gap-7 md:flex">
+          {navLinks}
+          {creatorLogin}
+          <div className="flex items-center gap-2">
+            <LanguageMenu locale={locale} setLocale={setLocale} />
+            <ThemeToggle />
+          </div>
+        </nav>
 
-            <div className="hidden md:block">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={t("menu")}
+          aria-expanded={open}
+          data-mobile-menu
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-paper-sunken md:hidden"
+        >
+          {open ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+        </button>
+      </div>
+
+      <div
+        className={`grid transition-[grid-template-rows] duration-300 ease-out md:hidden ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <nav className="flex flex-col items-start gap-4 border-t border-border px-5 py-5">
+            {navLinks}
+            {creatorLogin}
+            <div className="flex items-center gap-2">
               <LanguageMenu locale={locale} setLocale={setLocale} />
-            </div>
-
-            <div className="hidden items-center gap-4 md:flex">
-              <Link
-                href="/register"
-                className="flex h-9 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-soft transition-all duration-200 hover:bg-primary/90 hover:shadow-brand-glow"
-              >
-                {t("startNow")}
-              </Link>
               <ThemeToggle />
             </div>
-
-            <div className="flex w-full items-center justify-end gap-2 md:hidden">
-              <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                aria-label={t("toggle")}
-                aria-expanded={open}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-paper-sunken"
-              >
-                {open ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-              </button>
-            </div>
-          </div>
-
-          <div
-            className={`grid transition-[grid-template-rows] duration-300 ease-out md:hidden ${
-              open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-            }`}
-          >
-            <div className="min-h-0 overflow-hidden">
-              <nav className="flex flex-col gap-1 border-t border-border px-6 pt-4">
-                {NAV_ITEMS.map((key) => (
-                  <a
-                    key={key}
-                    href={`#${key}`}
-                    onClick={() => setOpen(false)}
-                    className="rounded-lg px-2 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-sunken hover:text-ink"
-                  >
-                    {t(`nav.${key}`)}
-                  </a>
-                ))}
-              </nav>
-              <div className="flex flex-col items-start gap-3 px-6 py-4">
-                <LanguageMenu locale={locale} setLocale={setLocale} />
-                <Link
-                  href="/register"
-                  onClick={() => setOpen(false)}
-                  className="flex h-10 w-full items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground shadow-soft transition-all duration-200 hover:bg-primary/90 hover:shadow-brand-glow"
-                >
-                  {t("startNow")}
-                </Link>
-                <ThemeToggle fullWidth />
-              </div>
-            </div>
-          </div>
-        </div>
+          </nav>
         </div>
       </div>
     </header>

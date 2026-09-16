@@ -9,11 +9,15 @@
     "nav": {
       "features": "Features",
       "institutions": "For institutions",
-      "pricing": "Pricing"
+      "pricing": "Pricing",
+      "home": "Home",
+      "terms": "Terms & Conditions"
     },
     "theme": {
       "toggleToLight": "Switch to light mode",
       "toggleToDark": "Switch to dark mode"
-    }
+    },
+    "creatorLogin": "Content creator login",
+    "menu": "Menu"
   }
 }
