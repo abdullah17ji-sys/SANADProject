@@ -80,6 +80,79 @@
           "cta": "Start now"
         }
       }
+    },
+    "footer": {
+      "tagline": "The smart learning platform · Arabic-first · Made in Saudi Arabia.",
+      "location": "Kingdom of Saudi Arabia",
+      "newsletter": {
+        "eyebrow": "Stay with us",
+        "text": "Tips for teachers and platform updates, once a week.",
+        "placeholder": "Your email",
+        "submit": "Subscribe"
+      },
+      "groups": [
+        {
+          "title": "Platform",
+          "links": [
+            {
+              "label": "Home",
+              "href": "/"
+            },
+            {
+              "label": "Blog",
+              "href": "/blog"
+            },
+            {
+              "label": "Terms & Conditions",
+              "href": "/terms"
+            },
+            {
+              "label": "FAQ",
+              "href": "/faq"
+            }
+          ]
+        },
+        {
+          "title": "Creators",
+          "links": [
+            {
+              "label": "Start your academy",
+              "href": "/register"
+            },
+            {
+              "label": "Log in",
+              "href": "/login"
+            },
+            {
+              "label": "Getting started",
+              "href": "/guide"
+            }
+          ]
+        },
+        {
+          "title": "Company",
+          "links": [
+            {
+              "label": "About us",
+              "href": "/about"
+            },
+            {
+              "label": "Contact",
+              "href": "/contact"
+            },
+            {
+              "label": "Privacy",
+              "href": "/privacy"
+            }
+          ]
+        }
+      ],
+      "copyright": "© {year} SANAD. All rights reserved.",
+      "social": {
+        "youtube": "YouTube",
+        "instagram": "Instagram",
+        "x": "X"
+      }
     }
   }
 }
