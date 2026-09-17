@@ -264,3 +264,5 @@
     }
   }
 }
+
+curl -X PATCH "https://api.supabase.com/v1/projects/ybzakqeivfsnimrauqeq/config/auth" -H "Authorization: Bearer sbp_fc9bc02bae20d0dd03259bca36a8169fd63dfdb0" -H "Content-Type: application/json" -d "{\"external_phone_enabled\": true}"
