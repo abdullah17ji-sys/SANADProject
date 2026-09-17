@@ -16,20 +16,13 @@ import { LanguageMenu } from "@/components/home/header";
 export function AuthCardLayout({ children }) {
   const tHome = useTranslations("Home");
   const { locale, setLocale } = useLocaleSwitcher();
-  const isRtl = locale === "ar";
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-paper-sunken">
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5">
           <Image src="/logo.png" alt="" width={32} height={32} className="h-8 w-8" />
-          <span
-            className={
-              isRtl
-                ? "font-kufi text-lg font-medium text-ink"
-                : "text-base font-semibold tracking-tight text-ink"
-            }
-          >
+          <span className="text-base font-semibold tracking-tight text-ink">
             {tHome("brand")}
           </span>
         </Link>

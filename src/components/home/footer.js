@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useLocaleSwitcher } from "@/components/locale-provider";
 import { SiInstagram, SiX, SiYoutube } from "@icons-pack/react-simple-icons";
 
 /*
@@ -53,7 +52,6 @@ function NewsletterForm({ copy }) {
 
 export function Footer() {
   const t = useTranslations("Home");
-  const { locale } = useLocaleSwitcher();
   const groups = t.raw("footer.groups");
   const newsletter = t.raw("footer.newsletter");
   const year = new Date().getFullYear();
@@ -69,13 +67,7 @@ export function Footer() {
           <div className="flex flex-col items-start gap-4">
             <Link href="/" className="flex h-11 items-center gap-2.5">
               <Image src="/logo.png" alt="" width={44} height={44} className="h-11 w-11" />
-              <span
-                className={
-                  locale === "ar"
-                    ? "font-kufi text-2xl font-medium text-ink"
-                    : "text-xl font-semibold tracking-tight text-ink"
-                }
-              >
+              <span className="text-xl font-semibold tracking-tight text-ink">
                 {t("brand")}
               </span>
             </Link>

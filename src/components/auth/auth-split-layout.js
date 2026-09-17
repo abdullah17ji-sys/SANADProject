@@ -92,25 +92,13 @@ export function AuthSplitLayout({ children, variant = "default" }) {
 
         <Link href="/" className="relative flex items-center gap-2.5">
           <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9" />
-          <span
-            className={
-              isRtl
-                ? "font-kufi text-xl font-medium text-white"
-                : "text-lg font-semibold tracking-tight text-white"
-            }
-          >
+          <span className="text-lg font-semibold tracking-tight text-white">
             {tHome("brand")}
           </span>
         </Link>
 
         <div className="relative max-w-md">
-          <h2
-            className={
-              isRtl
-                ? "font-kufi text-4xl font-medium leading-[1.35] text-white"
-                : "text-4xl font-semibold leading-tight tracking-tight text-white"
-            }
-          >
+          <h2 className="text-4xl font-semibold leading-tight tracking-tight text-white">
             {t(panel + ".headline")}{" "}
             <span className={theme.accent}>{t(panel + ".highlight")}</span>
           </h2>

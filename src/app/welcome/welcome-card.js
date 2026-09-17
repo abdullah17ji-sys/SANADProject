@@ -3,8 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, LogOut } from "lucide-react";
+import { useState } from "react";
 import { useLocaleSwitcher } from "@/components/locale-provider";
+import { useAuth } from "@/components/auth/auth-provider";
 
 /**
  * `audience` is presentation only — it picks a greeting. It must never be used
@@ -16,6 +18,16 @@ export function WelcomeCard({ audience, name }) {
   const { locale } = useLocaleSwitcher();
   const isRtl = locale === "ar";
   const HomeArrow = isRtl ? ArrowLeft : ArrowRight;
+  const { signOut } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    // signOut navigates away on completion; stay disabled through it so a
+    // second tap cannot fire another request.
+    await signOut();
+  }
 
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-paper px-5 py-12">
@@ -51,6 +63,20 @@ export function WelcomeCard({ audience, name }) {
             {t("welcome.backHome")}
             <HomeArrow className="h-4 w-4" aria-hidden="true" />
           </Link>
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border text-sm font-medium text-ink-soft transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
+          >
+            {signingOut ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            )}
+            {t("signOut")}
+          </button>
         </div>
       </div>
     </main>

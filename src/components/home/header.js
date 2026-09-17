@@ -146,13 +146,7 @@ export function Header() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-9 sm:py-[21.6px]">
         <Link href="/" className="flex h-9 shrink-0 items-center gap-2.5">
           <Image src="/logo.png" alt="" width={36} height={36} priority className="h-9 w-9" />
-          <span
-            className={
-              locale === "ar"
-                ? "font-kufi text-xl font-medium text-ink"
-                : "text-lg font-semibold tracking-tight text-ink"
-            }
-          >
+          <span className="text-lg font-semibold tracking-tight text-ink">
             {t("brand")}
           </span>
         </Link>
