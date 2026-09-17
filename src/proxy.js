@@ -1,0 +1,80 @@
+import { NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+
+/**
+ * Next.js 16 renamed `middleware.js` to `proxy.js`. The runtime is Node.js and
+ * cannot be changed. (Verified in node_modules/next/dist/docs — every Supabase
+ * tutorial written for Next 15 or earlier names this file middleware.js.)
+ *
+ * Responsibilities, in order of importance:
+ *   1. Refresh the Supabase session cookie on every request.
+ *   2. Optimistic routing only — bounce signed-out users away from protected
+ *      pages and signed-in users away from the auth pages.
+ *
+ * This is NOT the security boundary. Per the Next.js auth guide, real checks
+ * belong next to the data. Pages and route handlers re-verify with getUser().
+ */
+
+const PROTECTED_PREFIXES = ["/onboarding", "/welcome", "/dashboard", "/academy"];
+const AUTH_PAGES = new Set([
+  "/login",
+  "/register",
+  "/join/student",
+  "/join/instructor",
+]);
+
+export async function proxy(request) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          for (const { name, value } of cookiesToSet) {
+            request.cookies.set(name, value);
+          }
+          response = NextResponse.next({ request });
+          for (const { name, value, options } of cookiesToSet) {
+            response.cookies.set(name, value, options);
+          }
+        },
+      },
+    }
+  );
+
+  // getUser() revalidates with the auth server and refreshes the cookie.
+  // Do not swap this for getSession(), which only decodes the cookie.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname, search } = request.nextUrl;
+
+  if (!user && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    return NextResponse.redirect(url);
+  }
+
+  if (user && AUTH_PAGES.has(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  return response;
+}
+
+export const config = {
+  // Skip static assets and image optimisation; everything else refreshes.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|logo.png|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
+};
