@@ -205,10 +205,10 @@
     },
     "welcome": {
       "student": {
-        "greeting": "اهلا يالطالب البطل!"
+        "greeting": "اهلا!"
       },
       "instructor": {
-        "greeting": "اهلا بمعلم الاجيال!"
+        "greeting": "اهلا!"
       },
       "building": "اهلا نعمل على تطوير باقي النظام!",
       "backHome": "العودة إلى الصفحة الرئيسية"
