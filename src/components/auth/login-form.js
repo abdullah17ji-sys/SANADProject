@@ -188,13 +188,7 @@ export function LoginForm({ role = null, variant = "default" }) {
           <h1 className="sr-only">{heading}</h1>
         </>
       ) : (
-        <h1
-          className={
-            isRtl
-              ? "font-kufi text-2xl font-medium text-ink"
-              : "text-2xl font-semibold tracking-tight text-ink"
-          }
-        >
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
           {step === "contact" ? heading : t("codeTitle")}
         </h1>
       )}

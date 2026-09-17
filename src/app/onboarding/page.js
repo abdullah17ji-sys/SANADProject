@@ -1,12 +1,8 @@
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
-import {
-  getOwnProfile,
-  needsOnboarding,
-  normalizeIntent,
-} from "@/repositories/profile-repository";
+import { getOwnProfile, needsOnboarding } from "@/repositories/profile-repository";
 import { OnboardingForm } from "@/app/onboarding/onboarding-form";
-import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
+import { AuthCardLayout } from "@/components/auth/auth-card-layout";
 
 export const metadata = { title: "Welcome | SANAD" };
 
@@ -29,13 +25,9 @@ export default async function OnboardingPage() {
   });
   if (!stillNeeded) redirect("/welcome");
 
-  // Keep the artwork consistent with the door they came through: a student
-  // being asked their name should not be reading "build your academy".
-  const variant = normalizeIntent(user.user_metadata?.signup_intent) ?? "default";
-
   return (
-    <AuthSplitLayout variant={variant}>
+    <AuthCardLayout>
       <OnboardingForm />
-    </AuthSplitLayout>
+    </AuthCardLayout>
   );
 }
