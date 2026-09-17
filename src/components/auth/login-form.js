@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Mail, MessageCircle, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { Mail, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useLocaleSwitcher } from "@/components/locale-provider";
-import { GoogleIcon } from "@/components/auth/provider-icons";
+import { GoogleIcon, WhatsappIcon } from "@/components/auth/provider-icons";
 
 const RESEND_SECONDS = 60;
 // Authentica's code length is configured on their side, not ours — it is
@@ -25,7 +26,7 @@ const NON_DIGITS = /[^0-9]/g;
  * landing page. Instructor authority is ownership of an academies row, checked
  * server-side under RLS.
  */
-export function LoginForm({ role = null }) {
+export function LoginForm({ role = null, variant = "default" }) {
   const t = useTranslations("Auth");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -145,42 +146,67 @@ export function LoginForm({ role = null }) {
     // On success the browser navigates away; leave `busy` set.
   }
 
+  const isCard = variant === "card";
   const inputBase =
     "h-12 w-full rounded-xl border border-border bg-paper px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-primary/50 disabled:opacity-60";
   const primaryBtn =
-    "mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:opacity-50";
+    "mt-5 inline-flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 " +
+    (isCard
+      ? "rounded-xl bg-primary text-primary-foreground"
+      : "rounded-full bg-ink text-paper");
   const socialBtn =
     "inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-paper-raised text-sm font-medium text-ink shadow-soft transition-colors hover:border-primary/40 disabled:opacity-60";
 
-  const heading = role ? t("roles." + role + ".title") : t("title");
+  const heading = role
+    ? t("roles." + role + ".title")
+    : isCard
+      ? t("welcomeBack")
+      : t("title");
+  const subheading = isCard && !role ? t("welcomeBackSubtitle") : t("subtitle");
   const otherRole = role === "student" ? "instructor" : "student";
 
   return (
-    <div className="w-full max-w-sm">
+    <div className={"w-full max-w-sm " + (isCard ? "mx-auto text-center" : "")}>
       {role ? (
         <span className="mb-3 inline-flex items-center rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
           {t("roles." + role + ".badge")}
         </span>
       ) : null}
 
-      <h1
-        className={
-          isRtl
-            ? "font-kufi text-2xl font-medium text-ink"
-            : "text-2xl font-semibold tracking-tight text-ink"
-        }
-      >
-        {step === "contact" ? heading : t("codeTitle")}
-      </h1>
-      <p className="mt-2 text-sm text-ink-soft">
-        {step === "contact" ? t("subtitle") : t("codeSentTo", { contact })}
+      {isCard && !role && step === "contact" ? (
+        // The card layout leads with the logo in place of a text heading;
+        // the h1 stays for assistive tech and document outline.
+        <>
+          <Image
+            src="/logo.png"
+            alt=""
+            width={56}
+            height={56}
+            priority
+            className="mx-auto h-14 w-14"
+          />
+          <h1 className="sr-only">{heading}</h1>
+        </>
+      ) : (
+        <h1
+          className={
+            isRtl
+              ? "font-kufi text-2xl font-medium text-ink"
+              : "text-2xl font-semibold tracking-tight text-ink"
+          }
+        >
+          {step === "contact" ? heading : t("codeTitle")}
+        </h1>
+      )}
+      <p className={(isCard && !role && step === "contact" ? "mt-4" : "mt-2") + " text-sm text-ink-soft"}>
+        {step === "contact" ? subheading : t("codeSentTo", { contact })}
       </p>
 
       {errorText ? (
         <div
           role="alert"
           aria-live="assertive"
-          className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400"
+          className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-start text-sm text-red-600 dark:text-red-400"
         >
           {errorText}
         </div>
@@ -209,7 +235,7 @@ export function LoginForm({ role = null }) {
           <div role="tablist" aria-label={heading} className="mb-4 flex gap-2">
             {[
               { key: "email", Icon: Mail, label: t("channelEmail") },
-              { key: "whatsapp", Icon: MessageCircle, label: t("channelWhatsapp") },
+              { key: "whatsapp", Icon: WhatsappIcon, label: t("channelWhatsapp") },
             ].map(({ key, Icon, label }) => (
               <button
                 key={key}
@@ -237,7 +263,7 @@ export function LoginForm({ role = null }) {
           <form onSubmit={handleSend} noValidate>
             <label
               htmlFor="contact"
-              className="mb-1.5 block text-[13px] font-medium text-ink"
+              className="mb-1.5 block text-start text-[13px] font-medium text-ink"
             >
               {channel === "email" ? t("emailLabel") : t("phoneLabel")}
             </label>
@@ -259,7 +285,7 @@ export function LoginForm({ role = null }) {
               className={inputBase + " text-start"}
             />
             {channel === "whatsapp" ? (
-              <p id="phone-hint" className="mt-1.5 text-xs text-ink-soft">
+              <p id="phone-hint" className="mt-1.5 text-start text-xs text-ink-soft">
                 {t("phoneHint")}
               </p>
             ) : null}
@@ -284,11 +310,21 @@ export function LoginForm({ role = null }) {
                 )}
               </Link>
             </p>
+          ) : isCard ? (
+            <p className="mt-6 text-center text-[13px] text-ink-soft">
+              {t("noAccount")}{" "}
+              <Link
+                href="/register"
+                className="font-medium text-primary transition-opacity hover:opacity-80"
+              >
+                {t("createAccount")}
+              </Link>
+            </p>
           ) : null}
         </>
       ) : (
         <form onSubmit={handleVerify} className="mt-6" noValidate>
-          <label htmlFor="otp" className="mb-1.5 block text-[13px] font-medium text-ink">
+          <label htmlFor="otp" className="mb-1.5 block text-start text-[13px] font-medium text-ink">
             {t("codeLabel")}
           </label>
           {/* dir="ltr" is required: under RTL the digits would render reversed. */}

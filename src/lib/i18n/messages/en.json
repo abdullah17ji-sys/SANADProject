@@ -157,6 +157,10 @@
   },
   "Auth": {
     "title": "Sign in to SANAD",
+    "welcomeBack": "Welcome back",
+    "welcomeBackSubtitle": "Sign in to your SANAD account",
+    "noAccount": "Don't have an account?",
+    "createAccount": "Create one",
     "subtitle": "No password needed. We will send you a one-time code.",
     "continueWithGoogle": "Continue with Google",
     "dividerOr": "or",
