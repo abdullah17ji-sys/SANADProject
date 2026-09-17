@@ -1,5 +1,5 @@
 "use client";
 
-import { SiGoogle } from "@icons-pack/react-simple-icons";
+import { SiGoogle, SiWhatsapp } from "@icons-pack/react-simple-icons";
 
-export { SiGoogle as GoogleIcon };
+export { SiGoogle as GoogleIcon, SiWhatsapp as WhatsappIcon };

@@ -28,7 +28,7 @@ function FlagIcon({ country, className = "" }) {
   );
 }
 
-function LanguageMenu({ locale, setLocale }) {
+export function LanguageMenu({ locale, setLocale }) {
   const current = LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
 
   return (

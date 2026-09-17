@@ -157,6 +157,10 @@
   },
   "Auth": {
     "title": "تسجيل الدخول إلى سند",
+    "welcomeBack": "مرحباً بعودتك",
+    "welcomeBackSubtitle": "سجّل الدخول إلى حسابك في سند",
+    "noAccount": "ليس لديك حساب؟",
+    "createAccount": "أنشئ حساباً",
     "subtitle": "بدون كلمة مرور. سنرسل لك رمزاً لمرة واحدة.",
     "continueWithGoogle": "المتابعة عبر جوجل",
     "dividerOr": "أو",
