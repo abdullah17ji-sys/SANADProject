@@ -22,7 +22,11 @@ export function LocaleProvider({ children }) {
 
   return (
     <LocaleContext.Provider value={value}>
-      <NextIntlClientProvider locale={locale} messages={messagesByLocale[locale]}>
+      <NextIntlClientProvider
+        locale={locale}
+        messages={messagesByLocale[locale]}
+        timeZone="Asia/Riyadh"
+      >
         {children}
       </NextIntlClientProvider>
     </LocaleContext.Provider>

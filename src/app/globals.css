@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@100;200;300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@100;200;300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Reem+Kufi:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@100;200;300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@100;200;300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -148,7 +148,6 @@
 @theme inline {
   --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
   --font-display: 'Instrument Serif', Georgia, serif;
-  --font-kufi: 'Reem Kufi', system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 
   --color-background: hsl(var(--background));
@@ -283,10 +282,6 @@
   .font-display {
     font-family: 'Instrument Serif', Georgia, serif;
     font-feature-settings: "ss01" 1;
-  }
-
-  .font-kufi {
-    font-family: 'Reem Kufi', system-ui, sans-serif;
   }
 
   .font-body {
@@ -502,4 +497,28 @@
     inset: 0;
     width: 100%;
   }
+}
+
+
+/* Theme toggle icons.
+   Driven by the `dark` class on <html> rather than React state: the inline
+   theme script in layout.js sets that class before hydration, so any
+   state-derived markup here mismatched between server and client. Written as
+   plain CSS instead of `dark:` utilities because Turbopack's dev build does not
+   reliably emit those variants for this project. */
+.theme-icon-sun {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+.theme-icon-moon {
+  transform: rotate(90deg) scale(0);
+  opacity: 0;
+}
+.dark .theme-icon-sun {
+  transform: rotate(-90deg) scale(0);
+  opacity: 0;
+}
+.dark .theme-icon-moon {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
 }
