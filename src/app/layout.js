@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import { LocaleProvider } from "@/components/locale-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AuthProvider } from "@/components/auth/auth-provider";
 import { defaultLocale, localeDirections } from "@/lib/i18n/config";
 
 const geistMono = Geist_Mono({
@@ -31,6 +32,10 @@ export default function RootLayout({ children }) {
       lang={defaultLocale}
       dir={localeDirections[defaultLocale]}
       className={`${geistMono.variable} h-full antialiased`}
+      // THEME_INIT_SCRIPT below adds the `dark` class to this element before
+      // React hydrates, so its class list intentionally differs from what the
+      // server rendered. This is the only element that mismatch applies to.
+      suppressHydrationWarning
     >
       <head>
         <Script id="theme-init" strategy="beforeInteractive">
@@ -39,7 +44,9 @@ export default function RootLayout({ children }) {
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <LocaleProvider>{children}</LocaleProvider>
+          <LocaleProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

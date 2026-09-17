@@ -503,3 +503,27 @@
     width: 100%;
   }
 }
+
+
+/* Theme toggle icons.
+   Driven by the `dark` class on <html> rather than React state: the inline
+   theme script in layout.js sets that class before hydration, so any
+   state-derived markup here mismatched between server and client. Written as
+   plain CSS instead of `dark:` utilities because Turbopack's dev build does not
+   reliably emit those variants for this project. */
+.theme-icon-sun {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+.theme-icon-moon {
+  transform: rotate(90deg) scale(0);
+  opacity: 0;
+}
+.dark .theme-icon-sun {
+  transform: rotate(-90deg) scale(0);
+  opacity: 0;
+}
+.dark .theme-icon-moon {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
