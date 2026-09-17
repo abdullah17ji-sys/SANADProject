@@ -271,14 +271,14 @@ export function Hero() {
 
           <div className="mt-9 flex flex-wrap items-center gap-6">
             <Link
-              href="/register"
+              href="/join/instructor"
               className="inline-flex h-14 items-center gap-2.5 rounded-full bg-[#141f1b] px-7 text-base font-semibold text-white shadow-lifted transition-all duration-200 hover:opacity-90 hover:shadow-brand-glow"
             >
               <ArrowIcon className="h-4 w-4" strokeWidth={1.75} />
               {t("primaryCta")}
             </Link>
             <Link
-              href="/login"
+              href="/join/student"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-primary"
             >
               <InlineArrow className="h-3.5 w-3.5" strokeWidth={1.75} />
