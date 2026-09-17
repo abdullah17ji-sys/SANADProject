@@ -8,6 +8,7 @@ import { Menu } from "@base-ui/react/menu";
 import { useTranslations } from "next-intl";
 import { useLocaleSwitcher } from "@/components/locale-provider";
 import { useTheme } from "@/components/theme-provider";
+import { UserMenu } from "@/components/auth/user-menu";
 
 const NAV_ITEMS = [
   { key: "home", href: "/" },
@@ -27,7 +28,7 @@ function FlagIcon({ country, className = "" }) {
   );
 }
 
-function LanguageMenu({ locale, setLocale }) {
+export function LanguageMenu({ locale, setLocale }) {
   const current = LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
 
   return (
@@ -63,19 +64,19 @@ function LanguageMenu({ locale, setLocale }) {
   );
 }
 
-function ThemeIcon({ isDark }) {
+/**
+ * Driven by the `dark` class on <html> through CSS, not by React state.
+ *
+ * The theme is applied by the inline script in layout.js before hydration, so
+ * deriving these classes from JS state made the server render "light" while the
+ * client rendered "dark" — a hydration mismatch on every page load. CSS has the
+ * answer at paint time, which also removes the flash.
+ */
+function ThemeIcon() {
   return (
     <span className="relative flex h-4 w-4 items-center justify-center">
-      <Sun
-        className={`absolute h-4 w-4 text-warm transition-all duration-500 ${
-          isDark ? "-rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
-        }`}
-      />
-      <Moon
-        className={`absolute h-4 w-4 text-primary transition-all duration-500 ${
-          isDark ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-0 opacity-0"
-        }`}
-      />
+      <Sun className="theme-icon-sun absolute h-4 w-4 text-warm transition-all duration-500" />
+      <Moon className="theme-icon-moon absolute h-4 w-4 text-primary transition-all duration-500" />
     </span>
   );
 }
@@ -94,7 +95,7 @@ function ThemeToggle({ fullWidth = false }) {
         suppressHydrationWarning
         className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-paper-raised text-sm font-medium text-ink shadow-soft transition-colors duration-500"
       >
-        <ThemeIcon isDark={isDark} />
+        <ThemeIcon />
         {label}
       </button>
     );
@@ -108,7 +109,7 @@ function ThemeToggle({ fullWidth = false }) {
       suppressHydrationWarning
       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-paper-raised text-ink shadow-soft transition-colors duration-500"
     >
-      <ThemeIcon isDark={isDark} />
+      <ThemeIcon />
     </button>
   );
 }
@@ -133,14 +134,11 @@ export function Header() {
   ));
 
   const creatorLogin = (
-    <Link
-      href="/login"
-      onClick={() => setOpen(false)}
-      className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-[18px] text-[13px] font-semibold leading-[18px] text-paper transition-opacity duration-200 hover:opacity-90"
-    >
-      <ArrowIcon className="h-[13px] w-[13px]" strokeWidth={1.75} />
-      {t("creatorLogin")}
-    </Link>
+    <UserMenu
+      arrowIcon={ArrowIcon}
+      onNavigate={() => setOpen(false)}
+      loginLabel={t("creatorLogin")}
+    />
   );
 
   return (
@@ -148,13 +146,7 @@ export function Header() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-9 sm:py-[21.6px]">
         <Link href="/" className="flex h-9 shrink-0 items-center gap-2.5">
           <Image src="/logo.png" alt="" width={36} height={36} priority className="h-9 w-9" />
-          <span
-            className={
-              locale === "ar"
-                ? "font-kufi text-xl font-medium text-ink"
-                : "text-lg font-semibold tracking-tight text-ink"
-            }
-          >
+          <span className="text-lg font-semibold tracking-tight text-ink">
             {t("brand")}
           </span>
         </Link>
