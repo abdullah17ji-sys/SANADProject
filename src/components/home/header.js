@@ -81,7 +81,7 @@ function ThemeIcon() {
   );
 }
 
-function ThemeToggle({ fullWidth = false }) {
+export function ThemeToggle({ fullWidth = false }) {
   const t = useTranslations("Home");
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
