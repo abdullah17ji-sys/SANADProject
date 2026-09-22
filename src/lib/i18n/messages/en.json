@@ -214,6 +214,14 @@
       "building": "Welcome — we're still building the rest of the system!",
       "backHome": "Back to the homepage"
     },
+    "dashboardGreeting": {
+      "student": {
+        "greeting": "Welcome back, champion learner!"
+      },
+      "instructor": {
+        "greeting": "Welcome back, teacher of generations!"
+      }
+    },
     "panels": {
       "default": {
         "headline": "Build your academy.",
@@ -263,5 +271,18 @@
       "toInstructor": "Teaching? Create your academy",
       "toStudent": "Learning? Start as a student"
     }
+  },
+  "Dashboard": {
+    "nav": {
+      "home": "Home",
+      "academy": "Academy",
+      "courses": "Courses",
+      "settings": "Settings"
+    },
+    "soon": "Soon",
+    "search": "Search courses and materials",
+    "notifications": "Notifications",
+    "create": "Create",
+    "openNav": "Open menu"
   }
 }

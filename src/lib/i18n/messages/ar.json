@@ -214,6 +214,14 @@
       "building": "اهلا نعمل على تطوير باقي النظام!",
       "backHome": "العودة إلى الصفحة الرئيسية"
     },
+    "dashboardGreeting": {
+      "student": {
+        "greeting": "أهلاً بعودتك!"
+      },
+      "instructor": {
+        "greeting": "أهلاً بعودتك!"
+      }
+    },
     "panels": {
       "default": {
         "headline": "ابنِ أكاديميتك.",
@@ -263,5 +271,18 @@
       "toInstructor": "معلّم؟ أنشئ أكاديميتك",
       "toStudent": "طالب؟ ابدأ التعلّم"
     }
+  },
+  "Dashboard": {
+    "nav": {
+      "home": "الرئيسية",
+      "academy": "الأكاديمية",
+      "courses": "الدورات",
+      "settings": "الإعدادات"
+    },
+    "soon": "قريباً",
+    "search": "ابحث في الدورات والمواد",
+    "notifications": "الإشعارات",
+    "create": "إنشاء",
+    "openNav": "فتح القائمة"
   }
 }
