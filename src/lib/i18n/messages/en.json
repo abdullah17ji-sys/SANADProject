@@ -182,6 +182,7 @@
     "resendIn": "Resend in {seconds}s",
     "changeContact": "Use a different contact",
     "signOut": "Sign out",
+    "dashboard": "Dashboard",
     "errors": {
       "invalid_contact": "Enter a valid email or Saudi mobile number.",
       "invalid_code": "That code is not correct. Please check and try again.",
