@@ -346,6 +346,13 @@ foreign keys.
 | D-7 ✅ **Fixed 2026-09-23** | Deleting a course cascaded to issued certificates and all student history. | — | The team chose **archive over delete**. Courses now have a `status` (`draft`/`published`/`archived`). A course with enrolled students can't be deleted; archiving hides it from new students while enrolled students keep access. | P1 |
 | D-8 ✅ **Fixed 2026-09-23** | `studio_projects.published_material_id` and `live_sessions.published_material_id` reference `course_materials` **without an ON DELETE rule**. | A material published from AI Studio or a live recording cannot be deleted. **Worse, the whole course cannot be deleted**: the error is `violates foreign key constraint "studio_projects_published_material_id_fkey"`. | Change both FKs to `ON DELETE SET NULL`. (These link columns were added during the earlier FR56/57/69 review; the missing ON DELETE rule is our own omission.) | **P0** |
 
+> **D-9 (found 2026-09-23, fixed):** deleting a course left its files in Storage.
+> The course row was deleted first, so the Storage DELETE policy, which looks the
+> course up, no longer matched. Found by comparing Storage with `course_materials`
+> after the manual test run (1 orphan file). Fixed in migration
+> `course_material_files_deletable_by_uploader`: the uploader (always the course
+> owner) may delete their own files. Re-test CRS-033 after pulling.
+
 ## Open decisions (not defects, need a team answer)
 
 Decided on 2026-09-23:
