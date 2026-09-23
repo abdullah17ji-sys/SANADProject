@@ -119,7 +119,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-025 | Clearing the title is rejected | `INS-A`, `C1` | Delete the title; save | Inline error; old title kept | P0 | Not run |
 | CRS-026 | Cancel discards changes | `INS-A`, `C1` | Edit, then Cancel | No change saved | P2 | Not run |
 | CRS-027 | Two tabs editing the same course | `INS-A`, two tabs | Save in tab 1, then in tab 2 | Last write wins or a conflict warning appears; no crash; no corrupted row | P2 | Not run |
-| CRS-028 | Course cannot be moved into another instructor's academy | `INS-A`, `C1` | Update `C1.academy_id` to B via the client | Rejected by RLS | P0 | Verified in dev — FAILS (D-1) |
+| CRS-028 | Course cannot be moved into another instructor's academy | `INS-A`, `C1` | Update `C1.academy_id` to B via the client | Rejected by RLS | P0 | Verified in dev |
 | CRS-029 | Ownership cannot be reassigned by another instructor | `INS-B` session | `update courses set instructor_id = INS-B where id = C1` | 0 rows affected | P0 | Verified in dev |
 
 ## 4. Delete course
@@ -132,7 +132,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-033 | Delete removes the files in Storage | `C1` with uploaded files | Delete `C1`; inspect bucket folder `<C1.id>/` | Folder is empty. **Database cascade does not touch Storage**: the app must delete files itself | P1 | Not run (expected to FAIL until D-2 is fixed) |
 | CRS-034 | Delete a course that has enrolled students | `STU` enrolled in `C1` | Attempt delete | Per the decision in D-7: blocked, archived, or allowed with a strong warning that states how many students are affected | P0 | Not run |
 | CRS-035 | Delete a course that has issued certificates | A certificate issued for `C1` | Attempt delete | Certificates remain verifiable (see D-7) | P0 | Not run |
-| CRS-036 | Delete a course containing a material published from AI Studio | Studio project with `published_material_id` pointing at a `C1` material | Delete `C1` | Course is deleted; the studio project survives with the link cleared | P0 | Verified in dev — FAILS (D-8) |
+| CRS-036 | Delete a course containing a material published from AI Studio | Studio project with `published_material_id` pointing at a `C1` material | Delete `C1` | Course is deleted; the studio project survives with the link cleared | P0 | Verified in dev |
 | CRS-037 | Another instructor cannot delete | `INS-B` session | `delete from courses where id = C1` | 0 rows affected | P0 | Verified in dev |
 | CRS-038 | Deleted course's URL | Course deleted | Open its old URL | Clean 404 / "not found" page, not a crash | P1 | Not run |
 
@@ -186,8 +186,8 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-067 | Delete requires confirmation | `INS-A` | Click delete on a material | Confirmation dialog; nothing deleted until confirmed | P1 | Not run |
 | CRS-068 | Delete removes row, embeddings and file | `INS-A`, material with embeddings | Delete; confirm | Row gone; `document_embeddings` gone (cascade); file removed from bucket | P0 | Not run (expected to FAIL until D-2 is fixed) |
 | CRS-069 | Orphan file is not readable after deletion | Material deleted, file left behind | As `STU`, request the old path | Denied or 404 | P1 | Not run |
-| CRS-070 | Delete a material published from AI Studio | Studio project links to the material | Delete it | Deleted; the studio project keeps working with its link cleared | P0 | Verified in dev — FAILS (D-8) |
-| CRS-071 | Delete a material published from a live session recording | Live session links to the material | Delete it | Same as CRS-070 | P0 | Not run (same FK shape as D-8, expected to FAIL) |
+| CRS-070 | Delete a material published from AI Studio | Studio project links to the material | Delete it | Deleted; the studio project keeps working with its link cleared | P0 | Verified in dev |
+| CRS-071 | Delete a material published from a live session recording | Live session links to the material | Delete it | Same as CRS-070 | P0 | Verified in dev |
 | CRS-072 | Remaining materials keep a sensible order | 3 materials; delete the middle one | Reload | Order has no visual gap or duplicate positions | P2 | Not run |
 | CRS-073 | Student progress referencing a deleted material | `STU` completed the material | Delete it | Progress/completion % recalculates; no crash on the student dashboard | P1 | Not run |
 
@@ -198,7 +198,7 @@ the academy / course row**, never from `profiles.role`.
 
 | ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
-| CRS-074 | Create a course inside someone else's academy | `INS-B` session | Insert course with `academy_id = A`, `instructor_id = INS-B` | **Rejected**: B does not own academy A | P0 | Verified in dev — FAILS (D-1) |
+| CRS-074 | Create a course inside someone else's academy | `INS-B` session | Insert course with `academy_id = A`, `instructor_id = INS-B` | **Rejected**: B does not own academy A | P0 | Verified in dev |
 | CRS-075 | Create a course impersonating another instructor | `INS-B` session | Insert course with `instructor_id = INS-A` | Rejected | P0 | Verified in dev |
 | CRS-076 | Update another instructor's course | `INS-B` session | Update `C1.title` | 0 rows affected | P0 | Verified in dev |
 | CRS-077 | Delete another instructor's course | `INS-B` session | Delete `C1` | 0 rows affected | P0 | Verified in dev |
@@ -213,7 +213,7 @@ the academy / course row**, never from `profiles.role`.
 | ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
 | CRS-083 | Public sees courses of visible academies | `ANON` | Select courses | `C1` returned; `C-H` not returned | P0 | Verified in dev |
-| CRS-084 | Student cannot create a course without owning an academy | `STU-2` session | Insert a course with some academy's id | Rejected | P0 | Not run (expected to FAIL until D-1 is fixed, if the academy is someone else's) |
+| CRS-084 | Student cannot create a course without owning an academy | `STU-2` session | Insert a course with some academy's id | Rejected | P0 | Not run |
 | CRS-085 | Student cannot self-enroll into a paid course without paying | `STU-2` session | Insert enrollment for `C-PAID` | Rejected, or only possible through the payment flow | P0 | Verified in dev — FAILS (D-3) |
 | CRS-086 | Student cannot enroll into a course in a hidden academy | `STU-2` session | Insert enrollment for `C-H` | Rejected | P1 | Verified in dev — FAILS (D-4) |
 | CRS-087 | Student cannot mark their own enrollment as done | `STU` session | `update enrollments set status = 'done'` | Rejected. Status should be set by the system | P1 | Verified in dev — FAILS (D-5) |
@@ -249,6 +249,11 @@ the academy / course row**, never from `profiles.role`.
 
 ## Defects found while writing this plan
 
+**Fixed:** D-1 and D-8, in migration `fix_course_academy_ownership_and_material_fks`
+(2026-09-23). The affected cases (CRS-028, 036, 070, 071, 074) were re-run
+afterwards and now behave as expected, and an instructor can still create and
+edit courses in their own academy. The remaining defects are open.
+
 Each was reproduced against the live database in a rolled-back transaction as
 described under "Status". Defects D-1 to D-6 and D-8 were observed directly.
 D-2 was confirmed by reading the bucket's policies, and D-7 by reading the
@@ -256,14 +261,14 @@ foreign keys.
 
 | ID | Defect | Impact | Suggested fix | Severity |
 |---|---|---|---|---|
-| D-1 | The `courses` insert/update policy only checks `instructor_id = auth.uid()`. It never checks that the caller **owns the academy**. Any signed-in user can create a course inside another instructor's academy, and an instructor can move their own course into someone else's academy. | Anyone can inject courses into someone else's public academy. This is exactly what the comment in `academy-repository.js` warns about, and the database does not enforce it. | Add `AND EXISTS (select 1 from academies a where a.id = academy_id and a.instructor_id = auth.uid())` to the policy's `WITH CHECK`. | **P0** |
+| D-1 ✅ **Fixed 2026-09-23** | The `courses` insert/update policy only checks `instructor_id = auth.uid()`. It never checks that the caller **owns the academy**. Any signed-in user can create a course inside another instructor's academy, and an instructor can move their own course into someone else's academy. | Anyone can inject courses into someone else's public academy. This is exactly what the comment in `academy-repository.js` warns about, and the database does not enforce it. | Add `AND EXISTS (select 1 from academies a where a.id = academy_id and a.instructor_id = auth.uid())` to the policy's `WITH CHECK`. | **P0** |
 | D-2 | The `course-materials` bucket has SELECT and INSERT policies but **no UPDATE or DELETE policy**. | Instructors cannot delete or replace files. Deleting a material or course leaves orphan files, and enrolled students can still read them. | Add owner-only UPDATE and DELETE policies mirroring the INSERT one. | P1 |
 | D-3 | Students can insert their own enrollment for **any** course, including ones with `price > 0`. | Paid courses can be taken for free. | Decide the payment flow; until then, restrict direct inserts to `price = 0` courses and enroll paid students server-side. | P0 if payment is in scope |
 | D-4 | Students can enroll into courses of **hidden** academies, and then read their materials. | Hidden academies aren't private. | Require the course's academy to be visible in the enrollment `WITH CHECK`. | P1 |
 | D-5 | The enrollment UPDATE policy lets a student change their own row freely (e.g. `status = 'done'`). | If anything (certificates, progress) trusts `status`, students can fake completion. | Remove student UPDATE, or limit it to what the spec allows (e.g. drop the course). | P1 |
 | D-6 | No database constraints on `courses`: negative `price` and empty `title` are accepted. | Bad data if any client skips UI validation. | `CHECK (price >= 0)` and `CHECK (length(trim(title)) > 0)`. | P2 |
 | D-7 | Deleting a course **cascades to issued certificates** (and all progress and quiz history). | Certificates are meant to be publicly verifiable, and one delete destroys them for every student. | Team decision: archive (soft-delete) courses that have enrollments, or block deletion, or detach certificates from the FK. | P1 (decision) |
-| D-8 | `studio_projects.published_material_id` and `live_sessions.published_material_id` reference `course_materials` **without an ON DELETE rule**. | A material published from AI Studio or a live recording cannot be deleted. **Worse, the whole course cannot be deleted**: the error is `violates foreign key constraint "studio_projects_published_material_id_fkey"`. | Change both FKs to `ON DELETE SET NULL`. (These link columns were added during the earlier FR56/57/69 review; the missing ON DELETE rule is our own omission.) | **P0** |
+| D-8 ✅ **Fixed 2026-09-23** | `studio_projects.published_material_id` and `live_sessions.published_material_id` reference `course_materials` **without an ON DELETE rule**. | A material published from AI Studio or a live recording cannot be deleted. **Worse, the whole course cannot be deleted**: the error is `violates foreign key constraint "studio_projects_published_material_id_fkey"`. | Change both FKs to `ON DELETE SET NULL`. (These link columns were added during the earlier FR56/57/69 review; the missing ON DELETE rule is our own omission.) | **P0** |
 
 ## Open decisions (not defects, need a team answer)
 
@@ -285,15 +290,15 @@ foreign keys.
 | | Count |
 |---|---|
 | Active cases | 104 |
-| `Verified in dev` (passes) | 16 |
-| `Verified in dev — FAILS` | 9 |
-| Still `Not run` | 79 |
+| `Verified in dev` (passes) | 21 |
+| `Verified in dev — FAILS` | 5 |
+| Still `Not run` | 78 |
 | Automated tests in `tests/` | 0 for courses |
-| Defects logged | 8 (D-1 … D-8) |
+| Defects logged | 8 (D-1 … D-8): 2 fixed (D-1, D-8), 6 open |
 
 ## Authorization model, as tested here
 
 Instructor authority is **ownership of the `academies` row**, and through it of
 that academy's courses and materials. It is never taken from `profiles.role`.
-Section 9 is the full instructor-vs-instructor matrix. The one place where the
-database does not yet enforce this model is **D-1**.
+Section 9 is the full instructor-vs-instructor matrix. D-1, the one gap where the database did
+not enforce this model, was fixed on 2026-09-23.
