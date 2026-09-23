@@ -65,13 +65,15 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 ## Data model under test (for reference)
 
 - `courses`: `academy_id` (required), `instructor_id` (required), `title`
-  (required), `description`, `category`, `price` (default `0`), `created_at`.
+  (required), `description`, `category`, `price` (default `0`; display only, SANAD has no payments), `status` ∈ {`draft`, `published`,
+  `archived`} (default `draft`), `created_at`.
 - `course_materials`: `course_id` (required), `type` ∈ {`pdf`, `video`,
   `image`}, `file_url` (required), `order` (default `0`),
   `extracted_content` (AI-filled), `created_at`.
 - Storage bucket `course-materials` is **private**. Files live under
   `<course_id>/…`. RLS on the bucket keys off that first folder name.
-- Deleting a course cascades to: materials, enrollments, quizzes, progress,
+- A course with enrolled students **cannot be deleted**, only archived. When a
+  course with no students is deleted, the delete cascades to: materials, enrollments, quizzes, progress,
   chat messages, study plans, flashcards, live sessions, surveys, certificate
   templates, **and issued certificates**. Deleting a material cascades to its
   RAG embeddings.
@@ -86,9 +88,9 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-002 | Create with required fields only | `INS-A` | Enter title only; save | Saved; `price` = 0; description/category empty | P0 | Not run |
 | CRS-003 | Title is required | `INS-A` | Leave title empty; save | Inline error; no request sent; no row created | P0 | Not run |
 | CRS-004 | Whitespace-only title rejected | `INS-A` | Title = `"   "` | Rejected like an empty title | P1 | Not run |
-| CRS-005 | Database rejects an empty title | `INS-A` session, bypass the UI | Insert `title = ''` directly via the client | Rejected by the database | P1 | Verified in dev — FAILS (D-6) |
+| CRS-005 | Database rejects an empty title | `INS-A` session, bypass the UI | Insert `title = ''` directly via the client | Rejected by the database | P1 | Verified in dev |
 | CRS-006 | Negative price rejected in UI | `INS-A` | Price = `-50` | Inline error; not saved | P1 | Not run |
-| CRS-007 | Database rejects a negative price | `INS-A` session, bypass the UI | Insert `price = -50` directly | Rejected by the database | P1 | Verified in dev — FAILS (D-6) |
+| CRS-007 | Database rejects a negative price | `INS-A` session, bypass the UI | Insert `price = -50` directly | Rejected by the database | P1 | Verified in dev |
 | CRS-008 | Non-numeric price | `INS-A` | Price = `abc` | Inline error; not saved | P1 | Not run |
 | CRS-009 | Decimal price | `INS-A` | Price = `99.50` | Saved and displayed as `99.50` (SAR) | P2 | Not run |
 | CRS-010 | Arabic title and description | Locale = ar | Create with Arabic text | Stored and displayed correctly, RTL | P1 | Not run |
@@ -96,7 +98,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-012 | Double-click Save | `INS-A` | Click Save twice rapidly | Exactly one course created | P0 | Not run |
 | CRS-013 | Instructor with several academies picks the right one | `INS-A` with A and A-H | Create a course while working in A-H | Row's `academy_id` = A-H, not A | P0 | Not run |
 | CRS-014 | Account with no academy cannot reach course creation | `STU-2` | Visit `/dashboard/courses` | Prompted to create an academy first; no course form | P1 | Not run |
-| CRS-015 | New course in a visible academy is publicly listed | `INS-A` | Create course in A; view as `ANON` | Visible immediately (there is no draft state; see Open decisions) | P1 | Not run |
+| CRS-015 | New course starts as a draft | `INS-A` | Create course in A; view as `ANON` and as `INS-B` | Row has `status = draft`; nobody but `INS-A` can see it until it is published (see section 13) | P0 | Verified in dev |
 
 ## 2. Read / list courses (instructor view)
 
@@ -130,7 +132,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-031 | Delete an empty course | `INS-A`, course with no materials or students | Delete; confirm | Row removed; disappears from the list | P0 | Not run |
 | CRS-032 | Delete cascades to materials and embeddings | `C1` with materials and RAG embeddings | Delete `C1` | No `course_materials` or `document_embeddings` rows remain for it | P0 | Not run |
 | CRS-033 | Delete removes the files in Storage | `C1` with uploaded files | Delete `C1`; inspect bucket folder `<C1.id>/` | Folder is empty. **Database cascade does not touch Storage**: the app must delete files itself | P1 | Not run (expected to FAIL until D-2 is fixed) |
-| CRS-034 | Delete a course that has enrolled students | `STU` enrolled in `C1` | Attempt delete | Per the decision in D-7: blocked, archived, or allowed with a strong warning that states how many students are affected | P0 | Not run |
+| CRS-034 | Delete a course that has enrolled students | `STU` enrolled in `C1` | Attempt delete | Delete is refused (0 rows); the UI offers **Archive** instead and explains why | P0 | Verified in dev |
 | CRS-035 | Delete a course that has issued certificates | A certificate issued for `C1` | Attempt delete | Certificates remain verifiable (see D-7) | P0 | Not run |
 | CRS-036 | Delete a course containing a material published from AI Studio | Studio project with `published_material_id` pointing at a `C1` material | Delete `C1` | Course is deleted; the studio project survives with the link cleared | P0 | Verified in dev |
 | CRS-037 | Another instructor cannot delete | `INS-B` session | `delete from courses where id = C1` | 0 rows affected | P0 | Verified in dev |
@@ -214,11 +216,11 @@ the academy / course row**, never from `profiles.role`.
 |---|---|---|---|---|---|---|
 | CRS-083 | Public sees courses of visible academies | `ANON` | Select courses | `C1` returned; `C-H` not returned | P0 | Verified in dev |
 | CRS-084 | Student cannot create a course without owning an academy | `STU-2` session | Insert a course with some academy's id | Rejected | P0 | Not run |
-| CRS-085 | Student cannot self-enroll into a paid course without paying | `STU-2` session | Insert enrollment for `C-PAID` | Rejected, or only possible through the payment flow | P0 | Verified in dev — FAILS (D-3) |
-| CRS-086 | Student cannot enroll into a course in a hidden academy | `STU-2` session | Insert enrollment for `C-H` | Rejected | P1 | Verified in dev — FAILS (D-4) |
+| CRS-085 | ~~Student cannot self-enroll into a paid course without paying~~ | — | — | **Withdrawn**: the team decided SANAD has no payments; every course is free to enroll (D-3) | — | Withdrawn |
+| CRS-086 | Student cannot enroll into a course in a hidden academy | `STU-2` session | Insert enrollment for `C-H` | Rejected | P1 | Verified in dev |
 | CRS-087 | Student cannot mark their own enrollment as done | `STU` session | `update enrollments set status = 'done'` | Rejected. Status should be set by the system | P1 | Verified in dev — FAILS (D-5) |
 | CRS-088 | Duplicate enrollment prevented | `STU` already in `C1` | Enroll again | Rejected by `UNIQUE(student_id, course_id)` | P1 | Verified in dev |
-| CRS-089 | Academy made hidden after students enrolled | `STU` in `C1`; set A to hidden | As `STU`, open `C1` | Defined behaviour: currently the course row disappears for `STU` but its materials stay readable. The team must decide which is intended | P1 | Not run |
+| CRS-089 | Academy made hidden after students enrolled | `STU` in `C1`; set A to hidden | As `STU`, open `C1` and its materials | `STU` keeps access to the course and its materials; new students can't find or enroll in it | P1 | Not run |
 | CRS-090 | Academy in maintenance mode | Set `maintenance_mode = true` on A | Browse and enroll as `STU-2` | Behaviour undefined; see Open decisions | P1 | Not run |
 
 ## 11. Arabic, mobile, accessibility
@@ -245,12 +247,34 @@ the academy / course row**, never from `profiles.role`.
 | CRS-103 | HTML / script in text fields | `INS-A` | Title = `<script>alert(1)</script>` | Rendered as text, never executed | P0 | Not run |
 | CRS-104 | Emoji in title | `INS-A` | Title with emoji | Stored and shown correctly | P2 | Not run |
 
+## 13. Course status: draft, published, archived
+
+| ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
+|---|---|---|---|---|---|---|
+| CRS-105 | New course defaults to draft | `INS-A` | Create a course without choosing a status | `status = draft` | P0 | Verified in dev |
+| CRS-106 | Owner sees drafts | `INS-A`, a draft course | List own courses | Draft is listed, clearly labelled "Draft" | P0 | Verified in dev |
+| CRS-107 | Draft is invisible to others | Draft course in visible academy A | Select it as `INS-B`, `STU-2` and `ANON` | 0 rows for all three | P0 | Verified in dev |
+| CRS-108 | Cannot enroll in a draft | `STU-2` | Insert enrollment for the draft | Rejected by RLS | P0 | Verified in dev |
+| CRS-109 | Publish makes it visible | `INS-A` | Set `status = published` | Visible to other users; enrollment allowed | P0 | Verified in dev |
+| CRS-110 | Published course in a hidden academy stays hidden | Published course in A-H | Select / enroll as `STU-2` | Not visible; enrollment rejected | P0 | Verified in dev |
+| CRS-111 | Archive a course with students | `STU` enrolled | `INS-A` sets `status = archived` | Succeeds | P0 | Verified in dev |
+| CRS-112 | Enrolled student keeps access after archive | CRS-111 done | As `STU`, open the course and its materials | Both still visible | P0 | Verified in dev |
+| CRS-113 | Archived course hidden from new students | CRS-111 done | As `STU-2`, list courses; try to enroll | Not listed; enrollment rejected | P0 | Verified in dev |
+| CRS-114 | Delete blocked once students exist | `STU` enrolled | `INS-A` deletes the course | 0 rows affected; course intact | P0 | Verified in dev |
+| CRS-115 | Delete still works for a course with no students | Course with no enrollments | `INS-A` deletes it | Deleted | P1 | Verified in dev |
+| CRS-116 | Only the owner can change status | `INS-B` session | Update status of A's course | 0 rows affected | P0 | Verified in dev |
+| CRS-117 | Publish / Archive buttons in the UI | `INS-A` | Use the course page controls | Status changes; label updates; confirmation before archive | P1 | Not run |
+| CRS-118 | Delete button explains archive | `INS-A`, course with students | Click Delete | Explains that courses with students can only be archived and offers Archive | P1 | Not run |
+| CRS-119 | Publishing an empty course | Draft with no materials | Click Publish | Warns that the course has no materials (allowed or blocked per team choice) | P2 | Not run |
+
 ---
 
 ## Defects found while writing this plan
 
-**Fixed:** D-1 and D-8, in migration `fix_course_academy_ownership_and_material_fks`
-(2026-09-23). The affected cases (CRS-028, 036, 070, 071, 074) were re-run
+**Fixed / closed:** D-1 and D-8 (migration `fix_course_academy_ownership_and_material_fks`),
+then D-4, D-6 and D-7 (migration `course_status_draft_published_archived` plus two
+follow-ups that fixed a policy recursion it introduced). D-3 was closed by team decision (no payments),
+all on 2026-09-23. The affected cases (CRS-028, 036, 070, 071, 074) were re-run
 afterwards and now behave as expected, and an instructor can still create and
 edit courses in their own academy. The remaining defects are open.
 
@@ -263,38 +287,41 @@ foreign keys.
 |---|---|---|---|---|
 | D-1 ✅ **Fixed 2026-09-23** | The `courses` insert/update policy only checks `instructor_id = auth.uid()`. It never checks that the caller **owns the academy**. Any signed-in user can create a course inside another instructor's academy, and an instructor can move their own course into someone else's academy. | Anyone can inject courses into someone else's public academy. This is exactly what the comment in `academy-repository.js` warns about, and the database does not enforce it. | Add `AND EXISTS (select 1 from academies a where a.id = academy_id and a.instructor_id = auth.uid())` to the policy's `WITH CHECK`. | **P0** |
 | D-2 | The `course-materials` bucket has SELECT and INSERT policies but **no UPDATE or DELETE policy**. | Instructors cannot delete or replace files. Deleting a material or course leaves orphan files, and enrolled students can still read them. | Add owner-only UPDATE and DELETE policies mirroring the INSERT one. | P1 |
-| D-3 | Students can insert their own enrollment for **any** course, including ones with `price > 0`. | Paid courses can be taken for free. | Decide the payment flow; until then, restrict direct inserts to `price = 0` courses and enroll paid students server-side. | P0 if payment is in scope |
-| D-4 | Students can enroll into courses of **hidden** academies, and then read their materials. | Hidden academies aren't private. | Require the course's academy to be visible in the enrollment `WITH CHECK`. | P1 |
+| D-3 ✅ **Closed by decision 2026-09-23** | Students can enroll in a course with `price > 0` without paying. | None. The team decided SANAD has **no payments**; every course is free. | No change needed. Note: the landing page (`hero.js`) still shows sample prices, so remove them if the UI shouldn't mention prices. | — |
+| D-4 ✅ **Fixed 2026-09-23** | Students can enroll into courses of **hidden** academies, and then read their materials. | Hidden academies aren't private. | Require the course's academy to be visible in the enrollment `WITH CHECK`. | P1 |
 | D-5 | The enrollment UPDATE policy lets a student change their own row freely (e.g. `status = 'done'`). | If anything (certificates, progress) trusts `status`, students can fake completion. | Remove student UPDATE, or limit it to what the spec allows (e.g. drop the course). | P1 |
-| D-6 | No database constraints on `courses`: negative `price` and empty `title` are accepted. | Bad data if any client skips UI validation. | `CHECK (price >= 0)` and `CHECK (length(trim(title)) > 0)`. | P2 |
-| D-7 | Deleting a course **cascades to issued certificates** (and all progress and quiz history). | Certificates are meant to be publicly verifiable, and one delete destroys them for every student. | Team decision: archive (soft-delete) courses that have enrollments, or block deletion, or detach certificates from the FK. | P1 (decision) |
+| D-6 ✅ **Fixed 2026-09-23** | No database constraints on `courses`: negative `price` and empty `title` are accepted. | Bad data if any client skips UI validation. | `CHECK (price >= 0)` and `CHECK (length(trim(title)) > 0)`. | P2 |
+| D-7 ✅ **Fixed 2026-09-23** | Deleting a course cascaded to issued certificates and all student history. | — | The team chose **archive over delete**. Courses now have a `status` (`draft`/`published`/`archived`). A course with enrolled students can't be deleted; archiving hides it from new students while enrolled students keep access. | P1 |
 | D-8 ✅ **Fixed 2026-09-23** | `studio_projects.published_material_id` and `live_sessions.published_material_id` reference `course_materials` **without an ON DELETE rule**. | A material published from AI Studio or a live recording cannot be deleted. **Worse, the whole course cannot be deleted**: the error is `violates foreign key constraint "studio_projects_published_material_id_fkey"`. | Change both FKs to `ON DELETE SET NULL`. (These link columns were added during the earlier FR56/57/69 review; the missing ON DELETE rule is our own omission.) | **P0** |
 
 ## Open decisions (not defects, need a team answer)
 
-1. **Draft vs published courses.** There is no status column, so a course is
-   public the moment it's created in a visible academy, even with zero
-   materials (CRS-015).
-2. **Allowed material types.** The `material_type` enum is `pdf`, `video`,
+Decided on 2026-09-23: **no payments** (D-3), **draft → published** status for
+courses, and **archive instead of delete** once a course has students (D-7).
+
+Still open:
+
+1. **Allowed material types.** The `material_type` enum is `pdf`, `video`,
    `image`. Are slides (`.pptx`) or other documents expected? The bucket has
    no MIME or size restriction, so the app is currently the only gate.
-3. **`maintenance_mode`.** Added from a WhatsApp request, not from the written
+2. **`maintenance_mode`.** Added from a WhatsApp request, not from the written
    spec. What it should do (block enrollment? hide the academy? show a banner?)
    is still undefined (CRS-090).
-4. **Hidden academy after enrollment** (CRS-089): should enrolled students keep
-   access?
-5. **Course deletion with students** (D-7, CRS-034).
+3. **Un-archive.** Can an instructor move an archived course back to
+   `published`? The database allows it today.
+4. **`price` column.** With no payments it is display-only. Keep it, or drop it
+   along with the prices on the landing page?
 
 ## Coverage summary
 
 | | Count |
 |---|---|
-| Active cases | 104 |
-| `Verified in dev` (passes) | 21 |
-| `Verified in dev — FAILS` | 5 |
-| Still `Not run` | 78 |
+| Active cases | 118 (+1 withdrawn: CRS-085) |
+| `Verified in dev` (passes) | 38 |
+| `Verified in dev — FAILS` | 1 (CRS-087, D-5) |
+| Still `Not run` | 79 |
 | Automated tests in `tests/` | 0 for courses |
-| Defects logged | 8 (D-1 … D-8): 2 fixed (D-1, D-8), 6 open |
+| Defects logged | 8: 5 fixed (D-1, D-4, D-6, D-7, D-8), 1 closed by decision (D-3), 2 open (D-2 storage delete, D-5 enrollment status) |
 
 ## Authorization model, as tested here
 
