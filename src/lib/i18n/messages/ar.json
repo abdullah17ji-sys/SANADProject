@@ -182,6 +182,7 @@
     "resendIn": "إعادة الإرسال خلال {seconds} ثانية",
     "changeContact": "استخدام وسيلة تواصل أخرى",
     "signOut": "تسجيل الخروج",
+    "dashboard": "لوحة التحكم",
     "errors": {
       "invalid_contact": "أدخل بريداً إلكترونياً صحيحاً أو رقم جوال سعودي.",
       "invalid_code": "الرمز غير صحيح. تحقق منه وحاول مرة أخرى.",
@@ -212,6 +213,14 @@
       },
       "building": "اهلا نعمل على تطوير باقي النظام!",
       "backHome": "العودة إلى الصفحة الرئيسية"
+    },
+    "dashboardGreeting": {
+      "student": {
+        "greeting": "أهلاً بعودتك!"
+      },
+      "instructor": {
+        "greeting": "أهلاً بعودتك!"
+      }
     },
     "panels": {
       "default": {
@@ -262,6 +271,19 @@
       "toInstructor": "معلّم؟ أنشئ أكاديميتك",
       "toStudent": "طالب؟ ابدأ التعلّم"
     }
+  },
+  "Dashboard": {
+    "nav": {
+      "home": "الرئيسية",
+      "academy": "الأكاديمية",
+      "courses": "الدورات",
+      "settings": "الإعدادات"
+    },
+    "soon": "قريباً",
+    "search": "ابحث في الدورات والمواد",
+    "notifications": "الإشعارات",
+    "create": "إنشاء",
+    "openNav": "فتح القائمة"
   }
 }
 

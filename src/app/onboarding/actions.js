@@ -26,5 +26,5 @@ export async function saveNameAction(_prevState, formData) {
     return { error: "provider_down" };
   }
 
-  redirect("/welcome");
+  redirect("/dashboard");
 }
