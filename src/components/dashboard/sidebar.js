@@ -9,7 +9,7 @@ import { Home, Building2, BookOpen, Settings } from "lucide-react";
 const NAV_ITEMS = [
   { key: "home", href: "/dashboard", icon: Home, enabled: true },
   { key: "academy", href: "/academy", icon: Building2, enabled: false },
-  { key: "courses", href: "/dashboard/courses", icon: BookOpen, enabled: false },
+  { key: "courses", href: "/dashboard/courses", icon: BookOpen, enabled: true },
 ];
 
  
@@ -54,6 +54,13 @@ function NavRow({ item, active, t }) {
   );
 }
 
+// "/dashboard" matches only itself; section links also match their sub-pages
+// (e.g. /dashboard/courses/<id> keeps "Courses" highlighted).
+function isActive(pathname, href) {
+  if (href === "/dashboard") return pathname === href;
+  return pathname === href || pathname?.startsWith(href + "/");
+}
+
 export function DashboardSidebar({ name, email, mobile = false }) {
   const t = useTranslations("Dashboard");
   const pathname = usePathname();
@@ -73,7 +80,7 @@ export function DashboardSidebar({ name, email, mobile = false }) {
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
         {NAV_ITEMS.map((item) => (
-          <NavRow key={item.key} item={item} active={pathname === item.href} t={t} />
+          <NavRow key={item.key} item={item} active={isActive(pathname, item.href)} t={t} />
         ))}
 
         <div className="mt-2 border-t border-border pt-2">

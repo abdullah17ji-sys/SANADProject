@@ -284,5 +284,121 @@
     "notifications": "Notifications",
     "create": "Create",
     "openNav": "Open menu"
+  },
+  "Courses": {
+    "title": "Courses",
+    "subtitle": "Create courses, upload materials, and publish when they're ready.",
+    "newCourse": "New course",
+    "filters": {
+      "label": "Filter by status",
+      "all": "All",
+      "draft": "Drafts",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "list": {
+      "materials": "{count, plural, =0 {No materials} one {# material} other {# materials}}",
+      "students": "{count, plural, =0 {No students} one {# student} other {# students}}",
+      "free": "Free",
+      "emptyTitle": "No courses yet",
+      "emptyBody": "Create your first course. It starts as a draft, so only you can see it until you publish it.",
+      "emptyFilter": "No courses with this status."
+    },
+    "academy": {
+      "createTitle": "Create your academy first",
+      "createBody": "Every course belongs to an academy. Give yours a name for now. You can set up the details and branding later.",
+      "nameLabel": "Academy name",
+      "namePlaceholder": "e.g. Al-Noor Academy",
+      "nameInvalid": "Enter a name between 2 and 80 characters.",
+      "create": "Create academy",
+      "creating": "Creating…",
+      "hiddenTitle": "Your academy is hidden",
+      "hiddenBody": "Students can't find the published courses in “{name}” while it's hidden.",
+      "makeVisible": "Make it visible",
+      "maintenanceTitle": "Maintenance mode is on",
+      "maintenanceBody": "Enrolled students keep their access, but nobody new can enroll."
+    },
+    "form": {
+      "newTitle": "New course",
+      "newSubtitle": "It starts as a draft. Only you can see it until you publish it.",
+      "academyLabel": "Academy",
+      "titleLabel": "Course title",
+      "titlePlaceholder": "e.g. Introduction to Algebra",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What will students learn in this course?",
+      "categoryLabel": "Category",
+      "categoryPlaceholder": "e.g. Mathematics",
+      "priceLabel": "Price (SAR)",
+      "priceHint": "0 means free. Students can't join paid courses until a payment method is added.",
+      "create": "Create course",
+      "creating": "Creating…",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "cancel": "Cancel"
+    },
+    "detail": {
+      "back": "All courses",
+      "detailsTitle": "Course details",
+      "statusTitle": "Visibility",
+      "statusBody": {
+        "draft": "Only you can see this course. Publish it when it's ready.",
+        "published": "Students can find and join this course.",
+        "archived": "Hidden from new students. Students who already joined keep full access."
+      },
+      "paidNote": "This is a paid course. Students can't join it until a payment method is added.",
+      "publish": "Publish",
+      "unpublish": "Back to draft",
+      "unpublishBlocked": "Students have joined, so this course can't go back to draft. Archive it instead.",
+      "archive": "Archive",
+      "unarchive": "Publish again",
+      "dangerTitle": "Delete course",
+      "dangerBody": "Permanently deletes this course and all of its files. This can't be undone.",
+      "dangerHasStudents": "{count, plural, one {# student has} other {# students have}} joined this course, so it can't be deleted. Archive it instead. They keep their progress and certificates.",
+      "delete": "Delete course",
+      "confirmDelete": "Yes, delete permanently"
+    },
+    "materials": {
+      "title": "Materials",
+      "subtitle": "PDFs, videos, images, slides, documents: any file up to 50 MB.",
+      "upload": "Upload files",
+      "uploading": "Uploading “{name}”…",
+      "empty": "No materials yet. Upload the first file.",
+      "open": "Open",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete",
+      "confirmDelete": "Delete",
+      "tooLarge": "“{name}” is larger than 50 MB.",
+      "uploadFailed": "“{name}” couldn't be uploaded. Please try again.",
+      "types": {
+        "pdf": "PDF",
+        "video": "Video",
+        "image": "Image",
+        "presentation": "Slides",
+        "document": "Document",
+        "other": "File"
+      }
+    },
+    "errors": {
+      "invalid": "Please check the highlighted fields.",
+      "unauthenticated": "Your session has ended. Please sign in again.",
+      "forbidden": "You don't have permission to do that.",
+      "not_found": "This course no longer exists.",
+      "has_students": "Students have joined this course, so that isn't possible. Archive it instead.",
+      "invalid_transition": "That status change isn't allowed.",
+      "stale": "The list changed. Refresh the page and try again.",
+      "unknown": "Something went wrong. Please try again."
+    },
+    "fields": {
+      "required": "This field is required.",
+      "too_long": "This is too long.",
+      "invalid": "This value isn't valid."
+    }
   }
 }

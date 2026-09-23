@@ -284,7 +284,121 @@
     "notifications": "الإشعارات",
     "create": "إنشاء",
     "openNav": "فتح القائمة"
+  },
+  "Courses": {
+    "title": "الكورسات",
+    "subtitle": "أنشئ كورساتك، ارفع المواد، وانشرها لما تكون جاهزة.",
+    "newCourse": "كورس جديد",
+    "filters": {
+      "label": "تصفية حسب الحالة",
+      "all": "الكل",
+      "draft": "المسودات",
+      "published": "المنشورة",
+      "archived": "المؤرشفة"
+    },
+    "status": {
+      "draft": "مسودة",
+      "published": "منشور",
+      "archived": "مؤرشف"
+    },
+    "list": {
+      "materials": "{count, plural, =0 {لا توجد مواد} one {مادة واحدة} two {مادتان} few {# مواد} many {# مادة} other {# مادة}}",
+      "students": "{count, plural, =0 {لا يوجد طلاب} one {طالب واحد} two {طالبان} few {# طلاب} many {# طالبًا} other {# طالب}}",
+      "free": "مجاني",
+      "emptyTitle": "لا توجد كورسات بعد",
+      "emptyBody": "أنشئ أول كورس لك. يبدأ كمسودة، فلا يراه أحد غيرك حتى تنشره.",
+      "emptyFilter": "لا توجد كورسات بهذه الحالة."
+    },
+    "academy": {
+      "createTitle": "أنشئ أكاديميتك أولًا",
+      "createBody": "كل كورس يتبع أكاديمية. اختر اسمًا لأكاديميتك الآن، وتقدر تكمل التفاصيل والهوية لاحقًا.",
+      "nameLabel": "اسم الأكاديمية",
+      "namePlaceholder": "مثال: أكاديمية النور",
+      "nameInvalid": "اكتب اسمًا من 2 إلى 80 حرفًا.",
+      "create": "إنشاء الأكاديمية",
+      "creating": "جارٍ الإنشاء…",
+      "hiddenTitle": "أكاديميتك مخفية",
+      "hiddenBody": "الطلاب لا يستطيعون الوصول للكورسات المنشورة في «{name}» ما دامت مخفية.",
+      "makeVisible": "إظهار الأكاديمية",
+      "maintenanceTitle": "وضع الصيانة مفعّل",
+      "maintenanceBody": "الطلاب المسجلون يحتفظون بوصولهم، لكن لا يمكن لأحد جديد التسجيل."
+    },
+    "form": {
+      "newTitle": "كورس جديد",
+      "newSubtitle": "يبدأ كمسودة، ولا يراه أحد غيرك حتى تنشره.",
+      "academyLabel": "الأكاديمية",
+      "titleLabel": "عنوان الكورس",
+      "titlePlaceholder": "مثال: مقدمة في الجبر",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "ماذا سيتعلم الطلاب في هذا الكورس؟",
+      "categoryLabel": "التصنيف",
+      "categoryPlaceholder": "مثال: الرياضيات",
+      "priceLabel": "السعر (ريال)",
+      "priceHint": "صفر يعني مجاني. لا يمكن للطلاب الانضمام للكورسات المدفوعة حتى تُضاف طريقة دفع.",
+      "create": "إنشاء الكورس",
+      "creating": "جارٍ الإنشاء…",
+      "save": "حفظ التغييرات",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم الحفظ",
+      "cancel": "إلغاء"
+    },
+    "detail": {
+      "back": "كل الكورسات",
+      "detailsTitle": "تفاصيل الكورس",
+      "statusTitle": "الظهور",
+      "statusBody": {
+        "draft": "هذا الكورس ظاهر لك فقط. انشره لما يكون جاهز.",
+        "published": "يستطيع الطلاب إيجاد هذا الكورس والانضمام إليه.",
+        "archived": "مخفي عن الطلاب الجدد. الطلاب المنضمون سابقًا يحتفظون بكامل وصولهم."
+      },
+      "paidNote": "هذا كورس مدفوع. لا يمكن للطلاب الانضمام إليه حتى تُضاف طريقة دفع.",
+      "publish": "نشر",
+      "unpublish": "إرجاع لمسودة",
+      "unpublishBlocked": "انضم طلاب لهذا الكورس، فلا يمكن إرجاعه لمسودة. أرشفه بدلًا من ذلك.",
+      "archive": "أرشفة",
+      "unarchive": "إعادة النشر",
+      "dangerTitle": "حذف الكورس",
+      "dangerBody": "يحذف هذا الكورس وكل ملفاته نهائيًا. لا يمكن التراجع عن ذلك.",
+      "dangerHasStudents": "{count, plural, one {انضم طالب واحد} two {انضم طالبان} few {انضم # طلاب} many {انضم # طالبًا} other {انضم # طالب}} لهذا الكورس، فلا يمكن حذفه. أرشفه بدلًا من ذلك، ويحتفظ الطلاب بتقدمهم وشهاداتهم.",
+      "delete": "حذف الكورس",
+      "confirmDelete": "نعم، احذف نهائيًا"
+    },
+    "materials": {
+      "title": "المواد",
+      "subtitle": "ملفات PDF، فيديو، صور، عروض تقديمية، مستندات: أي ملف حتى 50 ميجابايت.",
+      "upload": "رفع ملفات",
+      "uploading": "جارٍ رفع «{name}»…",
+      "empty": "لا توجد مواد بعد. ارفع أول ملف.",
+      "open": "فتح",
+      "moveUp": "تحريك للأعلى",
+      "moveDown": "تحريك للأسفل",
+      "delete": "حذف",
+      "confirmDelete": "حذف",
+      "tooLarge": "حجم «{name}» أكبر من 50 ميجابايت.",
+      "uploadFailed": "تعذّر رفع «{name}». حاول مرة أخرى.",
+      "types": {
+        "pdf": "PDF",
+        "video": "فيديو",
+        "image": "صورة",
+        "presentation": "عرض تقديمي",
+        "document": "مستند",
+        "other": "ملف"
+      }
+    },
+    "errors": {
+      "invalid": "تحقق من الحقول المحددة.",
+      "unauthenticated": "انتهت جلستك. سجّل دخولك مرة أخرى.",
+      "forbidden": "ليست لديك صلاحية لهذا الإجراء.",
+      "not_found": "هذا الكورس لم يعد موجودًا.",
+      "has_students": "انضم طلاب لهذا الكورس، فلا يمكن تنفيذ ذلك. أرشفه بدلًا من ذلك.",
+      "invalid_transition": "لا يمكن تغيير الحالة بهذه الطريقة.",
+      "stale": "تغيّرت القائمة. حدّث الصفحة وحاول مرة أخرى.",
+      "unknown": "حدث خطأ. حاول مرة أخرى."
+    },
+    "fields": {
+      "required": "هذا الحقل مطلوب.",
+      "too_long": "النص طويل جدًا.",
+      "invalid": "القيمة غير صحيحة."
+    }
   }
 }
-
-curl -X PATCH "https://api.supabase.com/v1/projects/ybzakqeivfsnimrauqeq/config/auth" -H "Authorization: Bearer sbp_fc9bc02bae20d0dd03259bca36a8169fd63dfdb0" -H "Content-Type: application/json" -d "{\"external_phone_enabled\": true}"
