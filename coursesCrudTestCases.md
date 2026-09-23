@@ -8,12 +8,14 @@ Scope covers the `courses` and `course_materials` tables, the `course-materials`
 Storage bucket, and the RLS policies that guard them. It covers enrollment
 behaviour only where it affects who can see a course or its materials.
 
-> **State of the feature when this plan was written (2026-09-23):** the Courses
-> UI has **not been built yet**. The sidebar entry `/dashboard/courses` exists but
-> is disabled. UI cases therefore describe the behaviour the page is expected to
-> have, and every UI case is `Not run`. The database and RLS layer **does** exist,
-> and the cases for that layer were executed against the live project (see
-> "Status" below).
+> **State of the feature (updated 2026-09-23):** the instructor Courses UI is
+> **built**: `/dashboard/courses` (list + status filter), `/dashboard/courses/new`,
+> and `/dashboard/courses/<id>` (edit, publish / archive / unarchive, delete or
+> archive, material upload / reorder / delete). No human QA run has happened
+> yet, so UI cases are still `Not run`. The database and RLS layer was executed
+> against the live project (see "Status" below). The student-facing course pages
+> (browse / enroll / leave) are **not** built yet; their cases describe the
+> behaviour those pages must have.
 
 ## How to read this document
 
@@ -33,9 +35,10 @@ behaviour only where it affects who can see a course or its materials.
   - `Pass` / `Fail`: reserved for a real QA run by a human.
 
   Nothing is marked `Pass` that has not been executed as written.
-- **Auto**: no automated tests exist for courses yet. When they are added
-  under `tests/`, mark the matching cases `(Auto)` the same way the
-  auth plan does.
+- **Auto**: cases marked `(Auto)` also have automated coverage in
+  `tests/course-validation.test.js` and `tests/course-repository.test.js`
+  (`npm test`, 40 tests). Like the auth suite, these mock Supabase, so they
+  never replace the manual run or the RLS checks against the real database.
 
 ## Actors and fixtures
 
@@ -86,15 +89,15 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 |---|---|---|---|---|---|---|
 | CRS-001 | Create a course with all fields | `INS-A` signed in | 1. `/dashboard/courses` 2. New course 3. Fill title, description, category, price 4. Save | Course appears in the list; one `courses` row with `academy_id` = A and `instructor_id` = `INS-A` | P0 | Not run |
 | CRS-002 | Create with required fields only | `INS-A` | Enter title only; save | Saved; `price` = 0; description/category empty | P0 | Not run |
-| CRS-003 | Title is required | `INS-A` | Leave title empty; save | Inline error; no request sent; no row created | P0 | Not run |
-| CRS-004 | Whitespace-only title rejected | `INS-A` | Title = `"   "` | Rejected like an empty title | P1 | Not run |
+| CRS-003 | Title is required | `INS-A` | Leave title empty; save | Inline error; no request sent; no row created | P0 | Not run (Auto) |
+| CRS-004 | Whitespace-only title rejected | `INS-A` | Title = `"   "` | Rejected like an empty title | P1 | Not run (Auto) |
 | CRS-005 | Database rejects an empty title | `INS-A` session, bypass the UI | Insert `title = ''` directly via the client | Rejected by the database | P1 | Verified in dev |
-| CRS-006 | Negative price rejected in UI | `INS-A` | Price = `-50` | Inline error; not saved | P1 | Not run |
+| CRS-006 | Negative price rejected in UI | `INS-A` | Price = `-50` | Inline error; not saved | P1 | Not run (Auto) |
 | CRS-007 | Database rejects a negative price | `INS-A` session, bypass the UI | Insert `price = -50` directly | Rejected by the database | P1 | Verified in dev |
-| CRS-008 | Non-numeric price | `INS-A` | Price = `abc` | Inline error; not saved | P1 | Not run |
+| CRS-008 | Non-numeric price | `INS-A` | Price = `abc` | Inline error; not saved | P1 | Not run (Auto) |
 | CRS-009 | Decimal price | `INS-A` | Price = `99.50` | Saved and displayed as `99.50` (SAR) | P2 | Not run |
-| CRS-010 | Arabic title and description | Locale = ar | Create with Arabic text | Stored and displayed correctly, RTL | P1 | Not run |
-| CRS-011 | Very long title | `INS-A` | Paste 500 characters | Either a clear max-length error or safe truncation; no server error; layout not broken | P2 | Not run |
+| CRS-010 | Arabic title and description | Locale = ar | Create with Arabic text | Stored and displayed correctly, RTL | P1 | Not run (Auto) |
+| CRS-011 | Very long title | `INS-A` | Paste 500 characters | Either a clear max-length error or safe truncation; no server error; layout not broken | P2 | Not run (Auto) |
 | CRS-012 | Double-click Save | `INS-A` | Click Save twice rapidly | Exactly one course created | P0 | Not run |
 | CRS-013 | Instructor with several academies picks the right one | `INS-A` with A and A-H | Create a course while working in A-H | Row's `academy_id` = A-H, not A | P0 | Not run |
 | CRS-014 | Account with no academy cannot reach course creation | `STU-2` | Visit `/dashboard/courses` | Prompted to create an academy first; no course form | P1 | Not run |
@@ -105,7 +108,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
 | CRS-016 | Instructor sees their own courses | `INS-A` with ≥2 courses | Open `/dashboard/courses` | All of A's courses are listed | P0 | Not run |
-| CRS-017 | Instructor does not see another instructor's courses in their dashboard | `INS-A`, `INS-B` both have courses | Open dashboard as `INS-A` | Only A's courses. The page must filter on `instructor_id`/academy and not rely on RLS here, because RLS **also** returns public courses from other visible academies | P0 | Not run |
+| CRS-017 | Instructor does not see another instructor's courses in their dashboard | `INS-A`, `INS-B` both have courses | Open dashboard as `INS-A` | Only A's courses. The page must filter on `instructor_id`/academy and not rely on RLS here, because RLS **also** returns public courses from other visible academies | P0 | Not run (Auto) |
 | CRS-018 | Empty state | New instructor, zero courses | Open the page | Friendly empty state with a "Create course" action | P2 | Not run |
 | CRS-019 | Course detail page | `INS-A` | Open `C1` | Title, description, category, price and material list shown | P1 | Not run |
 | CRS-020 | Instructor sees enrollments of their own course | `STU` enrolled in `C1` | As `INS-A`, query enrollments of `C1` | `STU`'s enrollment is returned | P1 | Verified in dev |
@@ -131,8 +134,8 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-030 | Delete requires confirmation | `INS-A`, `C1` | Click Delete | Confirmation dialog naming the course; nothing deleted until confirmed | P0 | Not run |
 | CRS-031 | Delete an empty course | `INS-A`, course with no materials or students | Delete; confirm | Row removed; disappears from the list | P0 | Not run |
 | CRS-032 | Delete cascades to materials and embeddings | `C1` with materials and RAG embeddings | Delete `C1` | No `course_materials` or `document_embeddings` rows remain for it | P0 | Not run |
-| CRS-033 | Delete removes the files in Storage | `C1` with uploaded files | Delete `C1`; inspect bucket folder `<C1.id>/` | Folder is empty. **Database cascade does not touch Storage**: the app must delete files itself | P1 | Not run |
-| CRS-034 | Delete a course that has enrolled students | `STU` enrolled in `C1` | Attempt delete | Delete is refused (0 rows); the UI offers **Archive** instead and explains why | P0 | Verified in dev |
+| CRS-033 | Delete removes the files in Storage | `C1` with uploaded files | Delete `C1`; inspect bucket folder `<C1.id>/` | Folder is empty. **Database cascade does not touch Storage**: the app must delete files itself | P1 | Not run (Auto) |
+| CRS-034 | Delete a course that has enrolled students | `STU` enrolled in `C1` | Attempt delete | Delete is refused (0 rows); the UI offers **Archive** instead and explains why | P0 | Verified in dev (Auto) |
 | CRS-035 | Delete a course that has issued certificates | A certificate issued for `C1` | Attempt delete | Certificates remain verifiable (see D-7) | P0 | Not run |
 | CRS-036 | Delete a course containing a material published from AI Studio | Studio project with `published_material_id` pointing at a `C1` material | Delete `C1` | Course is deleted; the studio project survives with the link cleared | P0 | Verified in dev |
 | CRS-037 | Another instructor cannot delete | `INS-B` session | `delete from courses where id = C1` | 0 rows affected | P0 | Verified in dev |
@@ -153,7 +156,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-047 | Row is only created after the upload succeeds | Force the Storage upload to fail | Upload | No `course_materials` row is created | P0 | Not run |
 | CRS-048 | Arabic file name | `INS-A` | Upload `ملخص.pdf` | Upload succeeds; name displays correctly | P1 | Not run |
 | CRS-049 | Same file uploaded twice | `INS-A` | Upload the same PDF twice | Two separate materials, or a clear duplicate warning; the second upload must not silently overwrite the first file | P2 | Not run |
-| CRS-050 | New material gets the next order position | `C1` has 2 materials | Upload a third | Appears last (`order` = 2 or max + 1) | P1 | Not run |
+| CRS-050 | New material gets the next order position | `C1` has 2 materials | Upload a third | Appears last (`order` = 2 or max + 1) | P1 | Not run (Auto) |
 | CRS-051 | AI content extraction runs | `INS-A`, PDF uploaded | Wait for processing | `extracted_content` populated and embeddings created (only once the AI pipeline exists) | P1 | Not run |
 | CRS-052 | Another instructor cannot add materials | `INS-B` session | Insert a `course_materials` row with `course_id = C1` | Rejected by RLS | P0 | Verified in dev |
 | CRS-053 | Another instructor cannot upload files into the course's folder | `INS-B` session | Upload to `course-materials/<C1.id>/x.pdf` | Rejected by Storage RLS | P0 | Not run |
@@ -179,7 +182,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-063 | Reorder materials | `INS-A`, `C1` with 3 materials | Drag item 3 to top; save | New order persists after reload and is what students see | P1 | Not run |
 | CRS-064 | Replace a material's file | `INS-A` | Replace the PDF of one material | New file served; old file removed from Storage; `extracted_content` and embeddings refreshed | P1 | Not run |
 | CRS-065 | Student cannot edit materials | `STU` session | `update course_materials set file_url = …` | 0 rows affected | P0 | Verified in dev |
-| CRS-066 | Material cannot be moved to a course the instructor doesn't own | `INS-A` session | Set a material's `course_id` to a course not owned by `INS-A` | Rejected by RLS | P0 | Verified in dev |
+| CRS-066 | Material cannot be moved to a course the instructor doesn't own | `INS-A` session | Set a material's `course_id` to a course not owned by `INS-A` | Rejected by RLS | P0 | Verified in dev (Auto) |
 
 ## 8. Delete materials
 
@@ -245,7 +248,7 @@ the academy / course row**, never from `profiles.role`.
 | CRS-101 | Academy deleted | `INS-A` deletes academy A | Check courses | All A's courses gone (cascade); consider D-7 first | P1 | Not run |
 | CRS-102 | Instructor account deleted | Delete `INS-A` | Check academies/courses | Cascaded away; students see a clean state, not errors | P2 | Not run |
 | CRS-103 | HTML / script in text fields | `INS-A` | Title = `<script>alert(1)</script>` | Rendered as text, never executed | P0 | Not run |
-| CRS-104 | Emoji in title | `INS-A` | Title with emoji | Stored and shown correctly | P2 | Not run |
+| CRS-104 | Emoji in title | `INS-A` | Title with emoji | Stored and shown correctly | P2 | Not run (Auto) |
 
 ## 13. Course status: draft, published, archived
 
@@ -260,7 +263,7 @@ the academy / course row**, never from `profiles.role`.
 | CRS-111 | Archive a course with students | `STU` enrolled | `INS-A` sets `status = archived` | Succeeds | P0 | Verified in dev |
 | CRS-112 | Enrolled student keeps access after archive | CRS-111 done | As `STU`, open the course and its materials | Both still visible | P0 | Verified in dev |
 | CRS-113 | Archived course hidden from new students | CRS-111 done | As `STU-2`, list courses; try to enroll | Not listed; enrollment rejected | P0 | Verified in dev |
-| CRS-114 | Delete blocked once students exist | `STU` enrolled | `INS-A` deletes the course | 0 rows affected; course intact | P0 | Verified in dev |
+| CRS-114 | Delete blocked once students exist | `STU` enrolled | `INS-A` deletes the course | 0 rows affected; course intact | P0 | Verified in dev (Auto) |
 | CRS-115 | Delete still works for a course with no students | Course with no enrollments | `INS-A` deletes it | Deleted | P1 | Verified in dev |
 | CRS-116 | Only the owner can change status | `INS-B` session | Update status of A's course | 0 rows affected | P0 | Verified in dev |
 | CRS-117 | Publish / Archive buttons in the UI | `INS-A` | Use the course page controls | Status changes; label updates; confirmation before archive | P1 | Not run |
@@ -359,7 +362,7 @@ Still open:
 | `Verified in dev` (passes, incl. 3 partial) | 51 |
 | `Verified in dev — FAILS` | 0 |
 | Still `Not run` | 86 (mostly UI, which isn't built yet) |
-| Automated tests in `tests/` | 0 for courses |
+| Automated tests in `tests/` | 40 across 2 files (`course-validation`, `course-repository`) |
 | Defects logged | 8, all fixed. D-2's file-delete half still needs a Storage API run (CRS-126/127) |
 
 ## Authorization model, as tested here
