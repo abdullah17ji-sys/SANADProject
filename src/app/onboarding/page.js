@@ -23,7 +23,7 @@ export default async function OnboardingPage() {
     email: user.email,
     metadata: user.user_metadata,
   });
-  if (!stillNeeded) redirect("/welcome");
+  if (!stillNeeded) redirect("/dashboard");
 
   return (
     <AuthCardLayout>
