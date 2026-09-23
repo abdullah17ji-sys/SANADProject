@@ -4,10 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Home, Building2, BookOpen, Settings } from "lucide-react";
+import { Home, Building2, BookOpen, Settings, Compass, GraduationCap } from "lucide-react";
 
 const NAV_ITEMS = [
   { key: "home", href: "/dashboard", icon: Home, enabled: true },
+  { key: "explore", href: "/dashboard/explore", icon: Compass, enabled: true },
+  { key: "learning", href: "/dashboard/learning", icon: GraduationCap, enabled: true },
   { key: "academy", href: "/academy", icon: Building2, enabled: false },
   { key: "courses", href: "/dashboard/courses", icon: BookOpen, enabled: true },
 ];

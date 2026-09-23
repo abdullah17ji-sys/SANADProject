@@ -276,8 +276,10 @@
     "nav": {
       "home": "Home",
       "academy": "Academy",
-      "courses": "Courses",
-      "settings": "Settings"
+      "courses": "Manage courses",
+      "settings": "Settings",
+      "explore": "Explore",
+      "learning": "My learning"
     },
     "soon": "Soon",
     "search": "Search courses and materials",
@@ -399,6 +401,59 @@
       "required": "This field is required.",
       "too_long": "This is too long.",
       "invalid": "This value isn't valid."
+    }
+  },
+  "Learning": {
+    "nav": {
+      "explore": "Explore courses",
+      "learning": "My learning"
+    },
+    "explore": {
+      "title": "Explore courses",
+      "subtitle": "Browse published courses and join the ones you like.",
+      "searchPlaceholder": "Search by course title",
+      "search": "Search",
+      "empty": "No courses are published yet. Check back soon.",
+      "noResults": "No courses match “{query}”.",
+      "clear": "Clear search"
+    },
+    "learning": {
+      "title": "My learning",
+      "subtitle": "Courses you've joined.",
+      "emptyTitle": "You haven't joined any course yet",
+      "emptyBody": "Find a course you like and join it. It will show up here.",
+      "joined": "Joined {date}"
+    },
+    "badges": {
+      "enrolled": "Joined",
+      "yours": "Your course",
+      "maintenance": "Maintenance",
+      "archived": "Archived"
+    },
+    "course": {
+      "enroll": "Join course",
+      "enrolling": "Joining…",
+      "enrolled": "You're in this course",
+      "leave": "Leave course",
+      "leaveWarning": "You'll lose access to this course's materials. Your progress is kept if you join again later.",
+      "confirmLeave": "Yes, leave",
+      "cancel": "Cancel",
+      "materialsLocked": "Join the course to see its materials.",
+      "noMaterials": "The instructor hasn't added materials yet.",
+      "ownerNote": "You teach this course.",
+      "manage": "Manage course",
+      "maintenance": "This academy is under maintenance. New students can't join right now.",
+      "paidSoon": "This is a paid course. Joining will open once payment is available.",
+      "unavailable": "This course isn't open for new students.",
+      "archivedNote": "This course is archived. You keep full access, but new students can't join."
+    },
+    "errors": {
+      "paid": "This is a paid course. Joining will open once payment is available.",
+      "maintenance": "The academy is under maintenance. Please try again later.",
+      "unavailable": "This course isn't open for new students.",
+      "unauthenticated": "Your session has ended. Please sign in again.",
+      "not_enrolled": "You're no longer in this course.",
+      "unknown": "Something went wrong. Please try again."
     }
   }
 }
