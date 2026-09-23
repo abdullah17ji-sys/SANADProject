@@ -13,9 +13,9 @@ behaviour only where it affects who can see a course or its materials.
 > and `/dashboard/courses/<id>` (edit, publish / archive / unarchive, delete or
 > archive, material upload / reorder / delete). No human QA run has happened
 > yet, so UI cases are still `Not run`. The database and RLS layer was executed
-> against the live project (see "Status" below). The student-facing course pages
-> (browse / enroll / leave) are **not** built yet; their cases describe the
-> behaviour those pages must have.
+> against the live project (see "Status" below). The student side is also built:
+> `/dashboard/explore` (catalog + search), `/dashboard/explore/<id>` (course page,
+> join / leave, materials once joined) and `/dashboard/learning` (my courses).
 
 ## How to read this document
 
@@ -37,7 +37,7 @@ behaviour only where it affects who can see a course or its materials.
   Nothing is marked `Pass` that has not been executed as written.
 - **Auto**: cases marked `(Auto)` also have automated coverage in
   `tests/course-validation.test.js` and `tests/course-repository.test.js`
-  (`npm test`, 40 tests). Like the auth suite, these mock Supabase, so they
+  (plus `tests/learning-repository.test.js`; `npm test`, 58 tests). Like the auth suite, these mock Supabase, so they
   never replace the manual run or the RLS checks against the real database.
 
 ## Actors and fixtures
@@ -298,6 +298,22 @@ the academy / course row**, never from `profiles.role`.
 | CRS-136 | Paid course UI | Paid course, not enrolled | Open the course page | Price shown; "Enroll" replaced by the payment / redeem-code action (once chosen) | P1 | Not run |
 | CRS-137 | Price changed after students joined | Free course with students; set price > 0 | Existing students open it | Existing enrollments keep access | P2 | Not run |
 
+## 16. Student pages: explore, join, learn
+
+| ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
+|---|---|---|---|---|---|---|
+| CRS-138 | Catalog shows only open courses | Mix of draft, published, archived courses; one hidden academy | `STU-2` opens **Explore** | Only published courses of visible academies are listed | P0 | Not run (Auto) |
+| CRS-139 | Search by title | Several courses | Search `alg`, then `100%` | Matching titles only; `%` is treated as text, not a wildcard | P2 | Not run (Auto) |
+| CRS-140 | Materials locked before joining | `STU-2`, published free course | Open the course page | Description visible; materials show a lock message | P0 | Not run (Auto) |
+| CRS-141 | Join a free course | Same | Click **Join course** | Joined badge; materials appear with working Open links; course appears in **My learning** | P0 | Not run (Auto) |
+| CRS-142 | Paid course can't be joined | `price > 0` | Open the course page | Join disabled with the "payment coming" note | P0 | Not run (Auto) |
+| CRS-143 | Maintenance blocks joining | Academy in maintenance | Open a course page | Join disabled with the maintenance note | P1 | Not run |
+| CRS-144 | Draft / hidden course URL | Draft course id | `STU-2` opens `/dashboard/explore/<id>` | 404 page, same as a course that doesn't exist | P0 | Not run (Auto) |
+| CRS-145 | Leave a course | `STU` joined | **Leave course** → confirm | Access removed; course leaves **My learning** | P0 | Not run (Auto) |
+| CRS-146 | Archived course stays in My learning | `STU` joined; instructor archives | Open **My learning** | Course shown with an "Archived" badge; materials still open | P1 | Not run |
+| CRS-147 | Instructor sees own course in catalog | `INS-A` | Open one of A's courses from Explore | "Your course" + **Manage course** link; no Join button | P2 | Not run |
+| CRS-148 | Double-click Join | `STU-2` | Click Join twice fast | One enrollment, no error | P1 | Not run (Auto) |
+
 ---
 
 ## Defects found while writing this plan
@@ -358,11 +374,11 @@ Still open:
 
 | | Count |
 |---|---|
-| Active cases | 137 |
+| Active cases | 148 |
 | `Verified in dev` (passes, incl. 3 partial) | 51 |
 | `Verified in dev — FAILS` | 0 |
-| Still `Not run` | 86 (mostly UI, which isn't built yet) |
-| Automated tests in `tests/` | 40 across 2 files (`course-validation`, `course-repository`) |
+| Still `Not run` | 97 (mostly UI; needs a human QA run) |
+| Automated tests in `tests/` | 58 across 3 files (`course-validation`, `course-repository`, `learning-repository`) |
 | Defects logged | 8, all fixed. D-2's file-delete half still needs a Storage API run (CRS-126/127) |
 
 ## Authorization model, as tested here

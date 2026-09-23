@@ -1,0 +1,218 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  ArrowLeft,
+  Building2,
+  Loader2,
+  Lock,
+  FileText,
+  Video,
+  Image as ImageIcon,
+  Presentation,
+  File,
+  ExternalLink,
+  Wrench,
+  Archive,
+  CheckCircle2,
+} from "lucide-react";
+import { enrollAction, leaveAction } from "@/app/dashboard/explore/actions";
+import { btnPrimary, btnSecondary, card, cx, formatBytes, formatPrice } from "@/components/courses/ui";
+
+const ICONS = { pdf: FileText, document: FileText, video: Video, image: ImageIcon, presentation: Presentation, other: File };
+
+export function StudentCourseView({ course }) {
+  const t = useTranslations("Learning");
+  const tc = useTranslations("Courses");
+  const locale = useLocale();
+
+  return (
+    <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
+      <Link
+        href={course.isEnrolled ? "/dashboard/learning" : "/dashboard/explore"}
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+        {course.isEnrolled ? t("nav.learning") : t("nav.explore")}
+      </Link>
+
+      <div className="mt-4 grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <section className={card}>
+            {course.academy ? (
+              <p className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted">
+                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {course.academy.name}
+                {course.category ? ` · ${course.category}` : ""}
+              </p>
+            ) : null}
+            <h1 className="mt-2 break-words text-2xl font-semibold tracking-tight text-ink">{course.title}</h1>
+            {course.description ? (
+              <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-ink-soft">{course.description}</p>
+            ) : null}
+          </section>
+
+          <section aria-labelledby="student-materials" className={card}>
+            <h2 id="student-materials" className="text-base font-semibold text-ink">
+              {tc("materials.title")}
+            </h2>
+            {course.isEnrolled || course.isOwner ? (
+              course.materials.length === 0 ? (
+                <p className="mt-4 text-sm text-ink-muted">{t("course.noMaterials")}</p>
+              ) : (
+                <ol className="mt-4 divide-y divide-border rounded-xl border border-border">
+                  {course.materials.map((m, i) => {
+                    const Icon = ICONS[m.type] ?? File;
+                    return (
+                      <li key={m.id} className="flex items-center gap-3 px-3 py-2.5">
+                        <span className="w-5 shrink-0 text-center text-[12px] tabular-nums text-ink-faint">{i + 1}</span>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-ink" title={m.title}>
+                            {m.title}
+                          </p>
+                          <p className="text-[12px] text-ink-muted">
+                            {tc(`materials.types.${m.type}`)}
+                            {m.sizeBytes != null ? ` · ${formatBytes(m.sizeBytes, locale)}` : ""}
+                          </p>
+                        </div>
+                        {m.url ? (
+                          <a
+                            href={m.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-primary-soft"
+                          >
+                            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                            {tc("materials.open")}
+                          </a>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )
+            ) : (
+              <p className="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-border px-4 py-6 text-sm text-ink-muted">
+                <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {t("course.materialsLocked")}
+              </p>
+            )}
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          <section className={card}>
+            <p className="text-2xl font-semibold text-ink">{formatPrice(course.price, locale, tc("list.free"))}</p>
+            <EnrollPanel course={course} />
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function EnrollPanel({ course }) {
+  const t = useTranslations("Learning");
+  const [enrollState, enrollFormAction, enrolling] = useActionState(enrollAction, {});
+  const [leaveState, leaveFormAction, leaving] = useActionState(leaveAction, {});
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  if (course.isOwner) {
+    return (
+      <div className="mt-4">
+        <p className="text-sm text-ink-soft">{t("course.ownerNote")}</p>
+        <Link href={`/dashboard/courses/${course.id}`} className={cx(btnSecondary, "mt-3 w-full")}>
+          {t("course.manage")}
+        </Link>
+      </div>
+    );
+  }
+
+  if (course.isEnrolled) {
+    return (
+      <div className="mt-4 space-y-3">
+        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          {t("course.enrolled")}
+        </p>
+        {course.status === "archived" ? (
+          <p className="flex items-start gap-2 text-[13px] text-ink-soft">
+            <Archive className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {t("course.archivedNote")}
+          </p>
+        ) : null}
+        {leaveState?.error ? (
+          <p role="alert" className="text-[13px] text-danger">
+            {t("errors." + (leaveState.error === "not_enrolled" ? "not_enrolled" : "unknown"))}
+          </p>
+        ) : null}
+        {confirmLeave ? (
+          <form action={leaveFormAction} className="space-y-2 rounded-xl border border-danger/30 bg-danger/5 p-3">
+            <input type="hidden" name="courseId" value={course.id} />
+            <p className="text-[13px] leading-relaxed text-ink">{t("course.leaveWarning")}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={leaving}
+                autoFocus
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-danger px-3 text-[13px] font-semibold text-danger-foreground disabled:opacity-50"
+              >
+                {leaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+                {t("course.confirmLeave")}
+              </button>
+              <button
+                type="button"
+                disabled={leaving}
+                onClick={() => setConfirmLeave(false)}
+                className="inline-flex h-9 items-center rounded-lg px-3 text-[13px] text-ink-soft hover:bg-paper-sunken"
+              >
+                {t("course.cancel")}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" onClick={() => setConfirmLeave(true)} className={cx(btnSecondary, "w-full")}>
+            {t("course.leave")}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const blocked = course.blockReason;
+  const error = enrollState?.error;
+
+  return (
+    <div className="mt-4 space-y-3">
+      {blocked === "maintenance" ? (
+        <p className="flex items-start gap-2 text-[13px] text-ink-soft">
+          <Wrench className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          {t("course.maintenance")}
+        </p>
+      ) : blocked === "paid" ? (
+        <p className="text-[13px] leading-relaxed text-ink-soft">{t("course.paidSoon")}</p>
+      ) : blocked ? (
+        <p className="text-[13px] text-ink-soft">{t("course.unavailable")}</p>
+      ) : null}
+
+      {error ? (
+        <p role="alert" className="text-[13px] text-danger">
+          {t("errors." + (["paid", "maintenance", "unavailable", "unauthenticated"].includes(error) ? error : "unknown"))}
+        </p>
+      ) : null}
+
+      <form action={enrollFormAction}>
+        <input type="hidden" name="courseId" value={course.id} />
+        <button type="submit" disabled={Boolean(blocked) || enrolling} className={cx(btnPrimary, "w-full")}>
+          {enrolling ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {enrolling ? t("course.enrolling") : t("course.enroll")}
+        </button>
+      </form>
+    </div>
+  );
+}
