@@ -65,10 +65,10 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 ## Data model under test (for reference)
 
 - `courses`: `academy_id` (required), `instructor_id` (required), `title`
-  (required), `description`, `category`, `price` (default `0`; display only, SANAD has no payments), `status` ∈ {`draft`, `published`,
+  (required), `description`, `category`, `price` (default `0`; `0` = free, self-enroll; `> 0` = paid, server grants access), `status` ∈ {`draft`, `published`,
   `archived`} (default `draft`), `created_at`.
 - `course_materials`: `course_id` (required), `type` ∈ {`pdf`, `video`,
-  `image`}, `file_url` (required), `order` (default `0`),
+  `image`, `presentation`, `document`, `other`}, `file_url` (required), `order` (default `0`),
   `extracted_content` (AI-filled), `created_at`.
 - Storage bucket `course-materials` is **private**. Files live under
   `<course_id>/…`. RLS on the bucket keys off that first folder name.
@@ -131,7 +131,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-030 | Delete requires confirmation | `INS-A`, `C1` | Click Delete | Confirmation dialog naming the course; nothing deleted until confirmed | P0 | Not run |
 | CRS-031 | Delete an empty course | `INS-A`, course with no materials or students | Delete; confirm | Row removed; disappears from the list | P0 | Not run |
 | CRS-032 | Delete cascades to materials and embeddings | `C1` with materials and RAG embeddings | Delete `C1` | No `course_materials` or `document_embeddings` rows remain for it | P0 | Not run |
-| CRS-033 | Delete removes the files in Storage | `C1` with uploaded files | Delete `C1`; inspect bucket folder `<C1.id>/` | Folder is empty. **Database cascade does not touch Storage**: the app must delete files itself | P1 | Not run (expected to FAIL until D-2 is fixed) |
+| CRS-033 | Delete removes the files in Storage | `C1` with uploaded files | Delete `C1`; inspect bucket folder `<C1.id>/` | Folder is empty. **Database cascade does not touch Storage**: the app must delete files itself | P1 | Not run |
 | CRS-034 | Delete a course that has enrolled students | `STU` enrolled in `C1` | Attempt delete | Delete is refused (0 rows); the UI offers **Archive** instead and explains why | P0 | Verified in dev |
 | CRS-035 | Delete a course that has issued certificates | A certificate issued for `C1` | Attempt delete | Certificates remain verifiable (see D-7) | P0 | Not run |
 | CRS-036 | Delete a course containing a material published from AI Studio | Studio project with `published_material_id` pointing at a `C1` material | Delete `C1` | Course is deleted; the studio project survives with the link cleared | P0 | Verified in dev |
@@ -145,8 +145,8 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | CRS-039 | Upload a PDF | `INS-A`, `C1` | Upload a small PDF | File stored under `<C1.id>/…`; `course_materials` row with `type = pdf` and matching `file_url` | P0 | Not run |
 | CRS-040 | Upload a video | `INS-A`, `C1` | Upload an MP4 | Stored; `type = video` | P0 | Not run |
 | CRS-041 | Upload an image | `INS-A`, `C1` | Upload a PNG/JPG | Stored; `type = image` | P1 | Not run |
-| CRS-042 | Unsupported file type rejected | `INS-A` | Upload `.exe` / `.zip` | Rejected before upload with a clear message (bucket has **no** MIME restriction, so the app must enforce it; see Open decisions) | P0 | Not run |
-| CRS-043 | Type is detected from content, not only from the extension | `INS-A` | Rename `evil.exe` to `notes.pdf`; upload | Rejected, or stored but never served as executable | P1 | Not run |
+| CRS-042 | Any file type is accepted | `INS-A` | Upload `.pptx`, `.docx`, `.zip` | Accepted; `type` is set to the closest category (`presentation`, `document`, `other`). All types are allowed by team decision | P1 | Not run |
+| CRS-043 | Uploaded files are never executed or rendered as HTML | `INS-A` | Upload an `.html` or `.svg` file; open it as `STU` | Downloaded or shown safely; scripts inside never run in SANAD's origin | P0 | Not run |
 | CRS-044 | Large file | `INS-A` | Upload a file above the size limit | Clear size error; no partial row. (Bucket has no own limit; project-wide limit applies) | P1 | Not run |
 | CRS-045 | Upload progress and cancel | `INS-A`, large video | Start upload, then cancel | Progress visible; cancel leaves no row and no orphan file | P2 | Not run |
 | CRS-046 | Network drops mid-upload | Throttle then go offline | Upload | Clear failure; no `course_materials` row pointing at a missing file | P1 | Not run |
@@ -177,7 +177,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
 | CRS-063 | Reorder materials | `INS-A`, `C1` with 3 materials | Drag item 3 to top; save | New order persists after reload and is what students see | P1 | Not run |
-| CRS-064 | Replace a material's file | `INS-A` | Replace the PDF of one material | New file served; old file removed from Storage; `extracted_content` and embeddings refreshed | P1 | Not run (expected to FAIL until D-2 is fixed) |
+| CRS-064 | Replace a material's file | `INS-A` | Replace the PDF of one material | New file served; old file removed from Storage; `extracted_content` and embeddings refreshed | P1 | Not run |
 | CRS-065 | Student cannot edit materials | `STU` session | `update course_materials set file_url = …` | 0 rows affected | P0 | Verified in dev |
 | CRS-066 | Material cannot be moved to a course the instructor doesn't own | `INS-A` session | Set a material's `course_id` to a course not owned by `INS-A` | Rejected by RLS | P0 | Verified in dev |
 
@@ -186,7 +186,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
 | CRS-067 | Delete requires confirmation | `INS-A` | Click delete on a material | Confirmation dialog; nothing deleted until confirmed | P1 | Not run |
-| CRS-068 | Delete removes row, embeddings and file | `INS-A`, material with embeddings | Delete; confirm | Row gone; `document_embeddings` gone (cascade); file removed from bucket | P0 | Not run (expected to FAIL until D-2 is fixed) |
+| CRS-068 | Delete removes row, embeddings and file | `INS-A`, material with embeddings | Delete; confirm | Row gone; `document_embeddings` gone (cascade); file removed from bucket | P0 | Not run |
 | CRS-069 | Orphan file is not readable after deletion | Material deleted, file left behind | As `STU`, request the old path | Denied or 404 | P1 | Not run |
 | CRS-070 | Delete a material published from AI Studio | Studio project links to the material | Delete it | Deleted; the studio project keeps working with its link cleared | P0 | Verified in dev |
 | CRS-071 | Delete a material published from a live session recording | Live session links to the material | Delete it | Same as CRS-070 | P0 | Verified in dev |
@@ -216,12 +216,12 @@ the academy / course row**, never from `profiles.role`.
 |---|---|---|---|---|---|---|
 | CRS-083 | Public sees courses of visible academies | `ANON` | Select courses | `C1` returned; `C-H` not returned | P0 | Verified in dev |
 | CRS-084 | Student cannot create a course without owning an academy | `STU-2` session | Insert a course with some academy's id | Rejected | P0 | Not run |
-| CRS-085 | ~~Student cannot self-enroll into a paid course without paying~~ | — | — | **Withdrawn**: the team decided SANAD has no payments; every course is free to enroll (D-3) | — | Withdrawn |
+| CRS-085 | Student cannot self-enroll into a paid course | `STU-2` session | Insert enrollment for `C-PAID` (with or without `access_source = 'payment'`) | Rejected; paid access is granted only by the server | P0 | Verified in dev |
 | CRS-086 | Student cannot enroll into a course in a hidden academy | `STU-2` session | Insert enrollment for `C-H` | Rejected | P1 | Verified in dev |
-| CRS-087 | Student cannot mark their own enrollment as done | `STU` session | `update enrollments set status = 'done'` | Rejected. Status should be set by the system | P1 | Verified in dev — FAILS (D-5) |
+| CRS-087 | Student cannot mark their own enrollment as done | `STU` session | `update enrollments set status = 'done'` | 0 rows affected; only the system sets `done` | P1 | Verified in dev |
 | CRS-088 | Duplicate enrollment prevented | `STU` already in `C1` | Enroll again | Rejected by `UNIQUE(student_id, course_id)` | P1 | Verified in dev |
 | CRS-089 | Academy made hidden after students enrolled | `STU` in `C1`; set A to hidden | As `STU`, open `C1` and its materials | `STU` keeps access to the course and its materials; new students can't find or enroll in it | P1 | Not run |
-| CRS-090 | Academy in maintenance mode | Set `maintenance_mode = true` on A | Browse and enroll as `STU-2` | Behaviour undefined; see Open decisions | P1 | Not run |
+| CRS-090 | Academy in maintenance mode blocks new enrollments | Set `maintenance_mode = true` on A | As `STU-2`, enroll in a published course of A | Rejected. The academy stays visible, enrolled students keep access, and the UI shows a maintenance banner | P1 | Verified in dev |
 
 ## 11. Arabic, mobile, accessibility
 
@@ -267,14 +267,47 @@ the academy / course row**, never from `profiles.role`.
 | CRS-118 | Delete button explains archive | `INS-A`, course with students | Click Delete | Explains that courses with students can only be archived and offers Archive | P1 | Not run |
 | CRS-119 | Publishing an empty course | Draft with no materials | Click Publish | Warns that the course has no materials (allowed or blocked per team choice) | P2 | Not run |
 
+## 14. Leaving a course, maintenance mode, file management
+
+| ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
+|---|---|---|---|---|---|---|
+| CRS-120 | Student leaves a course | `STU` enrolled in `C1` | Click "Leave course"; confirm | Enrollment row deleted | P0 | Verified in dev |
+| CRS-121 | Access is removed after leaving | CRS-120 done | Open `C1` materials | 0 rows / no access | P0 | Verified in dev |
+| CRS-122 | Student can re-join | CRS-120 done | Enroll again | Allowed; previous progress is still there | P1 | Verified in dev (re-join only; progress not checked) |
+| CRS-123 | Nobody else can remove a student's enrollment | `INS-B` session | Delete `STU`'s enrollment | 0 rows affected | P0 | Verified in dev |
+| CRS-124 | Leave requires confirmation in the UI | `STU` | Click "Leave course" | Confirmation explains that access will be lost | P1 | Not run |
+| CRS-125 | Owner can replace a file's metadata/contents | `INS-A`, file in `<C1.id>/` | Update the object | Succeeds | P1 | Verified in dev |
+| CRS-126 | Owner can delete a file via the Storage API | `INS-A`, file in `<C1.id>/` | `supabase.storage.from('course-materials').remove([...])` | File removed | P0 | Not run |
+| CRS-127 | Another instructor cannot delete or rename the file | `INS-B` | Remove / move a file in `<C1.id>/` via the Storage API | Denied | P0 | Not run (rename verified at SQL level: 0 rows) |
+| CRS-128 | Student cannot delete course files | `STU` | Remove a file via the Storage API | Denied | P0 | Not run |
+| CRS-129 | Archived course can be published again | Archived course | `INS-A` sets `status = published` | Course visible and open to enrollment again | P1 | Not run |
+| CRS-130 | Maintenance banner | `maintenance_mode = true` | Open the academy as `STU-2` and as `STU` | Banner shown; Enroll button disabled for `STU-2`; `STU` keeps full access | P1 | Not run |
+| CRS-131 | Upload a presentation | `INS-A` | Upload `.pptx` | Stored with `type = presentation` | P1 | Verified in dev (DB accepts the type; upload UI not run) |
+
+## 15. Payment-ready enrollment
+
+| ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
+|---|---|---|---|---|---|---|
+| CRS-132 | Free course self-enrollment | Published course, `price = 0` | `STU-2` enrolls | Allowed; `access_source = free` | P0 | Verified in dev |
+| CRS-133 | Paid course blocks self-enrollment | Published course, `price > 0` | `STU-2` enrolls | Rejected; materials stay hidden | P0 | Verified in dev |
+| CRS-134 | Student cannot forge a paid source | Paid course | Insert with `access_source = 'payment'` or `'code'` | Rejected | P0 | Verified in dev |
+| CRS-135 | Server grants paid access | Paid course | Server (service role) inserts with `access_source = 'code'` | Enrollment created; student sees materials | P0 | Verified in dev (DB insert only) |
+| CRS-136 | Paid course UI | Paid course, not enrolled | Open the course page | Price shown; "Enroll" replaced by the payment / redeem-code action (once chosen) | P1 | Not run |
+| CRS-137 | Price changed after students joined | Free course with students; set price > 0 | Existing students open it | Existing enrollments keep access | P2 | Not run |
+
 ---
 
 ## Defects found while writing this plan
 
 **Fixed / closed:** D-1 and D-8 (migration `fix_course_academy_ownership_and_material_fks`),
 then D-4, D-6 and D-7 (migration `course_status_draft_published_archived` plus two
-follow-ups that fixed a policy recursion it introduced). D-3 was closed by team decision (no payments),
-all on 2026-09-23. The affected cases (CRS-028, 036, 070, 071, 074) were re-run
+follow-ups that fixed a policy recursion it introduced). D-3 was first closed as "no payments", then reopened and fixed as payment-ready
+(migration `payment_ready_enrollments`). D-2 and D-5 were fixed in
+migration `leave_course_storage_policies_material_types_maintenance`. All on 2026-09-23.
+
+> **D-2 caveat:** the new Storage UPDATE policy was verified, but Supabase refuses
+> file deletion through SQL, so the DELETE policy can only be exercised through the
+> Storage API (CRS-126/127). Until those run, D-2's delete half is fixed but untested. The affected cases (CRS-028, 036, 070, 071, 074) were re-run
 afterwards and now behave as expected, and an instructor can still create and
 edit courses in their own academy. The remaining defects are open.
 
@@ -286,42 +319,48 @@ foreign keys.
 | ID | Defect | Impact | Suggested fix | Severity |
 |---|---|---|---|---|
 | D-1 ✅ **Fixed 2026-09-23** | The `courses` insert/update policy only checks `instructor_id = auth.uid()`. It never checks that the caller **owns the academy**. Any signed-in user can create a course inside another instructor's academy, and an instructor can move their own course into someone else's academy. | Anyone can inject courses into someone else's public academy. This is exactly what the comment in `academy-repository.js` warns about, and the database does not enforce it. | Add `AND EXISTS (select 1 from academies a where a.id = academy_id and a.instructor_id = auth.uid())` to the policy's `WITH CHECK`. | **P0** |
-| D-2 | The `course-materials` bucket has SELECT and INSERT policies but **no UPDATE or DELETE policy**. | Instructors cannot delete or replace files. Deleting a material or course leaves orphan files, and enrolled students can still read them. | Add owner-only UPDATE and DELETE policies mirroring the INSERT one. | P1 |
-| D-3 ✅ **Closed by decision 2026-09-23** | Students can enroll in a course with `price > 0` without paying. | None. The team decided SANAD has **no payments**; every course is free. | No change needed. Note: the landing page (`hero.js`) still shows sample prices, so remove them if the UI shouldn't mention prices. | — |
+| D-2 ✅ **Fixed 2026-09-23** | The `course-materials` bucket has SELECT and INSERT policies but **no UPDATE or DELETE policy**. | Instructors cannot delete or replace files. Deleting a material or course leaves orphan files, and enrolled students can still read them. | Add owner-only UPDATE and DELETE policies mirroring the INSERT one. | P1 |
+| D-3 ✅ **Fixed 2026-09-23** | Students could self-enroll into any course, including ones with `price > 0`. | Paid courses could be taken for free. | Payment method is not chosen yet (gateway or purchasable access code), so the database was made **payment-ready**: self-enrollment only works for `price = 0`; paid enrollments are created by the server (service role) and tagged with `access_source` (`free`/`payment`/`code`/`manual`). | P0 |
 | D-4 ✅ **Fixed 2026-09-23** | Students can enroll into courses of **hidden** academies, and then read their materials. | Hidden academies aren't private. | Require the course's academy to be visible in the enrollment `WITH CHECK`. | P1 |
-| D-5 | The enrollment UPDATE policy lets a student change their own row freely (e.g. `status = 'done'`). | If anything (certificates, progress) trusts `status`, students can fake completion. | Remove student UPDATE, or limit it to what the spec allows (e.g. drop the course). | P1 |
+| D-5 ✅ **Fixed 2026-09-23** | The enrollment UPDATE policy lets a student change their own row freely (e.g. `status = 'done'`). | If anything (certificates, progress) trusts `status`, students can fake completion. | Remove student UPDATE, or limit it to what the spec allows (e.g. drop the course). | P1 |
 | D-6 ✅ **Fixed 2026-09-23** | No database constraints on `courses`: negative `price` and empty `title` are accepted. | Bad data if any client skips UI validation. | `CHECK (price >= 0)` and `CHECK (length(trim(title)) > 0)`. | P2 |
 | D-7 ✅ **Fixed 2026-09-23** | Deleting a course cascaded to issued certificates and all student history. | — | The team chose **archive over delete**. Courses now have a `status` (`draft`/`published`/`archived`). A course with enrolled students can't be deleted; archiving hides it from new students while enrolled students keep access. | P1 |
 | D-8 ✅ **Fixed 2026-09-23** | `studio_projects.published_material_id` and `live_sessions.published_material_id` reference `course_materials` **without an ON DELETE rule**. | A material published from AI Studio or a live recording cannot be deleted. **Worse, the whole course cannot be deleted**: the error is `violates foreign key constraint "studio_projects_published_material_id_fkey"`. | Change both FKs to `ON DELETE SET NULL`. (These link columns were added during the earlier FR56/57/69 review; the missing ON DELETE rule is our own omission.) | **P0** |
 
 ## Open decisions (not defects, need a team answer)
 
-Decided on 2026-09-23: **no payments** (D-3), **draft → published** status for
-courses, and **archive instead of delete** once a course has students (D-7).
+Decided on 2026-09-23:
+
+- **Payment-ready, method TBD** (D-3). Free courses: self-enroll. Paid
+  courses: the server creates the enrollment after payment or code redemption.
+  `enrollments.access_source` records which.
+- **Draft → published** status for courses.
+- **Archive instead of delete** once a course has students (D-7). An archived
+  course **can be published again**.
+- **Students can leave a course** (D-5). Leaving deletes their enrollment and
+  removes access. Progress, quiz attempts and certificates are kept, so they
+  resume on re-join. Their anonymous survey response is deleted with it.
+- **All material types are allowed**: `pdf`, `video`, `image`,
+  `presentation`, `document`, `other`.
+- **Maintenance mode**: the academy stays visible, enrolled students keep full
+  access, and new enrollments are blocked. The UI shows a banner.
 
 Still open:
 
-1. **Allowed material types.** The `material_type` enum is `pdf`, `video`,
-   `image`. Are slides (`.pptx`) or other documents expected? The bucket has
-   no MIME or size restriction, so the app is currently the only gate.
-2. **`maintenance_mode`.** Added from a WhatsApp request, not from the written
-   spec. What it should do (block enrollment? hide the academy? show a banner?)
-   is still undefined (CRS-090).
-3. **Un-archive.** Can an instructor move an archived course back to
-   `published`? The database allows it today.
-4. **`price` column.** With no payments it is display-only. Keep it, or drop it
-   along with the prices on the landing page?
+1. **Payment method**: payment gateway, or an access code bought elsewhere.
+   Either one plugs into the server-side grant without changing `enrollments`.
+   A code approach would add an `access_codes` table.
 
 ## Coverage summary
 
 | | Count |
 |---|---|
-| Active cases | 118 (+1 withdrawn: CRS-085) |
-| `Verified in dev` (passes) | 38 |
-| `Verified in dev — FAILS` | 1 (CRS-087, D-5) |
-| Still `Not run` | 79 |
+| Active cases | 137 |
+| `Verified in dev` (passes, incl. 3 partial) | 51 |
+| `Verified in dev — FAILS` | 0 |
+| Still `Not run` | 86 (mostly UI, which isn't built yet) |
 | Automated tests in `tests/` | 0 for courses |
-| Defects logged | 8: 5 fixed (D-1, D-4, D-6, D-7, D-8), 1 closed by decision (D-3), 2 open (D-2 storage delete, D-5 enrollment status) |
+| Defects logged | 8, all fixed. D-2's file-delete half still needs a Storage API run (CRS-126/127) |
 
 ## Authorization model, as tested here
 
