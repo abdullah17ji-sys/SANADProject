@@ -385,7 +385,9 @@
         "presentation": "Slides",
         "document": "Document",
         "other": "File"
-      }
+      },
+      "replace": "Replace file",
+      "replaceFailed": "“{name}” couldn't replace the file. Please try again."
     },
     "errors": {
       "invalid": "Please check the highlighted fields.",

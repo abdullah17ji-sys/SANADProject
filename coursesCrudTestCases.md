@@ -37,7 +37,7 @@ behaviour only where it affects who can see a course or its materials.
   Nothing is marked `Pass` that has not been executed as written.
 - **Auto**: cases marked `(Auto)` also have automated coverage in
   `tests/course-validation.test.js` and `tests/course-repository.test.js`
-  (plus `tests/learning-repository.test.js`; `npm test`, 58 tests). Like the auth suite, these mock Supabase, so they
+  (plus `tests/learning-repository.test.js`; `npm test`, 61 tests). Like the auth suite, these mock Supabase, so they
   never replace the manual run or the RLS checks against the real database.
 
 ## Actors and fixtures
@@ -180,7 +180,7 @@ in hidden academy A-H. `C-PAID` is a course in academy A with `price > 0`.
 | ID | Scenario | Preconditions | Steps | Expected Result | Priority | Status |
 |---|---|---|---|---|---|---|
 | CRS-063 | Reorder materials | `INS-A`, `C1` with 3 materials | Drag item 3 to top; save | New order persists after reload and is what students see | P1 | Not run |
-| CRS-064 | Replace a material's file | `INS-A` | Replace the PDF of one material | New file served; old file removed from Storage; `extracted_content` and embeddings refreshed | P1 | Not run |
+| CRS-064 | Replace a material's file (FR10) | `INS-A`, material in `C1` | Click **Replace file** (↻), pick a new file | Same list position; new file opens; old file removed from Storage; `extracted_content` cleared for re-extraction | P1 | Not run (Auto) |
 | CRS-065 | Student cannot edit materials | `STU` session | `update course_materials set file_url = …` | 0 rows affected | P0 | Verified in dev |
 | CRS-066 | Material cannot be moved to a course the instructor doesn't own | `INS-A` session | Set a material's `course_id` to a course not owned by `INS-A` | Rejected by RLS | P0 | Verified in dev (Auto) |
 
@@ -378,7 +378,7 @@ Still open:
 | `Verified in dev` (passes, incl. 3 partial) | 51 |
 | `Verified in dev — FAILS` | 0 |
 | Still `Not run` | 97 (mostly UI; needs a human QA run) |
-| Automated tests in `tests/` | 58 across 3 files (`course-validation`, `course-repository`, `learning-repository`) |
+| Automated tests in `tests/` | 61 across 3 files (`course-validation`, `course-repository`, `learning-repository`) |
 | Defects logged | 8, all fixed. D-2's file-delete half still needs a Storage API run (CRS-126/127) |
 
 ## Authorization model, as tested here

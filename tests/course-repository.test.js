@@ -55,6 +55,7 @@ import {
   deleteCourse,
   setCourseStatus,
   addMaterial,
+  replaceMaterial,
   reorderMaterials,
 } from "@/repositories/course-repository";
 
@@ -161,5 +162,37 @@ describe("materials", () => {
     expect(await reorderMaterials(COURSE, ["a", "c"])).toEqual({ ok: false, reason: "stale" });
     expect(await reorderMaterials(COURSE, ["a", "a"])).toEqual({ ok: false, reason: "stale" });
     expect(await reorderMaterials(COURSE, ["b", "a"])).toEqual({ ok: true });
+  });
+});
+
+describe("replace material (FR10)", () => {
+  const OLD = `${COURSE}/old.pdf`;
+  const NEW = `${COURSE}/11111111-aaaa.pptx`;
+
+  it("points the row at the new file, clears stale AI text, and removes the old file", async () => {
+    state.results["course_materials.select"] = { data: { id: "m", file_url: OLD, course_id: COURSE }, error: null };
+    state.results["course_materials.update"] = { data: [{ id: "m" }], error: null };
+    expect(await replaceMaterial({ materialId: "m", path: NEW, type: "presentation", sizeBytes: 5 })).toEqual({
+      ok: true,
+      courseId: COURSE,
+    });
+    const update = state.calls.find((c) => c.name === "update");
+    expect(update.args[0]).toMatchObject({ file_url: NEW, type: "presentation", extracted_content: null });
+    expect(state.removed).toEqual([OLD]);
+  });
+
+  it("only finds materials of the caller's own courses", async () => {
+    state.results["course_materials.select"] = { data: null, error: null };
+    expect(await replaceMaterial({ materialId: "m", path: NEW, type: "pdf" })).toEqual({ ok: false, reason: "not_found" });
+    const eqs = state.calls.filter((c) => c.name === "eq").map((c) => c.args);
+    expect(eqs).toContainEqual(["courses.instructor_id", "me"]);
+    expect(state.removed).toEqual([]);
+  });
+
+  it("refuses a new path outside that material's course folder", async () => {
+    state.results["course_materials.select"] = { data: { id: "m", file_url: OLD, course_id: COURSE }, error: null };
+    const other = "33333333-3333-4333-8333-333333333333/x.pdf";
+    expect(await replaceMaterial({ materialId: "m", path: other, type: "pdf" })).toEqual({ ok: false, reason: "invalid" });
+    expect(state.calls.some((c) => c.name === "update")).toBe(false);
   });
 });
