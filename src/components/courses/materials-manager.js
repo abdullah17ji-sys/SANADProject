@@ -15,11 +15,13 @@ import {
   Trash2,
   ExternalLink,
   Loader2,
+  RefreshCw,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   recordMaterialAction,
   deleteMaterialAction,
+  replaceMaterialAction,
   reorderMaterialsAction,
 } from "@/app/dashboard/courses/actions";
 import { buildStoragePath, MAX_UPLOAD_BYTES } from "@/lib/courses/validation";
@@ -94,6 +96,55 @@ export function MaterialsManager({ courseId, materials }) {
     router.refresh();
   }
 
+  const replaceInput = useRef(null);
+  const [replacingId, setReplacingId] = useState(null);
+
+  function pickReplacement(id) {
+    setReplacingId(id);
+    replaceInput.current?.click();
+  }
+
+  async function handleReplace(fileList) {
+    const file = fileList?.[0];
+    const id = replacingId;
+    if (replaceInput.current) replaceInput.current.value = "";
+    if (!file || !id) {
+      setReplacingId(null);
+      return;
+    }
+    setMessages([]);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setMessages([t("materials.tooLarge", { name: file.name })]);
+      setReplacingId(null);
+      return;
+    }
+    setBusyId(id);
+    try {
+      const supabase = createClient();
+      const path = buildStoragePath(courseId, file.name, crypto.randomUUID());
+      const { error: upError } = await supabase.storage
+        .from("course-materials")
+        .upload(path, file, { contentType: file.type || undefined, upsert: false });
+      if (upError) throw upError;
+      const result = await replaceMaterialAction({
+        materialId: id,
+        courseId,
+        path,
+        fileName: file.name,
+        size: file.size,
+        mimeType: file.type || "",
+      });
+      if (result?.error) throw new Error(result.error);
+      setMessages([]);
+      router.refresh();
+    } catch {
+      setMessages([t("materials.replaceFailed", { name: file.name })]);
+    } finally {
+      setBusyId(null);
+      setReplacingId(null);
+    }
+  }
+
   function move(index, delta) {
     const target = index + delta;
     if (target < 0 || target >= items.length) return;
@@ -147,6 +198,14 @@ export function MaterialsManager({ courseId, materials }) {
           className="sr-only"
           onChange={(e) => handleFiles(e.target.files)}
           disabled={isUploading}
+        />
+        <input
+          ref={replaceInput}
+          type="file"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => handleReplace(e.target.files)}
         />
         <label
           htmlFor="material-files"
@@ -250,6 +309,20 @@ export function MaterialsManager({ courseId, materials }) {
                       title={t("materials.moveDown")}
                     >
                       <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => pickReplacement(m.id)}
+                      disabled={busyId === m.id || isPending}
+                      className={btnIcon}
+                      aria-label={`${t("materials.replace")}: ${m.title}`}
+                      title={t("materials.replace")}
+                    >
+                      {busyId === m.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                      )}
                     </button>
                     <button
                       type="button"

@@ -339,6 +339,43 @@ export async function deleteMaterial(materialId) {
   return { ok: true, courseId: row.course_id };
 }
 
+/**
+ * FR10 — replace a material's file. The browser has already uploaded the new
+ * file into the course folder; we point the row at it, reset the AI-extracted
+ * text (it described the old file), then remove the old object.
+ */
+export async function replaceMaterial({ materialId, path, type, sizeBytes, mimeType }) {
+  const s = await session();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+
+  const { data: row, error: readError } = await s.supabase
+    .from("course_materials")
+    .select("id, file_url, course_id, courses!inner(instructor_id)")
+    .eq("id", materialId)
+    .eq("courses.instructor_id", s.user.id)
+    .maybeSingle();
+  if (readError) return failure(readError);
+  if (!row) return { ok: false, reason: "not_found" };
+  if (!isPathInCourse(path, row.course_id)) return { ok: false, reason: "invalid" };
+
+  const { data, error } = await s.supabase
+    .from("course_materials")
+    .update({
+      file_url: path,
+      type,
+      size_bytes: sizeBytes ?? null,
+      mime_type: mimeType || null,
+      extracted_content: null,
+    })
+    .eq("id", materialId)
+    .select("id");
+  if (error) return failure(error);
+  if (!data?.length) return { ok: false, reason: "not_found" };
+
+  if (row.file_url !== path) await s.supabase.storage.from(BUCKET).remove([row.file_url]);
+  return { ok: true, courseId: row.course_id };
+}
+
 /** Saves a new order. `orderedIds` must be exactly this course's material ids. */
 export async function reorderMaterials(courseId, orderedIds) {
   const s = await session();

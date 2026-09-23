@@ -24,6 +24,7 @@ import {
   addMaterial,
   discardUpload,
   deleteMaterial,
+  replaceMaterial,
   reorderMaterials,
 } from "@/repositories/course-repository";
 
@@ -170,6 +171,38 @@ export async function reorderMaterialsAction(courseId, orderedIds) {
   if (!parsed.success) return { error: "invalid" };
   const result = await reorderMaterials(parsed.data.courseId, parsed.data.orderedIds);
   if (!result.ok) return { error: result.reason };
+  refreshCourses();
+  return { ok: true };
+}
+
+const replaceSchema = z.object({
+  materialId: idSchema,
+  courseId: idSchema,
+  path: z.string().min(1).max(200),
+  fileName: z.string().max(500),
+  size: z.number().int().min(0).max(MAX_UPLOAD_BYTES),
+  mimeType: z.string().max(200).optional().default(""),
+});
+
+/** Called by the browser AFTER it uploaded the replacement file to Storage. */
+export async function replaceMaterialAction(input) {
+  const parsed = replaceSchema.safeParse(input);
+  if (!parsed.success) {
+    if (input?.courseId && input?.path) await discardUpload(input.courseId, input.path);
+    return { error: "invalid" };
+  }
+  const { materialId, courseId, path, fileName, size, mimeType } = parsed.data;
+  const result = await replaceMaterial({
+    materialId,
+    path,
+    type: detectMaterialType(fileName, mimeType),
+    sizeBytes: size,
+    mimeType,
+  });
+  if (!result.ok) {
+    await discardUpload(courseId, path);
+    return { error: result.reason };
+  }
   refreshCourses();
   return { ok: true };
 }
