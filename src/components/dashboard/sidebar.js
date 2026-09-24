@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { key: "home", href: "/dashboard", icon: Home, enabled: true },
   { key: "explore", href: "/dashboard/explore", icon: Compass, enabled: true },
   { key: "learning", href: "/dashboard/learning", icon: GraduationCap, enabled: true },
-  { key: "academy", href: "/academy", icon: Building2, enabled: false },
+  { key: "academy", href: "/dashboard/academy", icon: Building2, enabled: true },
   { key: "courses", href: "/dashboard/courses", icon: BookOpen, enabled: true },
 ];
 
