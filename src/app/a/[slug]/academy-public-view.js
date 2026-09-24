@@ -6,7 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, EyeOff, Wrench } from "lucide-react";
 import { Header } from "@/components/home/header";
 import { Footer } from "@/components/home/footer";
-import { card, cx, formatPrice } from "@/components/courses/ui";
+import { card, cx } from "@/components/courses/ui";
+import { Price } from "@/components/courses/price";
 
 /**
  * The public academy page. The cover image (or, without one, the brand color)
@@ -109,7 +110,7 @@ export function AcademyPublicView({ academy }) {
                       <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-soft">{c.description}</p>
                     ) : null}
                     <p className="mt-auto pt-4 text-[12px] font-semibold text-ink">
-                      {formatPrice(c.price, locale, tc("list.free"))}
+                      <Price price={c.price} locale={locale} freeLabel={tc("list.free")} />
                     </p>
                   </Link>
                 </li>
