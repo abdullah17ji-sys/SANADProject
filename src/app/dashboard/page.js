@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { isInstructor } from "@/repositories/academy-repository";
 import { getOwnProfile, needsOnboarding } from "@/repositories/profile-repository";
+import { getInstructorOverview } from "@/repositories/overview-repository";
 import { DashboardView } from "@/app/dashboard/dashboard-view";
 
 export const metadata = { title: "Dashboard | SANAD" };
@@ -22,5 +23,7 @@ export default async function DashboardPage() {
   const audience =
     owns || user.user_metadata?.signup_intent === "instructor" ? "instructor" : "student";
 
-  return <DashboardView audience={audience} name={profile?.name ?? ""} />;
+  const overview = audience === "instructor" ? await getInstructorOverview() : null;
+
+  return <DashboardView audience={audience} name={profile?.name ?? ""} overview={overview} />;
 }

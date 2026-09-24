@@ -19,7 +19,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { enrollAction, leaveAction } from "@/app/dashboard/explore/actions";
-import { btnPrimary, btnSecondary, card, cx, formatBytes, formatPrice } from "@/components/courses/ui";
+import { btnPrimary, btnSecondary, card, cx, formatBytes } from "@/components/courses/ui";
+import { Price } from "@/components/courses/price";
 
 const ICONS = { pdf: FileText, document: FileText, video: Video, image: ImageIcon, presentation: Presentation, other: File };
 
@@ -107,7 +108,9 @@ export function StudentCourseView({ course }) {
 
         <aside className="space-y-6">
           <section className={card}>
-            <p className="text-2xl font-semibold text-ink">{formatPrice(course.price, locale, tc("list.free"))}</p>
+            <p className="text-2xl font-semibold text-ink">
+              <Price price={course.price} locale={locale} freeLabel={tc("list.free")} />
+            </p>
             <EnrollPanel course={course} />
           </section>
         </aside>
