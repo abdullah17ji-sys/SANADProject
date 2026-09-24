@@ -287,6 +287,93 @@
     "create": "إنشاء",
     "openNav": "فتح القائمة"
   },
+  "Overview": {
+    "title": "نظرة عامة",
+    "titleWithAcademy": "نظرة عامة على أكاديمية {name}",
+    "subtitle": "طلابك وتسجيلاتهم وأداء دوراتك في لمحة واحدة.",
+    "greeting": "أهلاً بعودتك، {name}",
+    "create": "إنشاء",
+    "academy": {
+      "manage": "إدارة الأكاديمية",
+      "upgrade": "ترقية",
+      "soon": "قريباً",
+      "status": {
+        "active": "نشط",
+        "hidden": "مخفي",
+        "maintenance": "الصيانة"
+      },
+      "courses": "{count, plural, =0 {لا توجد دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}",
+      "students": "{count, plural, =0 {لا يوجد طلاب} one {طالب واحد} two {طالبان} few {# طلاب} many {# طالب} other {# طالب}}"
+    },
+    "checklist": {
+      "title": "خطوات متبقية",
+      "percentComplete": "{percent}% مكتمل",
+      "allDone": "كل شيء جاهز — أحسنت!",
+      "items": {
+        "createCourse": {
+          "title": "أنشئ أول دورة",
+          "body": "ابدأ محتواك عشان يحصل ثقة أول طالب."
+        },
+        "publishCourse": {
+          "title": "انشر أول دورة",
+          "body": "المسودات لا يراها إلا أنت."
+        },
+        "addMaterial": {
+          "title": "أضف مواد للدورة",
+          "body": "ارفع ملفات عشان يكون عند الطلاب محتوى يتعلمون منه."
+        }
+      }
+    },
+    "stats": {
+      "revenue": "إجمالي الإيرادات المقدرة",
+      "revenueHint": "بناءً على أسعار الدورات",
+      "newStudents": "طلاب جدد هذا الشهر",
+      "newStudentsHint": "مقارنة بالشهر الماضي",
+      "enrolled": "الطلاب المسجلين",
+      "enrolledHint": "مقارنة بالشهر الماضي",
+      "courses": "الدورات",
+      "coursesHint": "{published} منشورة، {draft} مسودة"
+    },
+    "courseStatus": {
+      "title": "حالة الدورات",
+      "subtitle": "المنشورة مقابل المسودات",
+      "empty": "لا توجد بيانات",
+      "published": "المنشورة",
+      "draft": "المسودات",
+      "archived": "المؤرشفة"
+    },
+    "trend": {
+      "title": "نمو التسجيلات",
+      "last30": "آخر 30 يوم",
+      "thisWeek": "{count, plural, =0 {لا تسجيلات هذا الأسبوع} one {تسجيل واحد هذا الأسبوع} two {تسجيلان هذا الأسبوع} few {# تسجيلات هذا الأسبوع} many {# تسجيل هذا الأسبوع} other {# تسجيل هذا الأسبوع}}"
+    },
+    "metrics": {
+      "uniqueStudents": "طلاب فريدون",
+      "uniqueStudentsHint": "الطلاب المسجلون عبر دوراتك",
+      "avgQuizScore": "متوسط درجات الاختبارات",
+      "avgQuizScoreHint": "لا توجد محاولات بعد",
+      "materialsCompletion": "نسبة إكمال المواد",
+      "materialsOutOf": "من أصل {count} مادة"
+    },
+    "quizPerformance": {
+      "title": "أداء الاختبارات",
+      "subtitle": "متوسط الدرجات لكل اختبار",
+      "emptyTitle": "لا توجد محاولات بعد",
+      "emptyBody": "أنشئ اختباراً وانتظر محاولات الطلاب."
+    },
+    "topCourses": {
+      "title": "أفضل الدورات أداءً",
+      "subtitle": "الدورات الأكثر تسجيلاً",
+      "emptyTitle": "لا توجد تسجيلات بعد",
+      "emptyBody": "أنشئ دورة وسيظهر أداؤها هنا بعد أول تسجيل."
+    },
+    "recentEnrollments": {
+      "title": "آخر التسجيلات",
+      "subtitle": "آخر الطلاب الذين سجلوا في دوراتك",
+      "emptyTitle": "لا توجد تسجيلات بعد",
+      "emptyBody": "بمجرد أن يسجل أول طالب، سيظهر هنا."
+    }
+  },
   "Courses": {
     "title": "الكورسات",
     "subtitle": "أنشئ كورساتك، ارفع المواد، وانشرها لما تكون جاهزة.",

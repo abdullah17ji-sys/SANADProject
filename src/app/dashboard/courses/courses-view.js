@@ -6,7 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Plus, BookOpen, FileText, Users } from "lucide-react";
 import { StatusBadge } from "@/components/courses/status-badge";
 import { CreateAcademyCard, AcademyNotices } from "@/components/courses/academy-cards";
-import { btnPrimary, card, cx, formatPrice } from "@/components/courses/ui";
+import { btnPrimary, card, cx } from "@/components/courses/ui";
+import { Price } from "@/components/courses/price";
 
 const FILTERS = ["all", "draft", "published", "archived"];
 
@@ -113,7 +114,7 @@ export function CoursesView({ academies, courses }) {
                         {t("list.students", { count: c.studentCount })}
                       </span>
                       <span className="ms-auto font-semibold text-ink">
-                        {formatPrice(c.price, locale, t("list.free"))}
+                        <Price price={c.price} locale={locale} freeLabel={t("list.free")} />
                       </span>
                     </div>
                   </Link>

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Search, Compass, CheckCircle2, Wrench } from "lucide-react";
-import { btnPrimary, card, cx, formatPrice, input } from "@/components/courses/ui";
+import { btnPrimary, card, cx, input } from "@/components/courses/ui";
+import { Price } from "@/components/courses/price";
 
 export function ExploreView({ courses, query }) {
   const t = useTranslations("Learning");
@@ -70,7 +71,9 @@ export function ExploreView({ courses, query }) {
                   <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-soft">{c.description}</p>
                 ) : null}
                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-[12px]">
-                  <span className="font-semibold text-ink">{formatPrice(c.price, locale, tc("list.free"))}</span>
+                  <span className="font-semibold text-ink">
+                    <Price price={c.price} locale={locale} freeLabel={tc("list.free")} />
+                  </span>
                   {c.isEnrolled ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-semibold text-success">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />

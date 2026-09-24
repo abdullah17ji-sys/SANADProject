@@ -287,6 +287,93 @@
     "create": "Create",
     "openNav": "Open menu"
   },
+  "Overview": {
+    "title": "Overview",
+    "titleWithAcademy": "Overview of {name}",
+    "subtitle": "Your students, enrollments, and course performance at a glance.",
+    "greeting": "Welcome back, {name}",
+    "create": "Create",
+    "academy": {
+      "manage": "Manage academy",
+      "upgrade": "Upgrade",
+      "soon": "Soon",
+      "status": {
+        "active": "Active",
+        "hidden": "Hidden",
+        "maintenance": "Maintenance"
+      },
+      "courses": "{count, plural, =0 {No courses} one {# course} other {# courses}}",
+      "students": "{count, plural, =0 {No students} one {# student} other {# students}}"
+    },
+    "checklist": {
+      "title": "Remaining steps",
+      "percentComplete": "{percent}% complete",
+      "allDone": "All set — nice work!",
+      "items": {
+        "createCourse": {
+          "title": "Create your first course",
+          "body": "Start your content so students can trust you."
+        },
+        "publishCourse": {
+          "title": "Publish your first course",
+          "body": "Drafts are only visible to you."
+        },
+        "addMaterial": {
+          "title": "Add course materials",
+          "body": "Upload files so students have something to learn from."
+        }
+      }
+    },
+    "stats": {
+      "revenue": "Estimated total revenue",
+      "revenueHint": "Based on course prices",
+      "newStudents": "New students this month",
+      "newStudentsHint": "Compared to last month",
+      "enrolled": "Enrolled students",
+      "enrolledHint": "Compared to last month",
+      "courses": "Courses",
+      "coursesHint": "{published} published, {draft} draft"
+    },
+    "courseStatus": {
+      "title": "Course status",
+      "subtitle": "Published vs. drafts",
+      "empty": "No data",
+      "published": "Published",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "trend": {
+      "title": "Enrollment growth",
+      "last30": "Last 30 days",
+      "thisWeek": "{count, plural, =0 {No enrollments this week} one {# enrollment this week} other {# enrollments this week}}"
+    },
+    "metrics": {
+      "uniqueStudents": "Unique students",
+      "uniqueStudentsHint": "Students enrolled across your courses",
+      "avgQuizScore": "Average quiz scores",
+      "avgQuizScoreHint": "No attempts yet",
+      "materialsCompletion": "Materials completion rate",
+      "materialsOutOf": "Out of {count} materials"
+    },
+    "quizPerformance": {
+      "title": "Quiz performance",
+      "subtitle": "Average score per quiz",
+      "emptyTitle": "No attempts yet",
+      "emptyBody": "Create a quiz and wait for student attempts."
+    },
+    "topCourses": {
+      "title": "Best performing courses",
+      "subtitle": "Most enrolled courses",
+      "emptyTitle": "No enrollments yet",
+      "emptyBody": "Create a course and its performance will show up here once students join."
+    },
+    "recentEnrollments": {
+      "title": "Recent enrollments",
+      "subtitle": "The latest students who joined your courses",
+      "emptyTitle": "No enrollments yet",
+      "emptyBody": "Once your first student enrolls, they'll show up here."
+    }
+  },
   "Courses": {
     "title": "Courses",
     "subtitle": "Create courses, upload materials, and publish when they're ready.",

@@ -24,11 +24,8 @@ export const input =
 
 export const label = "mb-1.5 block text-[13px] font-medium text-ink";
 
-export function formatPrice(price, locale, freeLabel) {
-  if (!price) return freeLabel;
+export function formatPrice(price, locale) {
   return new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA", {
-    style: "currency",
-    currency: "SAR",
     maximumFractionDigits: 2,
   }).format(price);
 }
