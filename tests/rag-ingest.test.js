@@ -172,7 +172,9 @@ describe("processJob", () => {
   });
 
   it("marks non-PDF materials unsupported without downloading", async () => {
-    const repo = fakeRepo({ material: { type: "video" } });
+    const repo = fakeRepo({
+      material: { type: "video", mimeType: "video/mp4", fileUrl: "c/clip.mp4" },
+    });
     const result = await processJob(await repo.claimJob(), {
       repo,
       embeddings: fakeEmbeddings(),
@@ -180,6 +182,18 @@ describe("processJob", () => {
     });
     expect(result.status).toBe("unsupported");
     expect(repo.download).not.toHaveBeenCalled();
+  });
+
+  it("processes a PDF the instructor labelled as another type", async () => {
+    const repo = fakeRepo({
+      material: { type: "document", mimeType: "application/pdf" },
+    });
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings: fakeEmbeddings(),
+      config,
+    });
+    expect(result.status).toBe("ready");
   });
 
   it("marks an Office file renamed to .pdf unsupported (not_pdf) and clears its chunks", async () => {
