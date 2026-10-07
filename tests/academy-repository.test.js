@@ -35,6 +35,7 @@ vi.mock("@/lib/supabase/server", () => ({
 import {
   getOwnedAcademies,
   isInstructor,
+  isInstructorAccount,
   isStudent,
   ownsAcademy,
   resolveHomeDestination,
@@ -67,6 +68,22 @@ describe("instructor status is ownership, not a role column", () => {
   it("ignores academies owned by someone else", async () => {
     state.academies = [{ id: "a1", instructor_id: "someone-else", name: "Theirs" }];
     expect(await isInstructor()).toBe(false);
+  });
+});
+
+describe("isInstructorAccount (closes Explore / enrolling)", () => {
+  it("is true for an academy owner or an instructor signup, false otherwise", async () => {
+    expect(await isInstructorAccount()).toBe(false);
+    state.user = { id: "me", user_metadata: { signup_intent: "instructor" } };
+    expect(await isInstructorAccount()).toBe(true);
+    state.user = { id: "me" };
+    state.academies = [{ id: "a1", instructor_id: "me", name: "Mine" }];
+    expect(await isInstructorAccount()).toBe(true);
+  });
+
+  it("is false when signed out", async () => {
+    state.user = null;
+    expect(await isInstructorAccount()).toBe(false);
   });
 });
 

@@ -4,14 +4,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Home, Building2, BookOpen, Settings, Compass, GraduationCap } from "lucide-react";
+import { Home, Building2, BookOpen, Settings, Compass, GraduationCap, MessagesSquare } from "lucide-react";
 
 const NAV_ITEMS = [
   { key: "home", href: "/dashboard", icon: Home, enabled: true },
-  { key: "explore", href: "/dashboard/explore", icon: Compass, enabled: true },
-  { key: "learning", href: "/dashboard/learning", icon: GraduationCap, enabled: true },
+  // Instructor accounts don't browse or join courses as students.
+  { key: "explore", href: "/dashboard/explore", icon: Compass, enabled: true, studentOnly: true },
+  { key: "learning", href: "/dashboard/learning", icon: GraduationCap, enabled: true, studentOnly: true },
   { key: "academy", href: "/dashboard/academy", icon: Building2, enabled: true },
   { key: "courses", href: "/dashboard/courses", icon: BookOpen, enabled: true },
+  // TEMPORARY sprint demo (see "Sprint demo (temporary)" in docs/rag-progress.md).
+  { key: "ragDemo", href: "/dashboard/rag-demo", icon: MessagesSquare, enabled: true, instructorOnly: true },
 ];
 
  
@@ -63,7 +66,7 @@ function isActive(pathname, href) {
   return pathname === href || pathname?.startsWith(href + "/");
 }
 
-export function DashboardSidebar({ name, email, mobile = false }) {
+export function DashboardSidebar({ name, email, instructor = false, mobile = false }) {
   const t = useTranslations("Dashboard");
   const pathname = usePathname();
   const initial = (name || email || "?").trim().charAt(0).toUpperCase();
@@ -81,7 +84,9 @@ export function DashboardSidebar({ name, email, mobile = false }) {
       </Link>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-        {NAV_ITEMS.map((item) => (
+        {NAV_ITEMS.filter((item) =>
+          instructor ? !item.studentOnly : !item.instructorOnly,
+        ).map((item) => (
           <NavRow key={item.key} item={item} active={isActive(pathname, item.href)} t={t} />
         ))}
 

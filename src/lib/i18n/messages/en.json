@@ -279,7 +279,8 @@
       "courses": "Manage courses",
       "settings": "Settings",
       "explore": "Explore",
-      "learning": "My learning"
+      "learning": "My learning",
+      "ragDemo": "RAG demo"
     },
     "soon": "Soon",
     "search": "Search courses and materials",
@@ -668,6 +669,7 @@
       "materialsLocked": "Join the course to see its materials.",
       "noMaterials": "The instructor hasn't added materials yet.",
       "ownerNote": "You teach this course.",
+      "instructorNote": "Instructor accounts can't join courses as students.",
       "manage": "Manage course",
       "maintenance": "This academy is under maintenance. New students can't join right now.",
       "paidSoon": "This is a paid course. Joining will open once payment is available.",
