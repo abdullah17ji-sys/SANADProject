@@ -1,0 +1,277 @@
+import { describe, it, expect } from "vitest";
+import { sniffFormat } from "@/lib/ai/rag/extract/sniff";
+import { assembleLines } from "@/lib/ai/rag/extract/layout";
+import {
+  repairArabicGlyphs,
+  isReversedArabic,
+  reverseArabicWords,
+} from "@/lib/ai/rag/extract/arabic";
+import { stripRepeatedLines } from "@/lib/ai/rag/extract/clean-pages";
+import { pageQuality, needsOcr } from "@/lib/ai/rag/extract/quality";
+import { extractPdf, ExtractError } from "@/lib/ai/rag/extract";
+
+const bytes = (s) => new TextEncoder().encode(s);
+
+/** A pdf.js text item: x, y = baseline origin; w = advance width; h = font size. */
+const item = (str, x, y, w, h = 16, extra = {}) => ({
+  str,
+  transform: [h, 0, 0, h, x, y],
+  width: w,
+  height: h,
+  hasEOL: false,
+  dir: "ltr",
+  ...extra,
+});
+const eol = (x, y) => ({ ...item("", x, y, 0, 0), hasEOL: true });
+
+/** Minimal valid PDF, one Helvetica text line per entry (pdf.js rebuilds the missing xref). */
+function makePdf(pagesLines) {
+  const objs = [];
+  const pageIds = pagesLines.map((_, i) => 4 + i * 2);
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  pagesLines.forEach((lines, i) => {
+    const stream = lines
+      .map((l, j) => `BT /F1 12 Tf 72 ${720 - j * 20} Td (${l}) Tj ET`)
+      .join("\n");
+    objs[pageIds[i]] =
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${pageIds[i] + 1} 0 R >>`;
+    objs[pageIds[i] + 1] =
+      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+  });
+  let out = "%PDF-1.4\n";
+  for (let id = 1; id < objs.length; id++)
+    out += `${id} 0 obj\n${objs[id]}\nendobj\n`;
+  return bytes(`${out}trailer\n<< /Root 1 0 R /Size ${objs.length} >>\n%%EOF`);
+}
+
+describe("sniffFormat (never trust the file extension)", () => {
+  it("recognizes a PDF by its magic bytes", () => {
+    expect(sniffFormat(bytes("%PDF-1.7\n..."))).toBe("pdf");
+  });
+  it("tolerates junk before the PDF header (allowed by the spec)", () => {
+    expect(sniffFormat(bytes("\n\r  %PDF-1.4"))).toBe("pdf");
+  });
+  it("recognizes Office files (zip) renamed to .pdf", () => {
+    expect(sniffFormat(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0, 0]))).toBe(
+      "zip",
+    );
+  });
+  it("returns unknown for anything else", () => {
+    expect(sniffFormat(bytes("hello"))).toBe("unknown");
+    expect(sniffFormat(new Uint8Array())).toBe("unknown");
+  });
+});
+
+describe("assembleLines (rebuild lines and spaces from pdf.js items)", () => {
+  it("inserts a space between separate RTL word items on the same line", () => {
+    const lines = assembleLines([
+      eol(337, 618),
+      item("التربية", 337.1, 618.9, 39.6, 22.1, { dir: "rtl" }),
+      item("الخاصة", 282.1, 618.9, 51.6, 22.1, { dir: "rtl" }),
+      item("-", 273.5, 618.9, 5.3, 22.1),
+      item("مقدمة", 226.7, 618.9, 43.4, 22.1, { dir: "rtl" }),
+    ]);
+    expect(lines.map((l) => l.text)).toEqual(["التربية الخاصة - مقدمة"]);
+  });
+
+  it("does not split touching items (punctuation glued to the word)", () => {
+    const lines = assembleLines([
+      item("مقدمة", 282.4, 497.7, 30.3, 16.1, { dir: "rtl" }),
+      item("عامة", 257.6, 497.7, 22.2, 16.1, { dir: "rtl" }),
+      item(".", 255, 497.7, 2.6, 16.1),
+    ]);
+    expect(lines[0].text).toBe("مقدمة عامة.");
+  });
+
+  it("keeps explicit space items without doubling them", () => {
+    const lines = assembleLines([
+      item("Special Education", 168.1, 585.8, 128, 22.1),
+      item(" ", 296.1, 585.8, 3.5, 0),
+      item("-", 299.6, 585.8, 5.3, 22.1),
+      item(" ", 304.9, 585.8, 3.4, 0),
+      item("Introduction", 308.3, 585.8, 91.6, 22.1),
+    ]);
+    expect(lines[0].text).toBe("Special Education - Introduction");
+  });
+
+  it("starts a new line on hasEOL or a baseline change, and records font size", () => {
+    const lines = assembleLines([
+      item("Title", 72, 700, 40, 24),
+      { ...item("Body one", 72, 660, 60, 12), hasEOL: true },
+      item("Body two", 72, 646, 60, 12),
+    ]);
+    expect(lines).toEqual([
+      { text: "Title", size: 24 },
+      { text: "Body one", size: 12 },
+      { text: "Body two", size: 12 },
+    ]);
+  });
+
+  it("drops empty lines", () => {
+    expect(assembleLines([eol(1, 1), eol(1, 2)])).toEqual([]);
+  });
+});
+
+describe("repairArabicGlyphs (font-mapping damage seen in real course PDFs)", () => {
+  // The SANAD sample PDF extracts "المراجع" as "املراجع" and "الإعاقة" as "اإلعاقة".
+  const reversedLigatureDoc =
+    "اإلعاقة السمعية\nفئات اإلعاقة املختلفة\nاملراجع واألسر\nاالشراف العام";
+
+  it("fixes reversed lam ligatures when the document shows the signature", () => {
+    expect(repairArabicGlyphs(reversedLigatureDoc)).toBe(
+      "الإعاقة السمعية\nفئات الإعاقة المختلفة\nالمراجع والأسر\nالاشراف العام",
+    );
+  });
+
+  it("fixes the prefix و + reversed ligature", () => {
+    expect(repairArabicGlyphs(`${reversedLigatureDoc}\nواملعلمين`)).toContain(
+      "والمعلمين",
+    );
+  });
+
+  it("leaves real words like كامل and أمل alone", () => {
+    const out = repairArabicGlyphs(`${reversedLigatureDoc}\nكامل أمل شامل`);
+    expect(out).toContain("كامل أمل شامل");
+  });
+
+  it("does nothing on a clean document (no signature)", () => {
+    const clean = "المراجع امل كامل";
+    expect(repairArabicGlyphs(clean)).toBe(clean);
+  });
+
+  it("removes tatweel that the font mapped to ة (only when the pattern is present)", () => {
+    const doc =
+      "تعةد فئةة صةةةةةةةةعوبةات التعلم أكبر فئةات التربيةة الخةاصةةةةةةة";
+    expect(repairArabicGlyphs(doc)).toBe(
+      "تعد فئة صعوبات التعلم أكبر فئات التربية الخاصة",
+    );
+  });
+
+  it("keeps a normal word-final ة when the tatweel pattern is absent", () => {
+    expect(repairArabicGlyphs("التربية الخاصة مقدمة")).toBe(
+      "التربية الخاصة مقدمة",
+    );
+  });
+});
+
+describe("reversed visual-order Arabic", () => {
+  const reversed = "ةيبرتلا ةصاخلا يف لافطلأا لصفلا لولأا ملعتلا تابوعص";
+  it("detects text stored in visual (reversed) order", () => {
+    expect(isReversedArabic(reversed)).toBe(true);
+    expect(isReversedArabic("التربية الخاصة في الأطفال الفصل الأول")).toBe(
+      false,
+    );
+  });
+  it("reverses each Arabic word back and leaves Latin words alone", () => {
+    expect(reverseArabicWords("ةيبرتلا ةصاخلا ESPE-201")).toBe(
+      "التربية الخاصة ESPE-201",
+    );
+  });
+});
+
+describe("stripRepeatedLines (headers, footers, page numbers)", () => {
+  const page = (n, body) => [
+    `Course notes — ESPE-201`,
+    ...body,
+    `Page ${n} of 5`,
+  ];
+
+  it("removes lines repeated at the top/bottom of most pages, ignoring digits", () => {
+    const pages = [1, 2, 3, 4, 5].map((n) => page(n, [`Body ${n}`]));
+    expect(stripRepeatedLines(pages)).toEqual([
+      ["Body 1"],
+      ["Body 2"],
+      ["Body 3"],
+      ["Body 4"],
+      ["Body 5"],
+    ]);
+  });
+
+  it("removes bare page numbers on the first/last line of a page", () => {
+    expect(stripRepeatedLines([["4", "Text", "- 4 -"], ["Text 2", "٥"]])).toEqual(
+      [["Text"], ["Text 2"]],
+    );
+  });
+
+  it("keeps a line that repeats inside the body, not at an edge", () => {
+    const pages = [1, 2, 3].map((n) => [`Intro ${n}`, "Definition:", `End ${n}`]);
+    expect(stripRepeatedLines(pages)).toEqual(pages);
+  });
+
+  it("does not strip anything from a 1-2 page document except page numbers", () => {
+    expect(stripRepeatedLines([["Header", "Body"]])).toEqual([["Header", "Body"]]);
+  });
+});
+
+describe("quality gate", () => {
+  it("accepts a normal text page", () => {
+    expect(pageQuality("This is a normal page of course text.".repeat(3)).ok).toBe(
+      true,
+    );
+  });
+  it("rejects an empty / near-empty page", () => {
+    expect(pageQuality("").ok).toBe(false);
+    expect(pageQuality("12").ok).toBe(false);
+  });
+  it("rejects garbage (mostly non-letters)", () => {
+    expect(pageQuality("@#$%^&*()_+{}|:<>?~`-=[]\\;',./".repeat(4)).ok).toBe(false);
+  });
+  it("flags the document for OCR when more than 60% of pages are bad", () => {
+    const good = "Readable course text about cells. ".repeat(3);
+    expect(needsOcr(["", "", "", good, good])).toBe(false); // 60% bad = not more than 60%
+    expect(needsOcr(["", "", "", "", good])).toBe(true);
+    expect(needsOcr([])).toBe(true);
+  });
+});
+
+describe("extractPdf", () => {
+  it("returns cleaned pages with lines and font sizes", async () => {
+    const result = await extractPdf(
+      makePdf([
+        ["Cell Biology", "Mitochondria produce energy for the cell."],
+        ["Ribosomes build proteins from amino acids."],
+      ]),
+    );
+    expect(result.pagesTotal).toBe(2);
+    expect(result.needsOcr).toBe(false);
+    expect(result.pages.map((p) => p.page)).toEqual([1, 2]);
+    expect(result.pages[0].lines.map((l) => l.text)).toEqual([
+      "Cell Biology",
+      "Mitochondria produce energy for the cell.",
+    ]);
+    expect(result.pages[0].lines[0].size).toBe(12);
+    expect(result.pages[1].text).toBe("Ribosomes build proteins from amino acids.");
+  });
+
+  it("reports progress per page", async () => {
+    const seen = [];
+    await extractPdf(makePdf([["Page one text here."], ["Page two text here."]]), {
+      onPage: (done, total) => seen.push([done, total]),
+    });
+    expect(seen).toEqual([
+      [1, 2],
+      [2, 2],
+    ]);
+  });
+
+  it("flags a PDF with no text layer as needing OCR", async () => {
+    const result = await extractPdf(makePdf([[], []]));
+    expect(result.needsOcr).toBe(true);
+  });
+
+  it("rejects an Office file renamed to .pdf with reason not_pdf", async () => {
+    const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]);
+    await expect(extractPdf(zip)).rejects.toMatchObject({
+      name: "ExtractError",
+      reason: "not_pdf",
+    });
+  });
+
+  it("rejects a corrupt PDF with reason corrupt_pdf", async () => {
+    const err = await extractPdf(bytes("%PDF-1.4\ngarbage")).catch((e) => e);
+    expect(err).toBeInstanceOf(ExtractError);
+    expect(err.reason).toBe("corrupt_pdf");
+  });
+});
