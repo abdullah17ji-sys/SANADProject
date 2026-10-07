@@ -78,7 +78,10 @@ describe("chunkDocument on slides", () => {
 
   it("keeps every slide title and line in the merged content, in order", () => {
     const chunks = chunkDocument({ pages: deck, ...opts });
-    const all = chunks.map((c) => c.content).join("\n");
+    // a title that starts a merged run is its heading path, the others are in the content
+    const all = chunks
+      .map((c) => `${c.headingPath.join(" ")}\n${c.content}`)
+      .join("\n");
     let at = -1;
     for (let i = 1; i <= 10; i++) {
       const pos = all.indexOf(`Slide topic ${i}`, at + 1);

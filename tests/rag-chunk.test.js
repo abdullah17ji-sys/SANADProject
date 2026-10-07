@@ -199,14 +199,15 @@ describe("chunkDocument", () => {
   });
 
   it("starts a new chunk at each heading, without overlap across sections", () => {
+    // sections too big to merge (4 sentences each, ~140 tokens together)
     const chunks = chunkDocument({
       pages: [
         page(1, [
           line("Chapter 1", 26),
           line("Cells", 20),
-          line(sentence(1)),
+          ...[1, 2, 3, 4].map((i) => line(sentence(i))),
           line("Tissues", 20),
-          line(sentence(2)),
+          ...[5, 6, 7, 8].map((i) => line(sentence(i))),
         ]),
         page(2, [line("Chapter 2", 26), line(sentence(3))]),
       ],
@@ -230,7 +231,7 @@ describe("chunkDocument", () => {
           line("function", 20),
           ...[1, 3, 4, 5].map((i) => line(sentence(i))),
           ...[1, 2, 3, 4].map((i) => line(topic(i), 20)),
-          line(sentence(2)),
+          ...[2, 6, 7].map((i) => line(sentence(i))),
         ]),
       ],
       ...opts,
