@@ -120,7 +120,10 @@ export async function answerFromContext({
   }
 
   const body = await response.json();
-  const answer = String(body?.choices?.[0]?.message?.content ?? "").trim();
+  // Some models cite as 【1】: normalize so the UI can link every citation.
+  const answer = String(body?.choices?.[0]?.message?.content ?? "")
+    .replace(/【\s*(\d+)\s*】/g, "[$1]")
+    .trim();
   if (!answer) throw new AnswerError("empty_answer");
   return { answer, cited: citedIndexes(answer, count), model };
 }
