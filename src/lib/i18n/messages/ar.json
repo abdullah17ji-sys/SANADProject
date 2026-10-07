@@ -490,6 +490,146 @@
       "emptyBody": "بمجرد أن يسجل أول طالب، سيظهر هنا."
     }
   },
+  "CourseShell": {
+    "breadcrumb": "مسار التنقل",
+    "home": "الرئيسية",
+    "courses": "الدورات",
+    "badge": "دورة",
+    "free": "مجاني",
+    "createdOn": "أُنشئت {date}",
+    "uploadMaterial": "رفع مادة",
+    "tabsLabel": "أقسام الدورة",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "materials": "المواد",
+      "quizzes": "الاختبارات",
+      "students": "الطلاب"
+    },
+    "status": {
+      "published": "منشورة",
+      "draft": "مسودة",
+      "archived": "مؤرشفة"
+    },
+    "toggleHint": {
+      "published": "اضغط لإرجاعها إلى مسودة",
+      "draft": "اضغط لنشر الدورة",
+      "archived": "اضغط لإعادة النشر"
+    },
+    "unpublishBlocked": "انضم طلاب لهذه الدورة، فلا يمكن إرجاعها لمسودة. أرشفها بدلًا من ذلك.",
+    "archive": "أرشفة"
+  },
+  "CourseOverview": {
+    "detailsTitle": "تفاصيل الدورة",
+    "detailsSubtitle": "عدّل العنوان، الوصف، التصنيف، والسعر.",
+    "cards": {
+      "materials": {
+        "title": "المواد",
+        "body": "PDF، فيديو، وصور."
+      },
+      "quizzes": {
+        "title": "الاختبارات",
+        "body": "اختبارات قصيرة ومراجعات."
+      },
+      "students": {
+        "title": "الطلاب",
+        "body": "تابع التقدم والنتائج."
+      }
+    },
+    "dangerZone": "منطقة الخطر"
+  },
+  "Quizzes": {
+    "status": {
+      "draft": "مسودة",
+      "published": "منشور"
+    },
+    "emptyTitle": "لا توجد اختبارات بعد",
+    "emptyBody": "أنشئ أول اختبار لهذه الدورة، ثم أضف أسئلته.",
+    "createTitle": "إنشاء اختبار",
+    "createSubtitle": "بعد الإنشاء، تنتقل لمحرر الأسئلة لإضافتها.",
+    "titleLabel": "العنوان",
+    "titlePlaceholder": "مثال: اختبار الوحدة الأولى",
+    "durationLabel": "المدة (بالدقائق)",
+    "optional": "اختياري",
+    "create": "إنشاء اختبار",
+    "questionCount": "{count, plural, =0 {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}",
+    "minutes": "{count, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+    "back": "كل الاختبارات",
+    "quizTitle": "اختبار: {title}",
+    "publish": "نشر",
+    "unpublish": "إرجاع لمسودة",
+    "delete": "حذف",
+    "confirmDelete": "نعم، احذف",
+    "cancel": "إلغاء",
+    "settingsTitle": "إعدادات الاختبار",
+    "saveSettings": "حفظ الإعدادات",
+    "saved": "تم الحفظ",
+    "questionsTitle": "الأسئلة ({count})",
+    "questionsSubtitle": "رتّب الأسئلة بالأسهم، وعدّل أو احذف أي سؤال.",
+    "noQuestions": "لا توجد أسئلة بعد. أضف أول سؤال من النموذج أدناه.",
+    "types": {
+      "mcq": "اختيار من متعدد",
+      "short_answer": "إجابة قصيرة"
+    },
+    "difficulty": {
+      "easy": "سهل",
+      "medium": "متوسط",
+      "hard": "صعب"
+    },
+    "correct": "الإجابة الصحيحة",
+    "expectedAnswer": "الإجابة المتوقعة",
+    "moveUp": "تحريك للأعلى",
+    "moveDown": "تحريك للأسفل",
+    "edit": "تعديل",
+    "addQuestionTitle": "إضافة سؤال",
+    "typeLabel": "النوع",
+    "difficultyLabel": "الصعوبة",
+    "textLabel": "نص السؤال",
+    "optionsLabel": "الخيارات",
+    "optionsHint": "اختر الدائرة بجانب الإجابة الصحيحة.",
+    "optionPlaceholder": "خيار {n}",
+    "markCorrect": "تحديد الخيار {n} كإجابة صحيحة",
+    "removeOption": "حذف الخيار",
+    "addOption": "إضافة خيار",
+    "addQuestion": "إضافة سؤال",
+    "saveQuestion": "حفظ السؤال",
+    "aiTitle": "توليد الأسئلة بالذكاء الاصطناعي",
+    "aiBody": "أنشئ أسئلة تلقائيًا من مواد الدورة.",
+    "soon": "قريباً",
+    "fields": {
+      "required": "هذا الحقل مطلوب.",
+      "too_long": "النص أطول من المسموح.",
+      "invalid": "القيمة غير صحيحة.",
+      "options_count": "أضف من 2 إلى 6 خيارات.",
+      "options_duplicate": "الخيارات يجب أن تكون مختلفة.",
+      "option_too_long": "أحد الخيارات طويل جدًا.",
+      "answer_not_in_options": "اختر الإجابة الصحيحة من الخيارات."
+    }
+  },
+  "CourseStudents": {
+    "stats": {
+      "students": "الطلاب المسجلون",
+      "avgProgress": "متوسط التقدّم",
+      "outOfMaterials": "{count, plural, =0 {لا مواد بعد} one {من مادة واحدة} two {من مادتين} few {من # مواد} many {من # مادة} other {من # مادة}}",
+      "attempts": "محاولات الاختبارات",
+      "outOfQuizzes": "{count, plural, =0 {لا اختبارات بعد} one {من اختبار واحد} two {من اختبارين} few {من # اختبارات} many {من # اختبارًا} other {من # اختبار}}"
+    },
+    "searchLabel": "ابحث عن طالب",
+    "searchPlaceholder": "ابحث باسم الطالب",
+    "sortLabel": "ترتيب الطلاب",
+    "sort": {
+      "recent": "الأحدث",
+      "name": "الاسم",
+      "progress": "التقدّم"
+    },
+    "emptyTitle": "لا يوجد طلاب بعد",
+    "emptyBody": "سيظهر الطلاب هنا بعد انضمامهم إلى الدورة.",
+    "noResultsTitle": "لا نتائج",
+    "noResultsBody": "لا يوجد طالب يطابق «{query}».",
+    "unnamed": "طالب بدون اسم",
+    "attempts": "{count, plural, =0 {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}",
+    "avgScore": "متوسط الدرجات {score}%",
+    "progressOf": "تقدّم {name}"
+  },
   "Courses": {
     "title": "الدورات",
     "subtitle": "أنشئ دوراتك، ارفع المواد، وانشرها لما تكون جاهزة.",
@@ -607,6 +747,7 @@
       "has_students": "انضم طلاب لهذه الدورة، فلا يمكن تنفيذ ذلك. أرشفها بدلًا من ذلك.",
       "invalid_transition": "لا يمكن تغيير الحالة بهذه الطريقة.",
       "stale": "تغيّرت القائمة. حدّث الصفحة وحاول مرة أخرى.",
+      "no_questions": "أضف سؤالًا واحدًا على الأقل قبل نشر الاختبار.",
       "unknown": "حدث خطأ. حاول مرة أخرى."
     },
     "fields": {
