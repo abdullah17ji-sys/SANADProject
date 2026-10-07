@@ -178,7 +178,7 @@ describe("replace material (FR10)", () => {
     });
     const update = state.calls.find((c) => c.name === "update");
     // Exact patch: identity, title and order must remain untouched.
-    expect(update.args[0]).toEqual({ file_url: NEW, type: "presentation", size_bytes: 5, mime_type: "application/vnd.ms-powerpoint", extracted_content: null });
+    expect(update.args[0]).toEqual({ file_url: NEW, type: "presentation", size_bytes: 5, mime_type: "application/vnd.ms-powerpoint", extracted_content: null, ai_status: "queued", ai_error: null });
     expect(state.removed).toEqual([OLD]);
   });
 

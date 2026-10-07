@@ -88,6 +88,27 @@ describe("EmbeddingProvider (OpenRouter)", () => {
     expect(sleep.mock.calls[0][0]).toBe(2000); // honoured Retry-After
   });
 
+  it("does not retry a daily quota 429 (it won't clear in seconds)", async () => {
+    const sleep = vi.fn(async () => {});
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse(429, {
+        error: {
+          message: "Rate limit exceeded: free-models-per-day. Add 10 credits",
+          code: 429,
+        },
+      }),
+    );
+    const err = await provider({ fetchImpl, sleep })
+      .embedQuery("x")
+      .catch((e) => e);
+    expect(err).toBeInstanceOf(EmbeddingError);
+    expect(err.status).toBe(429);
+    // Still retryable for the ingestion job (it is requeued and can be retried later).
+    expect(err.retryable).toBe(true);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
   it("retries network errors", async () => {
     const fetchImpl = vi
       .fn()

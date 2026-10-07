@@ -123,7 +123,7 @@ export const getOwnCourse = cache(async function getOwnCourse(courseId) {
     .select(
       "id, title, description, category, price, status, created_at, " +
         "academies(id, name, visibility, maintenance_mode), " +
-        "course_materials(id, title, type, file_url, order, size_bytes, mime_type, created_at), " +
+        "course_materials(id, title, type, file_url, order, size_bytes, mime_type, created_at, ai_enabled, ai_status, ai_error), " +
         "enrollments(count), quizzes(count)"
     )
     .eq("id", courseId)
@@ -143,6 +143,17 @@ export const getOwnCourse = cache(async function getOwnCourse(courseId) {
         SIGNED_URL_TTL_SECONDS
       );
     for (const item of signed ?? []) if (item?.path && item.signedUrl) urls[item.path] = item.signedUrl;
+  }
+
+  // FR72: progress of AI extraction jobs still running (owner-readable under RLS).
+  const progress = {};
+  if (materials.some((m) => m.ai_status === "queued" || m.ai_status === "processing")) {
+    const { data: jobs } = await s.supabase
+      .from("material_ingestion_jobs")
+      .select("material_id, pages_done, pages_total")
+      .eq("course_id", courseId)
+      .in("status", ["queued", "processing"]);
+    for (const j of jobs ?? []) progress[j.material_id] = { pagesDone: j.pages_done, pagesTotal: j.pages_total };
   }
 
   return {
@@ -172,6 +183,12 @@ export const getOwnCourse = cache(async function getOwnCourse(courseId) {
       mimeType: m.mime_type,
       createdAt: m.created_at,
       url: urls[m.file_url] ?? null,
+      ai: {
+        enabled: m.ai_enabled,
+        status: m.ai_status,
+        error: m.ai_error,
+        progress: progress[m.id] ?? null,
+      },
     })),
   };
 });
@@ -368,6 +385,10 @@ export async function replaceMaterial({ materialId, path, type, sizeBytes, mimeT
       size_bytes: sizeBytes ?? null,
       mime_type: mimeType || null,
       extracted_content: null,
+      // FR72: the new file must be ingested; the old chunks stay live until it is. Set here
+      // so a failed enqueue is still picked up by the worker route's orphan sweep.
+      ai_status: "queued",
+      ai_error: null,
     })
     .eq("id", materialId)
     .select("id");
@@ -375,6 +396,56 @@ export async function replaceMaterial({ materialId, path, type, sizeBytes, mimeT
   if (!data?.length) return { ok: false, reason: "not_found" };
 
   if (row.file_url !== path) await s.supabase.storage.from(BUCKET).remove([row.file_url]);
+  return { ok: true, courseId: row.course_id };
+}
+
+async function ownMaterial(s, materialId) {
+  const { data, error } = await s.supabase
+    .from("course_materials")
+    .select("id, course_id, courses!inner(instructor_id)")
+    .eq("id", materialId)
+    .eq("courses.instructor_id", s.user.id)
+    .maybeSingle();
+  if (error) return { error };
+  return { row: data };
+}
+
+/** The owner's own material (FR72 retry needs to know the caller may touch it). */
+export async function getOwnMaterial(materialId) {
+  const s = await session();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  const { row, error } = await ownMaterial(s, materialId);
+  if (error) return failure(error);
+  if (!row) return { ok: false, reason: "not_found" };
+  return { ok: true, courseId: row.course_id };
+}
+
+/**
+ * FR72 / FR08 — the per-material "AI content extraction" switch. Switching off hides
+ * the material's chunks from retrieval at once (filtered on ai_enabled); its chunks are
+ * kept so switching back on doesn't re-embed an unchanged file.
+ */
+export async function setMaterialAiEnabled(materialId, enabled) {
+  const s = await session();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  const { row, error: readError } = await ownMaterial(s, materialId);
+  if (readError) return failure(readError);
+  if (!row) return { ok: false, reason: "not_found" };
+
+  const { data, error } = await s.supabase
+    .from("course_materials")
+    .update({
+      ai_enabled: enabled,
+      // "queued" in the same write: if the enqueue then fails, the worker route's orphan
+      // sweep still finds it.
+      ai_status: enabled ? "queued" : "disabled",
+      ai_error: null,
+      ai_updated_at: new Date().toISOString(),
+    })
+    .eq("id", materialId)
+    .select("id");
+  if (error) return failure(error);
+  if (!data?.length) return { ok: false, reason: "not_found" };
   return { ok: true, courseId: row.course_id };
 }
 

@@ -4,6 +4,8 @@ import { CourseOverviewView } from "@/app/dashboard/courses/[courseId]/course-ov
 
 export const metadata = { title: "Course | SANAD" };
 export const dynamic = "force-dynamic";
+// The material actions on this page run AI ingestion in after(), which shares this limit.
+export const maxDuration = 60;
 
 export default async function CoursePage({ params }) {
   const { courseId } = await params;

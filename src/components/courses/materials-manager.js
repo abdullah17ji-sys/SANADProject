@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -24,7 +24,11 @@ import {
   deleteMaterialAction,
   replaceMaterialAction,
   reorderMaterialsAction,
+  setMaterialAiAction,
+  retryMaterialAiAction,
 } from "@/app/dashboard/courses/actions";
+import { MaterialAiStatus } from "@/components/courses/material-ai-status";
+import { hasPendingAi } from "@/lib/courses/material-ai";
 import { buildStoragePath, MAX_UPLOAD_BYTES, MATERIAL_TYPES, materialMetadataSchema, detectMaterialType, titleFromFileName } from "@/lib/courses/validation";
 import { materialListItems, moveMaterialIds } from "@/lib/courses/material-list";
 import { btnIcon, btnPrimary, btnSecondary, input, cx, formatBytes } from "@/components/courses/ui";
@@ -37,6 +41,11 @@ const ICONS = {
   presentation: Presentation,
   other: File,
 };
+
+// While a material is queued/processing, re-read the page so its AI badge updates.
+const AI_POLL_MS = 5000;
+// A stuck status must not refresh the page forever; reloading the page polls again.
+const AI_POLL_MAX_MS = 10 * 60 * 1000;
 
 /**
  * Upload flow:
@@ -62,6 +71,17 @@ export function MaterialsManager({ courseId, materials }) {
   const [confirmId, setConfirmId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [isPending, startTransition] = useTransition();
+  const aiPending = hasPendingAi(materials);
+
+  useEffect(() => {
+    if (!aiPending) return;
+    const started = Date.now();
+    const timer = setInterval(() => {
+      if (Date.now() - started > AI_POLL_MAX_MS) clearInterval(timer);
+      else if (!mutationLock.current && document.visibilityState === "visible") router.refresh();
+    }, AI_POLL_MS);
+    return () => clearInterval(timer);
+  }, [aiPending, router]);
 
   function selectFiles(fileList) {
     if (mutationLock.current || isPending) return;
@@ -227,6 +247,26 @@ export function MaterialsManager({ courseId, materials }) {
     });
   }
 
+  /** FR72 AI switch and retry: same locking and refresh as delete. */
+  function runAiAction(id, action, failureKey) {
+    if (mutationLock.current || isPending) return;
+    mutationLock.current = true;
+    setBusyId(id);
+    setMessages([]);
+    startTransition(async () => {
+      try {
+        const result = await action();
+        if (result?.error) throw new Error(result.error);
+      } catch {
+        setMessages([t(failureKey)]);
+      } finally {
+        setBusyId(null);
+        mutationLock.current = false;
+        router.refresh();
+      }
+    });
+  }
+
   const isUploading = uploading.length > 0;
   const busy = Boolean(busyId) || isPending;
 
@@ -359,6 +399,19 @@ export function MaterialsManager({ courseId, materials }) {
                     {t(`materials.types.${m.type}`)}
                     {m.sizeBytes != null ? ` · ${formatBytes(m.sizeBytes, locale)}` : ""}
                   </p>
+                  {m.ai ? (
+                    <MaterialAiStatus
+                      title={m.title}
+                      ai={m.ai}
+                      disabled={busy}
+                      onToggle={(enabled) =>
+                        runAiAction(m.id, () => setMaterialAiAction(m.id, enabled), "materials.ai.toggleFailed")
+                      }
+                      onRetry={() =>
+                        runAiAction(m.id, () => retryMaterialAiAction(m.id), "materials.ai.retryFailed")
+                      }
+                    />
+                  ) : null}
                 </div>
 
                 {confirming ? (

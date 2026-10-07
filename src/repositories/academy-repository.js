@@ -49,6 +49,21 @@ export async function isInstructor() {
   return academies.length > 0;
 }
 
+/**
+ * Instructor ACCOUNT: owns an academy or signed up as an instructor (the same rule
+ * the dashboard home uses). Product decision: these accounts don't browse or join
+ * courses as students, so Explore / My learning / enrolling are closed to them.
+ */
+export async function isInstructorAccount() {
+  const supabase = await createServerSupabase();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+  if (user.user_metadata?.signup_intent === "instructor") return true;
+  return isInstructor();
+}
+
 /** Courses this account is enrolled in as a student. */
 export async function getEnrollments() {
   const supabase = await createServerSupabase();
