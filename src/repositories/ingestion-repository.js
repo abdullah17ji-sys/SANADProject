@@ -240,7 +240,7 @@ export function createIngestionRepository(
         return { queued: false };
       }
       if (
-        !isPdfCandidate({
+        !hasExtractor({
           type: m.type,
           mimeType: m.mime_type,
           fileUrl: m.file_url,
@@ -317,15 +317,20 @@ export function createIngestionRepository(
   }
 }
 
+const PPTX_MIME =
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
 /**
- * Whether a material may hold a PDF. Instructors can label a PDF "document" in the upload
- * form, so the MIME type and file name count too; the worker then checks the real bytes.
+ * Whether a material may hold a PDF or a PPTX. Instructors can label a PDF "document" in
+ * the upload form, so the MIME type and file name count too; the worker then checks the
+ * real bytes. Old binary .ppt, Keynote and other "presentation" files have no extractor.
  * @param {{ type: string, mimeType?: string | null, fileUrl?: string | null }} material
  */
-export function isPdfCandidate({ type, mimeType, fileUrl }) {
+export function hasExtractor({ type, mimeType, fileUrl }) {
   return (
     type === "pdf" ||
     mimeType === "application/pdf" ||
-    /\.pdf$/i.test(fileUrl ?? "")
+    mimeType === PPTX_MIME ||
+    /\.(pdf|pptx)$/i.test(fileUrl ?? "")
   );
 }

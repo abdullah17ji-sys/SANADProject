@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { canTransition, isPathInCourse } from "@/lib/courses/validation";
 
@@ -114,7 +115,7 @@ export async function listOwnCourses() {
 }
 
 /** One course the caller owns, with its materials in order. null = not found / not yours. */
-export async function getOwnCourse(courseId) {
+export const getOwnCourse = cache(async function getOwnCourse(courseId) {
   const s = await session();
   if (!s) return null;
   const { data, error } = await s.supabase
@@ -123,7 +124,7 @@ export async function getOwnCourse(courseId) {
       "id, title, description, category, price, status, created_at, " +
         "academies(id, name, visibility, maintenance_mode), " +
         "course_materials(id, title, type, file_url, order, size_bytes, mime_type, created_at, ai_enabled, ai_status, ai_error), " +
-        "enrollments(count)"
+        "enrollments(count), quizzes(count)"
     )
     .eq("id", courseId)
     .eq("instructor_id", s.user.id)
@@ -172,6 +173,7 @@ export async function getOwnCourse(courseId) {
         }
       : null,
     studentCount: data.enrollments?.[0]?.count ?? 0,
+    quizCount: data.quizzes?.[0]?.count ?? 0,
     materials: materials.map((m) => ({
       id: m.id,
       title: m.title || m.file_url.split("/").pop(),
@@ -189,7 +191,7 @@ export async function getOwnCourse(courseId) {
       },
     })),
   };
-}
+});
 
 export async function createCourse({ academyId, title, description, category, price }) {
   const s = await session();

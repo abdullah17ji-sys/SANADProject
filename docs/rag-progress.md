@@ -213,9 +213,8 @@ answered correctly from keyword-only retrieval.
    **While this file exists, `npm run dev` uses local Supabase**; rename it to go back to the cloud.
 4. Stop any other `next dev` of this folder, then `npm run dev` → http://localhost:3000 (the terminal
    should list "Environments: .env.development.local, .env.local").
-5. Log in with email + password. A local instructor already exists: `demo-instructor@sanad.test` /
-   `Demo-Sanad-2026!` (local only), with a course "RAG demo course …" holding both PDFs. For a fresh
-   run: register, create an academy and a course.
+5. Sign up normally (the user demos with a normal sign-in; no seeded demo account), create an academy
+   and a course. The local DB was reset for the main merge (2026-10-07), so it starts empty.
 6. Upload: Courses → the course → add the PDF (keep "AI extraction" on). The badge goes Queued →
    Processing → **AI ready** (about 15 s for both samples; the page refreshes itself). If it shows
    **Paused** (quota or provider error), press Retry once the quota is back.
@@ -224,6 +223,33 @@ answered correctly from keyword-only retrieval.
 8. Backup if the page or the model fails: `npm run rag:ask -- <courseId> "question"` with
    `RAG_ASK_EMAIL` / `RAG_ASK_PASSWORD` set (prints the top chunks with pages; the courseId is in the
    course page URL).
+
+### Merge of `main` (teammate's quiz + RAG work) ⏳ on branch `merge/main-into-rag-phase1`, not committed
+2026-10-07. `main` (f110cbd: local supabase, sidebar redesign, quiz authoring, AI quiz generation)
+merged into `feature/rag-phase1` with `--no-commit`; the user tests the site before it is committed.
+The teammate built his own ingestion on our Phase 0 contract (same tables, `retrieve.js` untouched).
+
+| His file | Kept? | Why |
+|---|---|---|
+| `extract/pptx.js` (+ `tests/rag-extract-pptx.test.js`) | **kept** | we had no PPTX extractor |
+| `extract/pdf.js` (`unpdf.extractText`) | dropped | ours keeps font sizes (headings), repairs Arabic, sniffs bytes, gates OCR |
+| `chunk.js` `chunkBlocks` + `prepare.js` | dropped | ours detects headings, merges tiny slide sections, never mixes sections |
+| `ingest.js`, `ingestion-repository.js` | dropped (ours kept) | ours guards job writes (`JobLostError`), skips re-embedding unchanged files, keeps the live version on failure, stores short error codes only, stops at a deadline, Paused state |
+| `api/rag/worker/route.js` | dropped (ours kept) | ours: GET + POST, 404 when the secret is unset |
+| `queueIngestion` in `courses/actions.js` | dropped | replaced by our `scheduleIngestion` (`trigger.js`) |
+| `lib/ai/llm.js` (`chatJson`) | **kept**, adapted | sends a comma-separated `AI_CHAT_MODEL` as OpenRouter fallbacks (it sent the raw string) |
+| quiz authoring/generation, 2 migrations, sidebar redesign, course sub-pages | **kept** | |
+
+Adaptations: `extractMaterial()` in `extract/index.js` picks PDF or PPTX **by the bytes** (a PPTX renamed
+to .pdf is now read); slides become pages whose title line is "larger", so our chunker makes it a heading.
+`isPdfCandidate` → `hasExtractor` (pdf, pptx; not .ppt/.key/.odp). AI badge hints mention PowerPoint.
+Sidebar: his design + Explore / My learning (students only) + RAG demo (instructors only); the layout
+passes both `academy` and `instructor`. Materials moved to `/dashboard/courses/[id]/materials`, so
+`maxDuration = 60` was added there. His `buildPptx` test helper moved to `tests/fixtures/pptx.js`.
+Migrations: `20261007110000_quiz_authoring` **alters the existing `quizzes` table** (status, duration,
+title-length check) and **replaces the SELECT policies on `quizzes` and `quiz_questions`** (students see
+published quizzes only). `20261007120000` is data-only (re-queues pdf/pptx marked `no_extractor`; they
+get a job from the orphan sweep in `/api/rag/worker`, or when the instructor presses Retry).
 
 ### Phase 2 — chatbot ⏳ not started
 - `POST /api/courses/[courseId]/chat`: auth → zod → enrolled + published + ≥1 ready material

@@ -282,6 +282,23 @@
       "learning": "My learning",
       "ragDemo": "RAG demo"
     },
+    "sidebar": {
+      "instructorBadge": "Instructor",
+      "myAcademy": "My academy",
+      "noAcademy": "Create your academy",
+      "newCourse": "New course",
+      "home": "Home",
+      "section": "My academy",
+      "academy": "Academy",
+      "courses": "Courses",
+      "students": "Students",
+      "publicLink": "Public link",
+      "viewAsStudent": "View as student",
+      "settings": "Settings",
+      "explore": "Explore",
+      "learning": "My learning",
+      "ragDemo": "RAG demo"
+    },
     "soon": "Soon",
     "search": "Search courses and materials",
     "notifications": "Notifications",
@@ -477,6 +494,167 @@
       "emptyBody": "Once your first student enrolls, they'll show up here."
     }
   },
+  "CourseShell": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "courses": "Courses",
+    "badge": "Course",
+    "free": "Free",
+    "createdOn": "Created {date}",
+    "uploadMaterial": "Upload material",
+    "tabsLabel": "Course sections",
+    "tabs": {
+      "overview": "Overview",
+      "materials": "Materials",
+      "quizzes": "Quizzes",
+      "students": "Students"
+    },
+    "status": {
+      "published": "Published",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "toggleHint": {
+      "published": "Click to move back to draft",
+      "draft": "Click to publish this course",
+      "archived": "Click to publish again"
+    },
+    "unpublishBlocked": "Students have joined, so this course can't go back to draft. Archive it instead.",
+    "archive": "Archive"
+  },
+  "CourseOverview": {
+    "detailsTitle": "Course details",
+    "detailsSubtitle": "Edit the title, description, category and price.",
+    "cards": {
+      "materials": {
+        "title": "Materials",
+        "body": "PDFs, videos and images."
+      },
+      "quizzes": {
+        "title": "Quizzes",
+        "body": "Short quizzes and reviews."
+      },
+      "students": {
+        "title": "Students",
+        "body": "Follow progress and results."
+      }
+    },
+    "dangerZone": "Danger zone"
+  },
+  "Quizzes": {
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "emptyTitle": "No quizzes yet",
+    "emptyBody": "Create the first quiz for this course, then add its questions.",
+    "createTitle": "Create a quiz",
+    "createSubtitle": "After creating it, you'll go to the question editor to add questions.",
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. Unit 1 quiz",
+    "durationLabel": "Duration (minutes)",
+    "optional": "Optional",
+    "create": "Create quiz",
+    "questionCount": "{count, plural, =0 {No questions} one {# question} other {# questions}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "back": "All quizzes",
+    "quizTitle": "Quiz: {title}",
+    "publish": "Publish",
+    "unpublish": "Back to draft",
+    "delete": "Delete",
+    "confirmDelete": "Yes, delete",
+    "cancel": "Cancel",
+    "settingsTitle": "Quiz settings",
+    "saveSettings": "Save settings",
+    "saved": "Saved",
+    "questionsTitle": "Questions ({count})",
+    "questionsSubtitle": "Reorder with the arrows, and edit or delete any question.",
+    "noQuestions": "No questions yet. Add the first one with the form below.",
+    "types": {
+      "mcq": "Multiple choice",
+      "short_answer": "Short answer"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "correct": "Correct answer",
+    "expectedAnswer": "Expected answer",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "edit": "Edit",
+    "addQuestionTitle": "Add a question",
+    "typeLabel": "Type",
+    "difficultyLabel": "Difficulty",
+    "textLabel": "Question text",
+    "optionsLabel": "Options",
+    "optionsHint": "Select the circle next to the correct answer.",
+    "optionPlaceholder": "Option {n}",
+    "markCorrect": "Mark option {n} as the correct answer",
+    "removeOption": "Remove option",
+    "addOption": "Add option",
+    "addQuestion": "Add question",
+    "saveQuestion": "Save question",
+    "aiTitle": "Generate questions with AI",
+    "aiBody": "Create questions automatically from the course materials.",
+    "aiNotConfigured": "AI question generation isn't set up on this server yet.",
+    "aiNoMaterials": "No AI-ready materials yet. Upload a presentation and wait until its AI status is ready.",
+    "aiMaterials": "Materials to use",
+    "aiCount": "Number of questions",
+    "aiMixed": "Mixed",
+    "aiGenerate": "Generate questions",
+    "aiGenerating": "Generating…",
+    "aiAdded": "{count, plural, one {# question was added.} other {# questions were added.}} Review them above before publishing.",
+    "aiReviewHint": "Questions are added to this quiz. Review and edit them before you publish.",
+    "aiErrors": {
+      "invalid": "Choose at least one material and a number of questions between 1 and 20.",
+      "not_found": "This quiz or material could not be found.",
+      "not_ready": "A selected material is not ready for AI yet.",
+      "archived": "This course is archived.",
+      "forbidden": "You do not have access to this course.",
+      "unauthenticated": "Please sign in again.",
+      "ai_unavailable": "The AI service is not available right now. Try again in a moment.",
+      "ai_failed": "The AI returned an answer we could not use. Try again.",
+      "no_valid_questions": "No usable questions were produced. Try different materials or settings.",
+      "unknown": "Something went wrong. Please try again."
+    },
+    "soon": "Soon",
+    "fields": {
+      "required": "This field is required.",
+      "too_long": "This is too long.",
+      "invalid": "This value isn't valid.",
+      "options_count": "Add between 2 and 6 options.",
+      "options_duplicate": "Options must be different from each other.",
+      "option_too_long": "One of the options is too long.",
+      "answer_not_in_options": "Select the correct answer from the options."
+    }
+  },
+  "CourseStudents": {
+    "stats": {
+      "students": "Enrolled students",
+      "avgProgress": "Average progress",
+      "outOfMaterials": "{count, plural, =0 {No materials yet} one {of # material} other {of # materials}}",
+      "attempts": "Quiz attempts",
+      "outOfQuizzes": "{count, plural, =0 {No quizzes yet} one {across # quiz} other {across # quizzes}}"
+    },
+    "searchLabel": "Search for a student",
+    "searchPlaceholder": "Search by student name",
+    "sortLabel": "Sort students",
+    "sort": {
+      "recent": "Newest",
+      "name": "Name",
+      "progress": "Progress"
+    },
+    "emptyTitle": "No students yet",
+    "emptyBody": "Students appear here once they join the course.",
+    "noResultsTitle": "No results",
+    "noResultsBody": "No student matches “{query}”.",
+    "unnamed": "Unnamed student",
+    "attempts": "{count, plural, =0 {No attempts} one {# attempt} other {# attempts}}",
+    "avgScore": "Average score {score}%",
+    "progressOf": "{name}'s progress"
+  },
   "Courses": {
     "title": "Courses",
     "subtitle": "Create courses, upload materials, and publish when they're ready.",
@@ -600,7 +778,7 @@
           "paused": "Paused",
           "needsOcr": "Needs OCR",
           "unsupported": "Not supported",
-          "notPdf": "Not a real PDF"
+          "notPdf": "Unreadable format"
         },
         "hint": {
           "disabled": "The course AI ignores this file.",
@@ -609,9 +787,9 @@
           "ready": "The course AI can answer from this file.",
           "failed": "The AI couldn't read this file. Retry, or replace the file.",
           "paused": "The AI service was busy or reached its daily limit. Press Retry to try again.",
-          "needsOcr": "This looks like a scanned PDF with no text. Upload a PDF with selectable text.",
-          "unsupported": "The AI can only read PDF files for now.",
-          "notPdf": "This file is named .pdf but is another format (for example PowerPoint). Export it as PDF and replace it."
+          "needsOcr": "This file has no readable text (for example a scanned PDF or slides made of pictures). Upload a version with selectable text.",
+          "unsupported": "The AI can only read PDF and PowerPoint (.pptx) files for now.",
+          "notPdf": "This file's content is not a PDF or a PowerPoint (.pptx) file, whatever its name says. Export it as PDF and replace it."
         }
       }
     },
@@ -623,6 +801,7 @@
       "has_students": "Students have joined this course, so that isn't possible. Archive it instead.",
       "invalid_transition": "That status change isn't allowed.",
       "stale": "The list changed. Refresh the page and try again.",
+      "no_questions": "Add at least one question before publishing the quiz.",
       "unknown": "Something went wrong. Please try again."
     },
     "fields": {

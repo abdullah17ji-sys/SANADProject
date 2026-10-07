@@ -5,12 +5,17 @@ import { X } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { DashboardHeader } from "@/components/dashboard/header";
 
-export function DashboardShell({ name, email, instructor, children }) {
+export function DashboardShell({ name, email, academy, instructor, children }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
     <div className="flex min-h-screen w-full bg-paper">
-      <DashboardSidebar name={name} email={email} instructor={instructor} />
+      <DashboardSidebar
+        name={name}
+        email={email}
+        academy={academy}
+        instructor={instructor}
+      />
 
       {mobileNavOpen ? (
         <div className="fixed inset-0 z-50 md:hidden">
@@ -20,7 +25,7 @@ export function DashboardShell({ name, email, instructor, children }) {
             onClick={() => setMobileNavOpen(false)}
             className="absolute inset-0 bg-ink/40"
           />
-          <div className="absolute inset-y-0 start-0 w-64 shadow-lifted">
+          <div className="shadow-lifted absolute inset-y-0 start-0 w-64">
             <button
               type="button"
               onClick={() => setMobileNavOpen(false)}
@@ -29,13 +34,23 @@ export function DashboardShell({ name, email, instructor, children }) {
             >
               <X className="h-5 w-5" />
             </button>
-            <DashboardSidebar name={name} email={email} instructor={instructor} mobile />
+            <DashboardSidebar
+              name={name}
+              email={email}
+              academy={academy}
+              instructor={instructor}
+              mobile
+            />
           </div>
         </div>
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <DashboardHeader name={name} email={email} onOpenMobileNav={() => setMobileNavOpen(true)} />
+        <DashboardHeader
+          name={name}
+          email={email}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
+        />
         <main className="flex-1">{children}</main>
       </div>
     </div>

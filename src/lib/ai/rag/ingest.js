@@ -5,13 +5,13 @@ import {
   getEmbeddingProvider,
   toVectorLiteral,
 } from "@/lib/ai/embeddings";
-import { extractPdf, ExtractError, MAX_PAGES } from "@/lib/ai/rag/extract";
+import { extractMaterial, ExtractError, MAX_PAGES } from "@/lib/ai/rag/extract";
 import { chunkDocument } from "@/lib/ai/rag/chunk";
 import { toSearchText } from "@/lib/ai/rag/normalize";
 import { MAX_UPLOAD_BYTES } from "@/lib/courses/validation";
 import {
   createIngestionRepository,
-  isPdfCandidate,
+  hasExtractor,
   JobLostError,
 } from "@/repositories/ingestion-repository";
 
@@ -62,7 +62,7 @@ export async function processJob(job, { repo, embeddings, config }) {
         clearChunks: false,
       });
     }
-    if (!isPdfCandidate(material)) {
+    if (!hasExtractor(material)) {
       return end("unsupported", {
         jobStatus: "failed",
         materialStatus: "unsupported",
@@ -98,7 +98,7 @@ export async function processJob(job, { repo, embeddings, config }) {
 
     let extraction;
     try {
-      extraction = await extractPdf(data, {
+      extraction = await extractMaterial(data, {
         maxPages: config.maxPages ?? MAX_PAGES,
         onPage: async (done, total) => {
           if (done === total || done % HEARTBEAT_EVERY_PAGES === 0)

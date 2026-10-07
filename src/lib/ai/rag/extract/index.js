@@ -9,9 +9,10 @@ import {
 } from "@/lib/ai/rag/extract/arabic";
 import { stripRepeatedLines } from "@/lib/ai/rag/extract/clean-pages";
 import { needsOcr } from "@/lib/ai/rag/extract/quality";
+import { extractPptx, PptxError } from "@/lib/ai/rag/extract/pptx";
 
 /**
- * PDF -> cleaned text per page (FR72). Server-only, no I/O besides parsing `data`.
+ * PDF / PPTX -> cleaned text per page (FR72). Server-only, no I/O besides parsing `data`.
  *
  * @typedef {{ text: string, size: number }} Line
  * @typedef {{ page: number, lines: Line[], text: string }} Page   page is 1-based
@@ -19,7 +20,7 @@ import { needsOcr } from "@/lib/ai/rag/extract/quality";
  */
 
 export class ExtractError extends Error {
-  /** @param {"not_pdf" | "corrupt_pdf" | "encrypted_pdf" | "too_many_pages"} reason @param {string} [message] */
+  /** @param {"not_pdf" | "corrupt_pdf" | "encrypted_pdf" | "too_many_pages" | "too_large"} reason @param {string} [message] */
   constructor(reason, message = reason) {
     super(message);
     this.name = "ExtractError";
@@ -29,6 +30,51 @@ export class ExtractError extends Error {
 
 // Bounds the work an uploaded file can cause (memory, time, embedding requests).
 export const MAX_PAGES = 1000;
+
+// Slide titles get a larger "font size" than the body, so the chunker treats them as headings.
+const SLIDE_TITLE_SIZE = 2;
+const SLIDE_BODY_SIZE = 1;
+
+/**
+ * Picks the extractor from the file's bytes, not its name: a PPTX renamed to ".pdf" is
+ * read as a PPTX. Anything that is neither is `not_pdf`.
+ * @param {Uint8Array} data
+ * @param {{ onPage?: (done: number, total: number) => void, maxPages?: number }} [options]
+ * @returns {Promise<Extraction>}
+ */
+export async function extractMaterial(data, options = {}) {
+  if (sniffFormat(data) !== "zip") return extractPdf(data, options);
+
+  let slides;
+  try {
+    ({ pages: slides } = await extractPptx(data));
+  } catch (error) {
+    if (!(error instanceof PptxError)) throw error;
+    // A zip without ppt/presentation.xml is some other Office file (docx, xlsx, odp).
+    throw new ExtractError(
+      error.reason === "too_large" ? "too_large" : "not_pdf",
+      error.message,
+    );
+  }
+  const maxPages = options.maxPages ?? MAX_PAGES;
+  if (slides.length > maxPages)
+    throw new ExtractError("too_many_pages", `${slides.length} slides`);
+
+  const pages = slides.map((slide) => {
+    const lines = slide.text.split("\n").filter((t) => t.trim());
+    return {
+      page: slide.number,
+      lines: lines.map((text, i) => ({
+        text,
+        size: i === 0 && slide.title ? SLIDE_TITLE_SIZE : SLIDE_BODY_SIZE,
+      })),
+      text: lines.join("\n"),
+    };
+  });
+  await options.onPage?.(pages.length, pages.length);
+  // Picture-only slides have no text; a deck with none at all ends up as needs_ocr.
+  return { pagesTotal: pages.length, pages, needsOcr: false };
+}
 
 /**
  * @param {Uint8Array} data
