@@ -179,44 +179,52 @@ describe("stripRepeatedLines (headers, footers, page numbers)", () => {
   ];
 
   it("removes lines repeated at the top/bottom of most pages, ignoring digits", () => {
-    const pages = [1, 2, 3, 4, 5].map((n) => page(n, [`Body ${n}`]));
-    expect(stripRepeatedLines(pages)).toEqual([
-      ["Body 1"],
-      ["Body 2"],
-      ["Body 3"],
-      ["Body 4"],
-      ["Body 5"],
-    ]);
+    const bodies = ["Cells", "Tissues", "Organs", "Systems", "Organisms"];
+    const pages = bodies.map((body, i) => page(i + 1, [body]));
+    expect(stripRepeatedLines(pages)).toEqual(bodies.map((b) => [b]));
   });
 
   it("removes bare page numbers on the first/last line of a page", () => {
-    expect(stripRepeatedLines([["4", "Text", "- 4 -"], ["Text 2", "٥"]])).toEqual(
-      [["Text"], ["Text 2"]],
-    );
+    expect(
+      stripRepeatedLines([
+        ["4", "Text", "- 4 -"],
+        ["Text 2", "٥"],
+      ]),
+    ).toEqual([["Text"], ["Text 2"]]);
   });
 
   it("keeps a line that repeats inside the body, not at an edge", () => {
-    const pages = [1, 2, 3].map((n) => [`Intro ${n}`, "Definition:", `End ${n}`]);
+    const pages = ["cells", "tissues", "organs"].map((t) => [
+      `About ${t}`,
+      `Why ${t} matter`,
+      "Definition:",
+      `More on ${t}`,
+      `Summary of ${t}`,
+    ]);
     expect(stripRepeatedLines(pages)).toEqual(pages);
   });
 
   it("does not strip anything from a 1-2 page document except page numbers", () => {
-    expect(stripRepeatedLines([["Header", "Body"]])).toEqual([["Header", "Body"]]);
+    expect(stripRepeatedLines([["Header", "Body"]])).toEqual([
+      ["Header", "Body"],
+    ]);
   });
 });
 
 describe("quality gate", () => {
   it("accepts a normal text page", () => {
-    expect(pageQuality("This is a normal page of course text.".repeat(3)).ok).toBe(
-      true,
-    );
+    expect(
+      pageQuality("This is a normal page of course text.".repeat(3)).ok,
+    ).toBe(true);
   });
   it("rejects an empty / near-empty page", () => {
     expect(pageQuality("").ok).toBe(false);
     expect(pageQuality("12").ok).toBe(false);
   });
   it("rejects garbage (mostly non-letters)", () => {
-    expect(pageQuality("@#$%^&*()_+{}|:<>?~`-=[]\\;',./".repeat(4)).ok).toBe(false);
+    expect(pageQuality("@#$%^&*()_+{}|:<>?~`-=[]\\;',./".repeat(4)).ok).toBe(
+      false,
+    );
   });
   it("flags the document for OCR when more than 60% of pages are bad", () => {
     const good = "Readable course text about cells. ".repeat(3);
@@ -242,14 +250,19 @@ describe("extractPdf", () => {
       "Mitochondria produce energy for the cell.",
     ]);
     expect(result.pages[0].lines[0].size).toBe(12);
-    expect(result.pages[1].text).toBe("Ribosomes build proteins from amino acids.");
+    expect(result.pages[1].text).toBe(
+      "Ribosomes build proteins from amino acids.",
+    );
   });
 
   it("reports progress per page", async () => {
     const seen = [];
-    await extractPdf(makePdf([["Page one text here."], ["Page two text here."]]), {
-      onPage: (done, total) => seen.push([done, total]),
-    });
+    await extractPdf(
+      makePdf([["Page one text here."], ["Page two text here."]]),
+      {
+        onPage: (done, total) => seen.push([done, total]),
+      },
+    );
     expect(seen).toEqual([
       [1, 2],
       [2, 2],
