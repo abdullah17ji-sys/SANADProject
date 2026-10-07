@@ -680,5 +680,38 @@
       "not_enrolled": "You're no longer in this course.",
       "unknown": "Something went wrong. Please try again."
     }
+  },
+  "RagDemo": {
+    "title": "RAG demo",
+    "badge": "Temporary demo",
+    "subtitle": "Ask a question about one of your courses. The answer uses only the course materials, with page citations.",
+    "noCourses": "None of your courses has a material ready for the AI yet. Upload a PDF and wait for “AI ready”.",
+    "goToCourses": "Go to courses",
+    "course": "Course",
+    "courseOption": "{title} ({ready, plural, one {# ready material} other {# ready materials}})",
+    "question": "Question",
+    "questionPlaceholder": "Ask in Arabic or English…",
+    "ask": "Ask",
+    "asking": "Searching and answering…",
+    "retrievalMs": "Retrieval {ms} ms",
+    "answerMs": "Answer {ms} ms",
+    "answer": "Answer",
+    "chunks": "Retrieved chunks ({count})",
+    "noChunks": "No matching chunks in this course.",
+    "page": "p. {page}",
+    "pages": "pp. {from}–{to}",
+    "score": "score {score}",
+    "cited": "Cited",
+    "errors": {
+      "invalid": "Pick a course and write a question (2 to 1000 characters).",
+      "forbidden": "You can only ask about your own courses.",
+      "not_found": "This course was not found.",
+      "archived": "This course is archived, so its AI is off.",
+      "unauthenticated": "Your session expired. Sign in again.",
+      "model_unavailable": "The free AI model is busy or unavailable right now. Try again in a minute. The retrieved chunks are shown below.",
+      "not_configured": "No chat model is set. Add AI_CHAT_MODEL to the environment.",
+      "empty_answer": "The AI model returned an empty answer. Try again.",
+      "unknown": "Something went wrong. Please try again."
+    }
   }
 }
