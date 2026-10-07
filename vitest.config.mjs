@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.js"],
+    // Needs a running local Supabase: `npm run test:integration` (vitest.integration.config.mjs).
+    exclude: ["tests/integration/**", "node_modules/**"],
     restoreMocks: true,
   },
 });
