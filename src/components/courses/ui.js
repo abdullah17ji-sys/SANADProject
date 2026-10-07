@@ -45,9 +45,23 @@ export function formatBytes(bytes, locale) {
   return `${n} ${units[i]}`;
 }
 
+/**
+ * Gregorian everywhere (decided 2026-10-08). The calendar is set explicitly:
+ * "ar-SA" alone means Hijri in browsers but Gregorian in Node, so the server
+ * and the browser printed different dates (a hydration warning). Arabic gets
+ * "٧ أكتوبر ٢٠٢٦", English "7 Oct 2026".
+ */
 export function formatDate(iso, locale) {
   try {
-    return new Intl.DateTimeFormat(locale === "ar" ? "ar-SA" : "en-GB", {
+    if (locale === "ar") {
+      return new Intl.DateTimeFormat("ar-SA-u-ca-gregory", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Asia/Riyadh",
+      }).format(new Date(iso));
+    }
+    return new Intl.DateTimeFormat("en-GB", {
       dateStyle: "medium",
       timeZone: "Asia/Riyadh",
     }).format(new Date(iso));
