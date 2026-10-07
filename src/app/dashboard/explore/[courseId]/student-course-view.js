@@ -18,6 +18,10 @@ import {
   Archive,
   CheckCircle2,
   Circle,
+  ChevronRight,
+  Clock,
+  HelpCircle,
+  ListChecks,
 } from "lucide-react";
 import { enrollAction, leaveAction, materialCompletionAction } from "@/app/dashboard/explore/actions";
 import { btnPrimary, btnSecondary, card, cx, formatBytes } from "@/components/courses/ui";
@@ -26,7 +30,7 @@ import { ProgressBar } from "@/components/courses/progress-bar";
 
 const ICONS = { pdf: FileText, document: FileText, video: Video, image: ImageIcon, presentation: Presentation, other: File };
 
-export function StudentCourseView({ course, viewerIsInstructor = false }) {
+export function StudentCourseView({ course, quizzes = [], viewerIsInstructor = false }) {
   const t = useTranslations("Learning");
   const tc = useTranslations("Courses");
   const locale = useLocale();
@@ -121,6 +125,8 @@ export function StudentCourseView({ course, viewerIsInstructor = false }) {
               </p>
             )}
           </section>
+
+          {course.isEnrolled ? <QuizzesSection courseId={course.id} quizzes={quizzes} /> : null}
         </div>
 
         <aside className="space-y-6">
@@ -133,6 +139,58 @@ export function StudentCourseView({ course, viewerIsInstructor = false }) {
         </aside>
       </div>
     </div>
+  );
+}
+
+/** Published quizzes with the student's best score; each opens the quiz page. */
+function QuizzesSection({ courseId, quizzes }) {
+  const t = useTranslations("StudentQuizzes");
+  return (
+    <section aria-labelledby="student-quizzes" className={card}>
+      <h2 id="student-quizzes" className="inline-flex items-center gap-2 text-base font-semibold text-ink">
+        <ListChecks className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+        {t("sectionTitle")}
+      </h2>
+      {quizzes.length === 0 ? (
+        <p className="mt-4 text-sm text-ink-muted">{t("empty")}</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
+          {quizzes.map((q) => (
+            <li key={q.id}>
+              <Link
+                href={`/dashboard/explore/${courseId}/quizzes/${q.id}`}
+                className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-paper-sunken"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
+                  <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-ink" title={q.title}>
+                    {q.title}
+                  </p>
+                  <p className="flex flex-wrap items-center gap-x-3 text-[12px] text-ink-muted">
+                    <span>{t("questionCount", { count: q.questionCount })}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {q.durationMinutes ? t("minutes", { count: q.durationMinutes }) : t("untimed")}
+                    </span>
+                  </p>
+                </div>
+                <span
+                  className={cx(
+                    "shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums",
+                    q.bestScore == null ? "bg-paper-sunken text-ink-soft" : "bg-success/15 text-success"
+                  )}
+                >
+                  {q.bestScore == null ? t("notTaken") : t("best", { score: q.bestScore })}
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -105,11 +105,18 @@ suite("quiz authoring RLS", () => {
       .eq("id", quizId);
     expect(quizzes).toEqual([{ id: quizId, title: "Unit 1" }]);
 
+    // Students never read quiz_questions directly (that would expose
+    // correct_answer); they get the questions without answers from
+    // get_quiz_for_student (see quiz-attempts-rls.int.test.js).
     const { data: questions } = await studentA
       .from("quiz_questions")
       .select("id")
       .eq("quiz_id", quizId);
-    expect(questions).toHaveLength(1);
+    expect(questions).toEqual([]);
+    const { data: forStudent } = await studentA.rpc("get_quiz_for_student", {
+      p_quiz_id: quizId,
+    });
+    expect(forStudent.quiz.question_count).toBe(1);
 
     const { data: hidden } = await outsider
       .from("quizzes")
