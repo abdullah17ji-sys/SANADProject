@@ -12,8 +12,8 @@ import { updateOwnName } from "@/repositories/profile-repository";
  *
  * The redirect happens HERE rather than in the client. Navigating from an
  * effect meant router.refresh() re-ran this page's own "already onboarded"
- * branch, which redirected home and won the race — so the user never saw
- * /welcome. redirect() works by throwing, so it must stay outside try/catch and
+ * branch, which redirected home and won the race. The target is the dashboard
+ * (it used to be the temporary /welcome page). redirect() works by throwing, so it must stay outside try/catch and
  * below every error return.
  */
 export async function saveNameAction(_prevState, formData) {

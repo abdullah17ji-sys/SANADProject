@@ -9,7 +9,7 @@ import { saveNameAction } from "@/app/onboarding/actions";
 export function OnboardingForm() {
   const t = useTranslations("Auth");
 
-  // On success the Server Action redirects to /welcome, so there is nothing to
+  // On success the Server Action redirects to /dashboard, so there is nothing to
   // handle here — only errors come back as state.
   const [state, formAction, pending] = useActionState(saveNameAction, {});
 

@@ -40,11 +40,12 @@ beforeEach(() => {
 });
 
 describe("saveNameAction", () => {
-  it("sends a completed sign-up to the welcome page, not the homepage", async () => {
+  it("sends a completed sign-up to the dashboard, not the homepage", async () => {
     // Regression: the redirect used to run client-side in an effect, where
     // router.refresh() re-ran the onboarding page and its own redirect to "/"
-    // won the race — so the welcome page was never seen.
-    expect(await call("Ahmed Ali")).toEqual({ redirectedTo: "/welcome" });
+    // won the race. The target was /welcome (a temporary landing page) until
+    // the dashboard existed; it is /dashboard since 005ad23.
+    expect(await call("Ahmed Ali")).toEqual({ redirectedTo: "/dashboard" });
   });
 
   it("stays put and reports the problem when the name is rejected", async () => {
