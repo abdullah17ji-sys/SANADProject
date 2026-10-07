@@ -22,9 +22,14 @@ export default async function RagDemoPage() {
   const statuses = await Promise.all(
     courses.map((c) => getCourseIngestionStatus(c.id).catch(() => null)),
   );
-  const ready = courses
-    .map((c, i) => ({ id: c.id, title: c.title, ready: statuses[i]?.ready ?? 0 }))
-    .filter((c) => c.ready > 0);
-
-  return <RagDemoView courses={ready} />;
+  // Courses without a ready material are listed but can't be picked.
+  return (
+    <RagDemoView
+      courses={courses.map((c, i) => ({
+        id: c.id,
+        title: c.title,
+        ready: statuses[i]?.ready ?? 0,
+      }))}
+    />
+  );
 }
