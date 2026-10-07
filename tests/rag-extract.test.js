@@ -9,8 +9,7 @@ import {
 import { stripRepeatedLines } from "@/lib/ai/rag/extract/clean-pages";
 import { pageQuality, needsOcr } from "@/lib/ai/rag/extract/quality";
 import { extractPdf, ExtractError } from "@/lib/ai/rag/extract";
-
-const bytes = (s) => new TextEncoder().encode(s);
+import { bytes, makePdf } from "./fixtures/pdf";
 
 /** A pdf.js text item: x, y = baseline origin; w = advance width; h = font size. */
 const item = (str, x, y, w, h = 16, extra = {}) => ({
@@ -24,27 +23,6 @@ const item = (str, x, y, w, h = 16, extra = {}) => ({
 });
 const eol = (x, y) => ({ ...item("", x, y, 0, 0), hasEOL: true });
 
-/** Minimal valid PDF, one Helvetica text line per entry (pdf.js rebuilds the missing xref). */
-function makePdf(pagesLines) {
-  const objs = [];
-  const pageIds = pagesLines.map((_, i) => 4 + i * 2);
-  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
-  objs[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
-  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
-  pagesLines.forEach((lines, i) => {
-    const stream = lines
-      .map((l, j) => `BT /F1 12 Tf 72 ${720 - j * 20} Td (${l}) Tj ET`)
-      .join("\n");
-    objs[pageIds[i]] =
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${pageIds[i] + 1} 0 R >>`;
-    objs[pageIds[i] + 1] =
-      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
-  });
-  let out = "%PDF-1.4\n";
-  for (let id = 1; id < objs.length; id++)
-    out += `${id} 0 obj\n${objs[id]}\nendobj\n`;
-  return bytes(`${out}trailer\n<< /Root 1 0 R /Size ${objs.length} >>\n%%EOF`);
-}
 
 describe("sniffFormat (never trust the file extension)", () => {
   it("recognizes a PDF by its magic bytes", () => {
