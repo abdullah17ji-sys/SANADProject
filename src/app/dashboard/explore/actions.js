@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { idSchema } from "@/lib/courses/validation";
 import { enroll, leave } from "@/repositories/learning-repository";
+import { isInstructorAccount } from "@/repositories/academy-repository";
 
 /**
  * Student Server Actions. Public endpoints by nature: they validate the id and
@@ -18,6 +19,8 @@ function refresh(courseId) {
 export async function enrollAction(_prev, formData) {
   const id = idSchema.safeParse(formData.get("courseId"));
   if (!id.success) return { error: "invalid" };
+  // Instructor accounts don't join courses as students.
+  if (await isInstructorAccount()) return { error: "instructor" };
   const result = await enroll(id.data);
   if (!result.ok) return { error: result.reason };
   refresh(id.data);
