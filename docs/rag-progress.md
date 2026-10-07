@@ -53,7 +53,7 @@ each ending with a stop for the user's review.
 - ECC database review done; all findings fixed except: an instructor can set their own material's
   `ai_status` via the existing UPDATE policy (self-harm only, display field) — tell the user.
 
-### Phase 1 — ingestion 🚧 in progress on branch `feature/rag-phase1` (Phase 0 is merged in `main`)
+### Phase 1 — ingestion ✅ done on branch `feature/rag-phase1` (not pushed), waiting for the user's review
 Phase 0 approved by the user. Samples: `docs/1_مذكرة_….pdf` (Arabic, 96 pages) and
 `docs/Chapter_4_v8.0_r1.pdf` — **the "English PDF" is really a PPTX renamed to .pdf** (68 slides);
 it is used as the not-a-PDF case. A real English PDF is still needed for the E2E check (step 6).
