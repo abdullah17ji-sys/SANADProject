@@ -55,10 +55,12 @@ describe("buildAnswerMessages", () => {
   });
 
   it("asks for the answer in the question's language", () => {
-    expect(buildAnswerMessages("ما هي التربية الخاصة؟", context)[0].content)
-      .toMatch(/answer in Arabic/i);
-    expect(buildAnswerMessages("What is routing?", context)[0].content)
-      .toMatch(/answer in English/i);
+    expect(
+      buildAnswerMessages("ما هي التربية الخاصة؟", context)[0].content,
+    ).toMatch(/answer in Arabic/i);
+    expect(buildAnswerMessages("What is routing?", context)[0].content).toMatch(
+      /answer in English/i,
+    );
   });
 
   it("tells the model the exact refusal sentence in both languages", () => {
@@ -147,6 +149,28 @@ describe("answerFromContext", () => {
     const body = JSON.parse(init.body);
     expect(body.model).toBe("vendor/model:free");
     expect(body.stream).toBeFalsy();
+  });
+
+  it("sends a comma-separated AI_CHAT_MODEL as OpenRouter fallbacks and reports the model that answered", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        model: "backup/model",
+        choices: [{ message: { content: "Answer [1]." } }],
+      }),
+    }));
+    const result = await answerFromContext({
+      question: "What is Dijkstra?",
+      context,
+      count: 2,
+      config: { ...config, AI_CHAT_MODEL: "main/model, backup/model" },
+      fetchImpl,
+    });
+    const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
+    expect(body.model).toBe("main/model");
+    expect(body.models).toEqual(["main/model", "backup/model"]);
+    expect(result.model).toBe("backup/model");
   });
 
   it("does not call the model when nothing was retrieved", async () => {
