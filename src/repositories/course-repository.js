@@ -122,7 +122,7 @@ export async function getOwnCourse(courseId) {
     .select(
       "id, title, description, category, price, status, created_at, " +
         "academies(id, name, visibility, maintenance_mode), " +
-        "course_materials(id, title, type, file_url, order, size_bytes, mime_type, created_at), " +
+        "course_materials(id, title, type, file_url, order, size_bytes, mime_type, created_at, ai_enabled, ai_status, ai_error), " +
         "enrollments(count)"
     )
     .eq("id", courseId)
@@ -142,6 +142,17 @@ export async function getOwnCourse(courseId) {
         SIGNED_URL_TTL_SECONDS
       );
     for (const item of signed ?? []) if (item?.path && item.signedUrl) urls[item.path] = item.signedUrl;
+  }
+
+  // FR72: progress of AI extraction jobs still running (owner-readable under RLS).
+  const progress = {};
+  if (materials.some((m) => m.ai_status === "queued" || m.ai_status === "processing")) {
+    const { data: jobs } = await s.supabase
+      .from("material_ingestion_jobs")
+      .select("material_id, pages_done, pages_total")
+      .eq("course_id", courseId)
+      .in("status", ["queued", "processing"]);
+    for (const j of jobs ?? []) progress[j.material_id] = { pagesDone: j.pages_done, pagesTotal: j.pages_total };
   }
 
   return {
@@ -170,6 +181,12 @@ export async function getOwnCourse(courseId) {
       mimeType: m.mime_type,
       createdAt: m.created_at,
       url: urls[m.file_url] ?? null,
+      ai: {
+        enabled: m.ai_enabled,
+        status: m.ai_status,
+        error: m.ai_error,
+        progress: progress[m.id] ?? null,
+      },
     })),
   };
 }
