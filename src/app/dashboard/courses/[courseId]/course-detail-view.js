@@ -14,7 +14,6 @@ import { btnDanger, btnPrimary, btnSecondary, card, cx } from "@/components/cour
 
 export function CourseDetailView({ course }) {
   const t = useTranslations("Courses");
-  const materialsKey = course.materials.map((m) => `${m.id}:${m.order}`).join("|");
 
   return (
     <div className="mx-auto w-full max-w-6xl p-4 sm:p-8">
@@ -52,7 +51,7 @@ export function CourseDetailView({ course }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <section aria-labelledby="materials-heading" className={card}>
-            <MaterialsManager key={materialsKey} courseId={course.id} materials={course.materials} />
+            <MaterialsManager key={course.id} courseId={course.id} materials={course.materials} />
           </section>
 
           <section aria-labelledby="details-heading" className={card}>

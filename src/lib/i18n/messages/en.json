@@ -555,6 +555,13 @@
       "confirmDelete": "Yes, delete permanently"
     },
     "materials": {
+      "selectFiles": "Select files",
+      "review": "Review selected materials",
+      "titleLabel": "Material title",
+      "typeLabel": "Material type",
+      "uploadReviewed": "Upload materials",
+      "invalidMetadata": "Enter a title of 1–200 characters and select a valid type for each material.",
+      "drag": "Drag to reorder; or use the up/down buttons",
       "title": "Materials",
       "subtitle": "PDFs, videos, images, slides, documents: any file up to 50 MB.",
       "upload": "Upload files",

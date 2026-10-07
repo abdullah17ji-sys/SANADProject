@@ -18,6 +18,12 @@ export const COURSE_LIMITS = {
 /** 50 MB — the Supabase free-tier per-file ceiling. */
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
+export const MATERIAL_TYPES = ["pdf", "video", "image", "presentation", "document", "other"];
+export const materialMetadataSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  type: z.enum(MATERIAL_TYPES),
+});
+
 export const COURSE_STATUSES = ["draft", "published", "archived"];
 
 const uuid = z.string().uuid();
@@ -114,6 +120,11 @@ const EXT_TYPES = {
   csv: "document",
 };
 
+const MEDIA_EXT_TYPES = {
+  mp4: "video", webm: "video", mov: "video", m4v: "video", avi: "video", mkv: "video", ogv: "video",
+  png: "image", jpg: "image", jpeg: "image", webp: "image", gif: "image", avif: "image", bmp: "image", svg: "image",
+};
+
 /** Extension of a file name, lower-case, letters/digits only, or "" if none/unsafe. */
 export function fileExtension(name) {
   const m = /\.([A-Za-z0-9]{1,10})$/.exec(String(name ?? "").trim());
@@ -130,6 +141,7 @@ export function detectMaterialType(fileName, mimeType) {
   if (mime.includes("presentation") || mime.includes("powerpoint")) return "presentation";
   if (EXT_TYPES[ext]) return EXT_TYPES[ext];
   if (mime.startsWith("text/") || mime.includes("word") || mime.includes("document")) return "document";
+  if (MEDIA_EXT_TYPES[ext]) return MEDIA_EXT_TYPES[ext];
   return "other";
 }
 
