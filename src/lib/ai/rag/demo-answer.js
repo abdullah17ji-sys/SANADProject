@@ -22,7 +22,8 @@ export const NOT_IN_MATERIAL = {
 const LANGUAGE_NAME = { ar: "Arabic", en: "English" };
 // Any fence-like tag, spaced or with attributes; removed until none is left (nesting).
 const FENCE = /<\s*\/?\s*course_material[^>]*>/gi;
-const TIMEOUT_MS = 60_000;
+// Below the page's maxDuration (60 s), so the friendly error path still runs.
+const TIMEOUT_MS = 35_000;
 
 export class AnswerError extends Error {
   /** @param {"not_configured" | "model_unavailable" | "empty_answer"} code @param {string} [detail] */
@@ -122,10 +123,23 @@ export async function answerFromContext({
     );
   }
 
-  const body = await response.json();
-  // Some models cite as 【1】: normalize so the UI can link every citation.
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    throw new AnswerError("model_unavailable", "chat returned a non-JSON body");
+  }
+  // OpenRouter can answer 200 with an upstream provider error.
+  if (body?.error)
+    throw new AnswerError(
+      "model_unavailable",
+      `chat upstream error: ${String(body.error.message ?? "").slice(0, 300)}`,
+    );
+  // Some models cite as 【1】 or with Arabic-Indic digits [١]: normalize to [1].
   const answer = String(body?.choices?.[0]?.message?.content ?? "")
-    .replace(/【\s*(\d+)\s*】/g, "[$1]")
+    .replace(/[【\[]\s*([0-9٠-٩]+)\s*[】\]]/g, (_, n) =>
+      `[${n.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x0660)}]`,
+    )
     .trim();
   if (!answer) throw new AnswerError("empty_answer");
   return { answer, cited: citedIndexes(answer, count), model };
