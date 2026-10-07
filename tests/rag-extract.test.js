@@ -23,7 +23,6 @@ const item = (str, x, y, w, h = 16, extra = {}) => ({
 });
 const eol = (x, y) => ({ ...item("", x, y, 0, 0), hasEOL: true });
 
-
 describe("sniffFormat (never trust the file extension)", () => {
   it("recognizes a PDF by its magic bytes", () => {
     expect(sniffFormat(bytes("%PDF-1.7\n..."))).toBe("pdf");

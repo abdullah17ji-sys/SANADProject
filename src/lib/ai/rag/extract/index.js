@@ -61,7 +61,7 @@ export async function extractPdf(data, { onPage } = {}) {
           .filter((l) => l.text),
       );
       page.cleanup();
-      onPage?.(n, pagesTotal);
+      await onPage?.(n, pagesTotal);
     }
 
     pages = repairDocument(pages);
