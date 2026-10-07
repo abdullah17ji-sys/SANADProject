@@ -9,6 +9,9 @@ import { createClient as createServerSupabase } from "@/lib/supabase/server";
  *   - enrollments INSERT: only free (price = 0), published courses of a visible
  *     academy that is not in maintenance mode, and only for yourself
  *   - course_materials / storage: only for enrolled students and the owner
+ *   - progress: students only READ their own row; writes go through the
+ *     set_material_completion() function, which checks the enrollment and
+ *     computes the percentage on the server
  * The explicit filters below make the lists correct; they are not the security.
  */
 
@@ -24,6 +27,13 @@ async function session() {
   } = await supabase.auth.getUser();
   if (error || !user) return null;
   return { supabase, user };
+}
+
+/** A stored progress_percent (numeric, may come back as a string) as a whole 0–100 number. */
+export function toPercent(value) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(100, Math.max(0, n));
 }
 
 /** Escapes LIKE wildcards so a search for "100%" doesn't match everything. */
@@ -86,12 +96,17 @@ export async function listCatalog(search = "") {
 export async function listMyLearning() {
   const s = await session();
   if (!s) return [];
-  const { data, error } = await s.supabase
-    .from("enrollments")
-    .select("id, enrolled_at, status, courses(id, title, category, status, academies(name))")
-    .eq("student_id", s.user.id)
-    .order("enrolled_at", { ascending: false });
+  const [{ data, error }, { data: progressRows }] = await Promise.all([
+    s.supabase
+      .from("enrollments")
+      .select("id, enrolled_at, status, courses(id, title, category, status, academies(name))")
+      .eq("student_id", s.user.id)
+      .order("enrolled_at", { ascending: false }),
+    s.supabase.from("progress").select("course_id, progress_percent").eq("student_id", s.user.id),
+  ]);
   if (error) return [];
+  // No progress row yet = nothing completed = 0%.
+  const percentByCourse = new Map((progressRows ?? []).map((p) => [p.course_id, toPercent(p.progress_percent)]));
   return (data ?? [])
     .filter((e) => e.courses)
     .map((e) => ({
@@ -103,6 +118,7 @@ export async function listMyLearning() {
       category: e.courses.category ?? "",
       archived: e.courses.status === "archived",
       academyName: e.courses.academies?.name ?? "",
+      progressPercent: percentByCourse.get(e.courses.id) ?? 0,
     }));
 }
 
@@ -111,7 +127,7 @@ export async function getCourseForStudent(courseId) {
   const s = await session();
   if (!s) return null;
 
-  const [{ data: c, error }, { data: enrollment }] = await Promise.all([
+  const [{ data: c, error }, { data: enrollment }, { data: progress }] = await Promise.all([
     s.supabase
       .from("courses")
       .select(
@@ -126,6 +142,12 @@ export async function getCourseForStudent(courseId) {
     s.supabase
       .from("enrollments")
       .select("id, enrolled_at, status")
+      .eq("course_id", courseId)
+      .eq("student_id", s.user.id)
+      .maybeSingle(),
+    s.supabase
+      .from("progress")
+      .select("completed_materials, progress_percent")
       .eq("course_id", courseId)
       .eq("student_id", s.user.id)
       .maybeSingle(),
@@ -148,6 +170,11 @@ export async function getCourseForStudent(courseId) {
       );
     for (const item of signed ?? []) if (item?.path && item.signedUrl) urls[item.path] = item.signedUrl;
   }
+
+  // Progress is only meaningful for an enrolled student (the owner previews, they don't progress).
+  const completed = new Set(
+    isEnrolled && Array.isArray(progress?.completed_materials) ? progress.completed_materials : []
+  );
 
   const course = {
     id: c.id,
@@ -172,7 +199,15 @@ export async function getCourseForStudent(courseId) {
       type: m.type,
       sizeBytes: m.size_bytes,
       url: urls[m.file_url] ?? null,
+      completed: completed.has(m.id),
     })),
+    progress: isEnrolled
+      ? {
+          percent: toPercent(progress?.progress_percent),
+          completedCount: materials.filter((m) => completed.has(m.id)).length,
+          totalCount: materials.length,
+        }
+      : null,
   };
   course.blockReason = isEnrolled ? null : enrollBlockReason(course);
   return course;
@@ -193,6 +228,24 @@ export async function enroll(courseId) {
     const course = await getCourseForStudent(courseId);
     return { ok: false, reason: enrollBlockReason(course) ?? "unavailable" };
   }
+  return { ok: false, reason: "unknown" };
+}
+
+/**
+ * Marks one material done / not done for the caller. The database function
+ * takes the student from the session (never from the client), checks the
+ * enrollment and recomputes the percentage itself.
+ */
+export async function setMaterialCompletion(materialId, completed) {
+  const s = await session();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  const { data, error } = await s.supabase.rpc("set_material_completion", {
+    p_material_id: materialId,
+    p_completed: Boolean(completed),
+  });
+  if (!error) return { ok: true, percent: toPercent(data) };
+  if (error.code === "42501") return { ok: false, reason: "not_enrolled" };
+  if (error.code === "P0002") return { ok: false, reason: "not_found" };
   return { ok: false, reason: "unknown" };
 }
 

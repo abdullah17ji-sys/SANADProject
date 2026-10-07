@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { GraduationCap, Archive } from "lucide-react";
 import { btnPrimary, card, cx, formatDate } from "@/components/courses/ui";
+import { ProgressBar } from "@/components/courses/progress-bar";
 
 export function LearningView({ items }) {
   const t = useTranslations("Learning");
@@ -45,6 +46,16 @@ export function LearningView({ items }) {
                       {t("badges.archived")}
                     </span>
                   ) : null}
+                </div>
+                <div className="mt-4 flex items-center gap-3">
+                  <ProgressBar
+                    percent={e.progressPercent}
+                    label={t("learning.progressOf", { title: e.title })}
+                    className="flex-1"
+                  />
+                  <span className="w-10 text-end text-xs font-semibold text-ink-soft tabular-nums">
+                    {e.progressPercent}%
+                  </span>
                 </div>
               </Link>
             </li>
