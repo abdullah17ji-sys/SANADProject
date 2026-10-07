@@ -17,10 +17,12 @@ import {
   Wrench,
   Archive,
   CheckCircle2,
+  Circle,
 } from "lucide-react";
-import { enrollAction, leaveAction } from "@/app/dashboard/explore/actions";
+import { enrollAction, leaveAction, materialCompletionAction } from "@/app/dashboard/explore/actions";
 import { btnPrimary, btnSecondary, card, cx, formatBytes } from "@/components/courses/ui";
 import { Price } from "@/components/courses/price";
+import { ProgressBar } from "@/components/courses/progress-bar";
 
 const ICONS = { pdf: FileText, document: FileText, video: Video, image: ImageIcon, presentation: Presentation, other: File };
 
@@ -59,6 +61,20 @@ export function StudentCourseView({ course }) {
             <h2 id="student-materials" className="text-base font-semibold text-ink">
               {tc("materials.title")}
             </h2>
+            {course.progress && course.materials.length > 0 ? (
+              <div className="mt-3 space-y-2">
+                <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                  <span className="text-ink-soft">
+                    {t("course.progressCount", {
+                      done: course.progress.completedCount,
+                      total: course.progress.totalCount,
+                    })}
+                  </span>
+                  <span className="font-semibold text-ink tabular-nums">{course.progress.percent}%</span>
+                </div>
+                <ProgressBar percent={course.progress.percent} label={t("course.progressTitle")} />
+              </div>
+            ) : null}
             {course.isEnrolled || course.isOwner ? (
               course.materials.length === 0 ? (
                 <p className="mt-4 text-sm text-ink-muted">{t("course.noMaterials")}</p>
@@ -67,7 +83,7 @@ export function StudentCourseView({ course }) {
                   {course.materials.map((m, i) => {
                     const Icon = ICONS[m.type] ?? File;
                     return (
-                      <li key={m.id} className="flex items-center gap-3 px-3 py-2.5">
+                      <li key={m.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
                         <span className="w-5 shrink-0 text-center text-[12px] tabular-nums text-ink-faint">{i + 1}</span>
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
                           <Icon className="h-4 w-4" aria-hidden="true" />
@@ -92,6 +108,7 @@ export function StudentCourseView({ course }) {
                             {tc("materials.open")}
                           </a>
                         ) : null}
+                        {course.progress ? <CompletionToggle courseId={course.id} material={m} /> : null}
                       </li>
                     );
                   })}
@@ -116,6 +133,40 @@ export function StudentCourseView({ course }) {
         </aside>
       </div>
     </div>
+  );
+}
+
+/** "Mark as done" for one material. The server recomputes the course percentage. */
+function CompletionToggle({ courseId, material }) {
+  const t = useTranslations("Learning");
+  const [state, formAction, pending] = useActionState(materialCompletionAction, {});
+  const done = material.completed;
+  const Icon = pending ? Loader2 : done ? CheckCircle2 : Circle;
+
+  return (
+    <form action={formAction} className="contents">
+      <input type="hidden" name="courseId" value={courseId} />
+      <input type="hidden" name="materialId" value={material.id} />
+      <input type="hidden" name="completed" value={done ? "false" : "true"} />
+      <button
+        type="submit"
+        disabled={pending}
+        aria-pressed={done}
+        aria-label={t(done ? "course.markNotDoneAria" : "course.markDoneAria", { title: material.title })}
+        className={cx(
+          "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors disabled:opacity-60 sm:w-36",
+          done ? "text-success hover:bg-success/10" : "text-ink-soft hover:bg-paper-sunken hover:text-ink"
+        )}
+      >
+        <Icon className={cx("h-4 w-4", pending && "animate-spin")} aria-hidden="true" />
+        <span className="hidden sm:inline">{t(done ? "course.done" : "course.markDone")}</span>
+      </button>
+      {state?.error ? (
+        <p role="alert" className="basis-full text-[12px] text-danger">
+          {t("errors." + (["not_enrolled", "not_found", "unauthenticated"].includes(state.error) ? state.error : "unknown"))}
+        </p>
+      ) : null}
+    </form>
   );
 }
 

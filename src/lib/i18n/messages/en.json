@@ -796,7 +796,8 @@
       "subtitle": "Courses you've joined.",
       "emptyTitle": "You haven't joined any course yet",
       "emptyBody": "Find a course you like and join it. It will show up here.",
-      "joined": "Joined {date}"
+      "joined": "Joined {date}",
+      "progressOf": "Progress in {title}"
     },
     "badges": {
       "enrolled": "Joined",
@@ -819,7 +820,13 @@
       "maintenance": "This academy is under maintenance. New students can't join right now.",
       "paidSoon": "This is a paid course. Joining will open once payment is available.",
       "unavailable": "This course isn't open for new students.",
-      "archivedNote": "This course is archived. You keep full access, but new students can't join."
+      "archivedNote": "This course is archived. You keep full access, but new students can't join.",
+      "progressTitle": "Your progress",
+      "progressCount": "{done} of {total} materials done",
+      "markDone": "Mark as done",
+      "done": "Done",
+      "markDoneAria": "Mark “{title}” as done",
+      "markNotDoneAria": "“{title}” is done. Mark as not done"
     },
     "errors": {
       "paid": "This is a paid course. Joining will open once payment is available.",
@@ -827,7 +834,8 @@
       "unavailable": "This course isn't open for new students.",
       "unauthenticated": "Your session has ended. Please sign in again.",
       "not_enrolled": "You're no longer in this course.",
-      "unknown": "Something went wrong. Please try again."
+      "unknown": "Something went wrong. Please try again.",
+      "not_found": "This material is no longer in the course. Refresh the page."
     }
   }
 }
