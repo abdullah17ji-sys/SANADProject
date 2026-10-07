@@ -87,7 +87,12 @@ Samples are untracked; never commit them.
    both jobs in 13.3 s (5 embedding requests); PPTX-as-.pdf → `unsupported` / `not_pdf`. Retrieval as an
    enrolled student found the right sections for Arabic and English questions (cross-language works).
    Prefix check: raw / `query:` / `passage:` inputs give distinct vectors (cos 0.95–0.98) → OpenRouter
-   adds no prefix; ours is applied once. Still to do: a real English PDF from the user.
+   adds no prefix; ours is applied once.
+   English sample `docs/Chapter_5_v8.0_r1.pdf` (real PDF: 27 pages, slides exported to PDF):
+   extraction is clean (`en`, no OCR needed, 2.6 s) but chunking is poor for slides: 43 chunks,
+   p50 only 23 tokens, because every slide title (and some large-font bullets) becomes a heading and
+   sections are never merged. Fix proposed, not done: merge small neighbouring sections (or treat a
+   slide as one unit) up to the token budget, and stop large-font bullets from becoming headings.
 7. ✅ ECC reviews (`rag-pipeline-reviewer`, `security-reviewer`, `code-reviewer`), no critical issues.
    Fixed (commit "Fix review findings…"): reversed-Arabic detection now needs impossible word starts
    (ة/ى) + ≥20 words (it fired on clean text full of أولا/مثلا/إلا); repair signatures need a density
@@ -109,7 +114,7 @@ Samples are untracked; never commit them.
      daily only; options: Vercel Cron daily, an external pinger, or Supabase pg_cron + pg_net.
    - No per-instructor rate limit on toggle/retry. Re-runs of an unchanged file are cheap (no
      re-embedding), so left as is.
-   - Need a real English PDF to finish the English half of the E2E.
+   - English PDF received (Chapter_5); slide decks chunk too small, see step 6.
    Follow-ups (not done, by choice): headings that are bold but same size (needs font-name parsing);
    "partially indexed" status for half-scanned PDFs; `activate_material_chunks` doesn't check
    `attempts` (harmless: only same-hash, idempotent); `finish` is several statements, not one SQL
