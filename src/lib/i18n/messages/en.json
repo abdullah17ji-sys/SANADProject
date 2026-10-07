@@ -583,7 +583,34 @@
         "other": "File"
       },
       "replace": "Replace file",
-      "replaceFailed": "“{name}” couldn't replace the file. Please try again."
+      "replaceFailed": "“{name}” couldn't replace the file. Please try again.",
+      "ai": {
+        "toggle": "AI extraction",
+        "retry": "Retry",
+        "toggleFailed": "Couldn't change AI extraction. Please try again.",
+        "retryFailed": "Couldn't retry. Please try again.",
+        "processingPercent": "Processing {percent}%",
+        "status": {
+          "disabled": "AI off",
+          "queued": "Queued",
+          "processing": "Processing",
+          "ready": "AI ready",
+          "failed": "Failed",
+          "needsOcr": "Needs OCR",
+          "unsupported": "Not supported",
+          "notPdf": "Not a real PDF"
+        },
+        "hint": {
+          "disabled": "The course AI ignores this file.",
+          "queued": "Waiting for the AI to read this file.",
+          "processing": "The AI is reading this file.",
+          "ready": "The course AI can answer from this file.",
+          "failed": "The AI couldn't read this file. Retry, or replace the file.",
+          "needsOcr": "This looks like a scanned PDF with no text. Upload a PDF with selectable text.",
+          "unsupported": "The AI can only read PDF files for now.",
+          "notPdf": "This file is named .pdf but is another format (for example PowerPoint). Export it as PDF and replace it."
+        }
+      }
     },
     "errors": {
       "invalid": "Please check the highlighted fields.",
