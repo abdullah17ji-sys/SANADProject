@@ -139,9 +139,10 @@ button). Delete these files when the real chatbot lands:
 
 | File | What |
 |---|---|
-| `src/app/dashboard/rag-demo/page.js` | page `/dashboard/rag-demo`, instructors only (`notFound()` otherwise), lists own non-archived courses with ≥1 ready material |
+| `src/app/dashboard/rag-demo/page.js` | page `/dashboard/rag-demo`, instructors only (`notFound()` otherwise), lists own non-archived courses with their ready-material count |
 | `src/app/dashboard/rag-demo/actions.js` | `askDemoAction`: zod → `getCourseAccess` must be `owner` → `getCourseContext` (user's session, RLS; k 6, 2500 tokens) → answer; returns chunks + timings |
-| `src/app/dashboard/rag-demo/rag-demo-view.js` | client form (`useActionState`), answer with clickable `[n]`, chunk cards (title, pages, heading path, score), timings, RTL via `dir="auto"` |
+| `src/app/dashboard/rag-demo/rag-demo-view.js` | "demo only, you simulate the student" notice → course cards (0 ready = disabled) → chat (in-memory only, each question answered on its own); answer with clickable `[n]`, collapsible sources (title, pages, heading path, score), timings, RTL via `dir="auto"` |
+| `ragDemo` item in `src/components/dashboard/sidebar.js` (+ `Dashboard.nav.ragDemo` strings) | "RAG demo" tab, instructor accounts only |
 | `src/lib/ai/rag/demo-answer.js` | answer ONLY from the numbered context; material fenced in `<course_material>` as data; reply in the question's language; fixed refusal sentence; no model call when nothing was retrieved; normalizes `【1】` / `[١]` citations |
 | `tests/rag-demo-answer.test.js` | unit tests for the helper |
 | `scripts/rag-ask.mjs` + `"rag:ask"` in `package.json` | CLI backup: signs in as a real user (`RAG_ASK_EMAIL`/`RAG_ASK_PASSWORD`), prints top 5 chunks with pages under RLS |
@@ -176,6 +177,13 @@ by then the 50/day free quota was used up, so it showed the "model busy" error w
 chunks (graceful fallback works). Reviews (`code-reviewer`, `security-reviewer`, read-only): no
 critical/high. Fixed: fence tags stripped even when nested/spaced; 200-with-error and non-JSON replies
 → "model busy"; Arabic-Indic citation digits; chat timeout 35 s (< page `maxDuration` 60 s).
+**Follow-up 2026-10-07 (user feedback):** RAG demo became a sidebar tab (instructors only) with a
+"demo only — you simulate the student side" notice, course cards and a chat. Instructor accounts (own an
+academy or signed up as instructor) no longer see Explore / My learning and can't enroll (product
+decision by the user; the page redirects and `enrollAction` refuses). A job requeued after a retryable
+failure now stores the code on the material → badge **Paused** + Retry instead of an endless "Queued"
+(nothing re-runs queued jobs without a scheduler). Local Storage was missing the `academy-branding`
+bucket (logo/cover upload failed locally only): created with `supabase seed buckets` from `config.toml`.
 **Open, by choice:** no rate limit on the demo action (the user said no daily caps in the demo) — any
 instructor can spend the shared 50/day quota; `forbidden` vs `not_found` lets a signed-in user tell that
 an unguessable course UUID exists.
@@ -201,9 +209,10 @@ user's decision).
    `Demo-Sanad-2026!` (local only), with a course "RAG demo course …" holding both PDFs. For a fresh
    run: register, create an academy and a course.
 6. Upload: Courses → the course → add the PDF (keep "AI extraction" on). The badge goes Queued →
-   Processing → **AI ready** (about 15 s for both samples; the page refreshes itself).
-7. Open http://localhost:3000/dashboard/rag-demo, pick the course, ask questions from the table above
-   (one Arabic, one English, one cross-language, one out-of-scope). Click a `[n]` to jump to its chunk.
+   Processing → **AI ready** (about 15 s for both samples; the page refreshes itself). If it shows
+   **Paused** (quota or provider error), press Retry once the quota is back.
+7. Sidebar → **RAG demo** → pick the course card → ask in the chat (one Arabic, one English, one
+   cross-language, one out-of-scope). Click a `[n]` to open the sources and jump to that one.
 8. Backup if the page or the model fails: `npm run rag:ask -- <courseId> "question"` with
    `RAG_ASK_EMAIL` / `RAG_ASK_PASSWORD` set (prints the top chunks with pages; the courseId is in the
    course page URL).
