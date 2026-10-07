@@ -8,8 +8,9 @@ import {
 } from "@/lib/ai/rag/extract/arabic";
 import { stripRepeatedLines } from "@/lib/ai/rag/extract/clean-pages";
 import { pageQuality, needsOcr } from "@/lib/ai/rag/extract/quality";
-import { extractPdf, ExtractError } from "@/lib/ai/rag/extract";
-import { bytes, makePdf } from "./fixtures/pdf";
+import { extractPdf, extractMaterial, ExtractError } from "@/lib/ai/rag/extract";
+import { bytes, makePdf, zipBytes } from "./fixtures/pdf";
+import { buildPptx, para, shape, slideXml } from "./fixtures/pptx";
 
 /** A pdf.js text item: x, y = baseline origin; w = advance width; h = font size. */
 const item = (str, x, y, w, h = 16, extra = {}) => ({
@@ -304,5 +305,51 @@ describe("extractPdf", () => {
     const err = await extractPdf(bytes("%PDF-1.4\ngarbage")).catch((e) => e);
     expect(err).toBeInstanceOf(ExtractError);
     expect(err.reason).toBe("corrupt_pdf");
+  });
+});
+
+describe("extractMaterial", () => {
+  it("reads a PPTX as one page per slide, the slide title as a larger line", async () => {
+    const data = await buildPptx([
+      {
+        file: "slide1.xml",
+        xml: slideXml(
+          shape("title", para("Routing")),
+          shape(null, para("Routers forward packets."), para("BGP links ASes.")),
+        ),
+      },
+      { file: "slide2.xml", xml: slideXml(shape(null, para("No title here."))) },
+    ]);
+    const result = await extractMaterial(new Uint8Array(data));
+    expect(result.pagesTotal).toBe(2);
+    expect(result.needsOcr).toBe(false);
+    expect(result.pages[0].page).toBe(1);
+    expect(result.pages[0].lines).toEqual([
+      { text: "Routing", size: 2 },
+      { text: "Routers forward packets.", size: 1 },
+      { text: "BGP links ASes.", size: 1 },
+    ]);
+    expect(result.pages[1].lines).toEqual([{ text: "No title here.", size: 1 }]);
+  });
+
+  it("reads a PPTX by its bytes even when it is named .pdf", async () => {
+    const data = await buildPptx([
+      { file: "slide1.xml", xml: slideXml(shape("title", para("Hello"))) },
+    ]);
+    const result = await extractMaterial(new Uint8Array(data));
+    expect(result.pages[0].text).toBe("Hello");
+  });
+
+  it("reads a PDF like extractPdf", async () => {
+    const result = await extractMaterial(makePdf([["Hello world from a PDF page"]]));
+    expect(result.pagesTotal).toBe(1);
+    expect(result.pages[0].text).toContain("Hello world");
+  });
+
+  it("rejects a zip that is not a presentation, and unknown bytes, as not_pdf", async () => {
+    await expect(extractMaterial(zipBytes())).rejects.toMatchObject({ reason: "not_pdf" });
+    await expect(extractMaterial(bytes("plain text"))).rejects.toMatchObject({
+      reason: "not_pdf",
+    });
   });
 });

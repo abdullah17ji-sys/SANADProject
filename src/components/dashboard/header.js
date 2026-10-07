@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Menu } from "@base-ui/react/menu";
 import { useTranslations } from "next-intl";
 import { Search, Bell, Plus, LogOut, Menu as MenuIcon } from "lucide-react";
@@ -49,16 +50,13 @@ export function DashboardHeader({ name, email, onOpenMobileNav }) {
           <Bell className="h-4 w-4" strokeWidth={1.75} />
         </button>
 
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          title={t("soon")}
-          className="hidden h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-paper opacity-50 sm:inline-flex"
+        <Link
+          href="/dashboard/courses/new"
+          className="hidden h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-paper transition-opacity hover:opacity-90 sm:inline-flex"
         >
           <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
           {t("create")}
-        </button>
+        </Link>
 
         <LanguageMenu locale={locale} setLocale={setLocale} />
         <ThemeToggle />

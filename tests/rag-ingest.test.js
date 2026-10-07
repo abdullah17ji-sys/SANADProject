@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { processJob, runWorker, JobLostError } from "@/lib/ai/rag/ingest";
 import { EmbeddingError } from "@/lib/ai/embeddings";
 import { makePdf, zipBytes } from "./fixtures/pdf";
+import { buildPptx, para, shape, slideXml } from "./fixtures/pptx";
 
 const DIMS = 4;
 const config = {
@@ -171,7 +172,7 @@ describe("processJob", () => {
     expect(result.status).toBe("cancelled");
   });
 
-  it("marks non-PDF materials unsupported without downloading", async () => {
+  it("marks materials that are neither PDF nor PPTX unsupported without downloading", async () => {
     const repo = fakeRepo({
       material: { type: "video", mimeType: "video/mp4", fileUrl: "c/clip.mp4" },
     });
@@ -196,7 +197,79 @@ describe("processJob", () => {
     expect(result.status).toBe("ready");
   });
 
-  it("marks an Office file renamed to .pdf unsupported (not_pdf) and clears its chunks", async () => {
+  it("ingests a PPTX: one page per slide, slide titles as headings", async () => {
+    const file = await buildPptx([
+      {
+        file: "slide1.xml",
+        xml: slideXml(
+          shape("title", para("Mitochondria")),
+          shape(null, para("Mitochondria make ATP for the cell.")),
+        ),
+      },
+      {
+        file: "slide2.xml",
+        xml: slideXml(
+          shape("title", para("Ribosomes")),
+          shape(null, para("Ribosomes build proteins from RNA.")),
+        ),
+      },
+    ]);
+    const repo = fakeRepo({
+      file,
+      material: {
+        title: "Cells deck",
+        type: "presentation",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        fileUrl: "course-1/cells.pptx",
+      },
+    });
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings: fakeEmbeddings(),
+      config,
+    });
+    expect(result.status).toBe("ready");
+    expect(repo.rows[0].heading_path).toEqual(["Mitochondria"]);
+    expect(repo.rows[0].page_start).toBe(1);
+    expect(repo.rows.at(-1).page_end).toBe(2);
+    expect(repo.rows.map((r) => r.content).join(" ")).toContain("Ribosomes build proteins");
+  });
+
+  it("ingests a PPTX that was renamed to .pdf", async () => {
+    const file = await buildPptx([
+      {
+        file: "slide1.xml",
+        xml: slideXml(shape("title", para("Routing")), shape(null, para("Routers forward packets."))),
+      },
+    ]);
+    const repo = fakeRepo({ file });
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings: fakeEmbeddings(),
+      config,
+    });
+    expect(result.status).toBe("ready");
+  });
+
+  it("marks an old binary .ppt unsupported without downloading", async () => {
+    const repo = fakeRepo({
+      material: {
+        type: "presentation",
+        mimeType: "application/vnd.ms-powerpoint",
+        fileUrl: "c/old.ppt",
+      },
+    });
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings: fakeEmbeddings(),
+      config,
+    });
+    expect(result.status).toBe("unsupported");
+    expect(repo.download).not.toHaveBeenCalled();
+  });
+
+  it("marks a zip that is not a presentation unsupported (not_pdf) and clears its chunks", async () => {
     const repo = fakeRepo({ file: zipBytes() });
     const result = await processJob(await repo.claimJob(), {
       repo,
