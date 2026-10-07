@@ -20,7 +20,8 @@ export const NOT_IN_MATERIAL = {
 };
 
 const LANGUAGE_NAME = { ar: "Arabic", en: "English" };
-const FENCE = /<\/?course_material>/gi;
+// Any fence-like tag, spaced or with attributes; removed until none is left (nesting).
+const FENCE = /<\s*\/?\s*course_material[^>]*>/gi;
 const TIMEOUT_MS = 60_000;
 
 export class AnswerError extends Error {
@@ -48,7 +49,9 @@ export function buildAnswerMessages(question, context) {
     "Be short: at most 5 sentences or a short list.",
   ].join("\n");
 
-  const user = `<course_material>\n${context.replace(FENCE, "")}\n</course_material>\n\nQuestion: ${question}`;
+  let material = context;
+  while (FENCE.test(material)) material = material.replace(FENCE, "");
+  const user = `<course_material>\n${material}\n</course_material>\n\nQuestion: ${question}`;
 
   return [
     { role: "system", content: system },
