@@ -193,6 +193,14 @@ question = 2 requests (query embedding + answer); ingesting both PDFs ≈ 5. Ing
 keep live questions to ~15–20. When the quota is gone retrieval falls back to keyword search (slower:
 ~13 s of retries) and no answer is shown. Adding 10 credits on OpenRouter raises it to 1000/day (paid —
 user's decision).
+**Update 2026-10-07 night:** the user added $5 (no more): free models stay at 50/day (needs $10 total)
+but paid models work. `.env.development.local` now has
+`AI_CHAT_MODEL=nvidia/nemotron-3-super-120b-a12b,google/gemini-3.1-flash-lite` (paid, ≈ $0.001/question;
+the second is an OpenRouter fallback because nemotron was "rate-limited upstream" 3 of 4 calls that
+night). The embedding model has no paid version, so embeddings stay at 50/day; on a daily-quota 429 the
+client now fails at once (no retries), so retrieval falls back to keyword search in ~2 s and the paid
+chat model still answers. Checked live in the page: Arabic, English and out-of-scope questions all
+answered correctly from keyword-only retrieval.
 
 **Live demo steps**
 1. Start Docker Desktop.
