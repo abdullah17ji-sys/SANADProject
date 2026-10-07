@@ -106,10 +106,14 @@ export function createOpenRouterEmbeddings({
       }
 
       const retryable = response.status === 429 || response.status >= 500;
-      if (!retryable || attempt >= maxRetries) {
-        const detail = await response.text().catch(() => "");
+      const detail = retryable ? await response.text().catch(() => "") : "";
+      // A daily quota (OpenRouter "free-models-per-day") won't clear in seconds: fail
+      // fast so search falls back to keywords at once. Still retryable for a job later.
+      const daily = response.status === 429 && /per-day/i.test(detail);
+      if (!retryable || daily || attempt >= maxRetries) {
+        const text = detail || (await response.text().catch(() => ""));
         throw new EmbeddingError(
-          `embeddings failed (${response.status}): ${detail.slice(0, 300)}`,
+          `embeddings failed (${response.status}): ${text.slice(0, 300)}`,
           {
             status: response.status,
             retryable,

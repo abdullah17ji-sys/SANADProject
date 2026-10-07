@@ -3,9 +3,11 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 /**
  * Service-role client. BYPASSES ALL RLS.
  *
- * Server-only, and only reachable from the OTP bridge. It is never imported by
- * a client component, and the key has no NEXT_PUBLIC_ prefix so it cannot be
- * inlined into a browser bundle. The runtime guard below turns a mistaken
+ * Server-only. Reachable from the OTP bridge and from the RAG ingestion worker
+ * (src/repositories/ingestion-repository.js), which runs without a user session;
+ * both authorize the user before using it. It is never imported by a client
+ * component, and the key has no NEXT_PUBLIC_ prefix so it cannot be inlined into
+ * a browser bundle. The runtime guard below turns a mistaken
  * client import into a loud crash rather than a silent key leak.
  */
 if (typeof window !== "undefined") {

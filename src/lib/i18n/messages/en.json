@@ -279,7 +279,8 @@
       "courses": "Manage courses",
       "settings": "Settings",
       "explore": "Explore",
-      "learning": "My learning"
+      "learning": "My learning",
+      "ragDemo": "RAG demo"
     },
     "sidebar": {
       "instructorBadge": "Instructor",
@@ -293,7 +294,10 @@
       "students": "Students",
       "publicLink": "Public link",
       "viewAsStudent": "View as student",
-      "settings": "Settings"
+      "settings": "Settings",
+      "explore": "Explore",
+      "learning": "My learning",
+      "ragDemo": "RAG demo"
     },
     "soon": "Soon",
     "search": "Search courses and materials",
@@ -758,7 +762,36 @@
         "other": "File"
       },
       "replace": "Replace file",
-      "replaceFailed": "“{name}” couldn't replace the file. Please try again."
+      "replaceFailed": "“{name}” couldn't replace the file. Please try again.",
+      "ai": {
+        "toggle": "AI extraction",
+        "retry": "Retry",
+        "toggleFailed": "Couldn't change AI extraction. Please try again.",
+        "retryFailed": "Couldn't retry. Please try again.",
+        "processingPercent": "Processing {percent}%",
+        "status": {
+          "disabled": "AI off",
+          "queued": "Queued",
+          "processing": "Processing",
+          "ready": "AI ready",
+          "failed": "Failed",
+          "paused": "Paused",
+          "needsOcr": "Needs OCR",
+          "unsupported": "Not supported",
+          "notPdf": "Unreadable format"
+        },
+        "hint": {
+          "disabled": "The course AI ignores this file.",
+          "queued": "Waiting for the AI to read this file.",
+          "processing": "The AI is reading this file.",
+          "ready": "The course AI can answer from this file.",
+          "failed": "The AI couldn't read this file. Retry, or replace the file.",
+          "paused": "The AI service was busy or reached its daily limit. Press Retry to try again.",
+          "needsOcr": "This file has no readable text (for example a scanned PDF or slides made of pictures). Upload a version with selectable text.",
+          "unsupported": "The AI can only read PDF and PowerPoint (.pptx) files for now.",
+          "notPdf": "This file's content is not a PDF or a PowerPoint (.pptx) file, whatever its name says. Export it as PDF and replace it."
+        }
+      }
     },
     "errors": {
       "invalid": "Please check the highlighted fields.",
@@ -816,6 +849,7 @@
       "materialsLocked": "Join the course to see its materials.",
       "noMaterials": "The instructor hasn't added materials yet.",
       "ownerNote": "You teach this course.",
+      "instructorNote": "Instructor accounts can't join courses as students.",
       "manage": "Manage course",
       "maintenance": "This academy is under maintenance. New students can't join right now.",
       "paidSoon": "This is a paid course. Joining will open once payment is available.",
@@ -836,6 +870,41 @@
       "not_enrolled": "You're no longer in this course.",
       "unknown": "Something went wrong. Please try again.",
       "not_found": "This material is no longer in the course. Refresh the page."
+    }
+  },
+  "RagDemo": {
+    "title": "RAG demo",
+    "badge": "Temporary demo",
+    "noticeTitle": "This is only a demo",
+    "notice": "You are simulating the student side for presentation purposes. Choose one of your courses and ask questions the way a student would. The assistant answers only from that course's materials and cites the pages it used.",
+    "pickCourse": "Choose a course",
+    "readyCount": "{ready, plural, =0 {No AI-ready materials yet} one {# AI-ready material} other {# AI-ready materials}}",
+    "noCourses": "You have no courses yet. Create a course, upload a PDF and wait for “AI ready”.",
+    "goToCourses": "Go to courses",
+    "changeCourse": "Change course",
+    "studentView": "Student view",
+    "emptyChat": "Ask anything about this course, in Arabic or English. Try a question that isn't in the material too: the assistant should say so instead of guessing.",
+    "placeholder": "Ask about the course…",
+    "send": "Send",
+    "thinking": "Searching the course materials…",
+    "inputHint": "Enter to send, Shift+Enter for a new line. Each question is answered on its own.",
+    "sources": "{count, plural, =0 {No sources found} one {# source} other {# sources}}",
+    "retrievalMs": "Retrieval {ms} ms",
+    "answerMs": "Answer {ms} ms",
+    "page": "p. {page}",
+    "pages": "pp. {from}–{to}",
+    "score": "score {score}",
+    "cited": "Cited",
+    "errors": {
+      "invalid": "Write a question of 2 to 1000 characters.",
+      "forbidden": "You can only ask about your own courses.",
+      "not_found": "This course was not found.",
+      "archived": "This course is archived, so its AI is off.",
+      "unauthenticated": "Your session expired. Sign in again.",
+      "model_unavailable": "The free AI model is busy or reached its daily limit. Try again later. The sources it found are listed below.",
+      "not_configured": "No chat model is set. Add AI_CHAT_MODEL to the environment.",
+      "empty_answer": "The AI model returned an empty answer. Try again.",
+      "unknown": "Something went wrong. Please try again."
     }
   }
 }

@@ -5,6 +5,7 @@ import { MAX_UPLOAD_BYTES } from "@/lib/courses/validation";
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/ai/rag/trigger", () => ({ scheduleIngestion: vi.fn(), cancelIngestion: vi.fn() }));
 vi.mock("@/repositories/course-repository", () => ({
   createAcademy: vi.fn(), setAcademyVisibility: vi.fn(), createCourse: vi.fn(), updateCourse: vi.fn(),
   setCourseStatus: vi.fn(), deleteCourse: vi.fn(), deleteMaterial: vi.fn(),

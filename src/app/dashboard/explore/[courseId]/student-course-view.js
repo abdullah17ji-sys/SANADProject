@@ -26,7 +26,7 @@ import { ProgressBar } from "@/components/courses/progress-bar";
 
 const ICONS = { pdf: FileText, document: FileText, video: Video, image: ImageIcon, presentation: Presentation, other: File };
 
-export function StudentCourseView({ course }) {
+export function StudentCourseView({ course, viewerIsInstructor = false }) {
   const t = useTranslations("Learning");
   const tc = useTranslations("Courses");
   const locale = useLocale();
@@ -128,7 +128,7 @@ export function StudentCourseView({ course }) {
             <p className="text-2xl font-semibold text-ink">
               <Price price={course.price} locale={locale} freeLabel={tc("list.free")} />
             </p>
-            <EnrollPanel course={course} />
+            <EnrollPanel course={course} viewerIsInstructor={viewerIsInstructor} />
           </section>
         </aside>
       </div>
@@ -170,7 +170,7 @@ function CompletionToggle({ courseId, material }) {
   );
 }
 
-function EnrollPanel({ course }) {
+function EnrollPanel({ course, viewerIsInstructor }) {
   const t = useTranslations("Learning");
   const [enrollState, enrollFormAction, enrolling] = useActionState(enrollAction, {});
   const [leaveState, leaveFormAction, leaving] = useActionState(leaveAction, {});
@@ -185,6 +185,10 @@ function EnrollPanel({ course }) {
         </Link>
       </div>
     );
+  }
+
+  if (viewerIsInstructor && !course.isEnrolled) {
+    return <p className="mt-4 text-sm text-ink-soft">{t("course.instructorNote")}</p>;
   }
 
   if (course.isEnrolled) {

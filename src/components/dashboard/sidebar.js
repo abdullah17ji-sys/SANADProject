@@ -7,9 +7,11 @@ import { useTranslations } from "next-intl";
 import {
   BookOpen,
   Building2,
+  Compass,
   ExternalLink,
   GraduationCap,
   LayoutGrid,
+  MessagesSquare,
   Plus,
   Settings,
   Sparkles,
@@ -17,10 +19,22 @@ import {
 } from "lucide-react";
 
 const HOME = { key: "home", href: "/dashboard", icon: LayoutGrid };
+// Instructor accounts don't browse or join courses as students.
+const STUDENT_NAV = [
+  { key: "explore", href: "/dashboard/explore", icon: Compass },
+  { key: "learning", href: "/dashboard/learning", icon: GraduationCap },
+];
 const ACADEMY_NAV = [
   { key: "academy", href: "/dashboard/academy", icon: Building2 },
   { key: "courses", href: "/dashboard/courses", icon: BookOpen },
   { key: "students", href: null, icon: Users },
+  // TEMPORARY sprint demo (see "Sprint demo (temporary)" in docs/rag-progress.md).
+  {
+    key: "ragDemo",
+    href: "/dashboard/rag-demo",
+    icon: MessagesSquare,
+    instructorOnly: true,
+  },
 ];
 
 // "/dashboard" matches only itself; section links also match their sub-pages
@@ -88,7 +102,13 @@ function SectionLabel({ children }) {
 const softCard =
   "rounded-[2rem] border border-warm-200/70 bg-gradient-to-br from-warm-50 via-paper-raised to-warm-100/50 shadow-soft";
 
-export function DashboardSidebar({ name, email, academy, mobile = false }) {
+export function DashboardSidebar({
+  name,
+  email,
+  academy,
+  instructor = false,
+  mobile = false,
+}) {
   const t = useTranslations("Dashboard");
   const pathname = usePathname();
 
@@ -157,12 +177,26 @@ export function DashboardSidebar({ name, email, academy, mobile = false }) {
       </div>
 
       <nav className="flex flex-1 flex-col gap-6 overflow-y-auto p-3 pt-5">
-        <NavRow item={HOME} active={isActive(pathname, HOME.href)} t={t} />
+        <div className="flex flex-col gap-0.5">
+          <NavRow item={HOME} active={isActive(pathname, HOME.href)} t={t} />
+          {instructor
+            ? null
+            : STUDENT_NAV.map((item) => (
+                <NavRow
+                  key={item.key}
+                  item={item}
+                  active={isActive(pathname, item.href)}
+                  t={t}
+                />
+              ))}
+        </div>
 
         <div>
           <SectionLabel>{t("sidebar.section")}</SectionLabel>
           <div className="flex flex-col gap-0.5">
-            {ACADEMY_NAV.map((item) => (
+            {ACADEMY_NAV.filter(
+              (item) => instructor || !item.instructorOnly,
+            ).map((item) => (
               <NavRow
                 key={item.key}
                 item={item}

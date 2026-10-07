@@ -43,7 +43,12 @@ export async function chatJson({
   fetchImpl = fetch,
 }) {
   const config = getAiConfig();
-  if (!config.AI_CHAT_MODEL)
+  // A comma-separated AI_CHAT_MODEL is sent to OpenRouter as a fallback list.
+  const models = String(config.AI_CHAT_MODEL ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  if (!models.length)
     throw new LlmError("not_configured", "AI_CHAT_MODEL is not set");
 
   for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -58,7 +63,8 @@ export async function chatJson({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: config.AI_CHAT_MODEL,
+            model: models[0],
+            ...(models.length > 1 && { models }),
             temperature,
             messages: [
               { role: "system", content: system },

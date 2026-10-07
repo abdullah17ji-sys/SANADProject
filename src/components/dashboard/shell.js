@@ -5,12 +5,17 @@ import { X } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { DashboardHeader } from "@/components/dashboard/header";
 
-export function DashboardShell({ name, email, academy, children }) {
+export function DashboardShell({ name, email, academy, instructor, children }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
     <div className="flex min-h-screen w-full bg-paper">
-      <DashboardSidebar name={name} email={email} academy={academy} />
+      <DashboardSidebar
+        name={name}
+        email={email}
+        academy={academy}
+        instructor={instructor}
+      />
 
       {mobileNavOpen ? (
         <div className="fixed inset-0 z-50 md:hidden">
@@ -33,6 +38,7 @@ export function DashboardShell({ name, email, academy, children }) {
               name={name}
               email={email}
               academy={academy}
+              instructor={instructor}
               mobile
             />
           </div>

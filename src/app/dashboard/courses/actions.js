@@ -2,7 +2,6 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
 import { z } from "zod";
 import {
   createCourseSchema,
@@ -27,9 +26,10 @@ import {
   deleteMaterial,
   replaceMaterial,
   reorderMaterials,
+  setMaterialAiEnabled,
+  getOwnMaterial,
 } from "@/repositories/course-repository";
-import { enqueueIngestion } from "@/repositories/ingestion-repository";
-import { runIngestion } from "@/lib/ai/rag/ingest";
+import { scheduleIngestion, cancelIngestion } from "@/lib/ai/rag/trigger";
 
 /**
  * Server Actions for the instructor Courses pages.
@@ -47,19 +47,6 @@ const COURSE_FIELDS = ["title", "description", "category", "price"];
 function refreshCourses() {
   revalidatePath("/dashboard/courses", "layout");
 }
-
-/** Queues AI ingestion and runs it after the response. Never fails the upload. */
-async function queueIngestion(materialId, courseId) {
-  try {
-    await enqueueIngestion(materialId, courseId);
-    after(() => runIngestion({ maxJobs: 1 }).catch(logIngestionError));
-  } catch (error) {
-    logIngestionError(error);
-  }
-}
-
-const logIngestionError = (error) =>
-  console.error("material ingestion failed:", error);
 
 export async function createAcademyAction(_prev, formData) {
   const parsed = z.string().trim().min(2).max(80).safeParse(formData.get("name"));
@@ -167,7 +154,7 @@ export async function recordMaterialAction(input) {
     return { error: result.reason };
   }
 
-  await queueIngestion(result.id, courseId);
+  await scheduleIngestion(result.id);
   refreshCourses();
   return { ok: true };
 }
@@ -220,7 +207,34 @@ export async function replaceMaterialAction(input) {
     await discardUpload(courseId, path);
     return { error: result.reason };
   }
-  await queueIngestion(materialId, courseId);
+  // FR10: the old version stays searchable until the new one is fully ingested.
+  await scheduleIngestion(materialId);
+  refreshCourses();
+  return { ok: true };
+}
+
+/** FR72 / FR08 — per-material AI extraction switch. */
+export async function setMaterialAiAction(materialId, enabled) {
+  const parsed = z
+    .object({ materialId: idSchema, enabled: z.boolean() })
+    .safeParse({ materialId, enabled });
+  if (!parsed.success) return { error: "invalid" };
+
+  const result = await setMaterialAiEnabled(parsed.data.materialId, parsed.data.enabled);
+  if (!result.ok) return { error: result.reason };
+  if (parsed.data.enabled) await scheduleIngestion(parsed.data.materialId);
+  else await cancelIngestion(parsed.data.materialId);
+  refreshCourses();
+  return { ok: true };
+}
+
+/** FR72 — retry a failed AI extraction. */
+export async function retryMaterialAiAction(materialId) {
+  const id = idSchema.safeParse(materialId);
+  if (!id.success) return { error: "invalid" };
+  const result = await getOwnMaterial(id.data);
+  if (!result.ok) return { error: result.reason };
+  await scheduleIngestion(id.data);
   refreshCourses();
   return { ok: true };
 }
