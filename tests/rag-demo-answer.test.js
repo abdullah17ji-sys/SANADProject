@@ -86,6 +86,44 @@ describe("answerFromContext citations", () => {
     expect(result.answer).toBe("Least-cost paths[1][2].");
     expect(result.cited).toEqual([1, 2]);
   });
+
+  it("normalizes Arabic-Indic citation digits [١] to [1]", async () => {
+    const result = await answerFromContext({
+      question: "ما هو التوجيه؟",
+      context,
+      count: 2,
+      config,
+      fetchImpl: reply("أقل تكلفة [٢]."),
+    });
+    expect(result.answer).toBe("أقل تكلفة [2].");
+    expect(result.cited).toEqual([2]);
+  });
+
+  it("reports an upstream error inside a 200 response, or a non-JSON body, as model_unavailable", async () => {
+    const withError = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ error: { code: 502, message: "provider down" } }),
+    }));
+    const notJson = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError("Unexpected token <");
+      },
+    }));
+    for (const fetchImpl of [withError, notJson]) {
+      const error = await answerFromContext({
+        question: "q",
+        context,
+        count: 2,
+        config,
+        fetchImpl,
+      }).catch((e) => e);
+      expect(error).toBeInstanceOf(AnswerError);
+      expect(error.code).toBe("model_unavailable");
+    }
+  });
 });
 
 describe("answerFromContext", () => {
