@@ -12,6 +12,9 @@ const MIN_PAGES = 3;
 const PAGE_NUMBER =
   /^[\s\-–—(\[|]*(?:(?:page|p\.|صفحة|ص)\s*)?[0-9٠-٩]+(?:\s*(?:\/|of|من)\s*[0-9٠-٩]+)?[\s\-–—)\]|]*$/i;
 
+// Captions are content even when they repeat at page edges ("Figure 3", "جدول 2").
+const CAPTION = /^(figure|fig\.|table|شكل|جدول|صورة)\s/i;
+
 const key = (text) =>
   text
     .trim()
@@ -44,16 +47,17 @@ export function stripRepeatedLines(
       for (const k of seen) counts.set(k, (counts.get(k) ?? 0) + 1);
     }
     const threshold = Math.max(MIN_PAGES, Math.ceil(pages.length / 2));
-    for (const [k, n] of counts) if (k && n >= threshold) repeated.add(k);
+    for (const [k, n] of counts)
+      if (k && n >= threshold && !CAPTION.test(k)) repeated.add(k);
   }
 
   return pages.map((lines) => {
     let kept = lines.filter(
       (l, i) => !(isEdge(i, lines.length) && repeated.has(key(getText(l)))),
     );
-    while (kept.length && PAGE_NUMBER.test(getText(kept[0])))
-      kept = kept.slice(1);
-    while (kept.length && PAGE_NUMBER.test(getText(kept.at(-1))))
+    // One page number per edge at most: more numeric lines are table cells or equations.
+    if (kept.length && PAGE_NUMBER.test(getText(kept[0]))) kept = kept.slice(1);
+    if (kept.length && PAGE_NUMBER.test(getText(kept.at(-1))))
       kept = kept.slice(0, -1);
     return kept;
   });

@@ -19,7 +19,7 @@ import { needsOcr } from "@/lib/ai/rag/extract/quality";
  */
 
 export class ExtractError extends Error {
-  /** @param {"not_pdf" | "corrupt_pdf" | "encrypted_pdf"} reason @param {string} [message] */
+  /** @param {"not_pdf" | "corrupt_pdf" | "encrypted_pdf" | "too_many_pages"} reason @param {string} [message] */
   constructor(reason, message = reason) {
     super(message);
     this.name = "ExtractError";
@@ -27,12 +27,15 @@ export class ExtractError extends Error {
   }
 }
 
+// Bounds the work an uploaded file can cause (memory, time, embedding requests).
+export const MAX_PAGES = 1000;
+
 /**
  * @param {Uint8Array} data
- * @param {{ onPage?: (done: number, total: number) => void }} [options]
+ * @param {{ onPage?: (done: number, total: number) => void, maxPages?: number }} [options]
  * @returns {Promise<Extraction>}
  */
-export async function extractPdf(data, { onPage } = {}) {
+export async function extractPdf(data, { onPage, maxPages = MAX_PAGES } = {}) {
   const format = sniffFormat(data);
   if (format !== "pdf")
     throw new ExtractError("not_pdf", `expected a PDF, got ${format}`);
@@ -40,7 +43,12 @@ export async function extractPdf(data, { onPage } = {}) {
   let pdf;
   try {
     // pdf.js may detach the buffer it is given: pass a copy.
-    pdf = await getDocumentProxy(new Uint8Array(data), { verbosity: 0 });
+    // Untrusted input: no eval-compiled font code, no system font loading.
+    pdf = await getDocumentProxy(new Uint8Array(data), {
+      verbosity: 0,
+      isEvalSupported: false,
+      disableFontFace: true,
+    });
   } catch (error) {
     throw new ExtractError(
       error?.name === "PasswordException" ? "encrypted_pdf" : "corrupt_pdf",
@@ -50,6 +58,8 @@ export async function extractPdf(data, { onPage } = {}) {
 
   try {
     const pagesTotal = pdf.numPages;
+    if (pagesTotal > maxPages)
+      throw new ExtractError("too_many_pages", `${pagesTotal} pages`);
     /** @type {Line[][]} */
     let pages = [];
     for (let n = 1; n <= pagesTotal; n++) {

@@ -5,9 +5,10 @@ import {
   getEmbeddingProvider,
   toVectorLiteral,
 } from "@/lib/ai/embeddings";
-import { extractPdf, ExtractError } from "@/lib/ai/rag/extract";
+import { extractPdf, ExtractError, MAX_PAGES } from "@/lib/ai/rag/extract";
 import { chunkDocument } from "@/lib/ai/rag/chunk";
 import { toSearchText } from "@/lib/ai/rag/normalize";
+import { MAX_UPLOAD_BYTES } from "@/lib/courses/validation";
 import {
   createIngestionRepository,
   isPdfCandidate,
@@ -36,12 +37,14 @@ const sha256 = (data) => createHash("sha256").update(data).digest("hex");
  * @param {{ id: string, material_id: string, attempts: number }} job a claimed job
  * @param {{ repo: any, embeddings: import("@/lib/ai/embeddings").EmbeddingProvider,
  *   config: { RAG_CHUNK_TOKENS: number, RAG_CHUNK_OVERLAP: number,
- *   AI_EMBEDDING_BATCH_SIZE?: number, maxAttempts?: number } }} deps
+ *   AI_EMBEDDING_BATCH_SIZE?: number, maxAttempts?: number, maxFileBytes?: number,
+ *   maxPages?: number } }} deps
  * @returns {Promise<JobResult>}
  */
 export async function processJob(job, { repo, embeddings, config }) {
   const maxAttempts = config.maxAttempts ?? MAX_ATTEMPTS;
   const batchSize = config.AI_EMBEDDING_BATCH_SIZE ?? 32;
+  const maxFileBytes = config.maxFileBytes ?? MAX_UPLOAD_BYTES;
 
   /** Terminal outcome without a new version. */
   const end = async (status, outcome) => {
@@ -68,8 +71,20 @@ export async function processJob(job, { repo, embeddings, config }) {
       });
     }
 
+    // Still ours? Checked before touching the material, so a job cancelled since the
+    // claim can't mark it "processing".
+    await repo.heartbeat(job, { pagesDone: 0, pagesTotal: null });
     await repo.markProcessing(material.id);
     const data = await repo.download(material.fileUrl);
+    // Storage enforces the upload limit, but the row's size is client-reported: re-check.
+    if (data.length > maxFileBytes) {
+      return end("failed", {
+        jobStatus: "failed",
+        materialStatus: "failed",
+        error: "too_large",
+        clearChunks: false,
+      });
+    }
     const fileHash = sha256(data);
 
     // Re-enabled or retried without a file change: the live chunks are still valid.
@@ -84,6 +99,7 @@ export async function processJob(job, { repo, embeddings, config }) {
     let extraction;
     try {
       extraction = await extractPdf(data, {
+        maxPages: config.maxPages ?? MAX_PAGES,
         onPage: async (done, total) => {
           if (done === total || done % HEARTBEAT_EVERY_PAGES === 0)
             await repo.heartbeat(job, { pagesDone: done, pagesTotal: total });
@@ -98,7 +114,7 @@ export async function processJob(job, { repo, embeddings, config }) {
           error: "not_pdf",
           clearChunks: true,
         });
-      // corrupt / encrypted: retrying won't help.
+      // corrupt / encrypted / too many pages: retrying won't help.
       return end("failed", {
         jobStatus: "failed",
         materialStatus: "failed",
@@ -168,26 +184,30 @@ export async function processJob(job, { repo, embeddings, config }) {
   } catch (error) {
     if (error instanceof JobLostError) return { status: "lost" };
 
-    const message = error?.message ?? String(error);
+    // Only a short code is stored: job rows are readable by enrolled students and the
+    // material row reaches the browser. The details go to the server log.
+    const code =
+      error instanceof EmbeddingError ? "embedding_failed" : "internal_error";
+    console.error("[rag] ingestion job failed", job.id, error);
     // Network / database / 5xx / 429 errors are worth another attempt; a 4xx from the
     // embedding API (bad key, wrong model, wrong dimensions) is not.
     const retryable = error instanceof EmbeddingError ? error.retryable : true;
     try {
       if (retryable && job.attempts < maxAttempts) {
-        await repo.requeue(job, message);
-        return { status: "retry", error: message };
+        await repo.requeue(job, code);
+        return { status: "retry", error: code };
       }
       await repo.finish(job, {
         jobStatus: "failed",
         materialStatus: "failed",
-        error: message,
+        error: code,
         clearChunks: false,
       });
     } catch (followUp) {
       if (followUp instanceof JobLostError) return { status: "lost" };
       throw followUp;
     }
-    return { status: "failed", error: message };
+    return { status: "failed", error: code };
   }
 }
 
