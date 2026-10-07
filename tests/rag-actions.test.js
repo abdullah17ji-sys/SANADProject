@@ -16,16 +16,36 @@ import { scheduleIngestion, cancelIngestion } from "@/lib/ai/rag/trigger";
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/repositories/course-repository", () => ({
-  createAcademy: vi.fn(), setAcademyVisibility: vi.fn(), createCourse: vi.fn(), updateCourse: vi.fn(),
-  setCourseStatus: vi.fn(), deleteCourse: vi.fn(), deleteMaterial: vi.fn(),
-  addMaterial: vi.fn(), discardUpload: vi.fn(), reorderMaterials: vi.fn(), replaceMaterial: vi.fn(),
-  setMaterialAiEnabled: vi.fn(), getOwnMaterial: vi.fn(),
+  createAcademy: vi.fn(),
+  setAcademyVisibility: vi.fn(),
+  createCourse: vi.fn(),
+  updateCourse: vi.fn(),
+  setCourseStatus: vi.fn(),
+  deleteCourse: vi.fn(),
+  deleteMaterial: vi.fn(),
+  addMaterial: vi.fn(),
+  discardUpload: vi.fn(),
+  reorderMaterials: vi.fn(),
+  replaceMaterial: vi.fn(),
+  setMaterialAiEnabled: vi.fn(),
+  getOwnMaterial: vi.fn(),
 }));
-vi.mock("@/lib/ai/rag/trigger", () => ({ scheduleIngestion: vi.fn(), cancelIngestion: vi.fn() }));
+vi.mock("@/lib/ai/rag/trigger", () => ({
+  scheduleIngestion: vi.fn(),
+  cancelIngestion: vi.fn(),
+}));
 
 const COURSE = "22222222-2222-4222-8222-222222222222";
 const MATERIAL = "33333333-3333-4333-8333-333333333333";
-const upload = { courseId: COURSE, path: `${COURSE}/file.pdf`, fileName: "file.pdf", title: "Notes", type: "pdf", size: 12, mimeType: "application/pdf" };
+const upload = {
+  courseId: COURSE,
+  path: `${COURSE}/file.pdf`,
+  fileName: "file.pdf",
+  title: "Notes",
+  type: "pdf",
+  size: 12,
+  mimeType: "application/pdf",
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -48,7 +68,9 @@ describe("AI ingestion triggers (FR72)", () => {
   });
 
   it("re-queues ingestion when a file is replaced (FR10)", async () => {
-    expect(await replaceMaterialAction({ ...upload, materialId: MATERIAL })).toEqual({ ok: true });
+    expect(
+      await replaceMaterialAction({ ...upload, materialId: MATERIAL }),
+    ).toEqual({ ok: true });
     expect(scheduleIngestion).toHaveBeenCalledWith(MATERIAL);
   });
 
@@ -73,17 +95,22 @@ describe("setMaterialAiAction", () => {
     expect(scheduleIngestion).toHaveBeenCalledWith(MATERIAL);
   });
 
-  it.each([["not-a-uuid", true], [MATERIAL, "yes"], [MATERIAL, undefined]])(
-    "rejects invalid input %j before any data access",
-    async (id, enabled) => {
-      expect(await setMaterialAiAction(id, enabled)).toEqual({ error: "invalid" });
-      expect(setMaterialAiEnabled).not.toHaveBeenCalled();
-    },
-  );
+  it.each([
+    ["not-a-uuid", true],
+    [MATERIAL, "yes"],
+    [MATERIAL, undefined],
+  ])("rejects invalid input %j before any data access", async (id, enabled) => {
+    expect(await setMaterialAiAction(id, enabled)).toEqual({
+      error: "invalid",
+    });
+    expect(setMaterialAiEnabled).not.toHaveBeenCalled();
+  });
 
   it("never touches the queue for a material the caller does not own", async () => {
     setMaterialAiEnabled.mockResolvedValue({ ok: false, reason: "not_found" });
-    expect(await setMaterialAiAction(MATERIAL, true)).toEqual({ error: "not_found" });
+    expect(await setMaterialAiAction(MATERIAL, true)).toEqual({
+      error: "not_found",
+    });
     expect(scheduleIngestion).not.toHaveBeenCalled();
     expect(cancelIngestion).not.toHaveBeenCalled();
   });
@@ -98,7 +125,9 @@ describe("retryMaterialAiAction", () => {
 
   it("refuses a material the caller does not own", async () => {
     getOwnMaterial.mockResolvedValue({ ok: false, reason: "not_found" });
-    expect(await retryMaterialAiAction(MATERIAL)).toEqual({ error: "not_found" });
+    expect(await retryMaterialAiAction(MATERIAL)).toEqual({
+      error: "not_found",
+    });
     expect(scheduleIngestion).not.toHaveBeenCalled();
   });
 

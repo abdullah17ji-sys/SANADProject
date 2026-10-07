@@ -266,21 +266,37 @@ suite("RAG ingestion worker (FR72)", () => {
       );
       const first = await enqueue(material);
       const second = await enqueue(material);
-      expect((await activeJobs(material.id)).map((j) => j.id)).toEqual([second.id]);
-      expect((await read("material_ingestion_jobs", first.id)).status).toBe("cancelled");
-      expect((await read("course_materials", material.id)).ai_status).toBe("queued");
-      await w.admin.from("material_ingestion_jobs").update({ status: "cancelled" }).eq("id", second.id);
+      expect((await activeJobs(material.id)).map((j) => j.id)).toEqual([
+        second.id,
+      ]);
+      expect((await read("material_ingestion_jobs", first.id)).status).toBe(
+        "cancelled",
+      );
+      expect((await read("course_materials", material.id)).ai_status).toBe(
+        "queued",
+      );
+      await w.admin
+        .from("material_ingestion_jobs")
+        .update({ status: "cancelled" })
+        .eq("id", second.id);
     });
 
     it("does not queue a material with AI switched off", async () => {
-      const material = await newMaterial(await upload("off.pdf", makePdf([lines("x", 3)])));
-      await w.admin.from("course_materials").update({ ai_enabled: false }).eq("id", material.id);
+      const material = await newMaterial(
+        await upload("off.pdf", makePdf([lines("x", 3)])),
+      );
+      await w.admin
+        .from("course_materials")
+        .update({ ai_enabled: false })
+        .eq("id", material.id);
       expect(await repo.enqueue(material.id)).toEqual({ queued: false });
       expect(await activeJobs(material.id)).toEqual([]);
     });
 
     it("marks a non-PDF material unsupported and drops the old PDF's chunks", async () => {
-      const material = await newMaterial(await upload("was-pdf.pdf", makePdf([lines("x", 5)])));
+      const material = await newMaterial(
+        await upload("was-pdf.pdf", makePdf([lines("x", 5)])),
+      );
       await enqueue(material);
       await runWorker({ repo, embeddings: fakeEmbeddings(), config });
       expect((await chunksOf(material.id)).length).toBeGreaterThan(0);
@@ -288,7 +304,11 @@ suite("RAG ingestion worker (FR72)", () => {
       // replaced by a video
       await w.admin
         .from("course_materials")
-        .update({ type: "video", file_url: `${w.courseX.id}/clip.mp4`, mime_type: "video/mp4" })
+        .update({
+          type: "video",
+          file_url: `${w.courseX.id}/clip.mp4`,
+          mime_type: "video/mp4",
+        })
         .eq("id", material.id);
       expect(await repo.enqueue(material.id)).toEqual({ queued: false });
       expect(await read("course_materials", material.id)).toMatchObject({
@@ -299,14 +319,20 @@ suite("RAG ingestion worker (FR72)", () => {
     });
 
     it("cancelActive cancels the running job (AI switched off)", async () => {
-      const material = await newMaterial(await upload("cancel2.pdf", makePdf([lines("x", 3)])));
+      const material = await newMaterial(
+        await upload("cancel2.pdf", makePdf([lines("x", 3)])),
+      );
       const job = await enqueue(material);
       await repo.cancelActive(material.id);
-      expect((await read("material_ingestion_jobs", job.id)).status).toBe("cancelled");
+      expect((await read("material_ingestion_jobs", job.id)).status).toBe(
+        "cancelled",
+      );
     });
 
     it("enqueueOrphans queues materials stuck in 'queued' without a job", async () => {
-      const material = await newMaterial(await upload("orphan.pdf", makePdf([lines("x", 3)])));
+      const material = await newMaterial(
+        await upload("orphan.pdf", makePdf([lines("x", 3)])),
+      );
       // a new material defaults to ai_status = 'queued'; no job was ever created
       expect(await activeJobs(material.id)).toEqual([]);
       expect(await repo.enqueueOrphans()).toBeGreaterThanOrEqual(1);

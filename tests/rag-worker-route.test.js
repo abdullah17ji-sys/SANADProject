@@ -4,7 +4,9 @@ import { createIngestionRepository } from "@/repositories/ingestion-repository";
 import { runWorker } from "@/lib/ai/rag/ingest";
 
 vi.mock("@/lib/ai/rag/ingest", () => ({ runWorker: vi.fn() }));
-vi.mock("@/repositories/ingestion-repository", () => ({ createIngestionRepository: vi.fn() }));
+vi.mock("@/repositories/ingestion-repository", () => ({
+  createIngestionRepository: vi.fn(),
+}));
 
 const SECRET = "s".repeat(32);
 const repo = { enqueueOrphans: vi.fn() };
