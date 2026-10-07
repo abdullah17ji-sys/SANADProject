@@ -4,7 +4,8 @@ import { detectLanguage } from "@/lib/ai/rag/normalize";
 /**
  * Splits extracted pages into retrieval chunks (FR72).
  *
- * Boundaries, coarsest first: headings (a chunk never spans two sections) -> paragraphs
+ * Boundaries, coarsest first: headings (a chunk spans several sections only when they are
+ * small enough to merge, never across a chapter) -> paragraphs
  * (preferred break once a chunk is mostly full) -> sentences (never cut) -> words (only
  * for a single sentence longer than a chunk). Consecutive chunks of a section overlap by
  * whole trailing sentences (~15%); `overlapChars` tells getMaterialSections() how much of
@@ -44,6 +45,10 @@ const KEYWORD_HEADING = new RegExp(
 const SENTENCE_END = /[.!?؟؛:]$/;
 // Includes the private-use bullets Word exports emit (U+F0B7, U+F0A7).
 const BULLET = /^([•●▪◦■□○✓➢►*\-–]|\d{1,2}[.)-]|[a-zأ-ي][.)-])\s/i;
+// Bullet glyphs only: a numbered line ("1. Introduction") can still be a heading.
+const GLYPH_BULLET = /^[•●▪◦■□○✓➢►*\-–]\s/;
+// A section below this share of maxTokens is merged with its neighbour (slides, stubs).
+const SMALL_SECTION_FILL = 0.3;
 // A chunk this full breaks at the next paragraph rather than splitting it.
 const PARAGRAPH_BREAK_FILL = 0.6;
 
@@ -110,19 +115,39 @@ const headingShaped = (text) =>
   /\p{L}/u.test(text);
 
 /**
+ * Marks bullet lines, and the wrapped lines that follow a bullet in the same font size.
+ * Slides often draw bullets larger than the body text; none of them is a heading.
+ */
+function bulletLines(pages) {
+  const bullets = new Set();
+  for (const { lines } of pages) {
+    let bulletSize = null;
+    for (const l of lines) {
+      if (GLYPH_BULLET.test(l.text)) bulletSize = l.size;
+      else if (l.size !== bulletSize || KEYWORD_HEADING.test(l.text))
+        bulletSize = null;
+      if (bulletSize != null) bullets.add(l);
+    }
+  }
+  return bullets;
+}
+
+/**
  * Marks heading lines with `level` (0 = top). A heading is a short line in a larger font
- * than the body, or a "Chapter N" / "الفصل ..." line.
+ * than the body, or a "Chapter N" / "الفصل ..." line (also marked `chapter`). Bullet lines
+ * are never headings.
  * @param {Page[]} pages
  * @returns {Page[]}
  */
 export function detectHeadings(pages) {
   const body = bodySize(pages);
+  const bullets = bulletLines(pages);
   const bySize = (l) => body > 0 && l.size >= body * HEADING_MIN_SIZE_RATIO;
   const sizes = [
     ...new Set(
       pages.flatMap((p) =>
         p.lines
-          .filter((l) => headingShaped(l.text) && bySize(l))
+          .filter((l) => headingShaped(l.text) && bySize(l) && !bullets.has(l))
           .map((l) => l.size),
       ),
     ),
@@ -131,8 +156,9 @@ export function detectHeadings(pages) {
   return pages.map((p) => ({
     ...p,
     lines: p.lines.map((l) => {
-      if (!headingShaped(l.text)) return l;
-      if (KEYWORD_HEADING.test(l.text)) return { ...l, level: 0 };
+      if (!headingShaped(l.text) || bullets.has(l)) return l;
+      if (KEYWORD_HEADING.test(l.text))
+        return { ...l, level: 0, chapter: true };
       if (bySize(l))
         return {
           ...l,
@@ -152,6 +178,7 @@ function buildSections(pages) {
   let path = [];
   let section = null;
   let lastWasHeading = false;
+  let pendingChapter = false;
 
   for (const { page, lines } of detectHeadings(pages)) {
     for (const l of lines) {
@@ -171,12 +198,17 @@ function buildSections(pages) {
         section = { headingPath: [...path], text: "", segments: [] };
         sections.push(section);
         lastWasHeading = true;
+        if (l.chapter) pendingChapter = true;
         continue;
       }
       lastWasHeading = false;
       if (!section) {
         section = { headingPath: [], text: "", segments: [] };
         sections.push(section);
+      }
+      if (pendingChapter) {
+        section.chapterStart = true;
+        pendingChapter = false;
       }
       if (section.text) {
         const newParagraph =
@@ -190,6 +222,53 @@ function buildSections(pages) {
   return sections
     .filter((s) => s.text)
     .map((s) => ({ ...s, headingPath: s.headingPath.filter(Boolean) }));
+}
+
+/**
+ * Merges small neighbouring sections (slides, short sub-sections): a section joins the run
+ * before it when either is below `small` tokens and both fit in `budget`, never across a
+ * chapter. A run keeps its first section's heading path; later headings stay in the text
+ * as their own paragraphs, so nothing is lost.
+ */
+function mergeSmallSections(sections, budget, small) {
+  const merged = [];
+  let previous = null;
+  for (const s of sections) {
+    const run = merged.at(-1);
+    let shared = 0;
+    while (
+      previous &&
+      shared < s.headingPath.length &&
+      previous.headingPath[shared] === s.headingPath[shared]
+    )
+      shared++;
+    const heading = s.headingPath.slice(shared).join("\n");
+    const text = heading ? `${heading}\n${s.text}` : s.text;
+    const tokens = countTokens(text);
+    previous = s;
+
+    if (
+      run &&
+      !s.chapterStart &&
+      (run.tokens < small || tokens < small) &&
+      run.tokens + tokens + 1 <= budget
+    ) {
+      const offset = run.text.length + 1;
+      const bodyOffset = offset + (heading ? heading.length + 1 : 0);
+      run.text += `\n${text}`;
+      run.tokens += tokens + 1;
+      if (heading) run.segments.push({ start: offset, page: s.segments[0].page });
+      for (const g of s.segments)
+        run.segments.push({ start: g.start + bodyOffset, page: g.page });
+      continue;
+    }
+    merged.push({
+      ...s,
+      segments: [...s.segments],
+      tokens: countTokens(s.text),
+    });
+  }
+  return merged;
 }
 
 function pageAt(segments, offset) {
@@ -331,7 +410,12 @@ export function chunkDocument({
     });
   };
 
-  for (const section of buildSections(pages)) {
+  const sections = mergeSmallSections(
+    buildSections(pages),
+    pieceLimit,
+    maxTokens * SMALL_SECTION_FILL,
+  );
+  for (const section of sections) {
     const pieces = sectionPieces(section, pieceLimit);
     let current = [];
     let overlapCount = 0;
