@@ -11,7 +11,8 @@ const config = {
   maxAttempts: 3,
 };
 
-const sentence = (i) => `Fact ${i}: mitochondria convert glucose into energy for the cell.`;
+const sentence = (i) =>
+  `Fact ${i}: mitochondria convert glucose into energy for the cell.`;
 const pdf = makePdf([
   [sentence(1), sentence(2), sentence(3)],
   [sentence(4), sentence(5), sentence(6)],
@@ -32,7 +33,12 @@ function fakeEmbeddings({ fail } = {}) {
 }
 
 /** In-memory stand-in for ingestion-repository.js. */
-function fakeRepo({ material = {}, file = pdf, jobs, existingHashes = [] } = {}) {
+function fakeRepo({
+  material = {},
+  file = pdf,
+  jobs,
+  existingHashes = [],
+} = {}) {
   const queue = jobs ?? [{ id: "job-1", material_id: "mat-1", attempts: 1 }];
   const repo = {
     material: {
@@ -91,25 +97,44 @@ describe("processJob", () => {
       page_start: 1,
       language: "en",
     });
-    expect(row.embedding_text).toMatch(/^Course: Biology 101\nMaterial: Cells\.pdf\n\n/);
+    expect(row.embedding_text).toMatch(
+      /^Course: Biology 101\nMaterial: Cells\.pdf\n\n/,
+    );
     expect(row.search_text).toBe(row.search_text.toLowerCase());
-    expect(repo.rows.map((r) => r.chunk_index)).toEqual(repo.rows.map((_, i) => i));
+    expect(repo.rows.map((r) => r.chunk_index)).toEqual(
+      repo.rows.map((_, i) => i),
+    );
     // stale rows of an earlier, longer attempt with the same hash are removed
-    expect(repo.deleteChunksFrom).toHaveBeenCalledWith("mat-1", sha(pdf), repo.rows.length);
+    expect(repo.deleteChunksFrom).toHaveBeenCalledWith(
+      "mat-1",
+      sha(pdf),
+      repo.rows.length,
+    );
   });
 
   it("reports progress: pages while extracting, then the chunk total", async () => {
     const repo = fakeRepo();
-    await processJob(await repo.claimJob(), { repo, embeddings: fakeEmbeddings(), config });
+    await processJob(await repo.claimJob(), {
+      repo,
+      embeddings: fakeEmbeddings(),
+      config,
+    });
     const progress = repo.heartbeat.mock.calls.map(([, p]) => p);
     expect(progress).toContainEqual({ pagesDone: 2, pagesTotal: 2 });
     expect(progress.at(-1)).toMatchObject({ chunksTotal: repo.rows.length });
   });
 
   it("does not re-embed an unchanged file whose chunks already exist", async () => {
-    const repo = fakeRepo({ material: { activeHash: sha(pdf) }, existingHashes: [sha(pdf)] });
+    const repo = fakeRepo({
+      material: { activeHash: sha(pdf) },
+      existingHashes: [sha(pdf)],
+    });
     const embeddings = fakeEmbeddings();
-    const result = await processJob(await repo.claimJob(), { repo, embeddings, config });
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings,
+      config,
+    });
     expect(result.status).toBe("ready");
     expect(embeddings.embedDocuments).not.toHaveBeenCalled();
     expect(repo.activate).toHaveBeenCalledWith("job-1", sha(pdf));
@@ -124,12 +149,15 @@ describe("processJob", () => {
     });
     expect(result.status).toBe("cancelled");
     expect(repo.download).not.toHaveBeenCalled();
-    expect(repo.finish).toHaveBeenCalledWith(expect.objectContaining({ id: "job-1" }), {
-      jobStatus: "cancelled",
-      materialStatus: "disabled",
-      error: null,
-      clearChunks: false,
-    });
+    expect(repo.finish).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "job-1" }),
+      {
+        jobStatus: "cancelled",
+        materialStatus: "disabled",
+        error: null,
+        clearChunks: false,
+      },
+    );
   });
 
   it("cancels the job when the material no longer exists", async () => {
@@ -173,7 +201,11 @@ describe("processJob", () => {
   it("marks a scanned PDF needs_ocr", async () => {
     const repo = fakeRepo({ file: makePdf([[], [], []]) });
     const embeddings = fakeEmbeddings();
-    const result = await processJob(await repo.claimJob(), { repo, embeddings, config });
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings,
+      config,
+    });
     expect(result.status).toBe("needs_ocr");
     expect(embeddings.embedDocuments).not.toHaveBeenCalled();
     expect(repo.finish).toHaveBeenCalledWith(expect.anything(), {
@@ -185,7 +217,9 @@ describe("processJob", () => {
   });
 
   it("fails a corrupt PDF without retrying", async () => {
-    const repo = fakeRepo({ file: new TextEncoder().encode("%PDF-1.4 garbage") });
+    const repo = fakeRepo({
+      file: new TextEncoder().encode("%PDF-1.4 garbage"),
+    });
     const result = await processJob(await repo.claimJob(), {
       repo,
       embeddings: fakeEmbeddings(),
@@ -204,18 +238,34 @@ describe("processJob", () => {
   it("requeues a job after a retryable failure while attempts remain", async () => {
     const repo = fakeRepo();
     const embeddings = fakeEmbeddings({
-      fail: new EmbeddingError("rate limited", { status: 429, retryable: true }),
+      fail: new EmbeddingError("rate limited", {
+        status: 429,
+        retryable: true,
+      }),
     });
-    const result = await processJob(await repo.claimJob(), { repo, embeddings, config });
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings,
+      config,
+    });
     expect(result).toEqual({ status: "retry", error: "rate limited" });
-    expect(repo.requeue).toHaveBeenCalledWith(expect.objectContaining({ id: "job-1" }), "rate limited");
+    expect(repo.requeue).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "job-1" }),
+      "rate limited",
+    );
     expect(repo.activate).not.toHaveBeenCalled();
   });
 
   it("fails for good after the last attempt, keeping the previous live version", async () => {
-    const repo = fakeRepo({ jobs: [{ id: "job-1", material_id: "mat-1", attempts: 3 }] });
+    const repo = fakeRepo({
+      jobs: [{ id: "job-1", material_id: "mat-1", attempts: 3 }],
+    });
     const embeddings = fakeEmbeddings({ fail: new Error("boom") });
-    const result = await processJob(await repo.claimJob(), { repo, embeddings, config });
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings,
+      config,
+    });
     expect(result.status).toBe("failed");
     expect(repo.finish).toHaveBeenCalledWith(expect.anything(), {
       jobStatus: "failed",
@@ -252,7 +302,12 @@ describe("runWorker", () => {
 
   it("stops after maxJobs", async () => {
     const repo = fakeRepo({ jobs: [job(1), job(2), job(3)] });
-    const out = await runWorker({ repo, embeddings: fakeEmbeddings(), config, maxJobs: 2 });
+    const out = await runWorker({
+      repo,
+      embeddings: fakeEmbeddings(),
+      config,
+      maxJobs: 2,
+    });
     expect(out.processed).toBe(2);
   });
 
