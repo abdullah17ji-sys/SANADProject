@@ -98,7 +98,7 @@ describe("processJob", () => {
       language: "en",
     });
     expect(row.embedding_text).toMatch(
-      /^Course: Biology 101\nMaterial: Cells\.pdf\n\n/,
+      /^Course: Biology 101\nMaterial: Cells\n\n/,
     );
     expect(row.search_text).toBe(row.search_text.toLowerCase());
     expect(repo.rows.map((r) => r.chunk_index)).toEqual(
@@ -262,10 +262,11 @@ describe("processJob", () => {
       embeddings,
       config,
     });
-    expect(result).toEqual({ status: "retry", error: "rate limited" });
+    // Only a short code is stored: job rows are readable by enrolled students.
+    expect(result).toEqual({ status: "retry", error: "embedding_failed" });
     expect(repo.requeue).toHaveBeenCalledWith(
       expect.objectContaining({ id: "job-1" }),
-      "rate limited",
+      "embedding_failed",
     );
     expect(repo.activate).not.toHaveBeenCalled();
   });
@@ -284,9 +285,39 @@ describe("processJob", () => {
     expect(repo.finish).toHaveBeenCalledWith(expect.anything(), {
       jobStatus: "failed",
       materialStatus: "failed",
-      error: "boom",
+      error: "internal_error",
       clearChunks: false,
     });
+  });
+
+  it("fails a file larger than the upload limit without parsing it", async () => {
+    const repo = fakeRepo();
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings: fakeEmbeddings(),
+      config: { ...config, maxFileBytes: 10 },
+    });
+    expect(result.status).toBe("failed");
+    expect(repo.finish).toHaveBeenCalledWith(expect.anything(), {
+      jobStatus: "failed",
+      materialStatus: "failed",
+      error: "too_large",
+      clearChunks: false,
+    });
+  });
+
+  it("fails a PDF over the page limit without retrying", async () => {
+    const repo = fakeRepo();
+    const result = await processJob(await repo.claimJob(), {
+      repo,
+      embeddings: fakeEmbeddings(),
+      config: { ...config, maxPages: 1 },
+    });
+    expect(result.status).toBe("failed");
+    expect(repo.finish).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ error: "too_many_pages" }),
+    );
   });
 
   it("stops quietly when the job was taken away (cancelled or reclaimed)", async () => {
@@ -298,6 +329,8 @@ describe("processJob", () => {
       config,
     });
     expect(result.status).toBe("lost");
+    // checked before touching the material, so a cancelled job can't mark it "processing"
+    expect(repo.markProcessing).not.toHaveBeenCalled();
     expect(repo.activate).not.toHaveBeenCalled();
     expect(repo.finish).not.toHaveBeenCalled();
     expect(repo.requeue).not.toHaveBeenCalled();

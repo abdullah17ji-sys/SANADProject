@@ -45,6 +45,13 @@ describe("splitSentences", () => {
       splitSentences("See e.g. the table. Ask Dr. Ali and د. تركي now."),
     ).toEqual(["See e.g. the table.", "Ask Dr. Ali and د. تركي now."]);
   });
+  it("keeps a list number with its item", () => {
+    expect(splitSentences("1. First point here. 2. Second point here.")).toEqual([
+      "1. First point here.",
+      "2. Second point here.",
+    ]);
+  });
+
   it("keeps decimals together", () => {
     expect(splitSentences("It is 3.5 percent. Done.")).toEqual([
       "It is 3.5 percent.",
@@ -99,6 +106,19 @@ describe("detectHeadings", () => {
     ];
     const levels = detectHeadings(pages)[0].lines.map((l) => l.level ?? null);
     expect(levels).toEqual([0, null, 0, null]);
+  });
+
+  it("needs a number or ordinal after the keyword (a wrapped body line is not a heading)", () => {
+    const pages = [
+      page(1, [
+        line("الوحدة الأساسية للخلية"),
+        line("Unit of measurement"),
+        line("Chapter 3: Cell structure"),
+        line("الوحدة الرابعة"),
+      ]),
+    ];
+    const levels = detectHeadings(pages)[0].lines.map((l) => l.level ?? null);
+    expect(levels).toEqual([null, null, 0, 0]);
   });
 });
 
@@ -254,7 +274,7 @@ describe("chunkDocument", () => {
       ...opts,
     });
     expect(chunk.embeddingText).toBe(
-      `Course: Biology 101\nMaterial: Cells.pdf\nSection: Chapter 1 > Cells\n\n${sentence(1)}`,
+      `Course: Biology 101\nMaterial: Cells\nSection: Chapter 1 > Cells\n\n${sentence(1)}`,
     );
     expect(chunk.content).toBe(sentence(1));
   });
@@ -265,8 +285,17 @@ describe("chunkDocument", () => {
       ...opts,
     });
     expect(chunk.embeddingText).toBe(
-      `Course: Biology 101\nMaterial: Cells.pdf\n\n${sentence(1)}`,
+      `Course: Biology 101\nMaterial: Cells\n\n${sentence(1)}`,
     );
+  });
+
+  it("cleans file-name noise out of the material title in the header", () => {
+    const [chunk] = chunkDocument({
+      pages: [page(1, [line(sentence(1))])],
+      ...opts,
+      materialTitle: "Chapter_4_v8.0_r1.pdf",
+    });
+    expect(chunk.embeddingText.split("\n")[1]).toBe("Material: Chapter 4 v8.0 r1");
   });
 
   it("detects Arabic and mixed chunks", () => {
