@@ -60,7 +60,7 @@ export function createIngestionRepository(
     check(error, "course_materials");
   }
 
-  return {
+  const repo = {
     async claimJob() {
       const { data, error } = await admin.rpc("claim_ingestion_job", {
         p_stale_after: STALE_AFTER,
@@ -74,7 +74,7 @@ export function createIngestionRepository(
       const { data, error } = await admin
         .from("course_materials")
         .select(
-          "id, course_id, title, type, file_url, ai_enabled, ai_active_hash, courses!inner(title, academy_id)",
+          "id, course_id, title, type, mime_type, file_url, ai_enabled, ai_active_hash, courses!inner(title, academy_id)",
         )
         .eq("id", materialId)
         .maybeSingle();
@@ -87,6 +87,7 @@ export function createIngestionRepository(
         courseTitle: data.courses.title,
         title: data.title,
         type: data.type,
+        mimeType: data.mime_type,
         fileUrl: data.file_url,
         aiEnabled: data.ai_enabled,
         activeHash: data.ai_active_hash,
@@ -203,5 +204,116 @@ export function createIngestionRepository(
       });
       await updateMaterial(job.material_id, { ai_status: "queued" });
     },
+
+    /**
+     * Queues (re-)ingestion of a material. The CALLER must have authorized the user.
+     * One active job per material: an older queued/processing job is cancelled (its worker
+     * stops at its next heartbeat). Returns { queued: false } when there is nothing to do.
+     * @returns {Promise<{ queued: boolean, jobId?: string | null }>}
+     */
+    async enqueue(materialId) {
+      const { data: m, error } = await admin
+        .from("course_materials")
+        .select("id, course_id, type, mime_type, file_url, ai_enabled")
+        .eq("id", materialId)
+        .maybeSingle();
+      check(error, "course_materials");
+      if (!m) return { queued: false };
+
+      await cancelActive(materialId);
+      if (!m.ai_enabled) {
+        await updateMaterial(materialId, {
+          ai_status: "disabled",
+          ai_error: null,
+        });
+        return { queued: false };
+      }
+      if (
+        !isPdfCandidate({
+          type: m.type,
+          mimeType: m.mime_type,
+          fileUrl: m.file_url,
+        })
+      ) {
+        // e.g. a PDF replaced by a video: its old chunks describe a file that is gone.
+        await updateMaterial(materialId, {
+          ai_status: "unsupported",
+          ai_error: "no_extractor",
+          ai_active_hash: null,
+        });
+        const { error: deleteError } = await admin
+          .from("course_chunks")
+          .delete()
+          .eq("material_id", materialId);
+        check(deleteError, "course_chunks delete");
+        return { queued: false };
+      }
+
+      const { data: job, error: insertError } = await admin
+        .from("material_ingestion_jobs")
+        .insert({ material_id: m.id, course_id: m.course_id })
+        .select("id")
+        .single();
+      // 23505: a concurrent enqueue won the one-active-job index; that job will do.
+      if (insertError?.code === "23505") return { queued: true, jobId: null };
+      check(insertError, "material_ingestion_jobs insert");
+      await updateMaterial(materialId, { ai_status: "queued", ai_error: null });
+      return { queued: true, jobId: job.id };
+    },
+
+    cancelActive,
+
+    /**
+     * Safety net for the worker route: materials left in 'queued' without a job (the
+     * enqueue after an upload failed) get one. Returns how many were queued.
+     */
+    async enqueueOrphans(limit = 100) {
+      const { data: queued, error } = await admin
+        .from("course_materials")
+        .select("id")
+        .eq("ai_enabled", true)
+        .eq("ai_status", "queued")
+        .limit(limit);
+      check(error, "course_materials");
+      if (!queued?.length) return 0;
+
+      const ids = queued.map((m) => m.id);
+      const { data: active, error: activeError } = await admin
+        .from("material_ingestion_jobs")
+        .select("material_id")
+        .in("material_id", ids)
+        .in("status", ["queued", "processing"]);
+      check(activeError, "material_ingestion_jobs");
+      const busy = new Set(active.map((j) => j.material_id));
+
+      let count = 0;
+      for (const id of ids.filter((id) => !busy.has(id))) {
+        if ((await repo.enqueue(id)).queued) count++;
+      }
+      return count;
+    },
   };
+  return repo;
+
+  async function cancelActive(materialId) {
+    const { error } = await admin
+      .from("material_ingestion_jobs")
+      .update({ status: "cancelled", finished_at: nowIso(), locked_at: null })
+      .eq("material_id", materialId)
+      .in("status", ["queued", "processing"]);
+    check(error, "material_ingestion_jobs cancel");
+  }
+}
+
+/**
+ * Whether a material may hold a PDF. Instructors can label a PDF "document" in the upload
+ * form, so the MIME type and file name count too; the worker then checks the real bytes.
+ * @param {{ type: string, mimeType?: string | null, fileUrl?: string | null }} material
+ */
+export function isPdfCandidate({ type, mimeType, fileUrl }) {
+  return (
+    type === "pdf" ||
+    mimeType === "application/pdf" ||
+    /\.pdf$/i.test(fileUrl ?? "")
+  );
 }

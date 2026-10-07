@@ -10,6 +10,7 @@ import { chunkDocument } from "@/lib/ai/rag/chunk";
 import { toSearchText } from "@/lib/ai/rag/normalize";
 import {
   createIngestionRepository,
+  isPdfCandidate,
   JobLostError,
 } from "@/repositories/ingestion-repository";
 
@@ -58,7 +59,7 @@ export async function processJob(job, { repo, embeddings, config }) {
         clearChunks: false,
       });
     }
-    if (material.type !== "pdf") {
+    if (!isPdfCandidate(material)) {
       return end("unsupported", {
         jobStatus: "failed",
         materialStatus: "unsupported",

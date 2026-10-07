@@ -376,6 +376,53 @@ export async function replaceMaterial({ materialId, path, type, sizeBytes, mimeT
   return { ok: true, courseId: row.course_id };
 }
 
+async function ownMaterial(s, materialId) {
+  const { data, error } = await s.supabase
+    .from("course_materials")
+    .select("id, course_id, courses!inner(instructor_id)")
+    .eq("id", materialId)
+    .eq("courses.instructor_id", s.user.id)
+    .maybeSingle();
+  if (error) return { error };
+  return { row: data };
+}
+
+/** The owner's own material (FR72 retry needs to know the caller may touch it). */
+export async function getOwnMaterial(materialId) {
+  const s = await session();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  const { row, error } = await ownMaterial(s, materialId);
+  if (error) return failure(error);
+  if (!row) return { ok: false, reason: "not_found" };
+  return { ok: true, courseId: row.course_id };
+}
+
+/**
+ * FR72 / FR08 — the per-material "AI content extraction" switch. Switching off hides
+ * the material's chunks from retrieval at once (filtered on ai_enabled); its chunks are
+ * kept so switching back on doesn't re-embed an unchanged file.
+ */
+export async function setMaterialAiEnabled(materialId, enabled) {
+  const s = await session();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  const { row, error: readError } = await ownMaterial(s, materialId);
+  if (readError) return failure(readError);
+  if (!row) return { ok: false, reason: "not_found" };
+
+  const { data, error } = await s.supabase
+    .from("course_materials")
+    .update({
+      ai_enabled: enabled,
+      ...(!enabled && { ai_status: "disabled", ai_error: null }),
+      ai_updated_at: new Date().toISOString(),
+    })
+    .eq("id", materialId)
+    .select("id");
+  if (error) return failure(error);
+  if (!data?.length) return { ok: false, reason: "not_found" };
+  return { ok: true, courseId: row.course_id };
+}
+
 /** Saves a new order. `orderedIds` must be exactly this course's material ids. */
 export async function reorderMaterials(courseId, orderedIds) {
   const s = await session();

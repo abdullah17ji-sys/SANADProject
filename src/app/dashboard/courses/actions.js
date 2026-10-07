@@ -26,7 +26,10 @@ import {
   deleteMaterial,
   replaceMaterial,
   reorderMaterials,
+  setMaterialAiEnabled,
+  getOwnMaterial,
 } from "@/repositories/course-repository";
+import { scheduleIngestion, cancelIngestion } from "@/lib/ai/rag/trigger";
 
 /**
  * Server Actions for the instructor Courses pages.
@@ -151,6 +154,7 @@ export async function recordMaterialAction(input) {
     return { error: result.reason };
   }
 
+  await scheduleIngestion(result.id);
   refreshCourses();
   return { ok: true };
 }
@@ -203,6 +207,34 @@ export async function replaceMaterialAction(input) {
     await discardUpload(courseId, path);
     return { error: result.reason };
   }
+  // FR10: the old version stays searchable until the new one is fully ingested.
+  await scheduleIngestion(materialId);
+  refreshCourses();
+  return { ok: true };
+}
+
+/** FR72 / FR08 — per-material AI extraction switch. */
+export async function setMaterialAiAction(materialId, enabled) {
+  const parsed = z
+    .object({ materialId: idSchema, enabled: z.boolean() })
+    .safeParse({ materialId, enabled });
+  if (!parsed.success) return { error: "invalid" };
+
+  const result = await setMaterialAiEnabled(parsed.data.materialId, parsed.data.enabled);
+  if (!result.ok) return { error: result.reason };
+  if (parsed.data.enabled) await scheduleIngestion(parsed.data.materialId);
+  else await cancelIngestion(parsed.data.materialId);
+  refreshCourses();
+  return { ok: true };
+}
+
+/** FR72 — retry a failed AI extraction. */
+export async function retryMaterialAiAction(materialId) {
+  const id = idSchema.safeParse(materialId);
+  if (!id.success) return { error: "invalid" };
+  const result = await getOwnMaterial(id.data);
+  if (!result.ok) return { error: result.reason };
+  await scheduleIngestion(id.data);
   refreshCourses();
   return { ok: true };
 }
