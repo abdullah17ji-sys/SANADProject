@@ -221,7 +221,7 @@ suite("RAG ingestion worker (FR72)", () => {
     expect(await read("material_ingestion_jobs", job.id)).toMatchObject({
       status: "failed",
       attempts: 3,
-      last_error: "provider down",
+      last_error: "embedding_failed",
     });
     const m = await read("course_materials", material.id);
     expect(m).toMatchObject({ ai_status: "failed", ai_active_hash: sha(v1) });
@@ -338,6 +338,31 @@ suite("RAG ingestion worker (FR72)", () => {
       expect(await repo.enqueueOrphans()).toBeGreaterThanOrEqual(1);
       expect(await activeJobs(material.id)).toHaveLength(1);
       expect(await repo.enqueueOrphans()).toBe(0);
+    });
+
+    it("enqueueOrphans also heals a material stuck in 'processing' with no job", async () => {
+      const material = await newMaterial(
+        await upload("stuck.pdf", makePdf([lines("x", 3)])),
+      );
+      await w.admin
+        .from("course_materials")
+        .update({ ai_status: "processing" })
+        .eq("id", material.id);
+      expect(await repo.enqueueOrphans()).toBeGreaterThanOrEqual(1);
+      expect(await activeJobs(material.id)).toHaveLength(1);
+      expect((await read("course_materials", material.id)).ai_status).toBe("queued");
+    });
+
+    it("a cancelled job's late markProcessing cannot flip a switched-off material", async () => {
+      const material = await newMaterial(
+        await upload("late.pdf", makePdf([lines("x", 3)])),
+      );
+      await w.admin
+        .from("course_materials")
+        .update({ ai_enabled: false, ai_status: "disabled" })
+        .eq("id", material.id);
+      await repo.markProcessing(material.id);
+      expect((await read("course_materials", material.id)).ai_status).toBe("disabled");
     });
   });
 });

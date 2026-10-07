@@ -113,6 +113,11 @@ describe("repairArabicGlyphs (font-mapping damage seen in real course PDFs)", ()
     expect(out).toContain("كامل أمل شامل");
   });
 
+  it("ignores a few typos in a long clean document (needs a density, not a count)", () => {
+    const clean = `${"المراجع العلمية في التربية الخاصة كاملة ".repeat(800)}اإلعاقة اإلعاقة اإلعاقة فئةة فئةة فئةة املاء`;
+    expect(repairArabicGlyphs(clean)).toBe(clean);
+  });
+
   it("does nothing on a clean document (no signature)", () => {
     const clean = "المراجع امل كامل";
     expect(repairArabicGlyphs(clean)).toBe(clean);
@@ -134,17 +139,27 @@ describe("repairArabicGlyphs (font-mapping damage seen in real course PDFs)", ()
 });
 
 describe("reversed visual-order Arabic", () => {
-  const reversed = "ةيبرتلا ةصاخلا يف لافطلأا لصفلا لولأا ملعتلا تابوعص";
+  const reversed = "ةيبرتلا ةصاخلا يف لافطلأا لصفلا لولأا ملعتلا تابوعص ".repeat(3);
   it("detects text stored in visual (reversed) order", () => {
     expect(isReversedArabic(reversed)).toBe(true);
-    expect(isReversedArabic("التربية الخاصة في الأطفال الفصل الأول")).toBe(
+    expect(isReversedArabic("التربية الخاصة في الأطفال الفصل الأول ".repeat(4))).toBe(
       false,
     );
+  });
+  it("is not fooled by clean Arabic full of words ending in لا (review finding)", () => {
+    const clean = "أولا مثلا فعلا قليلا إلا بلا كثيرا جدا هنا ".repeat(4);
+    expect(isReversedArabic(clean)).toBe(false);
+  });
+  it("needs enough text to decide", () => {
+    expect(isReversedArabic("ةيبرتلا ةصاخلا ملعتلا")).toBe(false);
   });
   it("reverses each Arabic word back and leaves Latin words alone", () => {
     expect(reverseArabicWords("ةيبرتلا ةصاخلا ESPE-201")).toBe(
       "التربية الخاصة ESPE-201",
     );
+  });
+  it("does not reverse Arabic-Indic numbers or punctuation", () => {
+    expect(reverseArabicWords("لصفلا ١٢٣؟")).toBe("الفصل ١٢٣؟");
   });
 });
 
@@ -168,6 +183,21 @@ describe("stripRepeatedLines (headers, footers, page numbers)", () => {
         ["Text 2", "٥"],
       ]),
     ).toEqual([["Text"], ["Text 2"]]);
+  });
+
+  it("strips at most one page-number line per edge (numeric table cells stay)", () => {
+    expect(stripRepeatedLines([["12", "13", "Text", "7", "8"]])).toEqual([
+      ["13", "Text", "7"],
+    ]);
+  });
+
+  it("keeps figure and table captions even when they sit at page edges", () => {
+    const pages = ["cells", "tissues", "organs"].map((t, i) => [
+      `About ${t}`,
+      `More on ${t}`,
+      `Figure ${i + 1}`,
+    ]);
+    expect(stripRepeatedLines(pages)).toEqual(pages);
   });
 
   it("keeps a line that repeats inside the body, not at an edge", () => {
@@ -257,6 +287,17 @@ describe("extractPdf", () => {
       name: "ExtractError",
       reason: "not_pdf",
     });
+  });
+
+  it("refuses documents over the page limit before reading any page", async () => {
+    const seen = [];
+    const err = await extractPdf(makePdf([["a"], ["b"], ["c"]]), {
+      maxPages: 2,
+      onPage: (n) => seen.push(n),
+    }).catch((e) => e);
+    expect(err).toBeInstanceOf(ExtractError);
+    expect(err.reason).toBe("too_many_pages");
+    expect(seen).toEqual([]);
   });
 
   it("rejects a corrupt PDF with reason corrupt_pdf", async () => {
