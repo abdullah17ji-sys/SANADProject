@@ -10,6 +10,7 @@ import {
   CalendarDays,
   ChevronLeft,
   CircleHelp,
+  ClipboardList,
   Eye,
   EyeOff,
   FileText,
@@ -33,12 +34,13 @@ const TABS = [
     count: "materialCount",
   },
   { key: "quizzes", path: "/quizzes", icon: CircleHelp, count: "quizCount" },
+  { key: "survey", path: "/survey", icon: ClipboardList },
   { key: "students", path: "/students", icon: Users, count: "studentCount" },
 ];
 
 /**
  * Header + tabs shared by every course page (overview, materials, quizzes,
- * students), so the instructor always knows which course they are in.
+ * survey, students), so the instructor always knows which course they are in.
  */
 export function CourseShell({ course, children }) {
   const t = useTranslations("CourseShell");

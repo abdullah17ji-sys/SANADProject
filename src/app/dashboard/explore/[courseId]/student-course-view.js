@@ -22,15 +22,17 @@ import {
   Clock,
   HelpCircle,
   ListChecks,
+  ClipboardList,
+  Lock as LockIcon,
 } from "lucide-react";
 import { enrollAction, leaveAction, materialCompletionAction } from "@/app/dashboard/explore/actions";
-import { btnPrimary, btnSecondary, card, cx, formatBytes } from "@/components/courses/ui";
+import { btnPrimary, btnSecondary, card, cx, formatBytes, formatDate } from "@/components/courses/ui";
 import { Price } from "@/components/courses/price";
 import { ProgressBar } from "@/components/courses/progress-bar";
 
 const ICONS = { pdf: FileText, document: FileText, video: Video, image: ImageIcon, presentation: Presentation, other: File };
 
-export function StudentCourseView({ course, quizzes = [], viewerIsInstructor = false }) {
+export function StudentCourseView({ course, quizzes = [], survey = null, viewerIsInstructor = false }) {
   const t = useTranslations("Learning");
   const tc = useTranslations("Courses");
   const locale = useLocale();
@@ -127,6 +129,8 @@ export function StudentCourseView({ course, quizzes = [], viewerIsInstructor = f
           </section>
 
           {course.isEnrolled ? <QuizzesSection courseId={course.id} quizzes={quizzes} /> : null}
+
+          {course.isEnrolled && survey ? <SurveySection courseId={course.id} survey={survey} /> : null}
         </div>
 
         <aside className="space-y-6">
@@ -139,6 +143,49 @@ export function StudentCourseView({ course, quizzes = [], viewerIsInstructor = f
         </aside>
       </div>
     </div>
+  );
+}
+
+/** The course survey: locked until every material is done, then open once, then "thanks". */
+function SurveySection({ courseId, survey }) {
+  const t = useTranslations("StudentSurvey");
+  const locale = useLocale();
+  const open = survey.completed && !survey.submittedAt;
+  return (
+    <section
+      aria-labelledby="student-survey"
+      className={cx(card, open ? "ring-2 ring-primary/30" : "")}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h2 id="student-survey" className="inline-flex items-center gap-2 text-base font-semibold text-ink">
+          <ClipboardList className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+          {t("title")}
+        </h2>
+        {survey.isRequired ? (
+          <span className="rounded-full bg-warning/15 px-2.5 py-0.5 text-[12px] font-semibold text-warning">
+            {t("required")}
+          </span>
+        ) : null}
+      </div>
+      {survey.submittedAt ? (
+        <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-success">
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          {t("submittedOn", { date: formatDate(survey.submittedAt, locale) })}
+        </p>
+      ) : survey.completed ? (
+        <div className="mt-3 space-y-3">
+          <p className="text-sm text-ink-soft">{t("cardOpen")}</p>
+          <Link href={`/dashboard/explore/${courseId}/survey`} className={btnPrimary}>
+            {t("start")}
+          </Link>
+        </div>
+      ) : (
+        <p className="mt-3 flex items-start gap-2 text-sm text-ink-muted">
+          <LockIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          {t("lockedBody")}
+        </p>
+      )}
+    </section>
   );
 }
 

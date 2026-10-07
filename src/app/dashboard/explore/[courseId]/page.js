@@ -3,6 +3,7 @@ import { idSchema } from "@/lib/courses/validation";
 import { getCourseForStudent } from "@/repositories/learning-repository";
 import { isInstructorAccount } from "@/repositories/academy-repository";
 import { listCourseQuizzes } from "@/repositories/student-quiz-repository";
+import { getCourseSurvey } from "@/repositories/student-survey-repository";
 import { StudentCourseView } from "@/app/dashboard/explore/[courseId]/student-course-view";
 
 export const metadata = { title: "Course | SANAD" };
@@ -19,11 +20,14 @@ export default async function StudentCoursePage({ params }) {
   ]);
   if (!course) notFound();
   // Quizzes are for enrolled students only (the database returns [] otherwise).
-  const quizzes = course.isEnrolled ? await listCourseQuizzes(courseId) : [];
+  const [quizzes, survey] = course.isEnrolled
+    ? await Promise.all([listCourseQuizzes(courseId), getCourseSurvey(courseId)])
+    : [[], null];
   return (
     <StudentCourseView
       course={course}
       quizzes={quizzes}
+      survey={survey}
       viewerIsInstructor={instructor}
     />
   );
