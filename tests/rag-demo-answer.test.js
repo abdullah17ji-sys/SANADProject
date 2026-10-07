@@ -67,6 +67,20 @@ describe("citedIndexes", () => {
   });
 });
 
+describe("answerFromContext citations", () => {
+  it("normalizes full-width 【n】 citations (some models use them) to [n]", async () => {
+    const result = await answerFromContext({
+      question: "What is routing?",
+      context,
+      count: 2,
+      config,
+      fetchImpl: reply("Least-cost paths【1】【2】."),
+    });
+    expect(result.answer).toBe("Least-cost paths[1][2].");
+    expect(result.cited).toEqual([1, 2]);
+  });
+});
+
 describe("answerFromContext", () => {
   it("calls the configured chat model on OpenRouter and returns the answer", async () => {
     const fetchImpl = reply("Dijkstra finds least-cost paths [1].");
