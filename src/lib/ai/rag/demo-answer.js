@@ -90,28 +90,36 @@ export async function answerFromContext({
     const lang = detectLanguage(question) === "ar" ? "ar" : "en";
     return { answer: NOT_IN_MATERIAL[lang], cited: [], model: null };
   }
-  const model = config.AI_CHAT_MODEL;
-  if (!model) throw new AnswerError("not_configured");
+  // "main, backup, ...": OpenRouter tries the next model when one fails or is rate-limited.
+  const models = String(config.AI_CHAT_MODEL ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  if (!models.length) throw new AnswerError("not_configured");
 
   let response;
   try {
-    response = await fetchImpl(`${config.OPENROUTER_BASE_URL}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${config.OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-        "X-Title": "SANAD",
+    response = await fetchImpl(
+      `${config.OPENROUTER_BASE_URL}/chat/completions`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.OPENROUTER_API_KEY}`,
+          "Content-Type": "application/json",
+          "X-Title": "SANAD",
+        },
+        body: JSON.stringify({
+          model: models[0],
+          ...(models.length > 1 && { models }),
+          messages: buildAnswerMessages(question, context),
+          temperature: 0.2,
+          max_tokens: 1500,
+          // Reasoning models: keep the thinking short and out of the reply.
+          reasoning: { effort: "low", exclude: true },
+        }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       },
-      body: JSON.stringify({
-        model,
-        messages: buildAnswerMessages(question, context),
-        temperature: 0.2,
-        max_tokens: 1500,
-        // Reasoning models: keep the thinking short and out of the reply.
-        reasoning: { effort: "low", exclude: true },
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    );
   } catch (error) {
     throw new AnswerError("model_unavailable", `network: ${error?.message}`);
   }
@@ -137,10 +145,15 @@ export async function answerFromContext({
     );
   // Some models cite as 【1】 or with Arabic-Indic digits [١]: normalize to [1].
   const answer = String(body?.choices?.[0]?.message?.content ?? "")
-    .replace(/[【\[]\s*([0-9٠-٩]+)\s*[】\]]/g, (_, n) =>
-      `[${n.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x0660)}]`,
+    .replace(
+      /[【\[]\s*([0-9٠-٩]+)\s*[】\]]/g,
+      (_, n) => `[${n.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x0660)}]`,
     )
     .trim();
   if (!answer) throw new AnswerError("empty_answer");
-  return { answer, cited: citedIndexes(answer, count), model };
+  return {
+    answer,
+    cited: citedIndexes(answer, count),
+    model: typeof body.model === "string" ? body.model : models[0],
+  };
 }
