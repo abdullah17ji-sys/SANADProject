@@ -101,11 +101,18 @@ export function createIngestionRepository(
       return new Uint8Array(await data.arrayBuffer());
     },
 
+    /** Never overwrites a material switched off meanwhile ("disabled" must stay). */
     async markProcessing(materialId) {
-      await updateMaterial(materialId, {
-        ai_status: "processing",
-        ai_error: null,
-      });
+      const { error } = await admin
+        .from("course_materials")
+        .update({
+          ai_status: "processing",
+          ai_error: null,
+          ai_updated_at: nowIso(),
+        })
+        .eq("id", materialId)
+        .eq("ai_enabled", true);
+      check(error, "course_materials");
     },
 
     /** Refreshes the lock (so the job isn't reclaimed as stale) and records progress. */
@@ -264,15 +271,16 @@ export function createIngestionRepository(
     cancelActive,
 
     /**
-     * Safety net for the worker route: materials left in 'queued' without a job (the
-     * enqueue after an upload failed) get one. Returns how many were queued.
+     * Safety net for the worker route: materials left 'queued' or 'processing' without
+     * an active job (an enqueue that failed after an upload, a worker that died between
+     * its job update and its material update) get a new job. Returns how many.
      */
     async enqueueOrphans(limit = 100) {
       const { data: queued, error } = await admin
         .from("course_materials")
         .select("id")
         .eq("ai_enabled", true)
-        .eq("ai_status", "queued")
+        .in("ai_status", ["queued", "processing"])
         .limit(limit);
       check(error, "course_materials");
       if (!queued?.length) return 0;

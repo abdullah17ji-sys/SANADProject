@@ -383,6 +383,10 @@ export async function replaceMaterial({ materialId, path, type, sizeBytes, mimeT
       size_bytes: sizeBytes ?? null,
       mime_type: mimeType || null,
       extracted_content: null,
+      // FR72: the new file must be ingested; the old chunks stay live until it is. Set here
+      // so a failed enqueue is still picked up by the worker route's orphan sweep.
+      ai_status: "queued",
+      ai_error: null,
     })
     .eq("id", materialId)
     .select("id");
@@ -430,7 +434,10 @@ export async function setMaterialAiEnabled(materialId, enabled) {
     .from("course_materials")
     .update({
       ai_enabled: enabled,
-      ...(!enabled && { ai_status: "disabled", ai_error: null }),
+      // "queued" in the same write: if the enqueue then fails, the worker route's orphan
+      // sweep still finds it.
+      ai_status: enabled ? "queued" : "disabled",
+      ai_error: null,
       ai_updated_at: new Date().toISOString(),
     })
     .eq("id", materialId)

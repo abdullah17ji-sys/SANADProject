@@ -44,6 +44,8 @@ const ICONS = {
 
 // While a material is queued/processing, re-read the page so its AI badge updates.
 const AI_POLL_MS = 5000;
+// A stuck status must not refresh the page forever; reloading the page polls again.
+const AI_POLL_MAX_MS = 10 * 60 * 1000;
 
 /**
  * Upload flow:
@@ -73,8 +75,10 @@ export function MaterialsManager({ courseId, materials }) {
 
   useEffect(() => {
     if (!aiPending) return;
+    const started = Date.now();
     const timer = setInterval(() => {
-      if (!mutationLock.current && document.visibilityState === "visible") router.refresh();
+      if (Date.now() - started > AI_POLL_MAX_MS) clearInterval(timer);
+      else if (!mutationLock.current && document.visibilityState === "visible") router.refresh();
     }, AI_POLL_MS);
     return () => clearInterval(timer);
   }, [aiPending, router]);

@@ -31,10 +31,19 @@ const HEADING_MAX_CHARS = 120;
 const HEADING_MAX_WORDS = 14;
 const HEADING_LEVELS = 4;
 // "Chapter 3", "Unit 2: Cells", "الفصل الثاني", "الوحدة 4"
-const KEYWORD_HEADING =
-  /^(chapter|unit|part|lecture|الفصل|الباب|الوحدة|المحاضرة)\s+\S+(\s+\S+){0,3}$/i;
+// The keyword must be followed by a number or an ordinal, so a wrapped body line such as
+// "الوحدة الأساسية للخلية" is not taken for a heading.
+const ORDINAL =
+  "[0-9٠-٩]+|[ivxlc]+|one|two|three|four|five|six|seven|eight|nine|ten|first|second|third|" +
+  "الأول|الأولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|الخامس|الخامسة|السادس|السادسة|" +
+  "السابع|السابعة|الثامن|الثامنة|التاسع|التاسعة|العاشر|العاشرة|الحادي|الحادية";
+const KEYWORD_HEADING = new RegExp(
+  `^(chapter|unit|part|lecture|الفصل|الباب|الوحدة|المحاضرة)\\s+(${ORDINAL})(?=$|[\\s:.\\-–])(\\s*[:.\\-–])?(\\s+\\S+){0,4}$`,
+  "i",
+);
 const SENTENCE_END = /[.!?؟؛:]$/;
-const BULLET = /^([•●▪◦*\-–]|\d{1,2}[.)-]|[a-zأ-ي][.)-])\s/i;
+// Includes the private-use bullets Word exports emit (U+F0B7, U+F0A7).
+const BULLET = /^([•●▪◦■□○✓➢►*\-–]|\d{1,2}[.)-]|[a-zأ-ي][.)-])\s/i;
 // A chunk this full breaks at the next paragraph rather than splitting it.
 const PARAGRAPH_BREAK_FILL = 0.6;
 
@@ -65,7 +74,12 @@ export function splitSentences(text) {
       if (m[0] === ".") {
         const word = para.slice(start, m.index).split(/\s+/).at(-1) ?? "";
         const singleLetter = /^\p{L}$/u.test(word);
-        if (singleLetter || ABBREVIATIONS.has(word.toLowerCase())) continue;
+        // "2. Second point": a list number that starts the sentence.
+        const listNumber = /^[0-9٠-٩]{1,3}$/.test(
+          para.slice(start, m.index).trim(),
+        );
+        if (singleLetter || listNumber || ABBREVIATIONS.has(word.toLowerCase()))
+          continue;
       }
       const end = m.index + m[0].length;
       out.push(para.slice(start, end).trim());
@@ -189,6 +203,13 @@ function pageAt(segments, offset) {
 
 const joinText = (pieces) => pieces.map((p) => p.text).join(" ");
 
+/** "Chapter_4_v8.0_r1.pdf" -> "Chapter 4 v8.0 r1": file-name noise hurts every embedding. */
+const displayTitle = (title) =>
+  String(title ?? "")
+    .replace(/\.(pdf|docx?|pptx?)$/i, "")
+    .replace(/_+/g, " ")
+    .trim();
+
 // Token count of joined pieces without re-encoding: per-piece counts plus one per join
 // (a join can merge two tokens, never add more than one). Over-estimates slightly, so a
 // chunk never exceeds the budget.
@@ -292,7 +313,7 @@ export function chunkDocument({
     const content = joinText(pieces);
     const header = [
       `Course: ${courseTitle}`,
-      `Material: ${materialTitle}`,
+      `Material: ${displayTitle(materialTitle)}`,
       ...(headingPath.length ? [`Section: ${headingPath.join(" > ")}`] : []),
     ].join("\n");
     chunks.push({
