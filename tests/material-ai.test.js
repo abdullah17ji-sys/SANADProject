@@ -65,6 +65,15 @@ describe("aiBadge (instructor material list, FR72)", () => {
     expect(aiBadge(ai("unsupported")).canRetry).toBe(false);
   });
 
+  it("a queued material whose last attempt failed is paused and can be retried", () => {
+    expect(aiBadge(ai("queued", { error: "embedding_failed" }))).toMatchObject({
+      label: "paused",
+      tone: "warning",
+      busy: false,
+      canRetry: true,
+    });
+  });
+
   it("explains an Office file renamed to .pdf separately from unsupported types", () => {
     expect(aiBadge(ai("unsupported", { error: "not_pdf" })).label).toBe(
       "notPdf",
