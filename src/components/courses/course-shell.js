@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Archive,
+  Award,
   BookOpen,
   CalendarDays,
   ChevronLeft,
@@ -35,12 +36,13 @@ const TABS = [
   },
   { key: "quizzes", path: "/quizzes", icon: CircleHelp, count: "quizCount" },
   { key: "survey", path: "/survey", icon: ClipboardList },
+  { key: "certificate", path: "/certificate", icon: Award },
   { key: "students", path: "/students", icon: Users, count: "studentCount" },
 ];
 
 /**
  * Header + tabs shared by every course page (overview, materials, quizzes,
- * survey, students), so the instructor always knows which course they are in.
+ * survey, certificate, students), so the instructor always knows which course they are in.
  */
 export function CourseShell({ course, children }) {
   const t = useTranslations("CourseShell");

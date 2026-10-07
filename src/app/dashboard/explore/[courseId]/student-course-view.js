@@ -24,6 +24,9 @@ import {
   ListChecks,
   ClipboardList,
   Lock as LockIcon,
+  Award,
+  ShieldAlert,
+  XCircle,
 } from "lucide-react";
 import { enrollAction, leaveAction, materialCompletionAction } from "@/app/dashboard/explore/actions";
 import { btnPrimary, btnSecondary, card, cx, formatBytes, formatDate } from "@/components/courses/ui";
@@ -32,7 +35,13 @@ import { ProgressBar } from "@/components/courses/progress-bar";
 
 const ICONS = { pdf: FileText, document: FileText, video: Video, image: ImageIcon, presentation: Presentation, other: File };
 
-export function StudentCourseView({ course, quizzes = [], survey = null, viewerIsInstructor = false }) {
+export function StudentCourseView({
+  course,
+  quizzes = [],
+  survey = null,
+  certificate = null,
+  viewerIsInstructor = false,
+}) {
   const t = useTranslations("Learning");
   const tc = useTranslations("Courses");
   const locale = useLocale();
@@ -131,6 +140,8 @@ export function StudentCourseView({ course, quizzes = [], survey = null, viewerI
           {course.isEnrolled ? <QuizzesSection courseId={course.id} quizzes={quizzes} /> : null}
 
           {course.isEnrolled && survey ? <SurveySection courseId={course.id} survey={survey} /> : null}
+
+          {course.isEnrolled && certificate?.enabled ? <CertificateSection certificate={certificate} /> : null}
         </div>
 
         <aside className="space-y-6">
@@ -143,6 +154,73 @@ export function StudentCourseView({ course, quizzes = [], survey = null, viewerI
         </aside>
       </div>
     </div>
+  );
+}
+
+/** Certificate: the checklist of criteria, then the certificate once issued (FR83/FR84). */
+function CertificateSection({ certificate }) {
+  const t = useTranslations("StudentCertificates");
+  const locale = useLocale();
+  const { criteria, certificate: cert } = certificate;
+  const rows = [];
+  if (criteria.materials.required) rows.push({ key: "materials", met: criteria.materials.met, label: t("criteria.materials") });
+  if (criteria.quizzes.minScore != null)
+    rows.push({
+      key: "quizzes",
+      met: criteria.quizzes.met,
+      label: t("criteria.quizzes", { min: criteria.quizzes.minScore }),
+      detail: criteria.quizzes.items
+        .map((q) => `${q.title}: ${q.bestScore == null ? t("criteria.notTaken") : `${q.bestScore}%`}`)
+        .join(" · "),
+    });
+  if (criteria.survey.required && criteria.survey.exists)
+    rows.push({ key: "survey", met: criteria.survey.met, label: t("criteria.survey") });
+
+  return (
+    <section aria-labelledby="student-certificate" className={cx(card, cert && cert.status === "valid" ? "ring-2 ring-warning/40" : "")}>
+      <h2 id="student-certificate" className="inline-flex items-center gap-2 text-base font-semibold text-ink">
+        <Award className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+        {t("cardTitle")}
+      </h2>
+
+      {cert ? (
+        cert.status === "revoked" ? (
+          <p className="mt-3 flex items-start gap-2 text-sm text-danger">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {t("revokedNote")}
+          </p>
+        ) : (
+          <div className="mt-3 space-y-3">
+            <p className="text-sm text-ink-soft">{t("earned", { date: formatDate(cert.issueDate, locale) })}</p>
+            <Link href={`/certificates/${cert.code}`} target="_blank" className={btnPrimary}>
+              {t("open")}
+            </Link>
+          </div>
+        )
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-ink-soft">{rows.length ? t("toEarn") : t("noCriteria")}</p>
+          {rows.length ? (
+            <ul className="mt-3 space-y-2">
+              {rows.map((r) => (
+                <li key={r.key} className="flex items-start gap-2 text-sm">
+                  {r.met ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                  ) : (
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
+                  )}
+                  <span className="min-w-0">
+                    <span className={r.met ? "text-ink" : "text-ink-soft"}>{r.label}</span>
+                    <span className="sr-only"> — {r.met ? t("criteria.done") : t("criteria.notDone")}</span>
+                    {r.detail ? <span className="block text-[12px] text-ink-muted">{r.detail}</span> : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      )}
+    </section>
   );
 }
 

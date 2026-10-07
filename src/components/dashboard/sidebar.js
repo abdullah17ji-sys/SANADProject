@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  Award,
   BookOpen,
   Building2,
   Compass,
@@ -23,6 +24,7 @@ const HOME = { key: "home", href: "/dashboard", icon: LayoutGrid };
 const STUDENT_NAV = [
   { key: "explore", href: "/dashboard/explore", icon: Compass },
   { key: "learning", href: "/dashboard/learning", icon: GraduationCap },
+  { key: "certificates", href: "/dashboard/certificates", icon: Award },
 ];
 const ACADEMY_NAV = [
   { key: "academy", href: "/dashboard/academy", icon: Building2 },
