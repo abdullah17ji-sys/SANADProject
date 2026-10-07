@@ -26,6 +26,17 @@ export function aiBadge(ai) {
       canRetry: false,
     };
 
+  // Queued again after a failed attempt (e.g. the AI provider's daily limit): no
+  // scheduler retries it on its own, so let the instructor retry.
+  if (ai.status === "queued" && ai.error)
+    return {
+      label: "paused",
+      tone: "warning",
+      busy: false,
+      percent: null,
+      canRetry: true,
+    };
+
   const badge = BADGES[ai.status] ?? BADGES.queued;
   const { pagesDone, pagesTotal } = ai.progress ?? {};
   const percent =

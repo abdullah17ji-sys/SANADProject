@@ -209,7 +209,11 @@ export function createIngestionRepository(
         last_error: trimError(error),
         locked_at: null,
       });
-      await updateMaterial(job.material_id, { ai_status: "queued" });
+      // The error shows the instructor a "paused" badge with Retry (see aiBadge).
+      await updateMaterial(job.material_id, {
+        ai_status: "queued",
+        ai_error: trimError(error),
+      });
     },
 
     /**

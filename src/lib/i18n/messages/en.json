@@ -596,6 +596,7 @@
           "processing": "Processing",
           "ready": "AI ready",
           "failed": "Failed",
+          "paused": "Paused",
           "needsOcr": "Needs OCR",
           "unsupported": "Not supported",
           "notPdf": "Not a real PDF"
@@ -606,6 +607,7 @@
           "processing": "The AI is reading this file.",
           "ready": "The course AI can answer from this file.",
           "failed": "The AI couldn't read this file. Retry, or replace the file.",
+          "paused": "The AI service was busy or reached its daily limit. Press Retry to try again.",
           "needsOcr": "This looks like a scanned PDF with no text. Upload a PDF with selectable text.",
           "unsupported": "The AI can only read PDF files for now.",
           "notPdf": "This file is named .pdf but is another format (for example PowerPoint). Export it as PDF and replace it."
