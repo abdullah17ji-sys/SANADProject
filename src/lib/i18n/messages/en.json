@@ -281,6 +281,20 @@
       "explore": "Explore",
       "learning": "My learning"
     },
+    "sidebar": {
+      "instructorBadge": "Instructor",
+      "myAcademy": "My academy",
+      "noAcademy": "Create your academy",
+      "newCourse": "New course",
+      "home": "Home",
+      "section": "My academy",
+      "academy": "Academy",
+      "courses": "Courses",
+      "students": "Students",
+      "publicLink": "Public link",
+      "viewAsStudent": "View as student",
+      "settings": "Settings"
+    },
     "soon": "Soon",
     "search": "Search courses and materials",
     "notifications": "Notifications",

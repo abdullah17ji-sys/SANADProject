@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getOwnProfile } from "@/repositories/profile-repository";
+import { getOwnAcademy } from "@/repositories/academy-repository";
 import { DashboardShell } from "@/components/dashboard/shell";
 
 // Shows the signed-in user's name/email in the shell, so never cache it.
@@ -10,10 +11,17 @@ export default async function DashboardLayout({ children }) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fdashboard");
 
-  const profile = await getOwnProfile();
+  const [profile, academy] = await Promise.all([
+    getOwnProfile(),
+    getOwnAcademy(),
+  ]);
 
   return (
-    <DashboardShell name={profile?.name ?? ""} email={user.email ?? ""}>
+    <DashboardShell
+      name={profile?.name ?? ""}
+      email={user.email ?? ""}
+      academy={academy ? { name: academy.name, slug: academy.slug } : null}
+    >
       {children}
     </DashboardShell>
   );
