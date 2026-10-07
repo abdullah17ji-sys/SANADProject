@@ -172,12 +172,13 @@ describe("replace material (FR10)", () => {
   it("points the row at the new file, clears stale AI text, and removes the old file", async () => {
     state.results["course_materials.select"] = { data: { id: "m", file_url: OLD, course_id: COURSE }, error: null };
     state.results["course_materials.update"] = { data: [{ id: "m" }], error: null };
-    expect(await replaceMaterial({ materialId: "m", path: NEW, type: "presentation", sizeBytes: 5 })).toEqual({
+    expect(await replaceMaterial({ materialId: "m", path: NEW, type: "presentation", sizeBytes: 5, mimeType: "application/vnd.ms-powerpoint" })).toEqual({
       ok: true,
       courseId: COURSE,
     });
     const update = state.calls.find((c) => c.name === "update");
-    expect(update.args[0]).toMatchObject({ file_url: NEW, type: "presentation", extracted_content: null });
+    // Exact patch: identity, title and order must remain untouched.
+    expect(update.args[0]).toEqual({ file_url: NEW, type: "presentation", size_bytes: 5, mime_type: "application/vnd.ms-powerpoint", extracted_content: null });
     expect(state.removed).toEqual([OLD]);
   });
 

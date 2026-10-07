@@ -10,7 +10,7 @@ import {
   fieldErrors,
   formToObject,
   detectMaterialType,
-  titleFromFileName,
+  materialMetadataSchema,
   MAX_UPLOAD_BYTES,
   COURSE_STATUSES,
 } from "@/lib/courses/validation";
@@ -121,7 +121,7 @@ export async function deleteCourseAction(_prev, formData) {
   redirect("/dashboard/courses");
 }
 
-const recordSchema = z.object({
+const recordSchema = materialMetadataSchema.extend({
   courseId: idSchema,
   path: z.string().min(1).max(200),
   fileName: z.string().max(500),
@@ -136,13 +136,13 @@ export async function recordMaterialAction(input) {
     if (input?.courseId && input?.path) await discardUpload(input.courseId, input.path);
     return { error: "invalid" };
   }
-  const { courseId, path, fileName, size, mimeType } = parsed.data;
+  const { courseId, path, title, type, size, mimeType } = parsed.data;
 
   const result = await addMaterial({
     courseId,
     path,
-    title: titleFromFileName(fileName),
-    type: detectMaterialType(fileName, mimeType),
+    title,
+    type,
     sizeBytes: size,
     mimeType,
   });

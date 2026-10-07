@@ -8,6 +8,8 @@ import {
   isPathInCourse,
   titleFromFileName,
   fieldErrors,
+  materialMetadataSchema,
+  MATERIAL_TYPES,
 } from "@/lib/courses/validation";
 
 const ACADEMY = "11111111-1111-4111-8111-111111111111";
@@ -80,8 +82,32 @@ describe("material type detection", () => {
     ["data.csv", "text/csv", "document"],
     ["archive.zip", "application/zip", "other"],
     ["noextension", "", "other"],
+    ["PHOTO.JPG", "", "image"],
+    ["diagram.webp", "application/octet-stream", "image"],
+    ["clip.MOV", "", "video"],
+    ["lecture.webm", "application/octet-stream", "video"],
+    ["photo.jpg", "video/mp4", "video"],
+    ["clip.mp4", "text/plain", "document"],
   ])("%s (%s) -> %s", (name, mime, type) => {
     expect(detectMaterialType(name, mime)).toBe(type);
+  });
+});
+
+describe("material upload metadata", () => {
+  it("accepts and trims custom titles with every existing type", () => {
+    for (const type of MATERIAL_TYPES) {
+      expect(materialMetadataSchema.parse({ title: "  Custom lesson  ", type })).toEqual({ title: "Custom lesson", type });
+    }
+    expect(materialMetadataSchema.parse({ title: "x".repeat(200), type: "other" }).title).toHaveLength(200);
+  });
+
+  it.each(["", "   ", "x".repeat(201)])("rejects invalid title %j", (title) => {
+    expect(materialMetadataSchema.safeParse({ title, type: "pdf" }).success).toBe(false);
+  });
+
+  it("rejects missing metadata and invented types", () => {
+    expect(materialMetadataSchema.safeParse({ title: "Lesson", type: "audio" }).success).toBe(false);
+    expect(materialMetadataSchema.safeParse({}).success).toBe(false);
   });
 });
 

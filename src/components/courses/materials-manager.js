@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Loader2,
   RefreshCw,
+  GripVertical,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -24,8 +25,9 @@ import {
   replaceMaterialAction,
   reorderMaterialsAction,
 } from "@/app/dashboard/courses/actions";
-import { buildStoragePath, MAX_UPLOAD_BYTES } from "@/lib/courses/validation";
-import { btnIcon, btnPrimary, cx, formatBytes } from "@/components/courses/ui";
+import { buildStoragePath, MAX_UPLOAD_BYTES, MATERIAL_TYPES, materialMetadataSchema, detectMaterialType, titleFromFileName } from "@/lib/courses/validation";
+import { materialListItems, moveMaterialIds } from "@/lib/courses/material-list";
+import { btnIcon, btnPrimary, btnSecondary, input, cx, formatBytes } from "@/components/courses/ui";
 
 const ICONS = {
   pdf: FileText,
@@ -49,27 +51,50 @@ export function MaterialsManager({ courseId, materials }) {
   const locale = useLocale();
   const router = useRouter();
   const fileInput = useRef(null);
-  const [items, setItems] = useState(materials);
+  const [optimisticOrder, setOptimisticOrder] = useState(null);
+  const items = materialListItems(materials, optimisticOrder);
+  const [selected, setSelected] = useState([]);
+  const mutationLock = useRef(false);
+  const dragId = useRef(null);
+  const [dropId, setDropId] = useState(null);
   const [uploading, setUploading] = useState([]);
   const [messages, setMessages] = useState([]);
   const [confirmId, setConfirmId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [isPending, startTransition] = useTransition();
 
-  async function handleFiles(fileList) {
+  function selectFiles(fileList) {
+    if (mutationLock.current || isPending) return;
     const files = Array.from(fileList ?? []);
     if (!files.length) return;
     setMessages([]);
-    const supabase = createClient();
-    const problems = [];
+    setSelected(files.map((file) => ({ id: crypto.randomUUID(), file, title: titleFromFileName(file.name), type: detectMaterialType(file.name, file.type) })));
+    if (fileInput.current) fileInput.current.value = "";
+  }
 
-    for (const file of files) {
+  async function handleFiles(event) {
+    event.preventDefault();
+    if (mutationLock.current || isPending || !selected.length) return;
+    if (selected.some((entry) => !materialMetadataSchema.safeParse(entry).success)) {
+      setMessages([t("materials.invalidMetadata")]);
+      return;
+    }
+    mutationLock.current = true;
+    setBusyId("upload");
+    setMessages([]);
+    const problems = [];
+    const failed = [];
+
+    for (const entry of selected) {
+      const { file, title, type } = entry;
       if (file.size > MAX_UPLOAD_BYTES) {
         problems.push(t("materials.tooLarge", { name: file.name }));
+        failed.push(entry);
         continue;
       }
       setUploading((u) => [...u, file.name]);
       try {
+        const supabase = createClient();
         const path = buildStoragePath(courseId, file.name, crypto.randomUUID());
         const { error: upError } = await supabase.storage
           .from("course-materials")
@@ -80,26 +105,32 @@ export function MaterialsManager({ courseId, materials }) {
           courseId,
           path,
           fileName: file.name,
+          title: title.trim(),
+          type,
           size: file.size,
           mimeType: file.type || "",
         });
         if (result?.error) throw new Error(result.error);
       } catch {
         problems.push(t("materials.uploadFailed", { name: file.name }));
+        failed.push(entry);
       } finally {
         setUploading((u) => u.filter((n) => n !== file.name));
       }
     }
 
     setMessages(problems);
-    if (fileInput.current) fileInput.current.value = "";
-    router.refresh();
+    setSelected(failed);
+    setBusyId(null);
+    mutationLock.current = false;
+    startTransition(() => router.refresh());
   }
 
   const replaceInput = useRef(null);
   const [replacingId, setReplacingId] = useState(null);
 
   function pickReplacement(id) {
+    if (mutationLock.current || isPending) return;
     setReplacingId(id);
     replaceInput.current?.click();
   }
@@ -112,12 +143,14 @@ export function MaterialsManager({ courseId, materials }) {
       setReplacingId(null);
       return;
     }
+    if (mutationLock.current || isPending) return;
     setMessages([]);
     if (file.size > MAX_UPLOAD_BYTES) {
       setMessages([t("materials.tooLarge", { name: file.name })]);
       setReplacingId(null);
       return;
     }
+    mutationLock.current = true;
     setBusyId(id);
     try {
       const supabase = createClient();
@@ -136,50 +169,66 @@ export function MaterialsManager({ courseId, materials }) {
       });
       if (result?.error) throw new Error(result.error);
       setMessages([]);
-      router.refresh();
+      startTransition(() => router.refresh());
     } catch {
       setMessages([t("materials.replaceFailed", { name: file.name })]);
     } finally {
       setBusyId(null);
       setReplacingId(null);
+      mutationLock.current = false;
     }
   }
 
   function move(index, delta) {
     const target = index + delta;
     if (target < 0 || target >= items.length) return;
-    const previous = items;
-    const next = [...items];
-    [next[index], next[target]] = [next[target], next[index]];
-    setItems(next);
+    saveOrder(items[index].id, items[target].id);
+  }
+
+  function saveOrder(sourceId, targetId) {
+    if (mutationLock.current || isPending) return;
+    const ids = items.map((m) => m.id);
+    const next = moveMaterialIds(ids, sourceId, targetId);
+    if (next === ids) return;
+    mutationLock.current = true;
+    setMessages([]);
+    setOptimisticOrder({ source: materials, ids: next });
     startTransition(async () => {
-      const result = await reorderMaterialsAction(
-        courseId,
-        next.map((m) => m.id)
-      );
-      if (result?.error) {
-        setItems(previous);
-        setMessages([t("errors." + (result.error === "stale" ? "stale" : "unknown"))]);
+      try {
+        const result = await reorderMaterialsAction(courseId, next);
+        if (result?.error) throw new Error(result.error);
+      } catch (error) {
+        setOptimisticOrder(null);
+        setMessages([t("errors." + (error?.message === "stale" ? "stale" : "unknown"))]);
+      } finally {
+        // Re-read even after failure: row-by-row persistence may have partially succeeded.
+        router.refresh();
+        mutationLock.current = false;
       }
     });
   }
 
   function remove(id) {
+    if (mutationLock.current || isPending) return;
+    mutationLock.current = true;
     setBusyId(id);
     startTransition(async () => {
-      const result = await deleteMaterialAction(id);
-      setBusyId(null);
-      setConfirmId(null);
-      if (result?.error) {
+      try {
+        const result = await deleteMaterialAction(id);
+        if (result?.error) throw new Error(result.error);
+      } catch {
         setMessages([t("errors.unknown")]);
-        return;
+      } finally {
+        setBusyId(null);
+        setConfirmId(null);
+        mutationLock.current = false;
+        router.refresh();
       }
-      setItems((list) => list.filter((m) => m.id !== id));
-      router.refresh();
     });
   }
 
   const isUploading = uploading.length > 0;
+  const busy = Boolean(busyId) || isPending;
 
   return (
     <div>
@@ -196,8 +245,8 @@ export function MaterialsManager({ courseId, materials }) {
           type="file"
           multiple
           className="sr-only"
-          onChange={(e) => handleFiles(e.target.files)}
-          disabled={isUploading}
+          onChange={(e) => selectFiles(e.target.files)}
+          disabled={busy}
         />
         <input
           ref={replaceInput}
@@ -206,15 +255,45 @@ export function MaterialsManager({ courseId, materials }) {
           tabIndex={-1}
           aria-hidden="true"
           onChange={(e) => handleReplace(e.target.files)}
+          disabled={busy}
         />
         <label
           htmlFor="material-files"
-          className={cx(btnPrimary, "cursor-pointer", isUploading && "pointer-events-none opacity-50")}
+          className={cx(btnPrimary, "cursor-pointer", busy && "pointer-events-none opacity-50")}
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
-          {t("materials.upload")}
+          {t("materials.selectFiles")}
         </label>
       </div>
+
+      {selected.length ? (
+        <form onSubmit={handleFiles} className="mt-4 space-y-3 rounded-xl border border-border p-3">
+          <h3 className="text-sm font-semibold text-ink">{t("materials.review")}</h3>
+          {selected.map((entry) => (
+            <fieldset key={entry.id} disabled={busy} className="grid min-w-0 gap-2 rounded-lg bg-paper-sunken p-3 sm:grid-cols-2">
+              <legend className="sr-only">{entry.file.name}</legend>
+              <p className="break-all text-xs text-ink-muted sm:col-span-2">{entry.file.name} · {formatBytes(entry.file.size, locale)}</p>
+              <label className="text-sm text-ink-soft">
+                {t("materials.titleLabel")}
+                <input className={cx(input, "mt-1 h-10")} required maxLength={200} value={entry.title}
+                  onChange={(e) => setSelected((list) => list.map((item) => item.id === entry.id ? { ...item, title: e.target.value } : item))} />
+              </label>
+              <label className="text-sm text-ink-soft">
+                {t("materials.typeLabel")}
+                <select className={cx(input, "mt-1 h-10")} value={entry.type}
+                  onChange={(e) => setSelected((list) => list.map((item) => item.id === entry.id ? { ...item, type: e.target.value } : item))}>
+                  {MATERIAL_TYPES.map((type) => <option key={type} value={type}>{t(`materials.types.${type}`)}</option>)}
+                </select>
+              </label>
+              {entry.file.size > MAX_UPLOAD_BYTES ? <p className="text-xs text-danger sm:col-span-2">{t("materials.tooLarge", { name: entry.file.name })}</p> : null}
+            </fieldset>
+          ))}
+          <div className="flex gap-2">
+            <button type="submit" disabled={busy} className={btnPrimary}>{t("materials.uploadReviewed")}</button>
+            <button type="button" disabled={busy} onClick={() => setSelected([])} className={btnSecondary}>{t("form.cancel")}</button>
+          </div>
+        </form>
+      ) : null}
 
       <div aria-live="polite" className="empty:hidden mt-4 space-y-2">
         {uploading.map((name) => (
@@ -240,7 +319,34 @@ export function MaterialsManager({ courseId, materials }) {
             const Icon = ICONS[m.type] ?? File;
             const confirming = confirmId === m.id;
             return (
-              <li key={m.id} className="flex items-center gap-3 px-3 py-2.5">
+              <li key={m.id}
+                onDragOver={(event) => {
+                  if (busy || !dragId.current) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                  setDropId(m.id);
+                }}
+                onDrop={(event) => {
+                  if (busy || !dragId.current) return;
+                  event.preventDefault();
+                  const sourceId = dragId.current;
+                  dragId.current = null;
+                  setDropId(null);
+                  saveOrder(sourceId, m.id);
+                }}
+                className={cx("flex items-center gap-3 px-3 py-2.5", dropId === m.id && "bg-primary-soft")}>
+                <span draggable={!busy} title={t("materials.drag")}
+                  aria-label={t("materials.drag")}
+                  onDragStart={(event) => {
+                    if (busy || mutationLock.current) { event.preventDefault(); return; }
+                    dragId.current = m.id;
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", m.id);
+                  }}
+                  onDragEnd={() => { dragId.current = null; setDropId(null); }}
+                  className={cx("shrink-0 text-ink-muted", busy ? "opacity-50" : "cursor-grab active:cursor-grabbing")}>
+                  <GripVertical className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <span className="w-5 shrink-0 text-center text-[12px] tabular-nums text-ink-faint">{i + 1}</span>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -260,7 +366,7 @@ export function MaterialsManager({ courseId, materials }) {
                     <button
                       type="button"
                       onClick={() => remove(m.id)}
-                      disabled={busyId === m.id}
+                      disabled={busy}
                       autoFocus
                       className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-danger px-3 text-[13px] font-semibold text-danger-foreground disabled:opacity-50"
                     >
@@ -270,7 +376,7 @@ export function MaterialsManager({ courseId, materials }) {
                     <button
                       type="button"
                       onClick={() => setConfirmId(null)}
-                      disabled={busyId === m.id}
+                      disabled={busy}
                       className="inline-flex h-8 items-center rounded-lg px-2.5 text-[13px] text-ink-soft hover:bg-paper-sunken"
                     >
                       {t("form.cancel")}
@@ -293,7 +399,7 @@ export function MaterialsManager({ courseId, materials }) {
                     <button
                       type="button"
                       onClick={() => move(i, -1)}
-                      disabled={i === 0 || isPending}
+                      disabled={i === 0 || busy}
                       className={btnIcon}
                       aria-label={`${t("materials.moveUp")}: ${m.title}`}
                       title={t("materials.moveUp")}
@@ -303,7 +409,7 @@ export function MaterialsManager({ courseId, materials }) {
                     <button
                       type="button"
                       onClick={() => move(i, 1)}
-                      disabled={i === items.length - 1 || isPending}
+                      disabled={i === items.length - 1 || busy}
                       className={btnIcon}
                       aria-label={`${t("materials.moveDown")}: ${m.title}`}
                       title={t("materials.moveDown")}
@@ -313,7 +419,7 @@ export function MaterialsManager({ courseId, materials }) {
                     <button
                       type="button"
                       onClick={() => pickReplacement(m.id)}
-                      disabled={busyId === m.id || isPending}
+                      disabled={busy}
                       className={btnIcon}
                       aria-label={`${t("materials.replace")}: ${m.title}`}
                       title={t("materials.replace")}
@@ -327,6 +433,7 @@ export function MaterialsManager({ courseId, materials }) {
                     <button
                       type="button"
                       onClick={() => setConfirmId(m.id)}
+                      disabled={busy}
                       className={cx(btnIcon, "hover:text-danger")}
                       aria-label={`${t("materials.delete")}: ${m.title}`}
                       title={t("materials.delete")}
