@@ -45,7 +45,7 @@ async function ownQuizRow(s, quizId) {
   const { data, error } = await s.supabase
     .from("quizzes")
     .select(
-      "id, course_id, title, status, duration_minutes, created_at, courses!inner(instructor_id)",
+      "id, course_id, title, status, duration_minutes, is_ai_generated, created_at, courses!inner(instructor_id)",
     )
     .eq("id", quizId)
     .eq("courses.instructor_id", s.user.id)
@@ -142,6 +142,18 @@ export async function updateQuiz({ quizId, title, duration }) {
     .select("id");
   if (error) return failure(error);
   if (!data?.length) return { ok: false, reason: "not_found" };
+  return { ok: true };
+}
+
+export async function markQuizAiGenerated(quizId) {
+  const s = await session();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  if (!(await ownQuizRow(s, quizId))) return { ok: false, reason: "not_found" };
+  const { error } = await s.supabase
+    .from("quizzes")
+    .update({ is_ai_generated: true })
+    .eq("id", quizId);
+  if (error) return failure(error);
   return { ok: true };
 }
 

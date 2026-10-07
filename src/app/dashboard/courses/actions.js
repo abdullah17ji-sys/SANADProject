@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import {
   createCourseSchema,
@@ -27,6 +28,8 @@ import {
   replaceMaterial,
   reorderMaterials,
 } from "@/repositories/course-repository";
+import { enqueueIngestion } from "@/repositories/ingestion-repository";
+import { runIngestion } from "@/lib/ai/rag/ingest";
 
 /**
  * Server Actions for the instructor Courses pages.
@@ -44,6 +47,19 @@ const COURSE_FIELDS = ["title", "description", "category", "price"];
 function refreshCourses() {
   revalidatePath("/dashboard/courses", "layout");
 }
+
+/** Queues AI ingestion and runs it after the response. Never fails the upload. */
+async function queueIngestion(materialId, courseId) {
+  try {
+    await enqueueIngestion(materialId, courseId);
+    after(() => runIngestion({ maxJobs: 1 }).catch(logIngestionError));
+  } catch (error) {
+    logIngestionError(error);
+  }
+}
+
+const logIngestionError = (error) =>
+  console.error("material ingestion failed:", error);
 
 export async function createAcademyAction(_prev, formData) {
   const parsed = z.string().trim().min(2).max(80).safeParse(formData.get("name"));
@@ -151,6 +167,7 @@ export async function recordMaterialAction(input) {
     return { error: result.reason };
   }
 
+  await queueIngestion(result.id, courseId);
   refreshCourses();
   return { ok: true };
 }
@@ -203,6 +220,7 @@ export async function replaceMaterialAction(input) {
     await discardUpload(courseId, path);
     return { error: result.reason };
   }
+  await queueIngestion(materialId, courseId);
   refreshCourses();
   return { ok: true };
 }

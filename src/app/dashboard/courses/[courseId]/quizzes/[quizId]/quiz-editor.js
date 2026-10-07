@@ -12,7 +12,6 @@ import {
   Pencil,
   Plus,
   Settings2,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -25,6 +24,7 @@ import {
   setQuizStatusAction,
   deleteQuizAction,
 } from "@/app/dashboard/courses/[courseId]/quizzes/actions";
+import { GenerateQuestionsCard } from "@/app/dashboard/courses/[courseId]/quizzes/[quizId]/generate-questions-card";
 import { QuizStatusPill } from "@/app/dashboard/courses/[courseId]/quizzes/quizzes-view";
 import { FormAlert } from "@/components/courses/form-alert";
 import { SectionCard } from "@/components/courses/section-card";
@@ -50,7 +50,7 @@ const DIFFICULTY_TONE = {
   hard: "bg-danger/10 text-danger",
 };
 
-export function QuizEditor({ courseId, quiz }) {
+export function QuizEditor({ courseId, quiz, materials, aiConfigured }) {
   const t = useTranslations("Quizzes");
 
   return (
@@ -77,7 +77,11 @@ export function QuizEditor({ courseId, quiz }) {
       <SettingsCard quiz={quiz} />
       <QuestionsCard quiz={quiz} />
       <AddQuestionCard quizId={quiz.id} />
-      <AiCard />
+      <GenerateQuestionsCard
+        quizId={quiz.id}
+        materials={materials}
+        configured={aiConfigured}
+      />
     </div>
   );
 }
@@ -713,27 +717,5 @@ function QuestionFields({ initial, errors, pending }) {
         </div>
       )}
     </>
-  );
-}
-
-/* ------------------------------------------------------------------------- AI */
-
-function AiCard() {
-  const t = useTranslations("Quizzes");
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border border-dashed border-border bg-paper-raised p-5">
-      <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-warm-50 text-warm-800">
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="text-sm font-semibold text-ink">{t("aiTitle")}</p>
-          <p className="text-xs text-ink-muted">{t("aiBody")}</p>
-        </div>
-      </div>
-      <span className="rounded-full bg-paper-sunken px-3 py-1 text-xs font-medium text-ink-faint">
-        {t("soon")}
-      </span>
-    </div>
   );
 }
