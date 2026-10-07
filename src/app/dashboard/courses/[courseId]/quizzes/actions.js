@@ -22,6 +22,8 @@ import {
   deleteQuestion,
   reorderQuestions,
 } from "@/repositories/quiz-repository";
+import { generateSettingsSchema } from "@/lib/quizzes/generate";
+import { generateQuizQuestions } from "@/services/quiz-generation-service";
 
 /**
  * Server Actions for quiz authoring. Reachable by direct POST, so each one
@@ -188,4 +190,21 @@ export async function reorderQuestionsAction(quizId, orderedIds) {
   if (!result.ok) return { error: result.reason };
   refresh();
   return { ok: true };
+}
+
+export async function generateQuestionsAction(_prev, formData) {
+  const parsed = generateSettingsSchema.safeParse({
+    quizId: text(formData, "quizId"),
+    materialIds: formData.getAll("materialIds"),
+    count: text(formData, "count"),
+    type: text(formData, "type"),
+    difficulty: text(formData, "difficulty"),
+  });
+  if (!parsed.success) return { error: "invalid" };
+
+  const result = await generateQuizQuestions(parsed.data);
+  if (!result.ok) return { error: result.reason };
+
+  refresh();
+  return { ok: true, added: result.added, savedAt: Date.now() };
 }
