@@ -1,15 +1,28 @@
 import { describe, it, expect } from "vitest";
-import { chunkDocument, splitSentences, detectHeadings } from "@/lib/ai/rag/chunk";
+import {
+  chunkDocument,
+  splitSentences,
+  detectHeadings,
+} from "@/lib/ai/rag/chunk";
 import { countTokens } from "@/lib/ai/tokens";
 
 const BODY = 12;
 const line = (text, size = BODY) => ({ text, size });
-const page = (n, lines) => ({ page: n, lines, text: lines.map((l) => l.text).join("\n") });
+const page = (n, lines) => ({
+  page: n,
+  lines,
+  text: lines.map((l) => l.text).join("\n"),
+});
 
 const sentence = (i) =>
   `Sentence number ${i} explains how the mitochondria turn glucose into usable energy.`;
 
-const opts = { courseTitle: "Biology 101", materialTitle: "Cells.pdf", maxTokens: 120, overlap: 0.15 };
+const opts = {
+  courseTitle: "Biology 101",
+  materialTitle: "Cells.pdf",
+  maxTokens: 120,
+  overlap: 0.15,
+};
 
 /** Rebuild a section's text the way getMaterialSections() does (retrieve.js buildSections). */
 const rebuild = (chunks) =>
@@ -28,13 +41,15 @@ describe("splitSentences", () => {
     ]);
   });
   it("does not split after abbreviations and single-letter initials", () => {
-    expect(splitSentences("See e.g. the table. Ask Dr. Ali and د. تركي now.")).toEqual([
-      "See e.g. the table.",
-      "Ask Dr. Ali and د. تركي now.",
-    ]);
+    expect(
+      splitSentences("See e.g. the table. Ask Dr. Ali and د. تركي now."),
+    ).toEqual(["See e.g. the table.", "Ask Dr. Ali and د. تركي now."]);
   });
   it("keeps decimals together", () => {
-    expect(splitSentences("It is 3.5 percent. Done.")).toEqual(["It is 3.5 percent.", "Done."]);
+    expect(splitSentences("It is 3.5 percent. Done.")).toEqual([
+      "It is 3.5 percent.",
+      "Done.",
+    ]);
   });
 });
 
@@ -50,7 +65,9 @@ describe("detectHeadings", () => {
       ]),
     ];
     const marked = detectHeadings(pages).flatMap((p) => p.lines);
-    expect(marked.filter((l) => l.level != null).map((l) => [l.text, l.level])).toEqual([
+    expect(
+      marked.filter((l) => l.level != null).map((l) => [l.text, l.level]),
+    ).toEqual([
       ["Chapter 1", 0],
       ["Cell structure", 1],
       ["Membranes", 2],
@@ -66,11 +83,20 @@ describe("detectHeadings", () => {
         line(`${"A very long line in a bigger font ".repeat(6)}`, 16),
       ]),
     ];
-    expect(detectHeadings(pages)[0].lines.every((l) => l.level == null)).toBe(true);
+    expect(detectHeadings(pages)[0].lines.every((l) => l.level == null)).toBe(
+      true,
+    );
   });
 
   it("recognizes chapter keywords even without font information", () => {
-    const pages = [page(1, [line("الفصل الثاني"), line(sentence(1)), line("Chapter 3"), line(sentence(2))])];
+    const pages = [
+      page(1, [
+        line("الفصل الثاني"),
+        line(sentence(1)),
+        line("Chapter 3"),
+        line(sentence(2)),
+      ]),
+    ];
     const levels = detectHeadings(pages)[0].lines.map((l) => l.level ?? null);
     expect(levels).toEqual([0, null, 0, null]);
   });
@@ -85,7 +111,11 @@ describe("chunkDocument", () => {
   it("keeps a short document in one chunk with its heading path and pages", () => {
     const chunks = chunkDocument({
       pages: [
-        page(3, [line("Cell structure", 20), line(sentence(1)), line(sentence(2))]),
+        page(3, [
+          line("Cell structure", 20),
+          line(sentence(1)),
+          line(sentence(2)),
+        ]),
         page(4, [line(sentence(3))]),
       ],
       ...opts,
@@ -105,24 +135,44 @@ describe("chunkDocument", () => {
 
   it("never exceeds maxTokens and never cuts a sentence", () => {
     const sentences = Array.from({ length: 30 }, (_, i) => sentence(i));
-    const chunks = chunkDocument({ pages: [page(1, sentences.map((s) => line(s)))], ...opts });
+    const chunks = chunkDocument({
+      pages: [
+        page(
+          1,
+          sentences.map((s) => line(s)),
+        ),
+      ],
+      ...opts,
+    });
     expect(chunks.length).toBeGreaterThan(3);
     for (const c of chunks) {
       expect(c.tokenCount).toBeLessThanOrEqual(opts.maxTokens);
       // every chunk is made of whole sentences
-      expect(splitSentences(c.content).every((s) => sentences.includes(s))).toBe(true);
+      expect(
+        splitSentences(c.content).every((s) => sentences.includes(s)),
+      ).toBe(true);
     }
     expect(chunks.map((c) => c.chunkIndex)).toEqual(chunks.map((_, i) => i));
   });
 
   it("overlaps consecutive chunks by whole sentences within ~15% and records overlapChars", () => {
     const sentences = Array.from({ length: 30 }, (_, i) => sentence(i));
-    const chunks = chunkDocument({ pages: [page(1, sentences.map((s) => line(s)))], ...opts });
+    const chunks = chunkDocument({
+      pages: [
+        page(
+          1,
+          sentences.map((s) => line(s)),
+        ),
+      ],
+      ...opts,
+    });
     for (let i = 1; i < chunks.length; i++) {
       const overlap = chunks[i].content.slice(0, chunks[i].overlapChars).trim();
       expect(overlap.length).toBeGreaterThan(0);
       expect(chunks[i - 1].content.endsWith(overlap)).toBe(true);
-      expect(countTokens(overlap)).toBeLessThanOrEqual(Math.ceil(opts.maxTokens * opts.overlap));
+      expect(countTokens(overlap)).toBeLessThanOrEqual(
+        Math.ceil(opts.maxTokens * opts.overlap),
+      );
     }
     // removing the overlap rebuilds the text exactly once
     expect(rebuild(chunks)).toBe(sentences.join(" "));
@@ -142,32 +192,65 @@ describe("chunkDocument", () => {
       ],
       ...opts,
     });
-    expect(chunks.map((c) => [c.headingPath, c.overlapChars, c.pageStart])).toEqual([
+    expect(
+      chunks.map((c) => [c.headingPath, c.overlapChars, c.pageStart]),
+    ).toEqual([
       [["Chapter 1", "Cells"], 0, 1],
       [["Chapter 1", "Tissues"], 0, 1],
       [["Chapter 2"], 0, 2],
     ]);
   });
 
+  it("merges a heading wrapped over two lines, but not a long list of headings", () => {
+    const topic = (i) => `Topic number ${i} of this chapter in detail`;
+    const chunks = chunkDocument({
+      pages: [
+        page(1, [
+          line("Cell structure and", 20),
+          line("function", 20),
+          ...[1, 3, 4, 5].map((i) => line(sentence(i))),
+          ...[1, 2, 3, 4].map((i) => line(topic(i), 20)),
+          line(sentence(2)),
+        ]),
+      ],
+      ...opts,
+    });
+    expect(chunks).toHaveLength(2);
+    expect(chunks[0].headingPath).toEqual(["Cell structure and function"]);
+    // the four topic lines (~170 chars together) are not glued into one heading
+    expect(chunks[1].headingPath).toHaveLength(1);
+    expect(chunks[1].headingPath[0].length).toBeLessThan(120);
+  });
+
   it("hard-wraps a single sentence longer than maxTokens on word boundaries", () => {
     const huge = Array.from({ length: 400 }, (_, i) => `word${i}`).join(" ");
     const chunks = chunkDocument({ pages: [page(1, [line(huge)])], ...opts });
     expect(chunks.length).toBeGreaterThan(1);
-    for (const c of chunks) expect(c.tokenCount).toBeLessThanOrEqual(opts.maxTokens);
+    for (const c of chunks)
+      expect(c.tokenCount).toBeLessThanOrEqual(opts.maxTokens);
     expect(rebuild(chunks)).toBe(huge);
   });
 
   it("joins wrapped PDF lines of one paragraph with spaces", () => {
     const chunks = chunkDocument({
-      pages: [page(1, [line("Mitochondria are the site of aerobic"), line("respiration in the cell.")])],
+      pages: [
+        page(1, [
+          line("Mitochondria are the site of aerobic"),
+          line("respiration in the cell."),
+        ]),
+      ],
       ...opts,
     });
-    expect(chunks[0].content).toBe("Mitochondria are the site of aerobic respiration in the cell.");
+    expect(chunks[0].content).toBe(
+      "Mitochondria are the site of aerobic respiration in the cell.",
+    );
   });
 
   it("puts a contextual header into embeddingText only", () => {
     const [chunk] = chunkDocument({
-      pages: [page(1, [line("Chapter 1", 26), line("Cells", 20), line(sentence(1))])],
+      pages: [
+        page(1, [line("Chapter 1", 26), line("Cells", 20), line(sentence(1))]),
+      ],
       ...opts,
     });
     expect(chunk.embeddingText).toBe(
@@ -177,8 +260,13 @@ describe("chunkDocument", () => {
   });
 
   it("omits the Section line when there is no heading", () => {
-    const [chunk] = chunkDocument({ pages: [page(1, [line(sentence(1))])], ...opts });
-    expect(chunk.embeddingText).toBe(`Course: Biology 101\nMaterial: Cells.pdf\n\n${sentence(1)}`);
+    const [chunk] = chunkDocument({
+      pages: [page(1, [line(sentence(1))])],
+      ...opts,
+    });
+    expect(chunk.embeddingText).toBe(
+      `Course: Biology 101\nMaterial: Cells.pdf\n\n${sentence(1)}`,
+    );
   });
 
   it("detects Arabic and mixed chunks", () => {
@@ -186,7 +274,12 @@ describe("chunkDocument", () => {
     const chunks = chunkDocument({
       pages: [
         page(1, [line("الفصل الأول", 26), line(ar)]),
-        page(2, [line("الفصل الثاني", 26), line(`${ar} Learning Disabilities are the largest category in special education.`)]),
+        page(2, [
+          line("الفصل الثاني", 26),
+          line(
+            `${ar} Learning Disabilities are the largest category in special education.`,
+          ),
+        ]),
       ],
       ...opts,
     });
