@@ -302,7 +302,42 @@
     "search": "Search courses and materials",
     "notifications": "Notifications",
     "create": "Create",
-    "openNav": "Open menu"
+    "openNav": "Open menu",
+    "createMenu": {
+      "course": {
+        "title": "New course",
+        "body": "Start a course from scratch"
+      },
+      "quiz": {
+        "title": "New quiz",
+        "body": "Pick a course, then add a quiz"
+      },
+      "material": {
+        "title": "New material",
+        "body": "Pick a course, then upload a file"
+      }
+    },
+    "notificationsPanel": {
+      "title": "Notifications",
+      "markAll": "Mark all as read",
+      "empty": "You're all caught up.",
+      "delete": "Delete notification",
+      "settings": "Notification settings",
+      "someone": "A student",
+      "kinds": {
+        "enrollment": "{student} enrolled in {course}",
+        "completion": "{student} completed {course}",
+        "certificate": "Your certificate for {course} is ready"
+      }
+    },
+    "searchPanel": {
+      "noResults": "No results found.",
+      "groups": {
+        "courses": "Courses",
+        "materials": "Materials",
+        "students": "Students"
+      }
+    }
   },
   "Academy": {
     "createTitle": "Create your academy",
@@ -650,6 +685,16 @@
       "options_duplicate": "Options must be different from each other.",
       "option_too_long": "One of the options is too long.",
       "answer_not_in_options": "Select the correct answer from the options."
+    },
+    "submissions": {
+      "title": "Student submissions",
+      "subtitle": "Scores from students who finished this quiz.",
+      "empty": "No one has submitted this quiz yet.",
+      "attempts": "Submissions",
+      "students": "Students",
+      "average": "Average",
+      "range": "Lowest – highest",
+      "unnamed": "Unnamed student"
     }
   },
   "StudentProfile": {

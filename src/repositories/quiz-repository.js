@@ -552,3 +552,46 @@ export async function getAcademyStudent(studentId) {
       : null,
   };
 }
+
+/** Submitted attempts of one quiz the caller owns, newest first, with a summary. null = not yours. */
+export async function listQuizSubmissions(quizId) {
+  const s = await session();
+  if (!s) return null;
+
+  const { data: quiz } = await s.supabase
+    .from("quizzes")
+    .select("id, courses!inner(instructor_id)")
+    .eq("id", quizId)
+    .eq("courses.instructor_id", s.user.id)
+    .maybeSingle();
+  if (!quiz) return null;
+
+  const { data, error } = await s.supabase
+    .from("quiz_attempts")
+    .select("id, student_id, score, submitted_at, profiles(name)")
+    .eq("quiz_id", quizId)
+    .not("submitted_at", "is", null)
+    .not("score", "is", null)
+    .order("submitted_at", { ascending: false })
+    .limit(200);
+  if (error) return null;
+
+  const attempts = (data ?? []).map((a) => ({
+    id: a.id,
+    studentId: a.student_id,
+    name: a.profiles?.name ?? "",
+    score: Math.round(Number(a.score)),
+    submittedAt: a.submitted_at,
+  }));
+  const scores = attempts.map((a) => a.score);
+  return {
+    attempts,
+    summary: {
+      count: attempts.length,
+      students: new Set(attempts.map((a) => a.studentId)).size,
+      average: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
+      highest: scores.length ? Math.max(...scores) : null,
+      lowest: scores.length ? Math.min(...scores) : null,
+    },
+  };
+}

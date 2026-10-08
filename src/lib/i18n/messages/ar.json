@@ -302,7 +302,42 @@
     "search": "ابحث في الدورات والمواد",
     "notifications": "الإشعارات",
     "create": "إنشاء",
-    "openNav": "فتح القائمة"
+    "openNav": "فتح القائمة",
+    "createMenu": {
+      "course": {
+        "title": "دورة جديدة",
+        "body": "ابدأ دورة من الصفر"
+      },
+      "quiz": {
+        "title": "اختبار جديد",
+        "body": "اختر دورة ثم أضف اختبارًا"
+      },
+      "material": {
+        "title": "مادة جديدة",
+        "body": "اختر دورة ثم ارفع ملفًا"
+      }
+    },
+    "notificationsPanel": {
+      "title": "التنبيهات",
+      "markAll": "تعليم الكل كمقروء",
+      "empty": "لا توجد تنبيهات جديدة.",
+      "delete": "حذف التنبيه",
+      "settings": "إعدادات التنبيهات",
+      "someone": "طالب",
+      "kinds": {
+        "enrollment": "سجّل {student} في {course}",
+        "completion": "أتمّ {student} دورة {course}",
+        "certificate": "شهادتك في {course} جاهزة"
+      }
+    },
+    "searchPanel": {
+      "noResults": "لا توجد نتائج.",
+      "groups": {
+        "courses": "الدورات",
+        "materials": "المواد",
+        "students": "الطلاب"
+      }
+    }
   },
   "Academy": {
     "createTitle": "أنشئ أكاديميتك",
@@ -650,6 +685,16 @@
       "options_duplicate": "الخيارات يجب أن تكون مختلفة.",
       "option_too_long": "أحد الخيارات طويل جدًا.",
       "answer_not_in_options": "اختر الإجابة الصحيحة من الخيارات."
+    },
+    "submissions": {
+      "title": "تسليمات الطلاب",
+      "subtitle": "درجات الطلاب الذين أنهوا هذا الاختبار.",
+      "empty": "لم يسلّم أحد هذا الاختبار بعد.",
+      "attempts": "التسليمات",
+      "students": "الطلاب",
+      "average": "المتوسط",
+      "range": "الأدنى – الأعلى",
+      "unnamed": "طالب بدون اسم"
     }
   },
   "StudentProfile": {

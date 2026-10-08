@@ -49,6 +49,7 @@ export function DashboardShell({ name, email, academy, instructor, children }) {
         <DashboardHeader
           name={name}
           email={email}
+          instructor={instructor}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
         <main className="flex-1">{children}</main>
