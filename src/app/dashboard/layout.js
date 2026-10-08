@@ -23,7 +23,8 @@ export default async function DashboardLayout({ children }) {
   return (
     <DashboardShell
       name={profile?.name ?? ""}
-      email={user.email ?? ""}
+      email={user.email ?? user.phone ?? ""}
+      photoUrl={profile?.photo_url ?? null}
       academy={academy ? { name: academy.name, slug: academy.slug } : null}
       instructor={instructor}
     >

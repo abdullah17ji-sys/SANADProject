@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { safeRedirectPath } from "@/lib/auth/redirect";
+import { onboardingPath, safeRedirectPath } from "@/lib/auth/redirect";
 
 describe("open-redirect protection", () => {
   it("allows same-origin paths", () => {
@@ -50,5 +50,27 @@ describe("open-redirect protection", () => {
 
   it("honours a custom fallback", () => {
     expect(safeRedirectPath("https://evil.com", "/home")).toBe("/home");
+  });
+});
+
+describe("onboardingPath", () => {
+  it("is plain /onboarding when there is nowhere special to return to", () => {
+    expect(onboardingPath(undefined)).toBe("/onboarding");
+    expect(onboardingPath("/dashboard")).toBe("/onboarding");
+  });
+
+  it("carries a safe destination through the name step (FR49)", () => {
+    expect(onboardingPath("/a/agent-salman")).toBe(
+      "/onboarding?next=%2Fa%2Fagent-salman",
+    );
+    expect(onboardingPath("/dashboard/explore/abc?x=1")).toBe(
+      "/onboarding?next=%2Fdashboard%2Fexplore%2Fabc%3Fx%3D1",
+    );
+  });
+
+  it("drops anything unsafe instead of passing it along", () => {
+    expect(onboardingPath("https://evil.com")).toBe("/onboarding");
+    expect(onboardingPath("//evil.com")).toBe("/onboarding");
+    expect(onboardingPath("/onboarding")).toBe("/onboarding");
   });
 });

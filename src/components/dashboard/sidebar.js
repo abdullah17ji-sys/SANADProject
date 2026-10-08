@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { academyLabel, academyUrl } from "@/lib/academies/url";
+import { Avatar } from "@/components/profile/avatar";
 import {
   Award,
   BookOpen,
@@ -36,7 +37,6 @@ const ACADEMY_NAV = [
     key: "ragDemo",
     href: "/dashboard/rag-demo",
     icon: MessagesSquare,
-    instructorOnly: true,
   },
 ];
 
@@ -108,6 +108,7 @@ const softCard =
 export function DashboardSidebar({
   name,
   email,
+  photoUrl = null,
   academy,
   instructor = false,
   mobile = false,
@@ -136,48 +137,53 @@ export function DashboardSidebar({
           </span>
           <span className="shadow-soft inline-flex items-center gap-1 rounded-full bg-warm px-2 py-0.5 text-[10px] font-bold text-ink">
             <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
-            {t("sidebar.instructorBadge")}
+            {instructor
+              ? t("sidebar.instructorBadge")
+              : t("sidebar.studentBadge")}
           </span>
         </Link>
       </div>
 
-      <div className="space-y-3 px-3 pt-3">
-        <Link
-          href="/dashboard/academy"
-          className={
-            softCard +
-            " hover:shadow-lifted flex items-center gap-3 p-2.5 transition-shadow"
-          }
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper-raised text-sm font-bold text-ink ring-1 ring-warm-200/70">
-            {academy ? (
-              initials(academy.name)
-            ) : (
-              <Building2 className="h-4 w-4" aria-hidden="true" />
-            )}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[10px] font-semibold tracking-[0.14em] text-warm-800 uppercase">
-              {t("sidebar.myAcademy")}
+      {/* Students get their own menu: no academy card, no "New course". */}
+      {instructor ? (
+        <div className="space-y-3 px-3 pt-3">
+          <Link
+            href="/dashboard/academy"
+            className={
+              softCard +
+              " hover:shadow-lifted flex items-center gap-3 p-2.5 transition-shadow"
+            }
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper-raised text-sm font-bold text-ink ring-1 ring-warm-200/70">
+              {academy ? (
+                initials(academy.name)
+              ) : (
+                <Building2 className="h-4 w-4" aria-hidden="true" />
+              )}
             </span>
-            <span className="block truncate text-sm font-semibold text-ink">
-              {academy ? academy.name : t("sidebar.noAcademy")}
+            <span className="min-w-0 flex-1">
+              <span className="block text-[10px] font-semibold tracking-[0.14em] text-warm-800 uppercase">
+                {t("sidebar.myAcademy")}
+              </span>
+              <span className="block truncate text-sm font-semibold text-ink">
+                {academy ? academy.name : t("sidebar.noAcademy")}
+              </span>
             </span>
-          </span>
-          <ExternalLink
-            className="h-3.5 w-3.5 shrink-0 text-ink-muted"
-            aria-hidden="true"
-          />
-        </Link>
+            <ExternalLink
+              className="h-3.5 w-3.5 shrink-0 text-ink-muted"
+              aria-hidden="true"
+            />
+          </Link>
 
-        <Link
-          href="/dashboard/courses/new"
-          className="shadow-soft flex h-10 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-paper transition-opacity hover:opacity-90"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          {t("sidebar.newCourse")}
-        </Link>
-      </div>
+          <Link
+            href="/dashboard/courses/new"
+            className="shadow-soft flex h-10 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            {t("sidebar.newCourse")}
+          </Link>
+        </div>
+      ) : null}
 
       <nav className="flex flex-1 flex-col gap-6 overflow-y-auto p-3 pt-5">
         <div className="flex flex-col gap-0.5">
@@ -194,21 +200,30 @@ export function DashboardSidebar({
               ))}
         </div>
 
-        <div>
-          <SectionLabel>{t("sidebar.section")}</SectionLabel>
-          <div className="flex flex-col gap-0.5">
-            {ACADEMY_NAV.filter(
-              (item) => instructor || !item.instructorOnly,
-            ).map((item) => (
-              <NavRow
-                key={item.key}
-                item={item}
-                active={item.href ? isActive(pathname, item.href) : false}
-                t={t}
-              />
-            ))}
+        {instructor ? (
+          <div>
+            <SectionLabel>{t("sidebar.section")}</SectionLabel>
+            <div className="flex flex-col gap-0.5">
+              {ACADEMY_NAV.map((item) => (
+                <NavRow
+                  key={item.key}
+                  item={item}
+                  active={item.href ? isActive(pathname, item.href) : false}
+                  t={t}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        ) : (
+          // Becoming an instructor stays one click away.
+          <Link
+            href="/dashboard/academy"
+            className="mt-auto inline-flex items-center gap-2 rounded-full px-3 py-2 text-[12px] font-semibold text-warm-800 hover:bg-paper-sunken"
+          >
+            <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("sidebar.teach")}
+          </Link>
+        )}
 
         {academy?.slug ? (
           <div className="rounded-[2rem] border border-border bg-paper-sunken/60 p-3">
@@ -236,7 +251,11 @@ export function DashboardSidebar({
           aria-hidden="true"
         />
         <Link
-          href="/dashboard/settings/general"
+          href={
+            instructor
+              ? "/dashboard/settings/general"
+              : "/dashboard/settings/profile"
+          }
           aria-current={
             isActive(pathname, "/dashboard/settings") ? "page" : undefined
           }
@@ -256,9 +275,11 @@ export function DashboardSidebar({
         </Link>
 
         <div className={softCard + " relative flex items-center gap-3 p-2.5"}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-warm-200 text-[13px] font-bold text-ink">
-            {initials(name || email)}
-          </span>
+          <Avatar
+            url={photoUrl}
+            name={name || email}
+            className="h-9 w-9 text-[13px]"
+          />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-ink">
               {name || email}

@@ -26,3 +26,19 @@ export function publicPageMode({ visible, isOwner }) {
   if (isOwner) return "preview";
   return null;
 }
+
+/**
+ * FR49: where "Join as a student" sends a signed-out visitor. After sign-up
+ * (and the name step) they come back to this academy's page: "/" on the
+ * academy's own subdomain, otherwise /a/<slug>. Same-origin paths only, so it
+ * passes safeRedirectPath() unchanged.
+ */
+export function joinAcademyHref(slug, { onOwnSubdomain = false } = {}) {
+  const back = onOwnSubdomain ? "/" : `/a/${slug}`;
+  return `/join/student?next=${encodeURIComponent(back)}`;
+}
+
+/** Only a signed-out visitor of a live, open academy is invited to join. */
+export function showJoinInvite({ signedIn, mode, maintenance }) {
+  return !signedIn && mode === "public" && !maintenance;
+}

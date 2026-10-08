@@ -1,5 +1,9 @@
 import { cache } from "react";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { slugFromHost } from "@/lib/academies/url";
+import { joinAcademyHref, showJoinInvite } from "@/lib/academies/public-page";
 import { getPublicAcademy } from "@/repositories/academy-repository";
 import { AcademyPublicView } from "@/app/a/[slug]/academy-public-view";
 
@@ -23,7 +27,20 @@ export async function generateMetadata({ params }) {
 
 export default async function PublicAcademyPage({ params }) {
   const { slug } = await params;
-  const academy = await loadAcademy(slug);
+  const [academy, user, requestHeaders] = await Promise.all([
+    loadAcademy(slug),
+    getAuthenticatedUser(),
+    headers(),
+  ]);
   if (!academy) notFound();
-  return <AcademyPublicView academy={academy} />;
+  const joinHref = showJoinInvite({
+    signedIn: Boolean(user),
+    mode: academy.mode,
+    maintenance: academy.maintenance,
+  })
+    ? joinAcademyHref(slug, {
+        onOwnSubdomain: slugFromHost(requestHeaders.get("host")) === slug,
+      })
+    : null;
+  return <AcademyPublicView academy={academy} joinHref={joinHref} />;
 }

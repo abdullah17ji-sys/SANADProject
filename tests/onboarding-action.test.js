@@ -21,13 +21,13 @@ vi.mock("@/repositories/profile-repository", () => ({
 import { updateOwnName } from "@/repositories/profile-repository";
 import { saveNameAction } from "@/app/onboarding/actions";
 
-function form(name) {
-  return { get: (k) => (k === "name" ? name : null) };
+function form(name, next = null) {
+  return { get: (k) => (k === "name" ? name : k === "next" ? next : null) };
 }
 
-async function call(name) {
+async function call(name, next) {
   try {
-    return { returned: await saveNameAction({}, form(name)) };
+    return { returned: await saveNameAction({}, form(name, next)) };
   } catch (err) {
     if (err instanceof RedirectSignal) return { redirectedTo: err.to };
     throw err;
@@ -61,5 +61,20 @@ describe("saveNameAction", () => {
   it("reports a write failure instead of pretending it worked", async () => {
     updateOwnName.mockResolvedValue({ ok: false, reason: "write_failed" });
     expect(await call("Ahmed Ali")).toEqual({ returned: { error: "provider_down" } });
+  });
+
+  it("returns a new student to where they were heading (FR49)", async () => {
+    expect(await call("Ahmed Ali", "/a/agent-salman")).toEqual({
+      redirectedTo: "/a/agent-salman",
+    });
+  });
+
+  it("ignores an unsafe destination (open-redirect protection)", async () => {
+    expect(await call("Ahmed Ali", "https://evil.com")).toEqual({
+      redirectedTo: "/dashboard",
+    });
+    expect(await call("Ahmed Ali", "//evil.com")).toEqual({
+      redirectedTo: "/dashboard",
+    });
   });
 });

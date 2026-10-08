@@ -10,9 +10,11 @@ import {
   SwitchRow,
 } from "@/components/settings/ui";
 
+// instructor: true = about running an academy, so students don't see it.
 const GROUPS = [
   {
     key: "email",
+    instructor: true,
     items: [
       ["newEnrollments", true],
       ["courseCompletions", true],
@@ -24,12 +26,12 @@ const GROUPS = [
     key: "product",
     items: [
       ["productUpdates", false],
-      ["teachingTips", true],
+      ["teachingTips", true, { instructor: true }],
     ],
   },
 ];
 
-export function NotificationsSettings({ prefs }) {
+export function NotificationsSettings({ prefs, instructor = false }) {
   const t = useTranslations("Settings.notifications");
   const ta = useTranslations("Academy");
   const [state, formAction, pending] = useActionState(
@@ -48,23 +50,25 @@ export function NotificationsSettings({ prefs }) {
       <p className="rounded-xl bg-paper-sunken px-4 py-3 text-xs text-ink-muted">
         {t("notice")}
       </p>
-      {GROUPS.map((group) => (
+      {GROUPS.filter((g) => instructor || !g.instructor).map((group) => (
         <Section
           key={group.key}
           title={t(`${group.key}.title`)}
           body={t(`${group.key}.body`)}
         >
           <div className="divide-y divide-border/60">
-            {group.items.map(([name, fallback]) => (
-              <SwitchRow
-                key={name}
-                name={name}
-                title={t(`items.${name}.title`)}
-                body={t(`items.${name}.body`)}
-                defaultChecked={current[name] ?? fallback}
-                disabled={pending}
-              />
-            ))}
+            {group.items
+              .filter(([, , o]) => instructor || !o?.instructor)
+              .map(([name, fallback]) => (
+                <SwitchRow
+                  key={name}
+                  name={name}
+                  title={t(`items.${name}.title`)}
+                  body={t(`items.${name}.body`)}
+                  defaultChecked={current[name] ?? fallback}
+                  disabled={pending}
+                />
+              ))}
           </div>
         </Section>
       ))}

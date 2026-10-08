@@ -298,7 +298,10 @@
       "settings": "Settings",
       "explore": "Explore",
       "learning": "My learning",
-      "ragDemo": "RAG demo"
+      "ragDemo": "RAG demo",
+      "studentBadge": "Student",
+      "teach": "Teach on SANAD",
+      "certificates": "Certificates"
     },
     "soon": "Soon",
     "search": "Search courses and materials",
@@ -440,7 +443,10 @@
       "noCourses": "No published courses yet.",
       "notFoundTitle": "Academy not found",
       "notFoundBody": "This academy doesn't exist or isn't public.",
-      "home": "Back to home"
+      "home": "Back to home",
+      "joinTitle": "Join {name} as a student",
+      "joinBody": "Create a free account or sign in to enroll in its courses. You'll come straight back here.",
+      "joinCta": "Join as a student"
     },
     "page": {
       "breadcrumb": "Breadcrumb",
@@ -728,6 +734,8 @@
     "eyebrow": "Settings",
     "title": "Academy settings",
     "subtitle": "Manage your account, academy, team, billing and integrations in one place.",
+    "titleStudent": "Account settings",
+    "subtitleStudent": "Manage your profile, sign-in and notifications.",
     "navLabel": "Settings sections",
     "groups": {
       "account": "Account",
@@ -832,7 +840,19 @@
       "email": "Email",
       "phone": "Phone",
       "contactHint": "Your sign-in details can't be changed here.",
-      "save": "Save changes"
+      "save": "Save changes",
+      "bodyStudent": "Your name appears on the certificates you earn.",
+      "photoTitle": "Profile photo",
+      "photoBody": "Shown on your account and to your instructors.",
+      "uploadPhoto": "Upload photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove",
+      "photoHint": "PNG, JPG or WebP, up to 2 MB. A square photo looks best.",
+      "photoErrors": {
+        "photo_type": "Choose a PNG, JPG or WebP image.",
+        "photo_size": "The photo must be 2 MB or smaller.",
+        "upload_failed": "We couldn't save your photo. Please try again."
+      }
     },
     "security": {
       "signInTitle": "Sign-in",

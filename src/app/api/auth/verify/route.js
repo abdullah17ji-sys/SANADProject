@@ -1,6 +1,10 @@
 import { verifyOtpAndSignIn, AuthResult } from "@/services/auth-service";
 import { clientIp, isSameOrigin, jsonError, jsonOk } from "@/lib/auth/http";
-import { safeRedirectPath } from "@/lib/auth/redirect";
+import {
+  HOME_DESTINATION,
+  onboardingPath,
+  safeRedirectPath,
+} from "@/lib/auth/redirect";
 
 /**
  * POST /api/auth/verify  { contact, channel, otp, next? }
@@ -29,10 +33,11 @@ export async function POST(request) {
 
   switch (outcome.result) {
     case AuthResult.OK: {
-      // Onboarding wins over `next` so a nameless account cannot slip past it.
+      // Onboarding wins over `next` so a nameless account cannot slip past it;
+      // `next` rides along so they still end up where they were going.
       const destination = outcome.needsOnboarding
-        ? "/onboarding"
-        : safeRedirectPath(body?.next, "/welcome");
+        ? onboardingPath(body?.next)
+        : safeRedirectPath(body?.next, HOME_DESTINATION);
       return jsonOk({ redirectTo: destination });
     }
     case AuthResult.INVALID_CONTACT:

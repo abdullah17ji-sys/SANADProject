@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isPublicSlug, publicPageMode } from "@/lib/academies/public-page";
+import {
+  isPublicSlug,
+  joinAcademyHref,
+  publicPageMode,
+  showJoinInvite,
+} from "@/lib/academies/public-page";
+import { safeRedirectPath } from "@/lib/auth/redirect";
 
 describe("isPublicSlug", () => {
   it("accepts valid slugs", () => {
@@ -30,5 +36,30 @@ describe("publicPageMode", () => {
   it("lets only the owner preview a hidden academy", () => {
     expect(publicPageMode({ visible: false, isOwner: true })).toBe("preview");
     expect(publicPageMode({ visible: false, isOwner: false })).toBeNull();
+  });
+});
+
+describe("join from the academy link (FR49)", () => {
+  it("sends the visitor to student sign-up and back to this academy", () => {
+    expect(joinAcademyHref("agent-salman")).toBe(
+      "/join/student?next=%2Fa%2Fagent-salman",
+    );
+    expect(joinAcademyHref("agent-salman", { onOwnSubdomain: true })).toBe(
+      "/join/student?next=%2F",
+    );
+  });
+
+  it("returns a path the redirect guard accepts unchanged", () => {
+    const next = new URL(joinAcademyHref("agent-salman"), "https://x.test")
+      .searchParams.get("next");
+    expect(safeRedirectPath(next, "/dashboard")).toBe("/a/agent-salman");
+  });
+
+  it("only invites signed-out visitors to a live, open academy", () => {
+    const base = { signedIn: false, mode: "public", maintenance: false };
+    expect(showJoinInvite(base)).toBe(true);
+    expect(showJoinInvite({ ...base, signedIn: true })).toBe(false);
+    expect(showJoinInvite({ ...base, mode: "preview" })).toBe(false);
+    expect(showJoinInvite({ ...base, maintenance: true })).toBe(false);
   });
 });
