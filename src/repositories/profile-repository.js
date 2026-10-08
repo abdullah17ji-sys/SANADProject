@@ -1,5 +1,10 @@
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
+import {
+  PROFILE_PHOTO_BUCKET,
+  isExternalPhoto,
+  isOwnPhotoPath,
+} from "@/lib/profiles/photo";
 
 /**
  * Data access for public.profiles.
@@ -29,8 +34,21 @@ export async function getOwnProfile() {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (error) return null;
-  return data ?? null;
+  if (error || !data) return null;
+  return { ...data, photo_url: photoUrlFor(supabase, data.profile_photo) };
+}
+
+/**
+ * A displayable URL for profiles.profile_photo: Google's avatar is already a
+ * URL; our own uploads are keys in the public profile-photos bucket.
+ */
+export function photoUrlFor(supabase, value) {
+  if (!value) return null;
+  if (isExternalPhoto(value)) return value;
+  const { data } = supabase.storage
+    .from(PROFILE_PHOTO_BUCKET)
+    .getPublicUrl(value);
+  return data.publicUrl;
 }
 
 /**
@@ -172,4 +190,72 @@ export async function updateOwnName(name, { intent = null } = {}) {
   }
 
   return { ok: true };
+}
+
+/* ------------------------------------------------------------ profile photo */
+
+/** The caller's session and current photo value, or null when signed out. */
+async function photoSession() {
+  const supabase = await createServerSupabase();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) return null;
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("profile_photo")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (error || !data) return { supabase, user, current: null, missing: true };
+  return { supabase, user, current: data.profile_photo, missing: false };
+}
+
+/** Deletes one of the caller's own uploads. Never touches a Google URL. */
+async function removeStoredPhoto(s, path) {
+  if (!isOwnPhotoPath(path, s.user.id)) return;
+  await s.supabase.storage.from(PROFILE_PHOTO_BUCKET).remove([path]);
+}
+
+/**
+ * Records a photo the browser just uploaded into the caller's own folder, then
+ * deletes the previous upload. Runs under RLS; the database re-checks the path.
+ */
+export async function setOwnPhoto(path) {
+  const s = await photoSession();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  if (s.missing) return { ok: false, reason: "not_found" };
+  if (!isOwnPhotoPath(path, s.user.id)) return { ok: false, reason: "invalid" };
+
+  const { error } = await s.supabase
+    .from("profiles")
+    .update({ profile_photo: path })
+    .eq("id", s.user.id);
+  if (error) return { ok: false, reason: "write_failed" };
+
+  if (s.current && s.current !== path) await removeStoredPhoto(s, s.current);
+  return { ok: true };
+}
+
+/** Clears the caller's photo (theirs or Google's) and deletes their upload. */
+export async function removeOwnPhoto() {
+  const s = await photoSession();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  if (!s.current) return { ok: true };
+
+  const { error } = await s.supabase
+    .from("profiles")
+    .update({ profile_photo: null })
+    .eq("id", s.user.id);
+  if (error) return { ok: false, reason: "write_failed" };
+
+  await removeStoredPhoto(s, s.current);
+  return { ok: true };
+}
+
+/** Removes an upload that could not be recorded. Best effort. */
+export async function discardOwnPhotoUpload(path) {
+  const s = await photoSession();
+  if (!s || s.current === path) return;
+  await removeStoredPhoto(s, path);
 }

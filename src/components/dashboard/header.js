@@ -15,6 +15,7 @@ import {
 export function DashboardHeader({
   name,
   email,
+  photoUrl = null,
   instructor = false,
   onOpenMobileNav,
 }) {
@@ -49,9 +50,19 @@ export function DashboardHeader({
         <Menu.Root>
           <Menu.Trigger
             aria-label={name || email}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary transition-colors outline-none data-[popup-open]:ring-2 data-[popup-open]:ring-primary/30"
+            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-primary-soft text-[13px] font-semibold text-primary transition-colors outline-none data-[popup-open]:ring-2 data-[popup-open]:ring-primary/30"
           >
-            {initial}
+            {photoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Storage or Google photo
+              <img
+                src={photoUrl}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              initial
+            )}
           </Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner

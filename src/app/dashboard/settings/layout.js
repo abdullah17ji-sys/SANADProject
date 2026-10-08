@@ -1,5 +1,10 @@
 import { SettingsShell } from "@/components/settings/settings-shell";
+import { isInstructorAccount } from "@/repositories/academy-repository";
 
-export default function SettingsLayout({ children }) {
-  return <SettingsShell>{children}</SettingsShell>;
+export default async function SettingsLayout({ children }) {
+  return (
+    <SettingsShell instructor={await isInstructorAccount()}>
+      {children}
+    </SettingsShell>
+  );
 }

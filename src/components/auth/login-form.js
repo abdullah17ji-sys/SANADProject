@@ -46,7 +46,7 @@ export function LoginForm({ role = null, variant = "default" }) {
   const [cooldown, setCooldown] = useState(0);
   const codeInputRef = useRef(null);
 
-  const next = useMemo(() => searchParams.get("next") || "/welcome", [searchParams]);
+  const next = useMemo(() => searchParams.get("next") || "/dashboard", [searchParams]);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -120,7 +120,7 @@ export function LoginForm({ role = null, variant = "default" }) {
 
     // Deliberately leave `busy` set through navigation so a double-tap cannot
     // fire a second verify against an already-consumed code.
-    router.replace(res.redirectTo || "/welcome");
+    router.replace(res.redirectTo || "/dashboard");
     router.refresh();
   }
 

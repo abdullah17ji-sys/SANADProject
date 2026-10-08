@@ -3,6 +3,7 @@ import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getOwnProfile, needsOnboarding } from "@/repositories/profile-repository";
 import { OnboardingForm } from "@/app/onboarding/onboarding-form";
 import { AuthCardLayout } from "@/components/auth/auth-card-layout";
+import { HOME_DESTINATION, safeRedirectPath } from "@/lib/auth/redirect";
 
 export const metadata = { title: "Welcome | SANAD" };
 
@@ -14,7 +15,7 @@ export const metadata = { title: "Welcome | SANAD" };
  * Next.js auth guide, layouts do not re-run on every navigation. proxy.js only
  * does the optimistic bounce; this is the real gate.
  */
-export default async function OnboardingPage() {
+export default async function OnboardingPage({ searchParams }) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fonboarding");
 
@@ -23,11 +24,17 @@ export default async function OnboardingPage() {
     email: user.email,
     metadata: user.user_metadata,
   });
-  if (!stillNeeded) redirect("/dashboard");
+  // Validated before use — an attacker controls this query parameter.
+  const { next } = await searchParams;
+  const destination = safeRedirectPath(
+    typeof next === "string" ? next : null,
+    HOME_DESTINATION,
+  );
+  if (!stillNeeded) redirect(destination);
 
   return (
     <AuthCardLayout>
-      <OnboardingForm />
+      <OnboardingForm next={destination} />
     </AuthCardLayout>
   );
 }

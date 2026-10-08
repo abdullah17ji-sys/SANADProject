@@ -3,17 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, EyeOff, Wrench } from "lucide-react";
+import { BookOpen, EyeOff, GraduationCap, Wrench } from "lucide-react";
 import { Header } from "@/components/home/header";
 import { Footer } from "@/components/home/footer";
-import { card, cx } from "@/components/courses/ui";
+import { btnPrimary, card, cx } from "@/components/courses/ui";
 import { Price } from "@/components/courses/price";
 
 /**
  * The public academy page. The cover image (or, without one, the brand color)
  * and card accents are decoration only, never behind text, so any choice stays readable.
  */
-export function AcademyPublicView({ academy }) {
+export function AcademyPublicView({ academy, joinHref = null }) {
   const t = useTranslations("Academy.public");
   const tc = useTranslations("Courses");
   const locale = useLocale();
@@ -56,6 +56,33 @@ export function AcademyPublicView({ academy }) {
               {academy.name}
             </h1>
           </div>
+
+          {joinHref ? (
+            // FR49: sign up from the academy's own link, then come back here.
+            <div
+              className={cx(
+                card,
+                "mt-6 flex flex-col gap-4 sm:flex-row sm:items-center",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
+                style={{ background: brand }}
+              >
+                <GraduationCap className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1 text-sm">
+                <p className="font-semibold text-ink">
+                  {t("joinTitle", { name: academy.name })}
+                </p>
+                <p className="mt-1 text-ink-soft">{t("joinBody")}</p>
+              </div>
+              <Link href={joinHref} className={cx(btnPrimary, "shrink-0")}>
+                {t("joinCta")}
+              </Link>
+            </div>
+          ) : null}
 
           {academy.mode === "preview" ? (
             <div role="status" className={cx(card, "mt-6 flex items-start gap-3 border-warning/40 bg-warning/10")}>

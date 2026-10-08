@@ -61,7 +61,7 @@ const GROUPS = [
   },
 ];
 
-export function SettingsShell({ children }) {
+export function SettingsShell({ instructor = false, children }) {
   const t = useTranslations("Settings");
   const pathname = usePathname();
 
@@ -73,9 +73,11 @@ export function SettingsShell({ children }) {
           {t("eyebrow")}
         </span>
         <h1 className="mt-3 font-display text-4xl text-ink sm:text-[40px]">
-          {t("title")}
+          {instructor ? t("title") : t("titleStudent")}
         </h1>
-        <p className="mt-2 text-base text-ink-soft">{t("subtitle")}</p>
+        <p className="mt-2 text-base text-ink-soft">
+          {instructor ? t("subtitle") : t("subtitleStudent")}
+        </p>
       </header>
 
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -83,59 +85,62 @@ export function SettingsShell({ children }) {
           aria-label={t("navLabel")}
           className="w-full shrink-0 space-y-6 lg:order-last lg:w-64"
         >
-          {GROUPS.map((group) => (
-            <div key={group.key}>
-              <p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.18em] text-ink-muted uppercase">
-                {t(`groups.${group.key}`)}
-              </p>
-              <ul className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = item.href === pathname;
-                  const body = (
-                    <>
-                      <Icon
-                        className="mt-0.5 h-4 w-4 shrink-0"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0 flex-1 text-start">
-                        <span className="flex items-center gap-2 text-sm font-semibold">
-                          {t(`nav.${item.key}.title`)}
+          {/* Academy settings are for instructor accounts only. */}
+          {GROUPS.filter((g) => instructor || g.key !== "academy").map(
+            (group) => (
+              <div key={group.key}>
+                <p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.18em] text-ink-muted uppercase">
+                  {t(`groups.${group.key}`)}
+                </p>
+                <ul className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = item.href === pathname;
+                    const body = (
+                      <>
+                        <Icon
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 flex-1 text-start">
+                          <span className="flex items-center gap-2 text-sm font-semibold">
+                            {t(`nav.${item.key}.title`)}
+                          </span>
+                          <span
+                            className={cx(
+                              "block text-[11px]",
+                              active ? "text-paper/70" : "text-ink-muted",
+                            )}
+                          >
+                            {t(`nav.${item.key}.hint`)}
+                          </span>
                         </span>
-                        <span
+                      </>
+                    );
+                    const base =
+                      "flex items-start gap-3 rounded-[1.25rem] px-3 py-2.5 transition-colors";
+                    return (
+                      <li key={item.key}>
+                        <Link
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
                           className={cx(
-                            "block text-[11px]",
-                            active ? "text-paper/70" : "text-ink-muted",
+                            base,
+                            active
+                              ? "shadow-soft bg-ink text-paper"
+                              : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
                           )}
                         >
-                          {t(`nav.${item.key}.hint`)}
-                        </span>
-                      </span>
-                    </>
-                  );
-                  const base =
-                    "flex items-start gap-3 rounded-[1.25rem] px-3 py-2.5 transition-colors";
-                  return (
-                    <li key={item.key}>
-                      <Link
-                        href={item.href}
-                        aria-current={active ? "page" : undefined}
-                        className={cx(
-                          base,
-                          active
-                            ? "shadow-soft bg-ink text-paper"
-                            : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
-                        )}
-                      >
-                        {body}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                          {body}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ),
+          )}
         </nav>
 
         <div className="min-w-0 flex-1">{children}</div>

@@ -6,11 +6,11 @@ import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { saveNameAction } from "@/app/onboarding/actions";
 
-export function OnboardingForm() {
+export function OnboardingForm({ next = "/dashboard" }) {
   const t = useTranslations("Auth");
 
-  // On success the Server Action redirects to /dashboard, so there is nothing to
-  // handle here — only errors come back as state.
+  // On success the Server Action redirects to /dashboard (or the validated
+  // `next`), so there is nothing to handle here — only errors come back.
   const [state, formAction, pending] = useActionState(saveNameAction, {});
 
   const errorText =
@@ -44,6 +44,8 @@ export function OnboardingForm() {
           {errorText}
         </div>
       ) : null}
+
+      <input type="hidden" name="next" value={next} />
 
       <label
         htmlFor="name"

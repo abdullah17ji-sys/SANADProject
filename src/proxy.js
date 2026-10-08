@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { academyUrl, rootDomain, slugFromHost } from "@/lib/academies/url";
+import { safeRedirectPath } from "@/lib/auth/redirect";
 
 /**
  * Next.js 16 renamed `middleware.js` to `proxy.js`. The runtime is Node.js and
@@ -84,10 +85,9 @@ export async function proxy(request) {
   }
 
   if (user && AUTH_PAGES.has(pathname)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    url.search = "";
-    return NextResponse.redirect(url);
+    // Already signed in: go where the link was heading (validated), else home.
+    const target = safeRedirectPath(request.nextUrl.searchParams.get("next"));
+    return NextResponse.redirect(new URL(target, request.url));
   }
 
   return response;

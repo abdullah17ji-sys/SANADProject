@@ -5,7 +5,11 @@ import {
   needsOnboarding,
   normalizeIntent,
 } from "@/repositories/profile-repository";
-import { safeRedirectPath } from "@/lib/auth/redirect";
+import {
+  HOME_DESTINATION,
+  onboardingPath,
+  safeRedirectPath,
+} from "@/lib/auth/redirect";
 
 /**
  * GET /auth/callback — where Google returns.
@@ -36,7 +40,7 @@ export async function GET(request) {
   }
 
   // Validated before use — an attacker controls this query parameter.
-  const next = safeRedirectPath(searchParams.get("next"), "/welcome");
+  const next = safeRedirectPath(searchParams.get("next"), HOME_DESTINATION);
 
   // Which door they left from. A label only — see login-form.js.
   const intent = normalizeIntent(searchParams.get("as"));
@@ -70,7 +74,7 @@ export async function GET(request) {
   }
 
   if (mustOnboard) {
-    return NextResponse.redirect(`${origin}/onboarding`);
+    return NextResponse.redirect(`${origin}${onboardingPath(next)}`);
   }
 
   return NextResponse.redirect(`${origin}${next}`);

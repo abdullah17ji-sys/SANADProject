@@ -17,7 +17,12 @@ import {
   updateAcademyPolicies,
   setAcademyMaintenance,
 } from "@/repositories/academy-repository";
-import { updateOwnName } from "@/repositories/profile-repository";
+import {
+  discardOwnPhotoUpload,
+  removeOwnPhoto,
+  setOwnPhoto,
+  updateOwnName,
+} from "@/repositories/profile-repository";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -94,6 +99,25 @@ export async function updateProfileAction(_prev, formData) {
     };
   }
   return done(values);
+}
+
+/** Called by the browser after it uploaded the photo into the user's own folder. */
+export async function setProfilePhotoAction(path) {
+  if (typeof path !== "string") return { error: "invalid" };
+  const result = await setOwnPhoto(path);
+  if (!result.ok) {
+    await discardOwnPhotoUpload(path);
+    return { error: result.reason === "invalid" ? "invalid" : "unknown" };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function removeProfilePhotoAction() {
+  const result = await removeOwnPhoto();
+  if (!result.ok) return { error: "unknown" };
+  refresh();
+  return { ok: true };
 }
 
 const NOTIFICATION_KEYS = [
