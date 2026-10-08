@@ -13,11 +13,18 @@ export function ExploreView({ courses, query }) {
 
   return (
     <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">{t("explore.title")}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">
+        {t("explore.title")}
+      </h1>
       <p className="mt-1 text-sm text-ink-soft">{t("explore.subtitle")}</p>
 
       {/* Plain GET form: works without JavaScript and keeps the query in the URL. */}
-      <form action="/dashboard/explore" method="get" role="search" className="mt-6 flex gap-2">
+      <form
+        action="/dashboard/explore"
+        method="get"
+        role="search"
+        className="mt-6 flex gap-2"
+      >
         <div className="relative flex-1">
           <Search
             className="pointer-events-none absolute inset-y-0 start-3 my-auto h-4 w-4 text-ink-faint"
@@ -39,7 +46,12 @@ export function ExploreView({ courses, query }) {
       </form>
 
       {courses.length === 0 ? (
-        <div className={cx(card, "mt-6 flex flex-col items-center py-12 text-center")}>
+        <div
+          className={cx(
+            card,
+            "mt-6 flex flex-col items-center py-12 text-center",
+          )}
+        >
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
             <Compass className="h-6 w-6" aria-hidden="true" />
           </span>
@@ -47,7 +59,10 @@ export function ExploreView({ courses, query }) {
             {query ? t("explore.noResults", { query }) : t("explore.empty")}
           </p>
           {query ? (
-            <Link href="/dashboard/explore" className="mt-3 text-sm font-medium text-primary hover:underline">
+            <Link
+              href="/dashboard/explore"
+              className="mt-3 text-sm font-medium text-primary hover:underline"
+            >
               {t("explore.clear")}
             </Link>
           ) : null}
@@ -60,19 +75,27 @@ export function ExploreView({ courses, query }) {
                 href={`/dashboard/explore/${c.id}`}
                 className={cx(
                   card,
-                  "flex h-full flex-col transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary"
+                  "flex h-full flex-col transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary",
                 )}
               >
                 <p className="truncate text-[12px] font-medium text-ink-muted">
                   {[c.academyName, c.category].filter(Boolean).join(" · ")}
                 </p>
-                <h2 className="mt-1 break-words text-[15px] font-semibold leading-snug text-ink">{c.title}</h2>
+                <h2 className="mt-1 text-[15px] leading-snug font-semibold break-words text-ink">
+                  {c.title}
+                </h2>
                 {c.description ? (
-                  <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-soft">{c.description}</p>
+                  <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-soft">
+                    {c.description}
+                  </p>
                 ) : null}
                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-[12px]">
                   <span className="font-semibold text-ink">
-                    <Price price={c.price} locale={locale} freeLabel={tc("list.free")} />
+                    <Price
+                      price={c.price}
+                      locale={locale}
+                      freeLabel={tc("list.free")}
+                    />
                   </span>
                   {c.isEnrolled ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-semibold text-success">

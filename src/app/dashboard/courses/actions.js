@@ -49,8 +49,14 @@ function refreshCourses() {
 }
 
 export async function createAcademyAction(_prev, formData) {
-  const parsed = z.string().trim().min(2).max(80).safeParse(formData.get("name"));
-  if (!parsed.success) return { error: "invalid", fields: { name: "required" } };
+  const parsed = z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .safeParse(formData.get("name"));
+  if (!parsed.success)
+    return { error: "invalid", fields: { name: "required" } };
   const result = await createAcademy(parsed.data);
   if (!result.ok) return { error: result.reason };
   refreshCourses();
@@ -69,7 +75,8 @@ export async function makeAcademyVisibleAction(_prev, formData) {
 export async function createCourseAction(_prev, formData) {
   const values = formToObject(formData, ["academyId", ...COURSE_FIELDS]);
   const parsed = createCourseSchema.safeParse(values);
-  if (!parsed.success) return { error: "invalid", fields: fieldErrors(parsed.error), values };
+  if (!parsed.success)
+    return { error: "invalid", fields: fieldErrors(parsed.error), values };
 
   const result = await createCourse(parsed.data);
   if (!result.ok) return { error: result.reason, values };
@@ -81,7 +88,8 @@ export async function createCourseAction(_prev, formData) {
 export async function updateCourseAction(_prev, formData) {
   const values = formToObject(formData, ["courseId", ...COURSE_FIELDS]);
   const parsed = updateCourseSchema.safeParse(values);
-  if (!parsed.success) return { error: "invalid", fields: fieldErrors(parsed.error), values };
+  if (!parsed.success)
+    return { error: "invalid", fields: fieldErrors(parsed.error), values };
 
   const result = await updateCourse(parsed.data);
   if (!result.ok) return { error: result.reason, values };
@@ -136,7 +144,8 @@ const recordSchema = materialMetadataSchema.extend({
 export async function recordMaterialAction(input) {
   const parsed = recordSchema.safeParse(input);
   if (!parsed.success) {
-    if (input?.courseId && input?.path) await discardUpload(input.courseId, input.path);
+    if (input?.courseId && input?.path)
+      await discardUpload(input.courseId, input.path);
     return { error: "invalid" };
   }
   const { courseId, path, title, type, size, mimeType } = parsed.data;
@@ -173,7 +182,10 @@ export async function reorderMaterialsAction(courseId, orderedIds) {
     .object({ courseId: idSchema, orderedIds: z.array(idSchema).max(500) })
     .safeParse({ courseId, orderedIds });
   if (!parsed.success) return { error: "invalid" };
-  const result = await reorderMaterials(parsed.data.courseId, parsed.data.orderedIds);
+  const result = await reorderMaterials(
+    parsed.data.courseId,
+    parsed.data.orderedIds,
+  );
   if (!result.ok) return { error: result.reason };
   refreshCourses();
   return { ok: true };
@@ -192,7 +204,8 @@ const replaceSchema = z.object({
 export async function replaceMaterialAction(input) {
   const parsed = replaceSchema.safeParse(input);
   if (!parsed.success) {
-    if (input?.courseId && input?.path) await discardUpload(input.courseId, input.path);
+    if (input?.courseId && input?.path)
+      await discardUpload(input.courseId, input.path);
     return { error: "invalid" };
   }
   const { materialId, courseId, path, fileName, size, mimeType } = parsed.data;
@@ -220,7 +233,10 @@ export async function setMaterialAiAction(materialId, enabled) {
     .safeParse({ materialId, enabled });
   if (!parsed.success) return { error: "invalid" };
 
-  const result = await setMaterialAiEnabled(parsed.data.materialId, parsed.data.enabled);
+  const result = await setMaterialAiEnabled(
+    parsed.data.materialId,
+    parsed.data.enabled,
+  );
   if (!result.ok) return { error: result.reason };
   if (parsed.data.enabled) await scheduleIngestion(parsed.data.materialId);
   else await cancelIngestion(parsed.data.materialId);

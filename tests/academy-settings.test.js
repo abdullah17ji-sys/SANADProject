@@ -127,6 +127,16 @@ describe("getOwnAcademy (ACD-001, ACD-031)", () => {
       visible: true,
       maintenance: false,
       createdAt: "2026-09-24T00:00:00Z",
+      tagline: "",
+      contactEmail: "",
+      contactPhone: "",
+      supportUrl: "",
+      socialTwitter: "",
+      socialLinkedin: "",
+      socialInstagram: "",
+      socialYoutube: "",
+      privacyPolicy: "",
+      termsOfService: "",
     });
   });
 

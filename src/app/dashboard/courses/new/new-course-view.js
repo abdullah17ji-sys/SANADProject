@@ -17,7 +17,9 @@ export function NewCourseView({ academies }) {
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
         {t("detail.back")}
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink">{t("form.newTitle")}</h1>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink">
+        {t("form.newTitle")}
+      </h1>
       <p className="mt-1 text-sm text-ink-soft">{t("form.newSubtitle")}</p>
       <div className={cx(card, "mt-6")}>
         <CourseForm mode="create" academies={academies} />

@@ -1,4 +1,7 @@
-import { listOwnAcademies, listOwnCourses } from "@/repositories/course-repository";
+import {
+  listOwnAcademies,
+  listOwnCourses,
+} from "@/repositories/course-repository";
 import { CoursesView } from "@/app/dashboard/courses/courses-view";
 
 export const metadata = { title: "Courses | SANAD" };
@@ -8,6 +11,9 @@ export const dynamic = "force-dynamic";
 
 export default async function CoursesPage() {
   // The dashboard layout already redirects signed-out visitors.
-  const [academies, courses] = await Promise.all([listOwnAcademies(), listOwnCourses()]);
+  const [academies, courses] = await Promise.all([
+    listOwnAcademies(),
+    listOwnCourses(),
+  ]);
   return <CoursesView academies={academies} courses={courses} />;
 }

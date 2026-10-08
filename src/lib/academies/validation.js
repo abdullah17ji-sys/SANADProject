@@ -98,3 +98,58 @@ export function isLogoPathInAcademy(path, academyId) {
   const exts = [...new Set(Object.values(LOGO_TYPES))].join("|");
   return new RegExp(`^[A-Za-z0-9-]{1,64}\\.(${exts})$`).test(path.slice(academyId.length + 1));
 }
+
+/* ------------------------------------------------------------ settings pages */
+
+const httpUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .refine((v) => v === "" || /^https?:\/\/[^\s]+$/.test(v))
+  .transform((v) => (v === "" ? null : v))
+  .optional()
+  .transform((v) => v ?? null);
+
+/** Extra General-page fields; sent only by the Settings > General form. */
+export const generalExtrasSchema = z.object({
+  tagline: optionalText(120),
+});
+export const updateGeneralSchema = updateAcademySchema.extend(generalExtrasSchema.shape);
+export const GENERAL_FIELDS = [...ACADEMY_FIELDS, "tagline"];
+
+export const contactSchema = z.object({
+  academyId: uuid,
+  contactEmail: z
+    .string()
+    .trim()
+    .max(254)
+    .refine((v) => v === "" || z.string().email().safeParse(v).success)
+    .transform((v) => (v === "" ? null : v))
+    .optional()
+    .transform((v) => v ?? null),
+  contactPhone: optionalText(30),
+  supportUrl: httpUrl,
+  socialTwitter: httpUrl,
+  socialLinkedin: httpUrl,
+  socialInstagram: httpUrl,
+  socialYoutube: httpUrl,
+});
+export const CONTACT_FIELDS = [
+  "contactEmail",
+  "contactPhone",
+  "supportUrl",
+  "socialTwitter",
+  "socialLinkedin",
+  "socialInstagram",
+  "socialYoutube",
+];
+
+export const POLICY_MAX = 20000;
+export const policiesSchema = z.object({
+  academyId: uuid,
+  privacyPolicy: optionalText(POLICY_MAX),
+  termsOfService: optionalText(POLICY_MAX),
+});
+export const POLICY_FIELDS = ["privacyPolicy", "termsOfService"];
+
+export const maintenanceSchema = z.object({ academyId: uuid, maintenance: checkbox });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { academyLabel, academyUrl } from "@/lib/academies/url";
 import {
   Award,
   BookOpen,
@@ -206,10 +207,10 @@ export function DashboardSidebar({
               dir="ltr"
               className="truncate px-3 font-mono text-[11px] text-ink-soft"
             >
-              /a/{academy.slug}
+              {academyLabel(academy.slug)}
             </p>
             <Link
-              href={`/a/${academy.slug}`}
+              href={academyUrl(academy.slug)}
               className="mt-2 inline-flex items-center gap-1.5 px-3 text-[11px] font-semibold text-warm-800 hover:underline"
             >
               <GraduationCap className="h-3 w-3" aria-hidden="true" />
@@ -224,9 +225,17 @@ export function DashboardSidebar({
           className="pointer-events-none absolute -end-10 top-6 h-40 w-40 rounded-full bg-warm-200/50 blur-3xl"
           aria-hidden="true"
         />
-        <div
-          aria-disabled="true"
-          className="relative flex h-10 items-center gap-3 rounded-full px-3 text-sm font-medium text-ink-muted opacity-70"
+        <Link
+          href="/dashboard/settings/general"
+          aria-current={
+            isActive(pathname, "/dashboard/settings") ? "page" : undefined
+          }
+          className={
+            "relative flex h-10 items-center gap-3 rounded-full px-3 text-sm font-medium transition-colors duration-200 " +
+            (isActive(pathname, "/dashboard/settings")
+              ? "shadow-soft bg-ink text-paper"
+              : "text-ink-soft hover:bg-paper-sunken hover:text-ink")
+          }
         >
           <Settings
             className="h-4 w-4 shrink-0"
@@ -234,10 +243,7 @@ export function DashboardSidebar({
             aria-hidden="true"
           />
           <span className="flex-1 text-start">{t("sidebar.settings")}</span>
-          <span className="rounded-full bg-paper-sunken px-2 py-0.5 text-[11px] font-medium text-ink-faint">
-            {t("soon")}
-          </span>
-        </div>
+        </Link>
 
         <div className={softCard + " relative flex items-center gap-3 p-2.5"}>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-warm-200 text-[13px] font-bold text-ink">

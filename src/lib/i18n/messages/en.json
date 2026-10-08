@@ -404,6 +404,27 @@
       "notFoundTitle": "Academy not found",
       "notFoundBody": "This academy doesn't exist or isn't public.",
       "home": "Back to home"
+    },
+    "page": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "eyebrow": "Academy",
+      "manage": "Manage",
+      "myAcademy": "my academy",
+      "description": "Update your academy's identity, public page and settings in one place.",
+      "visit": "Visit public page",
+      "public": "Public",
+      "private": "Private",
+      "publicLink": "Public link",
+      "copy": "Copy link",
+      "courses": "Courses",
+      "published": "Published",
+      "students": "Students",
+      "detailsTitle": "Academy details",
+      "detailsBody": "Name, address, description, logo and cover.",
+      "advancedTitle": "Advanced settings",
+      "advancedBody": "Contact details, policies, maintenance and team.",
+      "allSettings": "All settings"
     }
   },
   "Overview": {
@@ -656,6 +677,172 @@
     "noQuizzes": "No quizzes taken yet.",
     "surveyNote": "Course surveys are anonymous, so individual survey answers are never shown."
   },
+  "Settings": {
+    "eyebrow": "Settings",
+    "title": "Academy settings",
+    "subtitle": "Manage your account, academy, team, billing and integrations in one place.",
+    "navLabel": "Settings sections",
+    "groups": {
+      "account": "Account",
+      "academy": "Academy"
+    },
+    "nav": {
+      "profile": {
+        "title": "Profile",
+        "hint": "Name and photo"
+      },
+      "security": {
+        "title": "Security",
+        "hint": "Password and sessions"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "hint": "Email and alerts"
+      },
+      "general": {
+        "title": "General",
+        "hint": "Name, URL, visibility"
+      },
+      "branding": {
+        "title": "Branding",
+        "hint": "Logo, colours, cover"
+      },
+      "contact": {
+        "title": "Contact",
+        "hint": "Email, phone and social links"
+      },
+      "maintenance": {
+        "title": "Maintenance mode",
+        "hint": "Pause access temporarily"
+      },
+      "legal": {
+        "title": "Legal policies",
+        "hint": "Privacy policy and terms"
+      },
+      "team": {
+        "title": "Team & permissions",
+        "hint": "Instructors and moderators"
+      }
+    },
+    "general": {
+      "infoTitle": "Academy information",
+      "infoBody": "The name and description students see on your public page.",
+      "visibilityTitle": "Visibility",
+      "visibilityBody": "Control who can reach your public academy page.",
+      "save": "Save changes",
+      "noAcademyTitle": "Create your academy first",
+      "noAcademyBody": "Settings become available once your academy exists.",
+      "createAcademy": "Create academy",
+      "tagline": "Tagline",
+      "taglineHint": "A short line shown under the academy name (up to 120 characters).",
+      "taglinePlaceholder": "Learn programming in your own language",
+      "taglineError": "The tagline can be at most 120 characters."
+    },
+    "contact": {
+      "contactTitle": "Contact details",
+      "contactBody": "How students can reach you.",
+      "email": "Contact email",
+      "phone": "Phone",
+      "emailError": "Enter a valid email address.",
+      "phoneError": "The phone number is too long.",
+      "linksTitle": "Links",
+      "linksBody": "Support page and social accounts. Leave empty to hide.",
+      "urlError": "Enter a full link starting with http:// or https://",
+      "fields": {
+        "supportUrl": "Support page",
+        "socialTwitter": "X (Twitter)",
+        "socialLinkedin": "LinkedIn",
+        "socialInstagram": "Instagram",
+        "socialYoutube": "YouTube"
+      },
+      "save": "Save changes"
+    },
+    "policies": {
+      "privacy": {
+        "title": "Privacy policy",
+        "body": "Explain what data you collect from students and why.",
+        "placeholder": "Write your privacy policy…"
+      },
+      "terms": {
+        "title": "Terms of service",
+        "body": "The rules students agree to when they join your academy.",
+        "placeholder": "Write your terms of service…"
+      },
+      "hint": "Up to {max} characters.",
+      "tooLong": "This text is too long (maximum {max} characters).",
+      "save": "Save changes"
+    },
+    "maintenance": {
+      "title": "Maintenance mode",
+      "body": "Pause student access while you update your academy. You can still edit everything.",
+      "save": "Save changes"
+    },
+    "profile": {
+      "title": "Your profile",
+      "body": "Your name is shown to students and on certificates you issue.",
+      "name": "Full name",
+      "nameError": "Enter your name (2–80 characters).",
+      "email": "Email",
+      "phone": "Phone",
+      "contactHint": "Your sign-in details can't be changed here.",
+      "save": "Save changes"
+    },
+    "security": {
+      "signInTitle": "Sign-in",
+      "signInBody": "How you access your account.",
+      "method": "Method",
+      "account": "Account",
+      "oneTimeCode": "One-time code",
+      "noPassword": "SANAD signs you in with a one-time code or your Google account, so there is no password to manage.",
+      "sessionsTitle": "Active sessions",
+      "sessionsBody": "Where you're signed in right now.",
+      "thisDevice": "This browser",
+      "signedInOn": "Signed in {date}",
+      "signOut": "Sign out"
+    },
+    "notifications": {
+      "email": {
+        "title": "Email notifications",
+        "body": "Choose which activity you want to hear about."
+      },
+      "product": {
+        "title": "Product news",
+        "body": "Occasional updates from SANAD."
+      },
+      "items": {
+        "newEnrollments": {
+          "title": "New enrolments",
+          "body": "When a student joins one of your courses."
+        },
+        "courseCompletions": {
+          "title": "Course completions",
+          "body": "When a student finishes a course."
+        },
+        "studentQuestions": {
+          "title": "Student questions",
+          "body": "When a student asks something about your material."
+        },
+        "monthlyReport": {
+          "title": "Monthly report",
+          "body": "A summary of students and progress each month."
+        },
+        "productUpdates": {
+          "title": "New features",
+          "body": "What's new on the platform."
+        },
+        "teachingTips": {
+          "title": "Teaching tips",
+          "body": "Ideas to help your students learn better."
+        }
+      },
+      "save": "Save changes"
+    },
+    "team": {
+      "membersTitle": "Team members",
+      "membersBody": "People who can manage this academy.",
+      "owner": "Owner"
+    }
+  },
   "AcademyStudents": {
     "breadcrumb": "Breadcrumb",
     "home": "Home",
@@ -674,7 +861,12 @@
     "courseFilter": "Filter by course",
     "allCourses": "All courses",
     "sortLabel": "Sort enrolments",
-    "sort": { "recent": "Newest", "name": "Name", "course": "Course", "progress": "Progress" },
+    "sort": {
+      "recent": "Newest",
+      "name": "Name",
+      "course": "Course",
+      "progress": "Progress"
+    },
     "emptyTitle": "No students yet",
     "emptyBody": "Students appear here once they join one of your courses.",
     "noResultsTitle": "No results",

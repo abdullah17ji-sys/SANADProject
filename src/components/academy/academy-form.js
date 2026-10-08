@@ -1,5 +1,6 @@
 "use client";
 
+import { academyLabel, academyUrl } from "@/lib/academies/url";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -439,13 +440,13 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
           <p className="mt-1 text-[13px] text-ink-muted">
             {t("form.slugPreview")}{" "}
             <span dir="ltr" className="break-all font-medium text-ink-soft">
-              {siteOrigin}/a/{values.slug || "my-academy"}
+              {academyLabel(values.slug || "my-academy")}
             </span>
           </p>
           {/* The SAVED slug: the address being typed doesn't exist until the form is saved. */}
           {academy?.slug ? (
             <a
-              href={`/a/${academy.slug}`}
+              href={academyUrl(academy.slug)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"

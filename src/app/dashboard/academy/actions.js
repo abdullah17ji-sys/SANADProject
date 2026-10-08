@@ -43,13 +43,21 @@ function echo(values) {
 }
 
 function savedValues(data) {
-  return echo({ ...data, description: data.description ?? "", primaryColor: data.primaryColor ?? "" });
+  return echo({
+    ...data,
+    description: data.description ?? "",
+    primaryColor: data.primaryColor ?? "",
+  });
 }
 
 /** A taken URL is a field error on the slug, not a page-level one. */
 function repoError(result, values) {
   if (result.reason === "slug_taken") {
-    return { error: "invalid", fields: { slug: "taken" }, values: echo(values) };
+    return {
+      error: "invalid",
+      fields: { slug: "taken" },
+      values: echo(values),
+    };
   }
   return { error: result.reason, values: echo(values) };
 }
@@ -57,25 +65,46 @@ function repoError(result, values) {
 export async function createAcademyAction(_prev, formData) {
   const values = formToObject(formData, ACADEMY_FIELDS);
   const parsed = createAcademySchema.safeParse(values);
-  if (!parsed.success) return { error: "invalid", fields: fieldErrors(parsed.error), values: echo(values) };
+  if (!parsed.success)
+    return {
+      error: "invalid",
+      fields: fieldErrors(parsed.error),
+      values: echo(values),
+    };
 
   const result = await createAcademy(parsed.data);
   if (!result.ok) return repoError(result, values);
 
   refreshDashboard();
-  return { ok: true, created: true, id: result.id, savedAt: Date.now(), values: savedValues(parsed.data) };
+  return {
+    ok: true,
+    created: true,
+    id: result.id,
+    savedAt: Date.now(),
+    values: savedValues(parsed.data),
+  };
 }
 
 export async function updateAcademyAction(_prev, formData) {
   const values = formToObject(formData, ["academyId", ...ACADEMY_FIELDS]);
   const parsed = updateAcademySchema.safeParse(values);
-  if (!parsed.success) return { error: "invalid", fields: fieldErrors(parsed.error), values: echo(values) };
+  if (!parsed.success)
+    return {
+      error: "invalid",
+      fields: fieldErrors(parsed.error),
+      values: echo(values),
+    };
 
   const result = await updateAcademy(parsed.data);
   if (!result.ok) return repoError(result, values);
 
   refreshDashboard();
-  return { ok: true, id: parsed.data.academyId, savedAt: Date.now(), values: savedValues(parsed.data) };
+  return {
+    ok: true,
+    id: parsed.data.academyId,
+    savedAt: Date.now(),
+    values: savedValues(parsed.data),
+  };
 }
 
 /** Records an image the browser already uploaded straight to Storage; drops the file if that fails. */

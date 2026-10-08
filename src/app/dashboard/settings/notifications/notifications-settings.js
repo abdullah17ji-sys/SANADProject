@@ -1,0 +1,80 @@
+"use client";
+
+import { useActionState } from "react";
+import { useTranslations } from "next-intl";
+import { updateNotificationsAction } from "@/app/dashboard/settings/actions";
+import {
+  ErrorAlert,
+  SaveBar,
+  Section,
+  SwitchRow,
+} from "@/components/settings/ui";
+
+const GROUPS = [
+  {
+    key: "email",
+    items: [
+      ["newEnrollments", true],
+      ["courseCompletions", true],
+      ["studentQuestions", true],
+      ["monthlyReport", false],
+    ],
+  },
+  {
+    key: "product",
+    items: [
+      ["productUpdates", false],
+      ["teachingTips", true],
+    ],
+  },
+];
+
+export function NotificationsSettings({ prefs }) {
+  const t = useTranslations("Settings.notifications");
+  const ta = useTranslations("Academy");
+  const [state, formAction, pending] = useActionState(
+    updateNotificationsAction,
+    {},
+  );
+  const current = state?.values ?? prefs;
+
+  return (
+    <form
+      key={state?.savedAt ?? "initial"}
+      action={formAction}
+      className="space-y-6"
+    >
+      {state?.error ? <ErrorAlert>{ta("errors.unknown")}</ErrorAlert> : null}
+      <p className="rounded-xl bg-paper-sunken px-4 py-3 text-xs text-ink-muted">
+        {t("notice")}
+      </p>
+      {GROUPS.map((group) => (
+        <Section
+          key={group.key}
+          title={t(`${group.key}.title`)}
+          body={t(`${group.key}.body`)}
+        >
+          <div className="divide-y divide-border/60">
+            {group.items.map(([name, fallback]) => (
+              <SwitchRow
+                key={name}
+                name={name}
+                title={t(`items.${name}.title`)}
+                body={t(`items.${name}.body`)}
+                defaultChecked={current[name] ?? fallback}
+                disabled={pending}
+              />
+            ))}
+          </div>
+        </Section>
+      ))}
+      <SaveBar
+        pending={pending}
+        saved={Boolean(state?.savedAt)}
+        label={t("save")}
+        savingLabel={ta("form.saving")}
+        savedLabel={ta("form.saved")}
+      />
+    </form>
+  );
+}

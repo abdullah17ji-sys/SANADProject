@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { academyUrl, rootDomain, slugFromHost } from "@/lib/academies/url";
 
 /**
  * Next.js 16 renamed `middleware.js` to `proxy.js`. The runtime is Node.js and
@@ -15,7 +16,12 @@ import { createServerClient } from "@supabase/ssr";
  * belong next to the data. Pages and route handlers re-verify with getUser().
  */
 
-const PROTECTED_PREFIXES = ["/onboarding", "/welcome", "/dashboard", "/academy"];
+const PROTECTED_PREFIXES = [
+  "/onboarding",
+  "/welcome",
+  "/dashboard",
+  "/academy",
+];
 const AUTH_PAGES = new Set([
   "/login",
   "/register",
@@ -44,7 +50,7 @@ export async function proxy(request) {
           }
         },
       },
-    }
+    },
   );
 
   // getUser() revalidates with the auth server and refreshes the cookie.
@@ -54,6 +60,21 @@ export async function proxy(request) {
   } = await supabase.auth.getUser();
 
   const { pathname, search } = request.nextUrl;
+
+  // <slug>.<root domain> serves that academy's public page.
+  const root = rootDomain();
+  const academySlug = slugFromHost(request.headers.get("host"), root);
+  if (academySlug && pathname === "/") {
+    const rewrite = NextResponse.rewrite(
+      new URL(`/a/${academySlug}`, request.url),
+    );
+    for (const cookie of response.cookies.getAll()) rewrite.cookies.set(cookie);
+    return rewrite;
+  }
+  // The old /a/<slug> path moves to the academy's own address.
+  const legacy =
+    root && !academySlug ? pathname.match(/^\/a\/([^/]+)\/?$/) : null;
+  if (legacy) return NextResponse.redirect(academyUrl(legacy[1], root));
 
   if (!user && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
     const url = request.nextUrl.clone();
