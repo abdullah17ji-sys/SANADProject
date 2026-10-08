@@ -280,8 +280,7 @@
       "settings": "Settings",
       "explore": "Explore",
       "learning": "My learning",
-      "certificates": "My certificates",
-      "ragDemo": "RAG demo"
+      "certificates": "My certificates"
     },
     "sidebar": {
       "instructorBadge": "Instructor",
@@ -297,8 +296,7 @@
       "viewAsStudent": "View as student",
       "settings": "Settings",
       "explore": "Explore",
-      "learning": "My learning",
-      "ragDemo": "RAG demo"
+      "learning": "My learning"
     },
     "soon": "Soon",
     "search": "Search courses and materials",
@@ -633,6 +631,58 @@
       "answer_not_in_options": "Select the correct answer from the options."
     }
   },
+  "StudentProfile": {
+    "breadcrumb": "Breadcrumb",
+    "students": "Students",
+    "unnamed": "Unnamed student",
+    "stats": {
+      "courses": "Enrolled courses",
+      "avgProgress": "Average progress",
+      "avgScore": "Average quiz score",
+      "attempts": "{count, plural, =0 {No attempts} one {# attempt} other {# attempts}}",
+      "certificates": "Certificates"
+    },
+    "coursesTitle": "Enrolled courses",
+    "enrolledOn": "Enrolled {date}",
+    "materials": "{done} of {total} materials",
+    "progressOf": "Progress in {name}",
+    "certificatesTitle": "Certificates",
+    "noCertificates": "No certificates issued yet.",
+    "issuedOn": "Issued {date}",
+    "valid": "Valid",
+    "revoked": "Revoked",
+    "view": "View",
+    "quizzesTitle": "Quiz results",
+    "noQuizzes": "No quizzes taken yet.",
+    "surveyNote": "Course surveys are anonymous, so individual survey answers are never shown."
+  },
+  "AcademyStudents": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "eyebrow": "Community",
+    "title": "Students",
+    "subtitle": "Every student enrolment across your courses in one place. Follow their progress and engagement.",
+    "stats": {
+      "enrollments": "Total enrolments",
+      "students": "Unique students",
+      "coursesWithStudents": "{count, plural, one {# course with students} other {# courses with students}}",
+      "avgProgress": "Average progress",
+      "quizzes": "Quizzes taken"
+    },
+    "searchLabel": "Search enrolments",
+    "searchPlaceholder": "Search by name or course",
+    "courseFilter": "Filter by course",
+    "allCourses": "All courses",
+    "sortLabel": "Sort enrolments",
+    "sort": { "recent": "Newest", "name": "Name", "course": "Course", "progress": "Progress" },
+    "emptyTitle": "No students yet",
+    "emptyBody": "Students appear here once they join one of your courses.",
+    "noResultsTitle": "No results",
+    "noResultsBody": "No enrolment matches your search.",
+    "unnamed": "Unnamed student",
+    "quizzes": "{count, plural, one {# quiz} other {# quizzes}}",
+    "progressOf": "{name}'s progress"
+  },
   "CourseStudents": {
     "stats": {
       "students": "Enrolled students",
@@ -873,41 +923,6 @@
       "not_enrolled": "You're no longer in this course.",
       "unknown": "Something went wrong. Please try again.",
       "not_found": "This material is no longer in the course. Refresh the page."
-    }
-  },
-  "RagDemo": {
-    "title": "RAG demo",
-    "badge": "Temporary demo",
-    "noticeTitle": "This is only a demo",
-    "notice": "You are simulating the student side for presentation purposes. Choose one of your courses and ask questions the way a student would. The assistant answers only from that course's materials and cites the pages it used.",
-    "pickCourse": "Choose a course",
-    "readyCount": "{ready, plural, =0 {No AI-ready materials yet} one {# AI-ready material} other {# AI-ready materials}}",
-    "noCourses": "You have no courses yet. Create a course, upload a PDF and wait for “AI ready”.",
-    "goToCourses": "Go to courses",
-    "changeCourse": "Change course",
-    "studentView": "Student view",
-    "emptyChat": "Ask anything about this course, in Arabic or English. Try a question that isn't in the material too: the assistant should say so instead of guessing.",
-    "placeholder": "Ask about the course…",
-    "send": "Send",
-    "thinking": "Searching the course materials…",
-    "inputHint": "Enter to send, Shift+Enter for a new line. Each question is answered on its own.",
-    "sources": "{count, plural, =0 {No sources found} one {# source} other {# sources}}",
-    "retrievalMs": "Retrieval {ms} ms",
-    "answerMs": "Answer {ms} ms",
-    "page": "p. {page}",
-    "pages": "pp. {from}–{to}",
-    "score": "score {score}",
-    "cited": "Cited",
-    "errors": {
-      "invalid": "Write a question of 2 to 1000 characters.",
-      "forbidden": "You can only ask about your own courses.",
-      "not_found": "This course was not found.",
-      "archived": "This course is archived, so its AI is off.",
-      "unauthenticated": "Your session expired. Sign in again.",
-      "model_unavailable": "The free AI model is busy or reached its daily limit. Try again later. The sources it found are listed below.",
-      "not_configured": "No chat model is set. Add AI_CHAT_MODEL to the environment.",
-      "empty_answer": "The AI model returned an empty answer. Try again.",
-      "unknown": "Something went wrong. Please try again."
     }
   },
   "StudentQuizzes": {

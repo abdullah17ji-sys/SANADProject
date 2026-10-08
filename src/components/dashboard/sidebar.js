@@ -12,7 +12,6 @@ import {
   ExternalLink,
   GraduationCap,
   LayoutGrid,
-  MessagesSquare,
   Plus,
   Settings,
   Sparkles,
@@ -29,14 +28,7 @@ const STUDENT_NAV = [
 const ACADEMY_NAV = [
   { key: "academy", href: "/dashboard/academy", icon: Building2 },
   { key: "courses", href: "/dashboard/courses", icon: BookOpen },
-  { key: "students", href: null, icon: Users },
-  // TEMPORARY sprint demo (see "Sprint demo (temporary)" in docs/rag-progress.md).
-  {
-    key: "ragDemo",
-    href: "/dashboard/rag-demo",
-    icon: MessagesSquare,
-    instructorOnly: true,
-  },
+  { key: "students", href: "/dashboard/students", icon: Users },
 ];
 
 // "/dashboard" matches only itself; section links also match their sub-pages
@@ -196,9 +188,7 @@ export function DashboardSidebar({
         <div>
           <SectionLabel>{t("sidebar.section")}</SectionLabel>
           <div className="flex flex-col gap-0.5">
-            {ACADEMY_NAV.filter(
-              (item) => instructor || !item.instructorOnly,
-            ).map((item) => (
+            {ACADEMY_NAV.map((item) => (
               <NavRow
                 key={item.key}
                 item={item}
