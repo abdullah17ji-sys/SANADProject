@@ -26,12 +26,19 @@ const FENCE = /<\s*\/?\s*course_material[^>]*>/gi;
 const TIMEOUT_MS = 35_000;
 
 export class AnswerError extends Error {
-  /** @param {"not_configured" | "model_unavailable" | "empty_answer"} code @param {string} [detail] */
+  /** @param {"not_configured" | "model_unavailable" | "model_timeout" | "empty_answer"} code @param {string} [detail] */
   constructor(code, detail = code) {
     super(detail);
     this.name = "AnswerError";
     this.code = code;
   }
+}
+
+// The timeout can fire before the headers or while the body is still streaming in.
+function failure(error, detail) {
+  return error?.name === "TimeoutError"
+    ? new AnswerError("model_timeout", `chat timed out after ${TIMEOUT_MS / 1000} s`)
+    : new AnswerError("model_unavailable", `${detail}: ${error?.name}: ${error?.message}`);
 }
 
 /** @returns {{ role: "system" | "user", content: string }[]} */
@@ -121,7 +128,7 @@ export async function answerFromContext({
       },
     );
   } catch (error) {
-    throw new AnswerError("model_unavailable", `network: ${error?.message}`);
+    throw failure(error, "network");
   }
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
@@ -134,8 +141,8 @@ export async function answerFromContext({
   let body;
   try {
     body = await response.json();
-  } catch {
-    throw new AnswerError("model_unavailable", "chat returned a non-JSON body");
+  } catch (error) {
+    throw failure(error, "chat returned an unreadable body");
   }
   // OpenRouter can answer 200 with an upstream provider error.
   if (body?.error)

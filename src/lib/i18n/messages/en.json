@@ -1524,7 +1524,8 @@
       "not_found": "This course was not found.",
       "archived": "This course is archived, so its AI is off.",
       "unauthenticated": "Your session expired. Sign in again.",
-      "model_unavailable": "The free AI model is busy or reached its daily limit. Try again later. The sources it found are listed below.",
+      "model_unavailable": "The AI model could not answer right now. Try again in a moment. The sources it found are listed below.",
+      "model_timeout": "The AI model took too long to answer. Try again. The sources it found are listed below.",
       "not_configured": "No chat model is set. Add AI_CHAT_MODEL to the environment.",
       "empty_answer": "The AI model returned an empty answer. Try again.",
       "unknown": "Something went wrong. Please try again."

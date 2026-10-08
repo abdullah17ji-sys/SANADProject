@@ -27,6 +27,7 @@ const KNOWN_ERRORS = [
   "archived",
   "unauthenticated",
   "model_unavailable",
+  "model_timeout",
   "not_configured",
   "empty_answer",
 ];

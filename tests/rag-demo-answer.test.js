@@ -126,6 +126,32 @@ describe("answerFromContext citations", () => {
       expect(error.code).toBe("model_unavailable");
     }
   });
+
+  it("reports a timeout, before the headers or while reading the body, as model_timeout", async () => {
+    const timeout = () => new DOMException("aborted", "TimeoutError");
+    const beforeHeaders = vi.fn(async () => {
+      throw timeout();
+    });
+    const duringBody = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw timeout();
+      },
+    }));
+    for (const fetchImpl of [beforeHeaders, duringBody]) {
+      const error = await answerFromContext({
+        question: "q",
+        context,
+        count: 2,
+        config,
+        fetchImpl,
+      }).catch((e) => e);
+      expect(error).toBeInstanceOf(AnswerError);
+      expect(error.code).toBe("model_timeout");
+      expect(error.message).toMatch(/timed out after \d+ s/);
+    }
+  });
 });
 
 describe("answerFromContext", () => {

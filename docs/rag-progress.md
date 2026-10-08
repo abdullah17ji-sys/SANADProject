@@ -201,6 +201,12 @@ night). The embedding model has no paid version, so embeddings stay at 50/day; o
 client now fails at once (no retries), so retrieval falls back to keyword search in ~2 s and the paid
 chat model still answers. Checked live in the page: Arabic, English and out-of-scope questions all
 answered correctly from keyword-only retrieval.
+**Update 2026-10-08:** a demo question failed with the "busy or daily limit" message although the quota
+was fine (995/1000 left): the slow reasoning model ran past the 35 s timeout while its body was streaming,
+which was logged as "non-JSON body". Timeouts now have their own code `model_timeout` (own message, log
+says "timed out after 35 s"); other failures log the error name; `model_unavailable` no longer claims a
+free model or daily limit. `.env.development.local` now puts `google/gemini-3.1-flash-lite` first
+(fast) with nemotron as the fallback.
 
 **Live demo steps**
 1. Start Docker Desktop.
