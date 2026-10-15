@@ -36,6 +36,7 @@ function NewsletterForm({ copy }) {
         <input
           type="email"
           name="email"
+          data-lpignore="true"
           placeholder={copy.placeholder}
           className="w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
         />
