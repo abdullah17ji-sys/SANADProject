@@ -1,6 +1,6 @@
 "use server";
 
-import { isInstructor } from "@/repositories/academy-repository";
+import { isInstructorAccount } from "@/repositories/academy-repository";
 import { idSchema } from "@/lib/courses/validation";
 import {
   deleteNotification,
@@ -33,5 +33,5 @@ export async function deleteNotificationAction(id) {
 }
 
 export async function searchAction(query) {
-  return searchWorkspace(query, { instructor: await isInstructor() });
+  return searchWorkspace(query, { instructor: await isInstructorAccount() });
 }

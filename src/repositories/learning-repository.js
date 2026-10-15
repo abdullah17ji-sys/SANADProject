@@ -1,4 +1,5 @@
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { currentAcademySlug } from "@/repositories/academy-repository";
 
 /**
  * Data access for the STUDENT side of courses: browse, enroll, leave, learn.
@@ -69,6 +70,9 @@ export async function listCatalog(search = "") {
     .eq("academies.visibility", true)
     .order("created_at", { ascending: false })
     .limit(CATALOG_LIMIT);
+
+  const academySlug = await currentAcademySlug();
+  if (academySlug) query = query.eq("academies.url_slug", academySlug);
 
   const q = String(search ?? "").trim().slice(0, 80);
   if (q) query = query.ilike("title", `%${escapeLike(q)}%`);
@@ -188,6 +192,7 @@ export async function getCourseForStudent(courseId) {
     enrolledAt: enrollment?.enrolled_at ?? null,
     academy: c.academies
       ? {
+          id: c.academies.id,
           name: c.academies.name,
           visible: Boolean(c.academies.visibility),
           maintenance: Boolean(c.academies.maintenance_mode),

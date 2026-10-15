@@ -3,7 +3,11 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { slugFromHost } from "@/lib/academies/url";
-import { joinAcademyHref, showJoinInvite } from "@/lib/academies/public-page";
+import {
+  academyCoursesBase,
+  joinAcademyHref,
+  showJoinInvite,
+} from "@/lib/academies/public-page";
 import { getPublicAcademy } from "@/repositories/academy-repository";
 import { AcademyPublicView } from "@/app/a/[slug]/academy-public-view";
 
@@ -33,14 +37,20 @@ export default async function PublicAcademyPage({ params }) {
     headers(),
   ]);
   if (!academy) notFound();
+  const onOwnSubdomain = slugFromHost(requestHeaders.get("host")) === slug;
   const joinHref = showJoinInvite({
     signedIn: Boolean(user),
     mode: academy.mode,
     maintenance: academy.maintenance,
   })
-    ? joinAcademyHref(slug, {
-        onOwnSubdomain: slugFromHost(requestHeaders.get("host")) === slug,
-      })
+    ? joinAcademyHref(slug, { onOwnSubdomain })
     : null;
-  return <AcademyPublicView academy={academy} joinHref={joinHref} />;
+  return (
+    <AcademyPublicView
+      academy={academy}
+      joinHref={joinHref}
+      loginHref={joinAcademyHref(slug, { onOwnSubdomain })}
+      coursesBase={academyCoursesBase(slug, { onOwnSubdomain })}
+    />
+  );
 }

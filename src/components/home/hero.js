@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpLeft,
   ArrowUpRight,
   BookOpen,
@@ -240,7 +238,6 @@ export function Hero() {
   const { locale } = useLocaleSwitcher();
   const isAr = locale === "ar";
   const ArrowIcon = isAr ? ArrowUpLeft : ArrowUpRight;
-  const InlineArrow = isAr ? ArrowLeft : ArrowRight;
   const mockup = t.raw("mockup");
 
   return (
@@ -276,13 +273,6 @@ export function Hero() {
             >
               <ArrowIcon className="h-4 w-4" strokeWidth={1.75} />
               {t("primaryCta")}
-            </Link>
-            <Link
-              href="/join/student"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-primary"
-            >
-              <InlineArrow className="h-3.5 w-3.5" strokeWidth={1.75} />
-              {t("secondaryCta")}
             </Link>
           </div>
         </div>

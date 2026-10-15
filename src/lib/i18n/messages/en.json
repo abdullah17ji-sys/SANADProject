@@ -18,13 +18,13 @@
       "toggleToDark": "Switch to dark mode"
     },
     "creatorLogin": "Content creator login",
+    "studentLogin": "Student login",
     "menu": "Menu",
     "hero": {
       "headline": "The smart platform for",
       "highlight": "learning academies",
       "description": "Build your academy with your own brand, an AI tutor that answers your students, and ready-made quizzes and plans. Everything in one place, in Arabic.",
       "primaryCta": "Create your academy for free!",
-      "secondaryCta": "Try as a student",
       "mockup": {
         "title": "Your courses",
         "domain": "yourname.sanad.app",
@@ -266,10 +266,6 @@
         "title": "Create your academy on SANAD",
         "badge": "Instructor access"
       }
-    },
-    "switchRole": {
-      "toInstructor": "Teaching? Create your academy",
-      "toStudent": "Learning? Start as a student"
     }
   },
   "Dashboard": {
@@ -300,7 +296,8 @@
       "learning": "My learning",
       "ragDemo": "RAG demo",
       "studentBadge": "Student",
-      "teach": "Teach on SANAD",
+      "studentSoonTitle": "Coming in the next phase",
+      "studentSoonBody": "We're building the student experience. Courses, learning and certificates will appear here soon.",
       "certificates": "Certificates"
     },
     "soon": "Soon",
@@ -1160,9 +1157,6 @@
       "cancel": "Cancel",
       "materialsLocked": "Join the course to see its materials.",
       "noMaterials": "The instructor hasn't added materials yet.",
-      "ownerNote": "You teach this course.",
-      "instructorNote": "Instructor accounts can't join courses as students.",
-      "manage": "Manage course",
       "maintenance": "This academy is under maintenance. New students can't join right now.",
       "paidSoon": "This is a paid course. Joining will open once payment is available.",
       "unavailable": "This course isn't open for new students.",
