@@ -163,7 +163,6 @@ export function LoginForm({ role = null, variant = "default" }) {
       ? t("welcomeBack")
       : t("title");
   const subheading = isCard && !role ? t("welcomeBackSubtitle") : t("subtitle");
-  const otherRole = role === "student" ? "instructor" : "student";
 
   return (
     <div className={"w-full max-w-sm " + (isCard ? "mx-auto text-center" : "")}>
@@ -292,19 +291,7 @@ export function LoginForm({ role = null, variant = "default" }) {
             </button>
           </form>
 
-          {role ? (
-            <p className="mt-6 text-center text-[13px] text-ink-soft">
-              <Link
-                href={"/join/" + otherRole}
-                className="font-medium text-primary transition-opacity hover:opacity-80"
-              >
-                {t(
-                  "switchRole." +
-                    (otherRole === "instructor" ? "toInstructor" : "toStudent")
-                )}
-              </Link>
-            </p>
-          ) : isCard ? (
+          {!role && isCard ? (
             <p className="mt-6 text-center text-[13px] text-ink-soft">
               {t("noAccount")}{" "}
               <Link

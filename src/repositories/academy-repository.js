@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { slugFromHost } from "@/lib/academies/url";
 import { isLogoPathInAcademy } from "@/lib/academies/validation";
 import { isPublicSlug, publicPageMode } from "@/lib/academies/public-page";
 
@@ -49,12 +51,22 @@ export async function isInstructor() {
   return academies.length > 0;
 }
 
+/** Slug when the request is on <slug>.<root domain>: the visitor is a student of that academy. */
+export async function currentAcademySlug() {
+  try {
+    return slugFromHost((await headers()).get("host"));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Instructor ACCOUNT: owns an academy or signed up as an instructor (the same rule
  * the dashboard home uses). Product decision: these accounts don't browse or join
  * courses as students, so Explore / My learning / enrolling are closed to them.
  */
 export async function isInstructorAccount() {
+  if (await currentAcademySlug()) return false;
   const supabase = await createServerSupabase();
   const {
     data: { user },
@@ -413,6 +425,7 @@ export async function getPublicAcademy(slug) {
     .limit(PUBLIC_COURSES_LIMIT);
 
   return {
+    id: academy.id,
     mode,
     name: academy.name,
     description: academy.description ?? "",

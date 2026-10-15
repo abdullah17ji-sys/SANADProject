@@ -33,12 +33,24 @@ export function publicPageMode({ visible, isOwner }) {
  * academy's own subdomain, otherwise /a/<slug>. Same-origin paths only, so it
  * passes safeRedirectPath() unchanged.
  */
-export function joinAcademyHref(slug, { onOwnSubdomain = false } = {}) {
-  const back = onOwnSubdomain ? "/" : `/a/${slug}`;
-  return `/join/student?next=${encodeURIComponent(back)}`;
+export function joinAcademyHref(slug, { onOwnSubdomain = false, back } = {}) {
+  const target = back ?? (onOwnSubdomain ? "/" : `/a/${slug}`);
+  return `/join/student?next=${encodeURIComponent(target)}`;
+}
+
+/** Base path of an academy's course pages: /courses on its own subdomain, else /a/<slug>/courses. */
+export function academyCoursesBase(slug, { onOwnSubdomain = false } = {}) {
+  return onOwnSubdomain ? "/courses" : `/a/${slug}/courses`;
 }
 
 /** Only a signed-out visitor of a live, open academy is invited to join. */
 export function showJoinInvite({ signedIn, mode, maintenance }) {
   return !signedIn && mode === "public" && !maintenance;
+}
+
+/** Student sign-up only happens from an academy: its own subdomain or a /join link back to /a/<slug>. */
+export function isAcademyStudentJoin({ onAcademyHost, next }) {
+  if (onAcademyHost) return true;
+  const match = typeof next === "string" ? next.match(/^\/a\/([^/?#]+)(?:\/courses\/[^/?#]+)?\/?$/) : null;
+  return Boolean(match && isPublicSlug(match[1]));
 }

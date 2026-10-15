@@ -13,7 +13,12 @@ import { Price } from "@/components/courses/price";
  * The public academy page. The cover image (or, without one, the brand color)
  * and card accents are decoration only, never behind text, so any choice stays readable.
  */
-export function AcademyPublicView({ academy, joinHref = null }) {
+export function AcademyPublicView({
+  academy,
+  joinHref = null,
+  loginHref,
+  coursesBase,
+}) {
   const t = useTranslations("Academy.public");
   const tc = useTranslations("Courses");
   const locale = useLocale();
@@ -21,7 +26,7 @@ export function AcademyPublicView({ academy, joinHref = null }) {
 
   return (
     <div className="flex flex-1 flex-col bg-paper">
-      <Header />
+      <Header studentLoginHref={loginHref} />
       <main className="flex-1">
         {academy.coverUrl ? (
           // 4:1 like the editor's frame; very wide screens trim a little top/bottom (max-h).
@@ -120,9 +125,8 @@ export function AcademyPublicView({ academy, joinHref = null }) {
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {academy.courses.map((c) => (
                 <li key={c.id}>
-                  {/* Signed-out visitors are sent to sign in, then back to the course. */}
                   <Link
-                    href={`/dashboard/explore/${c.id}`}
+                    href={`${coursesBase}/${c.id}`}
                     style={{ borderTopColor: brand }}
                     className={cx(
                       card,

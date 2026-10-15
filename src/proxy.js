@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { academyUrl, rootDomain, slugFromHost } from "@/lib/academies/url";
 import { safeRedirectPath } from "@/lib/auth/redirect";
+import { isAcademyStudentJoin } from "@/lib/academies/public-page";
 
 /**
  * Next.js 16 renamed `middleware.js` to `proxy.js`. The runtime is Node.js and
@@ -29,6 +30,14 @@ const AUTH_PAGES = new Set([
   "/join/student",
   "/join/instructor",
 ]);
+
+const STUDENT_AUTH_REDIRECTS = new Set(["/login", "/register", "/join/instructor"]);
+const INSTRUCTOR_PREFIXES = [
+  "/dashboard/academy",
+  "/dashboard/courses",
+  "/dashboard/students",
+  "/dashboard/rag-demo",
+];
 
 export async function proxy(request) {
   let response = NextResponse.next({ request });
@@ -65,17 +74,46 @@ export async function proxy(request) {
   // <slug>.<root domain> serves that academy's public page.
   const root = rootDomain();
   const academySlug = slugFromHost(request.headers.get("host"), root);
-  if (academySlug && pathname === "/") {
+  const academyPath =
+    pathname === "/" ? "" : pathname.match(/^\/courses\/[^/]+\/?$/)?.[0];
+  if (academySlug && academyPath !== undefined) {
     const rewrite = NextResponse.rewrite(
-      new URL(`/a/${academySlug}`, request.url),
+      new URL(`/a/${academySlug}${academyPath}`, request.url),
     );
     for (const cookie of response.cookies.getAll()) rewrite.cookies.set(cookie);
     return rewrite;
   }
+  // Academy subdomains are student-only: no instructor sign-in or tools.
+  if (academySlug) {
+    if (STUDENT_AUTH_REDIRECTS.has(pathname)) {
+      const next = request.nextUrl.searchParams.get("next") ?? "/";
+      const url = new URL("/join/student", request.url);
+      url.searchParams.set("next", next);
+      return NextResponse.redirect(url);
+    }
+    if (INSTRUCTOR_PREFIXES.some((p) => pathname.startsWith(p))) {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+  }
+
   // The old /a/<slug> path moves to the academy's own address.
   const legacy =
-    root && !academySlug ? pathname.match(/^\/a\/([^/]+)\/?$/) : null;
-  if (legacy) return NextResponse.redirect(academyUrl(legacy[1], root));
+    root && !academySlug
+      ? pathname.match(/^\/a\/([^/]+)(\/courses\/[^/]+)?\/?$/)
+      : null;
+  if (legacy) {
+    return NextResponse.redirect(academyUrl(legacy[1], root) + (legacy[2] ?? ""));
+  }
+
+  if (
+    pathname === "/join/student" &&
+    !isAcademyStudentJoin({
+      onAcademyHost: Boolean(academySlug),
+      next: request.nextUrl.searchParams.get("next"),
+    })
+  ) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
 
   if (!user && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
     const url = request.nextUrl.clone();

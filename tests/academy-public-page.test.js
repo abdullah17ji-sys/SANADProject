@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isAcademyStudentJoin,
   isPublicSlug,
   joinAcademyHref,
   publicPageMode,
@@ -61,5 +62,20 @@ describe("join from the academy link (FR49)", () => {
     expect(showJoinInvite({ ...base, signedIn: true })).toBe(false);
     expect(showJoinInvite({ ...base, mode: "preview" })).toBe(false);
     expect(showJoinInvite({ ...base, maintenance: true })).toBe(false);
+  });
+});
+
+describe("isAcademyStudentJoin", () => {
+  it("allows joining from an academy subdomain or an academy page", () => {
+    expect(isAcademyStudentJoin({ onAcademyHost: true, next: null })).toBe(true);
+    expect(isAcademyStudentJoin({ onAcademyHost: false, next: "/a/agent-salman" })).toBe(true);
+    expect(isAcademyStudentJoin({ onAcademyHost: false, next: "/a/agent-salman/" })).toBe(true);
+  });
+
+  it("rejects joining from the main site", () => {
+    expect(isAcademyStudentJoin({ onAcademyHost: false, next: null })).toBe(false);
+    expect(isAcademyStudentJoin({ onAcademyHost: false, next: "/" })).toBe(false);
+    expect(isAcademyStudentJoin({ onAcademyHost: false, next: "/dashboard" })).toBe(false);
+    expect(isAcademyStudentJoin({ onAcademyHost: false, next: "/a/Bad--Slug" })).toBe(false);
   });
 });

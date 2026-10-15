@@ -114,7 +114,8 @@ export function ThemeToggle({ fullWidth = false }) {
   );
 }
 
-export function Header() {
+/** `studentLoginHref` turns the login button into the academy's student login. */
+export function Header({ studentLoginHref = null }) {
   const t = useTranslations("Home");
   const { locale, setLocale } = useLocaleSwitcher();
   const [open, setOpen] = useState(false);
@@ -137,7 +138,8 @@ export function Header() {
     <UserMenu
       arrowIcon={ArrowIcon}
       onNavigate={() => setOpen(false)}
-      loginLabel={t("creatorLogin")}
+      loginHref={studentLoginHref ?? "/login"}
+      loginLabel={t(studentLoginHref ? "studentLogin" : "creatorLogin")}
     />
   );
 

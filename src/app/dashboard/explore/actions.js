@@ -18,6 +18,7 @@ function refresh(courseId) {
   revalidatePath("/dashboard/explore");
   revalidatePath(`/dashboard/explore/${courseId}`);
   revalidatePath("/dashboard/learning");
+  revalidatePath("/a/[slug]/courses/[courseId]", "page");
 }
 
 export async function enrollAction(_prev, formData) {

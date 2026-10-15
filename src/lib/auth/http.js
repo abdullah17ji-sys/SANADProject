@@ -21,8 +21,13 @@ export function clientIp(request) {
 export function isSameOrigin(request) {
   const origin = request.headers.get("origin");
   if (!origin) return true; // same-origin fetches may omit Origin
+  // request.url drops the academy subdomain in dev, so compare against Host.
+  const host =
+    request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
+    new URL(request.url).host;
   try {
-    return new URL(origin).host === new URL(request.url).host;
+    return new URL(origin).host === host.toLowerCase();
   } catch {
     return false;
   }

@@ -59,6 +59,8 @@ export function StudentCourseView({
   survey = null,
   certificate = null,
   viewerIsInstructor = false,
+  back = null,
+  joinHref = null,
 }) {
   const t = useTranslations("Learning");
   const tc = useTranslations("Courses");
@@ -67,11 +69,15 @@ export function StudentCourseView({
   return (
     <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
       <Link
-        href={course.isEnrolled ? "/dashboard/learning" : "/dashboard/explore"}
+        href={
+          back?.href ??
+          (course.isEnrolled ? "/dashboard/learning" : "/dashboard/explore")
+        }
         className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-        {course.isEnrolled ? t("nav.learning") : t("nav.explore")}
+        {back?.label ??
+          (course.isEnrolled ? t("nav.learning") : t("nav.explore"))}
       </Link>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
@@ -209,6 +215,7 @@ export function StudentCourseView({
             <EnrollPanel
               course={course}
               viewerIsInstructor={viewerIsInstructor}
+              joinHref={joinHref}
             />
           </section>
         </aside>
@@ -502,7 +509,7 @@ function CompletionToggle({ courseId, material }) {
   );
 }
 
-function EnrollPanel({ course, viewerIsInstructor }) {
+function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
   const t = useTranslations("Learning");
   const [enrollState, enrollFormAction, enrolling] = useActionState(
     enrollAction,
@@ -514,23 +521,14 @@ function EnrollPanel({ course, viewerIsInstructor }) {
   );
   const [confirmLeave, setConfirmLeave] = useState(false);
 
-  if (course.isOwner) {
-    return (
-      <div className="mt-4">
-        <p className="text-sm text-ink-soft">{t("course.ownerNote")}</p>
-        <Link
-          href={`/dashboard/courses/${course.id}`}
-          className={cx(btnSecondary, "mt-3 w-full")}
-        >
-          {t("course.manage")}
-        </Link>
-      </div>
-    );
-  }
+  if (course.isOwner || (viewerIsInstructor && !course.isEnrolled)) return null;
 
-  if (viewerIsInstructor && !course.isEnrolled) {
+  // Signed-out visitor on the academy page: sign up, then come back here.
+  if (joinHref) {
     return (
-      <p className="mt-4 text-sm text-ink-soft">{t("course.instructorNote")}</p>
+      <Link href={joinHref} className={cx(btnPrimary, "mt-4 w-full")}>
+        {t("course.enroll")}
+      </Link>
     );
   }
 

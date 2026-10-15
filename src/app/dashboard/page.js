@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
-import { isInstructor } from "@/repositories/academy-repository";
+import { isInstructorAccount } from "@/repositories/academy-repository";
 import {
   getOwnProfile,
   needsOnboarding,
@@ -27,11 +27,7 @@ export default async function DashboardPage() {
     redirect("/onboarding");
   }
 
-  const owns = await isInstructor();
-  const audience =
-    owns || user.user_metadata?.signup_intent === "instructor"
-      ? "instructor"
-      : "student";
+  const audience = (await isInstructorAccount()) ? "instructor" : "student";
 
   const overview =
     audience === "instructor" ? await getInstructorOverview() : null;

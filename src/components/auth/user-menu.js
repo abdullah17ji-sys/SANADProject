@@ -10,14 +10,19 @@ import { useAuth } from "@/components/auth/auth-provider";
  * in. Rendered by src/components/home/header.js in place of the old
  * always-visible login link.
  */
-export function UserMenu({ arrowIcon: ArrowIcon, onNavigate, loginLabel }) {
+export function UserMenu({
+  arrowIcon: ArrowIcon,
+  onNavigate,
+  loginLabel,
+  loginHref = "/login",
+}) {
   const t = useTranslations("Auth");
   const { user, loading, signOut } = useAuth();
 
   if (loading || !user) {
     return (
       <Link
-        href="/login"
+        href={loginHref}
         onClick={onNavigate}
         aria-hidden={loading ? "true" : undefined}
         className={
