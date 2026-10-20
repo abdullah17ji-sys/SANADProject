@@ -7,19 +7,27 @@ import { useTranslations } from "next-intl";
 import { academyLabel, academyUrl } from "@/lib/academies/url";
 import { Avatar } from "@/components/profile/avatar";
 import {
+  Award,
   BookOpen,
   Building2,
+  Compass,
   ExternalLink,
   GraduationCap,
   LayoutGrid,
   Plus,
   Settings,
   Sparkles,
-  Wrench,
   Users,
 } from "lucide-react";
 
 const HOME = { key: "home", href: "/dashboard", icon: LayoutGrid };
+// Students: their home, the academy's courses, what they're taking, what they earned.
+const STUDENT_NAV = [
+  HOME,
+  { key: "explore", href: "/dashboard/explore", icon: Compass },
+  { key: "learning", href: "/dashboard/learning", icon: GraduationCap },
+  { key: "certificates", href: "/dashboard/certificates", icon: Award },
+];
 const ACADEMY_NAV = [
   { key: "academy", href: "/dashboard/academy", icon: Building2 },
   { key: "courses", href: "/dashboard/courses", icon: BookOpen },
@@ -209,20 +217,16 @@ export function DashboardSidebar({
           ) : null}
         </nav>
       ) : (
-        // Student menu is parked until the next phase.
-        <div className="flex flex-1 flex-col p-3 pt-5">
-          <div className={softCard + " p-4 text-start"}>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-paper-raised text-warm-800 ring-1 ring-warm-200/70">
-              <Wrench className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <p className="mt-3 text-sm font-semibold text-ink">
-              {t("sidebar.studentSoonTitle")}
-            </p>
-            <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
-              {t("sidebar.studentSoonBody")}
-            </p>
-          </div>
-        </div>
+        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3 pt-5">
+          {STUDENT_NAV.map((item) => (
+            <NavRow
+              key={item.key}
+              item={item}
+              active={isActive(pathname, item.href)}
+              t={t}
+            />
+          ))}
+        </nav>
       )}
 
       <div className="relative space-y-2 overflow-hidden border-t border-border p-3">
@@ -230,27 +234,29 @@ export function DashboardSidebar({
           className="pointer-events-none absolute -end-10 top-6 h-40 w-40 rounded-full bg-warm-200/50 blur-3xl"
           aria-hidden="true"
         />
-        {instructor ? (
-          <Link
-            href="/dashboard/settings/general"
-            aria-current={
-              isActive(pathname, "/dashboard/settings") ? "page" : undefined
-            }
-            className={
-              "relative flex h-10 items-center gap-3 rounded-full px-3 text-sm font-medium transition-colors duration-200 " +
-              (isActive(pathname, "/dashboard/settings")
-                ? "shadow-soft bg-ink text-paper"
-                : "text-ink-soft hover:bg-paper-sunken hover:text-ink")
-            }
-          >
-            <Settings
-              className="h-4 w-4 shrink-0"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <span className="flex-1 text-start">{t("sidebar.settings")}</span>
-          </Link>
-        ) : null}
+        <Link
+          href={
+            instructor
+              ? "/dashboard/settings/general"
+              : "/dashboard/settings/profile"
+          }
+          aria-current={
+            isActive(pathname, "/dashboard/settings") ? "page" : undefined
+          }
+          className={
+            "relative flex h-10 items-center gap-3 rounded-full px-3 text-sm font-medium transition-colors duration-200 " +
+            (isActive(pathname, "/dashboard/settings")
+              ? "shadow-soft bg-ink text-paper"
+              : "text-ink-soft hover:bg-paper-sunken hover:text-ink")
+          }
+        >
+          <Settings
+            className="h-4 w-4 shrink-0"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span className="flex-1 text-start">{t("sidebar.settings")}</span>
+        </Link>
 
         <div className={softCard + " relative flex items-center gap-3 p-2.5"}>
           <Avatar

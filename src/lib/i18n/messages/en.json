@@ -296,8 +296,6 @@
       "learning": "My learning",
       "ragDemo": "RAG demo",
       "studentBadge": "Student",
-      "studentSoonTitle": "Coming in the next phase",
-      "studentSoonBody": "We're building the student experience. Courses, learning and certificates will appear here soon.",
       "certificates": "Certificates"
     },
     "soon": "Soon",
@@ -1463,6 +1461,63 @@
       "not_configured": "No chat model is set. Add AI_CHAT_MODEL to the environment.",
       "empty_answer": "The AI model returned an empty answer. Try again.",
       "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "StudentHome": {
+    "greeting": "Welcome back, {name}",
+    "greetingNoName": "Welcome back",
+    "subtitle": "Pick up where you left off.",
+    "subtitleAcademy": "Your learning at {academy}.",
+    "stats": {
+      "enrolled": "Enrolled courses",
+      "inProgress": "{count, plural, =0 {Nothing in progress} one {# in progress} other {# in progress}}",
+      "completed": "Completed",
+      "completedHint": "Every material marked as done",
+      "certificates": "Certificates",
+      "certificatesHint": "Valid certificates you earned",
+      "avgQuizScore": "Average quiz score",
+      "avgQuizScoreHint": "Your best attempt on each quiz",
+      "avgQuizScoreEmpty": "Take a quiz to see your score"
+    },
+    "continue": {
+      "title": "Continue learning",
+      "subtitle": "Your courses that aren't finished yet",
+      "all": "All my courses",
+      "progressOf": "Progress in {title}",
+      "materials": "{done} of {total} materials done",
+      "noMaterials": "No materials yet",
+      "resume": "Continue",
+      "start": "Start",
+      "doneTitle": "You're all caught up",
+      "doneBody": "Every course you're taking is finished. Explore more courses to keep learning."
+    },
+    "todo": {
+      "title": "To do",
+      "subtitle": "Quizzes, surveys and certificates waiting for you",
+      "certificateReady": "Your certificate is ready",
+      "quizRetry": "Retake \"{quiz}\"",
+      "quizRetryDetail": "{course} · best {best}%, certificate needs {min}%",
+      "quizNew": "Take \"{quiz}\"",
+      "survey": "Rate the course",
+      "more": "{count, plural, one {+# more} other {+# more}}",
+      "emptyTitle": "Nothing to do right now",
+      "emptyBody": "New quizzes and surveys from your courses will show up here."
+    },
+    "certificates": {
+      "title": "Latest certificates",
+      "subtitle": "Earned by finishing your courses",
+      "all": "All certificates",
+      "issued": "Issued {date}",
+      "revoked": "Revoked by the academy",
+      "view": "View certificate",
+      "emptyTitle": "No certificates yet",
+      "emptyBody": "Finish a course and meet its criteria to earn one."
+    },
+    "empty": {
+      "title": "Start your first course",
+      "body": "Browse the courses and enroll to see your progress, quizzes and certificates here.",
+      "bodyAcademy": "Browse the courses at {academy} and enroll to see your progress, quizzes and certificates here.",
+      "cta": "Browse courses"
     }
   }
 }

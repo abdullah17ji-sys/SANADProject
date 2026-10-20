@@ -6,6 +6,7 @@ import {
   needsOnboarding,
 } from "@/repositories/profile-repository";
 import { getInstructorOverview } from "@/repositories/overview-repository";
+import { getStudentDashboard } from "@/repositories/student-dashboard-repository";
 import { DashboardView } from "@/app/dashboard/dashboard-view";
 
 export const metadata = { title: "Dashboard | SANAD" };
@@ -29,14 +30,18 @@ export default async function DashboardPage() {
 
   const audience = (await isInstructorAccount()) ? "instructor" : "student";
 
-  const overview =
-    audience === "instructor" ? await getInstructorOverview() : null;
+  const [overview, student] =
+    audience === "instructor"
+      ? [await getInstructorOverview(), null]
+      : [null, await getStudentDashboard()];
 
   return (
     <DashboardView
       audience={audience}
       name={profile?.name ?? ""}
+      photoUrl={profile?.photo_url ?? null}
       overview={overview}
+      student={student}
     />
   );
 }
