@@ -1233,6 +1233,14 @@
       "not_enrolled": "You're no longer in this course.",
       "unknown": "Something went wrong. Please try again.",
       "not_found": "This material is no longer in the course. Refresh the page."
+    },
+    "player": {
+      "noMaterialTitle": "Select a material",
+      "noMaterialBody": "Choose a material from the list to start learning.",
+      "openExternal": "Open in new tab",
+      "prev": "Previous",
+      "next": "Next",
+      "noUrl": "This file is not available right now."
     }
   },
   "StudentQuizzes": {
