@@ -33,3 +33,23 @@ export function todoHref(item, { onAcademySite = false } = {}) {
 export function continueCourses(courses, limit = LIMITS.continue) {
   return courses.filter((c) => !c.completed && !c.archived).slice(0, limit);
 }
+
+/** Learning-page filters, in tab order. */
+export const LEARNING_FILTERS = ["all", "inProgress", "completed"];
+
+/** Courses for one learning-page filter tab. */
+export function filterCourses(courses, filter) {
+  if (filter === "completed") return courses.filter((c) => c.completed);
+  if (filter === "inProgress") return courses.filter((c) => !c.completed);
+  return courses;
+}
+
+/** Overall progress for the student profile: mean course progress and material totals. */
+export function learningSummary(courses) {
+  const materialsDone = courses.reduce((sum, c) => sum + c.materialsDone, 0);
+  const materialsTotal = courses.reduce((sum, c) => sum + c.materialsTotal, 0);
+  const overallPercent = courses.length
+    ? Math.round(courses.reduce((sum, c) => sum + c.progressPercent, 0) / courses.length)
+    : 0;
+  return { overallPercent, materialsDone, materialsTotal };
+}

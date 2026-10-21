@@ -18,13 +18,22 @@ async function session() {
 
 /* -------------------------------------------------------------- notifications */
 
-export async function listNotifications() {
+// Instructor kinds stay out of the bell when the account is in student context.
+const KINDS = {
+  instructor: ["enrollment", "completion"],
+  student: ["certificate"],
+};
+
+const kindsFor = (instructor) => KINDS[instructor ? "instructor" : "student"];
+
+export async function listNotifications({ instructor = false } = {}) {
   const s = await session();
   if (!s) return { items: [], unread: 0 };
   const { data, error } = await s.supabase
     .from("notifications")
     .select("id, kind, data, action_url, read_at, created_at")
     .eq("user_id", s.user.id)
+    .in("kind", kindsFor(instructor))
     .order("created_at", { ascending: false })
     .limit(30);
   if (error) return { items: [], unread: 0 };
@@ -51,13 +60,14 @@ export async function markNotificationRead(id) {
   return { ok: !error };
 }
 
-export async function markAllNotificationsRead() {
+export async function markAllNotificationsRead({ instructor = false } = {}) {
   const s = await session();
   if (!s) return { ok: false };
   const { error } = await s.supabase
     .from("notifications")
     .update({ read_at: new Date().toISOString() })
     .eq("user_id", s.user.id)
+    .in("kind", kindsFor(instructor))
     .is("read_at", null);
   return { ok: !error };
 }

@@ -13,7 +13,7 @@ import {
 /** Server Actions behind the dashboard header (bell and search). Each re-checks the session. */
 
 export async function listNotificationsAction() {
-  return listNotifications();
+  return listNotifications({ instructor: await isInstructorAccount() });
 }
 
 export async function markNotificationReadAction(id) {
@@ -23,7 +23,7 @@ export async function markNotificationReadAction(id) {
 }
 
 export async function markAllNotificationsReadAction() {
-  return markAllNotificationsRead();
+  return markAllNotificationsRead({ instructor: await isInstructorAccount() });
 }
 
 export async function deleteNotificationAction(id) {
