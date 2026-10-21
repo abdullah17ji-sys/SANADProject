@@ -156,6 +156,7 @@
     }
   },
   "Auth": {
+    "forgotPassword": "Forgot password?",
     "title": "Sign in to SANAD",
     "welcomeBack": "Welcome back",
     "welcomeBackSubtitle": "Sign in to your SANAD account",
@@ -850,12 +851,48 @@
       }
     },
     "security": {
+      "password": {
+        "title": "Password",
+        "body": "Set or update your SANAD password. This does not change your Google password or replace the existing code/Google sign-in methods.",
+        "newPassword": "New password",
+        "confirmPassword": "Confirm new password",
+        "hint": "Use 8–128 characters. Spaces are preserved.",
+        "update": "Update password",
+        "saving": "Updating…",
+        "success": "Your SANAD password has been updated.",
+        "show": "Show passwords",
+        "hide": "Hide passwords",
+        "forgot": "Forgot password?",
+        "email": "Email",
+        "send": "Send recovery link",
+        "sending": "Sending…",
+        "sent": "If this address can receive recovery email, a link will be sent. Check your inbox and spam folder. You can try again later if it does not arrive.",
+        "recoveryBody": "Recover the SANAD password for an email account. Phone-linked accounts continue using their one-time-code sign-in.",
+        "reset": "Reset password",
+        "resetSuccess": "Your SANAD password has been reset. You can continue using the existing sign-in methods.",
+        "checking": "Checking recovery link…",
+        "newLink": "Request a new recovery link",
+        "backToLogin": "Back to sign in",
+        "errors": {
+          "passwordLength": "Enter a password of 8–128 characters and confirm it.",
+          "mismatch": "The passwords do not match.",
+          "signedOut": "Sign in again before changing your password.",
+          "phoneUnsupported": "Password management is unavailable for phone-linked accounts because WhatsApp sign-in replaces the underlying password. Continue using your one-time code.",
+          "emailRequired": "Password management requires a confirmed email address. Continue using your existing sign-in method.",
+          "updateFailed": "We could not update your password. Please try again or request a recovery link.",
+          "reauthenticate": "Sign in again to confirm your identity, or request a recovery link.",
+          "invalidEmail": "Enter a valid email address.",
+          "configuration": "Password recovery is not configured. Please try again later.",
+          "invalidRecovery": "This recovery link is missing, invalid, expired or already used. Request a new link. If you refreshed this page, reopen the original email link first.",
+          "resetFailed": "The reset could not be completed. Request a new recovery link before trying again."
+        }
+      },
       "signInTitle": "Sign-in",
       "signInBody": "How you access your account.",
       "method": "Method",
       "account": "Account",
       "oneTimeCode": "One-time code",
-      "noPassword": "SANAD signs you in with a one-time code or your Google account, so there is no password to manage.",
+      "noPassword": "SANAD sign-in continues to use a one-time code or your Google account. Supported email accounts can manage a separate SANAD password below.",
       "sessionsTitle": "Active sessions",
       "sessionsBody": "Where you're signed in right now.",
       "thisDevice": "This browser",
@@ -863,6 +900,7 @@
       "signOut": "Sign out"
     },
     "notifications": {
+      "notice": "These choices save your account preferences. Saving them does not enable a notification delivery service.",
       "email": {
         "title": "Email notifications",
         "body": "Choose which activity you want to hear about."
