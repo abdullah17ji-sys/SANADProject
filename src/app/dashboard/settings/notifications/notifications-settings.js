@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { Fragment, useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { updateNotificationsAction } from "@/app/dashboard/settings/actions";
 import {
@@ -60,14 +60,16 @@ export function NotificationsSettings({ prefs, instructor = false }) {
             {group.items
               .filter(([, , o]) => instructor || !o?.instructor)
               .map(([name, fallback]) => (
-                <SwitchRow
-                  key={name}
-                  name={name}
-                  title={t(`items.${name}.title`)}
-                  body={t(`items.${name}.body`)}
-                  defaultChecked={current[name] ?? fallback}
-                  disabled={pending}
-                />
+                <Fragment key={name}>
+                  <input type="hidden" name="preference" value={name} />
+                  <SwitchRow
+                    name={name}
+                    title={t(`items.${name}.title`)}
+                    body={t(`items.${name}.body`)}
+                    defaultChecked={current[name] ?? fallback}
+                    disabled={pending}
+                  />
+                </Fragment>
               ))}
           </div>
         </Section>

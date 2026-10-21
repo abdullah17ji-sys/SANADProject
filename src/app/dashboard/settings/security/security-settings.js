@@ -5,8 +5,11 @@ import { KeyRound, Laptop, LogOut, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { btnSecondary, formatDate } from "@/components/courses/ui";
 import { Section } from "@/components/settings/ui";
+import { PasswordForm } from "@/components/auth/password-form";
+import { changePasswordAction } from "@/app/account-security-actions";
+import Link from "next/link";
 
-export function SecuritySettings({ contact, lastSignIn, providers }) {
+export function SecuritySettings({ contact, lastSignIn, providers, passwordCapability }) {
   const t = useTranslations("Settings.security");
   const locale = useLocale();
   const { signOut } = useAuth();
@@ -23,6 +26,13 @@ export function SecuritySettings({ contact, lastSignIn, providers }) {
           </Row>
         </dl>
         <p className="mt-4 text-xs text-ink-muted">{t("noPassword")}</p>
+      </Section>
+
+      <Section title={t("password.title")} body={t("password.body")}>
+        {passwordCapability === "supported" ? (
+          <PasswordForm action={changePasswordAction} />
+        ) : <p className="text-sm text-ink-muted">{t(`password.errors.${passwordCapability}`)}</p>}
+        <Link href="/forgot-password" className="mt-4 inline-block text-sm font-medium text-primary">{t("password.forgot")}</Link>
       </Section>
 
       <Section title={t("sessionsTitle")} body={t("sessionsBody")}>

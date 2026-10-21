@@ -302,6 +302,11 @@ export function LoginForm({ role = null, variant = "default" }) {
               </Link>
             </p>
           ) : null}
+          {channel === "email" ? (
+            <Link href="/forgot-password" className="mt-4 block text-center text-sm font-medium text-primary">
+              {t("forgotPassword")}
+            </Link>
+          ) : null}
         </>
       ) : (
         <form onSubmit={handleVerify} className="mt-6" noValidate>

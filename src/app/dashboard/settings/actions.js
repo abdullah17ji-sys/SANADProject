@@ -16,6 +16,7 @@ import {
   updateAcademyContact,
   updateAcademyPolicies,
   setAcademyMaintenance,
+  isInstructorAccount,
 } from "@/repositories/academy-repository";
 import {
   discardOwnPhotoUpload,
@@ -24,6 +25,7 @@ import {
   updateOwnName,
 } from "@/repositories/profile-repository";
 import { createClient } from "@/lib/supabase/server";
+import { mergeNotificationPreferences } from "@/lib/auth/notification-preferences";
 
 /**
  * Server Actions for the instructor Settings pages. Each one validates its own
@@ -120,21 +122,12 @@ export async function removeProfilePhotoAction() {
   return { ok: true };
 }
 
-const NOTIFICATION_KEYS = [
-  "newEnrollments",
-  "courseCompletions",
-  "studentQuestions",
-  "monthlyReport",
-  "productUpdates",
-  "teachingTips",
-];
-
 /** Stored in the caller's own auth metadata: private, unlike the publicly readable profiles table. */
 export async function updateNotificationsAction(_prev, formData) {
-  const prefs = Object.fromEntries(
-    NOTIFICATION_KEYS.map((k) => [k, formData.get(k) === "on"]),
-  );
   const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "unknown" };
+  const prefs = mergeNotificationPreferences(user.user_metadata?.notification_prefs, formData, await isInstructorAccount());
   const { error } = await supabase.auth.updateUser({
     data: { notification_prefs: prefs },
   });
