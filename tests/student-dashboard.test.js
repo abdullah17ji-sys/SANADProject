@@ -35,6 +35,8 @@ import {
   LIMITS,
   continueCourses,
   courseHref,
+  filterCourses,
+  learningSummary,
   todoHref,
 } from "@/lib/dashboard/student-home";
 
@@ -239,5 +241,32 @@ describe("student home links", () => {
     const shown = continueCourses(courses);
     expect(shown).toHaveLength(LIMITS.continue);
     expect(shown.map((c) => c.id)).toEqual(["c0", "c1", "c2", "c3"]);
+  });
+});
+
+describe("learning page profile", () => {
+  const courses = [
+    { id: "a", completed: true, progressPercent: 100, materialsDone: 4, materialsTotal: 4 },
+    { id: "b", completed: false, progressPercent: 25, materialsDone: 1, materialsTotal: 4 },
+    { id: "c", completed: false, progressPercent: 0, materialsDone: 0, materialsTotal: 0 },
+  ];
+
+  it("filters courses by tab", () => {
+    expect(filterCourses(courses, "all").map((c) => c.id)).toEqual(["a", "b", "c"]);
+    expect(filterCourses(courses, "inProgress").map((c) => c.id)).toEqual(["b", "c"]);
+    expect(filterCourses(courses, "completed").map((c) => c.id)).toEqual(["a"]);
+  });
+
+  it("averages course progress and sums materials", () => {
+    expect(learningSummary(courses)).toEqual({
+      overallPercent: 42,
+      materialsDone: 5,
+      materialsTotal: 8,
+    });
+    expect(learningSummary([])).toEqual({
+      overallPercent: 0,
+      materialsDone: 0,
+      materialsTotal: 0,
+    });
   });
 });

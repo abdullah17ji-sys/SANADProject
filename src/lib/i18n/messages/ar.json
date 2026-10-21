@@ -1175,7 +1175,28 @@
       "emptyTitle": "لم تنضم لأي دورة بعد",
       "emptyBody": "ابحث عن دورة تعجبك وانضم إليها، وستظهر هنا.",
       "joined": "انضممت في {date}",
-      "progressOf": "التقدّم في {title}"
+      "progressOf": "التقدّم في {title}",
+      "memberSince": "عضو منذ {date}",
+      "editProfile": "تعديل الملف الشخصي",
+      "overallTitle": "التقدّم العام",
+      "overallBody": "متوسط تقدّمك في دوراتك",
+      "materials": "أنجزت {done} من {total} مواد",
+      "noMaterials": "لا توجد مواد بعد",
+      "stats": {
+        "enrolled": "الدورات",
+        "inProgress": "قيد التعلّم",
+        "completed": "المكتملة",
+        "certificates": "الشهادات",
+        "avgQuizScore": "متوسط الاختبارات"
+      },
+      "filters": {
+        "all": "الكل",
+        "inProgress": "قيد التعلّم",
+        "completed": "المكتملة"
+      },
+      "filterEmpty": "لا توجد دورات هنا.",
+      "completedBadge": "مكتملة",
+      "coursesTitle": "دوراتي"
     },
     "badges": {
       "enrolled": "منضم",

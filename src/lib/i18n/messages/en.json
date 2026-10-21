@@ -1175,7 +1175,28 @@
       "emptyTitle": "You haven't joined any course yet",
       "emptyBody": "Find a course you like and join it. It will show up here.",
       "joined": "Joined {date}",
-      "progressOf": "Progress in {title}"
+      "progressOf": "Progress in {title}",
+      "memberSince": "Member since {date}",
+      "editProfile": "Edit profile",
+      "overallTitle": "Overall progress",
+      "overallBody": "Average across your courses",
+      "materials": "{done} of {total} materials done",
+      "noMaterials": "No materials yet",
+      "stats": {
+        "enrolled": "Courses",
+        "inProgress": "In progress",
+        "completed": "Completed",
+        "certificates": "Certificates",
+        "avgQuizScore": "Avg. quiz score"
+      },
+      "filters": {
+        "all": "All",
+        "inProgress": "In progress",
+        "completed": "Completed"
+      },
+      "filterEmpty": "No courses here.",
+      "completedBadge": "Completed",
+      "coursesTitle": "My courses"
     },
     "badges": {
       "enrolled": "Joined",
