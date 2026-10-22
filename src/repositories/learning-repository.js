@@ -136,7 +136,7 @@ export async function getCourseForStudent(courseId) {
       .from("courses")
       .select(
         "id, title, description, category, price, status, instructor_id, " +
-          "academies(id, name, visibility, maintenance_mode), " +
+          "academies(id, name, visibility, maintenance_mode, terms_of_service), " +
           "course_materials(id, title, type, file_url, order, size_bytes, created_at)"
       )
       .eq("id", courseId)
@@ -196,6 +196,7 @@ export async function getCourseForStudent(courseId) {
           name: c.academies.name,
           visible: Boolean(c.academies.visibility),
           maintenance: Boolean(c.academies.maintenance_mode),
+          terms: c.academies.terms_of_service ?? "",
         }
       : null,
     materials: materials.map((m) => ({

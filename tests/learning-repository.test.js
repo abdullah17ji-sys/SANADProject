@@ -113,6 +113,21 @@ describe("course page", () => {
     expect(c.blockReason).toBe(null);
   });
 
+  it("carries the academy's terms of service for the enroll page", async () => {
+    state.results["courses.select"] = {
+      data: { ...base, academies: { ...base.academies, terms_of_service: "Be kind." } },
+      error: null,
+    };
+    state.results["enrollments.select"] = { data: null, error: null };
+    expect((await getCourseForStudent(COURSE)).academy.terms).toBe("Be kind.");
+  });
+
+  it("has empty terms when the academy wrote none", async () => {
+    state.results["courses.select"] = { data: { ...base }, error: null };
+    state.results["enrollments.select"] = { data: null, error: null };
+    expect((await getCourseForStudent(COURSE)).academy.terms).toBe("");
+  });
+
   it("shows materials with signed links once enrolled", async () => {
     state.results["courses.select"] = { data: { ...base }, error: null };
     state.results["enrollments.select"] = { data: { id: "e", enrolled_at: "2026-09-23" }, error: null };

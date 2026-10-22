@@ -4,8 +4,10 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { DashboardHeader } from "@/components/dashboard/header";
+import { LiveRefresh } from "@/components/dashboard/live-refresh";
 
 export function DashboardShell({
+  userId,
   name,
   email,
   photoUrl,
@@ -17,6 +19,7 @@ export function DashboardShell({
 
   return (
     <div className="flex min-h-screen w-full bg-paper">
+      {instructor ? <LiveRefresh userId={userId} /> : null}
       <DashboardSidebar
         name={name}
         email={email}

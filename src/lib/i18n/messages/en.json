@@ -1225,6 +1225,37 @@
       "markDoneAria": "Mark “{title}” as done",
       "markNotDoneAria": "“{title}” is done. Mark as not done"
     },
+    "enroll": {
+      "backToCourse": "Back to course",
+      "title": "Join this course",
+      "stepsLabel": "Joining steps",
+      "steps": {
+        "review": "Review",
+        "confirm": "Confirm",
+        "done": "Done"
+      },
+      "reviewTitle": "Course summary",
+      "included": "What you get",
+      "includes": {
+        "materials": "All the course materials",
+        "quizzes": "Quizzes and a progress tracker",
+        "certificate": "A certificate, when the instructor offers one"
+      },
+      "continue": "Continue",
+      "back": "Back",
+      "confirmTitle": "Confirm joining",
+      "confirmBody": "You're joining “{title}” for free. You can leave the course at any time.",
+      "termsTitle": "{academy} terms of service",
+      "agree": "I have read and agree to the academy's terms",
+      "agreeHint": "Tick the box above to join.",
+      "completed": "completed",
+      "doneTitle": "You're in!",
+      "doneBody": "You've joined “{title}”. Your progress is saved as you go.",
+      "start": "Start learning",
+      "explore": "Explore more courses",
+      "blockedTitle": "You can't join this course",
+      "instructor": "Instructor accounts can't join courses as students."
+    },
     "errors": {
       "paid": "This is a paid course. Joining will open once payment is available.",
       "maintenance": "The academy is under maintenance. Please try again later.",
