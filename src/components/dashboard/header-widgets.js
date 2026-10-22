@@ -30,6 +30,7 @@ import {
   searchAction,
 } from "@/app/dashboard/header-actions";
 import { cx, formatDate } from "@/components/courses/ui";
+import { ENROLLMENT_EVENT } from "@/lib/realtime/enrollment-live";
 
 const POLL_MS = 60_000;
 
@@ -112,9 +113,11 @@ export function NotificationsBell() {
         });
     load();
     const id = setInterval(load, POLL_MS);
+    window.addEventListener(ENROLLMENT_EVENT, load);
     return () => {
       active = false;
       clearInterval(id);
+      window.removeEventListener(ENROLLMENT_EVENT, load);
     };
   }, [open]);
 

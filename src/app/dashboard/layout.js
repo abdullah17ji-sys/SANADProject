@@ -22,6 +22,7 @@ export default async function DashboardLayout({ children }) {
 
   return (
     <DashboardShell
+      userId={user.id}
       name={profile?.name ?? ""}
       email={user.email ?? user.phone ?? ""}
       photoUrl={profile?.photo_url ?? null}

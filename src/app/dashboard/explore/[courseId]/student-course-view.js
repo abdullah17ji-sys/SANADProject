@@ -29,7 +29,6 @@ import {
   XCircle,
 } from "lucide-react";
 import {
-  enrollAction,
   leaveAction,
   materialCompletionAction,
 } from "@/app/dashboard/explore/actions";
@@ -511,10 +510,6 @@ function CompletionToggle({ courseId, material }) {
 
 function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
   const t = useTranslations("Learning");
-  const [enrollState, enrollFormAction, enrolling] = useActionState(
-    enrollAction,
-    {},
-  );
   const [leaveState, leaveFormAction, leaving] = useActionState(
     leaveAction,
     {},
@@ -603,7 +598,6 @@ function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
   }
 
   const blocked = course.blockReason;
-  const error = enrollState?.error;
 
   return (
     <div className="mt-4 space-y-3">
@@ -620,35 +614,18 @@ function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
         <p className="text-[13px] text-ink-soft">{t("course.unavailable")}</p>
       ) : null}
 
-      {error ? (
-        <p role="alert" className="text-[13px] text-danger">
-          {t(
-            "errors." +
-              ([
-                "paid",
-                "maintenance",
-                "unavailable",
-                "unauthenticated",
-              ].includes(error)
-                ? error
-                : "unknown"),
-          )}
-        </p>
-      ) : null}
-
-      <form action={enrollFormAction}>
-        <input type="hidden" name="courseId" value={course.id} />
-        <button
-          type="submit"
-          disabled={Boolean(blocked) || enrolling}
+      {blocked ? (
+        <button type="button" disabled className={cx(btnPrimary, "w-full")}>
+          {t("course.enroll")}
+        </button>
+      ) : (
+        <Link
+          href={`/dashboard/explore/${course.id}/enroll`}
           className={cx(btnPrimary, "w-full")}
         >
-          {enrolling ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : null}
-          {enrolling ? t("course.enrolling") : t("course.enroll")}
-        </button>
-      </form>
+          {t("course.enroll")}
+        </Link>
+      )}
     </div>
   );
 }
