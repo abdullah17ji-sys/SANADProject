@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
-import { slugFromHost } from "@/lib/academies/url";
+import { slugFromHost, requestHost } from "@/lib/academies/url";
 import { isLogoPathInAcademy } from "@/lib/academies/validation";
 import { isPublicSlug, publicPageMode } from "@/lib/academies/public-page";
 
@@ -54,7 +54,7 @@ export async function isInstructor() {
 /** Slug when the request is on <slug>.<root domain>: the visitor is a student of that academy. */
 export async function currentAcademySlug() {
   try {
-    return slugFromHost((await headers()).get("host"));
+    return slugFromHost(requestHost(await headers()));
   } catch {
     return null;
   }

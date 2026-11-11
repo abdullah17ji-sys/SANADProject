@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { idSchema } from "@/lib/courses/validation";
-import { slugFromHost } from "@/lib/academies/url";
+import { slugFromHost, requestHost } from "@/lib/academies/url";
 import {
   academyCoursesBase,
   joinAcademyHref,
@@ -26,7 +26,7 @@ export default async function AcademyCoursePage({ params }) {
   ]);
   if (!academy) notFound();
 
-  const onOwnSubdomain = slugFromHost(requestHeaders.get("host")) === slug;
+  const onOwnSubdomain = slugFromHost(requestHost(requestHeaders)) === slug;
   const home = onOwnSubdomain ? "/" : `/a/${slug}`;
   const back = `${academyCoursesBase(slug, { onOwnSubdomain })}/${courseId}`;
   const loginHref = joinAcademyHref(slug, { back });

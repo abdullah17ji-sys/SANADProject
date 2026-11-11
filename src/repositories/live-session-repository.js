@@ -1,5 +1,6 @@
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { onAcademySite } from "@/lib/academies/host-context";
 
 /**
  * Data access for live sessions (FR29 – FR36, FR57, FR64 – FR66).
@@ -77,7 +78,8 @@ export async function getCourseRole(courseId) {
       status: course.status,
       academyId: course.academy_id,
     },
-    isOwner: course.instructor_id === s.user.id,
+    // Sessions are hosted from SANAD; on an academy site the owner joins as a student.
+    isOwner: course.instructor_id === s.user.id && !(await onAcademySite()),
     isEnrolled: Boolean(enrollment),
   };
 }

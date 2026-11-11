@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
+import { academySlugOfRequest } from "@/lib/academies/host-context";
+import { getPublicAcademy } from "@/repositories/academy-repository";
 
 const ROLES = ["student", "instructor"];
 
@@ -32,8 +34,15 @@ export default async function JoinPage({ params }) {
   const { role } = await params;
   if (!ROLES.includes(role)) notFound();
 
+  // On an academy's own site, students sign in to that academy (its own session).
+  const slug = await academySlugOfRequest();
+  const site = slug ? await getPublicAcademy(slug) : null;
+  const academy = site
+    ? { name: site.name, description: site.description, logoUrl: site.logoUrl, primaryColor: site.primaryColor }
+    : null;
+
   return (
-    <AuthSplitLayout variant={role}>
+    <AuthSplitLayout variant={role} academy={academy}>
       <Suspense
         fallback={
           <div className="h-80 w-full max-w-sm animate-pulse rounded-xl bg-paper-sunken" />

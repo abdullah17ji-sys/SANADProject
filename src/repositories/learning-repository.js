@@ -1,5 +1,6 @@
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { currentAcademySlug } from "@/repositories/academy-repository";
+import { onAcademySite } from "@/lib/academies/host-context";
 
 /**
  * Data access for the STUDENT side of courses: browse, enroll, leave, learn.
@@ -83,6 +84,7 @@ export async function listCatalog(search = "") {
   ]);
   if (error) return [];
 
+  const studentSite = Boolean(academySlug);
   const enrolled = new Set((mine ?? []).map((e) => e.course_id));
   return (data ?? []).map((c) => ({
     id: c.id,
@@ -92,7 +94,8 @@ export async function listCatalog(search = "") {
     price: Number(c.price),
     academyName: c.academies?.name ?? "",
     maintenance: Boolean(c.academies?.maintenance_mode),
-    isOwner: c.instructor_id === s.user.id,
+    // On an academy site the owner is a student like anyone else.
+    isOwner: !studentSite && c.instructor_id === s.user.id,
     isEnrolled: enrolled.has(c.id),
   }));
 }
@@ -158,7 +161,8 @@ export async function getCourseForStudent(courseId) {
   ]);
   if (error || !c) return null;
 
-  const isOwner = c.instructor_id === s.user.id;
+  // On an academy site the owner acts as a student (preview and owner tools live on SANAD).
+  const isOwner = !(await onAcademySite()) && c.instructor_id === s.user.id;
   const isEnrolled = Boolean(enrollment);
   // Materials come back only when RLS allows (enrolled or owner). Never show
   // them otherwise, even if a policy were ever loosened by mistake.
@@ -268,4 +272,37 @@ export async function leave(courseId) {
   if (error) return { ok: false, reason: "unknown" };
   if (!data?.length) return { ok: false, reason: "not_enrolled" };
   return { ok: true };
+}
+
+/**
+ * The academies the caller studies in (through their enrollments), for SANAD's own
+ * dashboard: students learn on each academy's site, so SANAD only links out to them.
+ */
+export async function listMyAcademies() {
+  const s = await session();
+  if (!s) return [];
+  const { data, error } = await s.supabase
+    .from("enrollments")
+    .select("course_id, courses(id, academies(id, name, url_slug, tagline, branding))")
+    .eq("student_id", s.user.id);
+  if (error) return [];
+  const byId = new Map();
+  for (const e of data ?? []) {
+    const a = e.courses?.academies;
+    if (!a?.url_slug) continue;
+    const entry = byId.get(a.id) ?? {
+      id: a.id,
+      name: a.name,
+      slug: a.url_slug,
+      tagline: a.tagline ?? "",
+      logoUrl: a.branding?.logo_path
+        ? s.supabase.storage.from("academy-branding").getPublicUrl(a.branding.logo_path).data.publicUrl
+        : null,
+      primaryColor: a.branding?.primary_color ?? null,
+      courseCount: 0,
+    };
+    entry.courseCount++;
+    byId.set(a.id, entry);
+  }
+  return [...byId.values()].sort((x, y) => x.name.localeCompare(y.name));
 }

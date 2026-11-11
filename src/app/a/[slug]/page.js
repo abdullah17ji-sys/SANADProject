@@ -2,7 +2,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
-import { slugFromHost } from "@/lib/academies/url";
+import { slugFromHost, requestHost } from "@/lib/academies/url";
 import {
   academyCoursesBase,
   joinAcademyHref,
@@ -37,7 +37,7 @@ export default async function PublicAcademyPage({ params }) {
     headers(),
   ]);
   if (!academy) notFound();
-  const onOwnSubdomain = slugFromHost(requestHeaders.get("host")) === slug;
+  const onOwnSubdomain = slugFromHost(requestHost(requestHeaders)) === slug;
   const joinHref = showJoinInvite({
     signedIn: Boolean(user),
     mode: academy.mode,

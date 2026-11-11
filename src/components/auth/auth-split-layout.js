@@ -48,7 +48,11 @@ const VARIANTS = {
   },
 };
 
-export function AuthSplitLayout({ children, variant = "default" }) {
+/**
+ * `academy` ({ name, description, logoUrl, primaryColor }) turns the panel into that
+ * academy's: on an academy's own site students sign in to the academy, not to SANAD.
+ */
+export function AuthSplitLayout({ children, variant = "default", academy = null }) {
   const t = useTranslations("Auth");
   const tHome = useTranslations("Home");
   const { locale } = useLocaleSwitcher();
@@ -90,13 +94,40 @@ export function AuthSplitLayout({ children, variant = "default" }) {
           }
         />
 
-        <Link href="/" className="relative flex items-center gap-2.5">
-          <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9" />
-          <span className="text-lg font-semibold tracking-tight text-white">
-            {tHome("brand")}
-          </span>
-        </Link>
+        {academy ? (
+          <Link href="/" className="relative flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white text-lg font-bold text-ink">
+              {academy.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={academy.logoUrl} alt="" className="h-full w-full object-contain p-1" />
+              ) : (
+                academy.name.slice(0, 1)
+              )}
+            </span>
+            <span dir="auto" className="text-lg font-semibold tracking-tight text-white">
+              {academy.name}
+            </span>
+          </Link>
+        ) : (
+          <Link href="/" className="relative flex items-center gap-2.5">
+            <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9" />
+            <span className="text-lg font-semibold tracking-tight text-white">
+              {tHome("brand")}
+            </span>
+          </Link>
+        )}
 
+        {academy ? (
+          <div className="relative max-w-md">
+            <h2 className="text-4xl font-semibold leading-tight tracking-tight text-white">
+              {t("academyPanel.headline", { academy: academy.name })}
+            </h2>
+            <p dir="auto" className="mt-4 text-[15px] leading-relaxed text-white/70">
+              {academy.description || t("academyPanel.subline")}
+            </p>
+            <p className="mt-6 text-sm text-white/55">{t("academyPanel.separate")}</p>
+          </div>
+        ) : (
         <div className="relative max-w-md">
           <h2 className="text-4xl font-semibold leading-tight tracking-tight text-white">
             {t(panel + ".headline")}{" "}
@@ -117,8 +148,11 @@ export function AuthSplitLayout({ children, variant = "default" }) {
             ))}
           </ul>
         </div>
+        )}
 
-        <p className="relative text-xs text-white/35">{t(panel + ".footnote")}</p>
+        <p className="relative text-xs text-white/35">
+          {academy ? t("academyPanel.footnote") : t(panel + ".footnote")}
+        </p>
       </aside>
 
       {/* Form pane */}
