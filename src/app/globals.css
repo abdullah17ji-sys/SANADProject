@@ -522,3 +522,30 @@
   transform: rotate(0deg) scale(1);
   opacity: 1;
 }
+
+/* Live call controls (components/live/call-view.js). LiveKit's TrackToggle sets
+   data-lk-enabled; show the matching icon and mark muted / camera-off in red. */
+.lk-sanad-toggle {
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+  border: 0;
+}
+.lk-sanad-toggle:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.lk-sanad-toggle[data-lk-enabled="true"] .lk-off,
+.lk-sanad-toggle[data-lk-enabled="false"] .lk-on {
+  display: none;
+}
+.lk-sanad-toggle[data-lk-source="microphone"][data-lk-enabled="false"],
+.lk-sanad-toggle[data-lk-source="camera"][data-lk-enabled="false"] {
+  background: rgb(220 38 38 / 0.85);
+}
+.lk-sanad-toggle[data-lk-source="screen_share"][data-lk-enabled="true"] {
+  background: hsl(var(--primary));
+}
+/* Tiles keep LiveKit's look but match our radius. */
+.lk-sanad .lk-participant-tile,
+[data-lk-theme] .lk-participant-tile {
+  border-radius: 0.75rem;
+}

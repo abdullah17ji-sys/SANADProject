@@ -144,6 +144,30 @@ export function scheduleItems(items, { today, hoursPerWeek, studyDays, targetDat
   };
 }
 
+/**
+ * FR84: scheduled live sessions are fixed, dated events. They don't use the day's study
+ * time (they are their own time slot); they're merged into the schedule by date, within
+ * the plan's window.
+ * @param {{ id: string, title: string, scheduledDate: string, durationMinutes: number }[]} sessions
+ */
+export function mergeLiveSessions(tasks, sessions, { today }) {
+  const until = addDays(today, PLAN_LIMITS.maxDays);
+  const events = sessions
+    .map((s) => ({
+      kind: "live",
+      refId: s.id,
+      title: s.title,
+      minutes: Math.min(600, s.durationMinutes),
+      part: null,
+      scheduledOn: toDay(s.scheduledDate),
+    }))
+    .filter((e) => e.scheduledOn >= today && e.scheduledOn <= until);
+  // Stable: on the same day a live session comes first (it has a fixed time).
+  return [...events, ...tasks].sort((a, b) =>
+    a.scheduledOn === b.scheduledOn ? (a.kind === "live" ? -1 : b.kind === "live" ? 1 : 0) : a.scheduledOn.localeCompare(b.scheduledOn),
+  );
+}
+
 /** Hours a week needed to finish by the target date (for the "not enough time" hint). */
 export function hoursNeeded(items, { today, targetDate, studyDays }) {
   if (!targetDate || targetDate < today) return null;

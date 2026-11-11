@@ -328,7 +328,11 @@
       "kinds": {
         "enrollment": "{student} enrolled in {course}",
         "completion": "{student} completed {course}",
-        "certificate": "Your certificate for {course} is ready"
+        "certificate": "Your certificate for {course} is ready",
+        "live_scheduled": "New live session in {course}: {title}",
+        "live_rescheduled": "Time changed: {title} in {course}",
+        "live_cancelled": "Cancelled: {title} in {course}",
+        "live_started": "{title} is live now in {course}"
       }
     },
     "searchPanel": {
@@ -568,7 +572,8 @@
       "quizzes": "Quizzes",
       "survey": "Survey",
       "certificate": "Certificate",
-      "students": "Students"
+      "students": "Students",
+      "live": "Live sessions"
     },
     "status": {
       "published": "Published",
@@ -1629,7 +1634,8 @@
         "assistant": "Ask",
         "flashcards": "Flashcards",
         "plan": "Study plan",
-        "quizzes": "Quizzes"
+        "quizzes": "Quizzes",
+        "live": "Live"
       }
     },
     "assistant": {
@@ -1803,9 +1809,182 @@
         "material": "Lesson",
         "quiz": "Quiz",
         "flashcards": "Practice",
-        "review": "Review"
+        "review": "Review",
+        "live": "Live session"
       },
       "toggleError": "That change wasn't saved. Check your connection and try again."
+    }
+  },
+  "Live": {
+    "notConfigured": "Live sessions aren't available for this academy yet. You can schedule sessions now and start them once live sessions are turned on.",
+    "minutes": "{count} min",
+    "phase": {
+      "live": "Live",
+      "open": "Starting soon",
+      "upcoming": "Scheduled",
+      "ended": "Ended",
+      "missed": "Not held",
+      "cancelled": "Cancelled"
+    },
+    "instructor": {
+      "title": "Live sessions",
+      "subtitle": "Teach live with video, screen sharing and chat. Students get notified when you schedule, change or start a session.",
+      "attendance": "Attendance",
+      "schedule": "Schedule a session",
+      "liveNow": "Live now",
+      "upcoming": "Upcoming",
+      "noneUpcoming": "No sessions scheduled.",
+      "past": "Past sessions",
+      "rejoin": "Rejoin",
+      "start": "Start session",
+      "edit": "Edit",
+      "cancel": "Cancel session",
+      "cancelConfirm": "Cancel this session? Enrolled students will be notified.",
+      "cancelYes": "Cancel session",
+      "keep": "Keep it",
+      "errors": {
+        "invalid": "Check the title, date, time and duration.",
+        "past_date": "Pick a date and time in the future.",
+        "not_editable": "Only sessions that haven't started can be changed.",
+        "archived": "This course is archived.",
+        "forbidden": "Only the course owner can manage its sessions.",
+        "unknown": "That didn't work. Try again.",
+        "end_before_start": "The end time must be after the start time.",
+        "bad_length": "A session can be 10 minutes to 8 hours long."
+      }
+    },
+    "form": {
+      "newTitle": "Schedule a live session",
+      "editTitle": "Edit session",
+      "title": "Title",
+      "description": "What you'll cover (optional)",
+      "date": "Date",
+      "time": "Start time",
+      "save": "Save changes",
+      "create": "Schedule session",
+      "cancel": "Cancel",
+      "notifyNote": "Enrolled students are notified of new sessions and of time changes.",
+      "endTime": "End time",
+      "length": "{count, plural, one {# minute} other {# minutes}} long"
+    },
+    "room": {
+      "lobby": "Choose how you join. You can turn your microphone and camera on or off at any time.",
+      "back": "Back",
+      "join": "Join session",
+      "errors": {
+        "not_configured": "Live sessions aren't available yet. Please try again later.",
+        "too_early": "This session can be started 30 minutes before its time.",
+        "not_started": "The instructor hasn't started the session yet. This page will let you in once they do.",
+        "ended": "This session has ended.",
+        "cancelled": "This session was cancelled.",
+        "missed": "This session wasn't held.",
+        "academy_limit": "The academy already has the most live sessions it can run at once. End another session first.",
+        "archived": "This course is archived.",
+        "forbidden": "Only students enrolled in this course can join.",
+        "not_found": "This session doesn't exist.",
+        "provider_error": "Couldn't connect to the live service. Try again in a moment."
+      },
+      "inCall": "You're in this session. It's open full screen, or minimized in the corner.",
+      "otherCall": "You're already in another live session. Leave it first to join this one.",
+      "devices": "Join with",
+      "micOn": "Microphone on",
+      "micOff": "Microphone off",
+      "cameraOn": "Camera on",
+      "cameraOff": "Camera off"
+    },
+    "host": {
+      "end": "End session",
+      "endConfirm": "End the session for everyone?",
+      "endForAll": "End for everyone",
+      "cancel": "Cancel",
+      "mute": "Mute {name}",
+      "remove": "Remove {name}",
+      "errors": {
+        "no_microphone": "That participant is already muted.",
+        "not_live": "The session isn't live anymore.",
+        "provider_error": "The live service didn't respond. Try again.",
+        "no_camera": "That participant's camera is already off."
+      },
+      "endHint": "Everyone leaves the room and the session is marked as ended.",
+      "studentsMay": "Students can use",
+      "allowTalk": "Microphone",
+      "allowVideo": "Camera",
+      "allowShare": "Screen sharing",
+      "muteAll": "Mute everyone",
+      "camerasOffAll": "All cameras off",
+      "cameraOff": "Turn off {name}'s camera",
+      "done": {
+        "mute_all": "Everyone is muted. Students can unmute themselves unless you switch microphones off above.",
+        "cameras_off_all": "All cameras are off. Students can turn theirs back on unless you switch cameras off above."
+      }
+    },
+    "attendance": {
+      "back": "Live sessions",
+      "title": "Attendance",
+      "subtitle": "Time each student spent in your live sessions. A student counts as present after {percent}% of the session.",
+      "empty": "No sessions have been held yet.",
+      "perStudent": "By student",
+      "student": "Student",
+      "sessionsAttended": "Sessions attended",
+      "totalTime": "Total time",
+      "unnamed": "Unnamed student",
+      "length": "{count} min",
+      "present": "{present} of {total} present",
+      "attended": "Present",
+      "absent": "Absent",
+      "minutesPercent": "{minutes} min ({percent}%)",
+      "didNotJoin": "Didn't join"
+    },
+    "student": {
+      "title": "Live sessions",
+      "subtitle": "Join your instructor live with video, screen sharing and chat.",
+      "liveNow": "Live now",
+      "join": "Join",
+      "upcoming": "Upcoming",
+      "noneUpcoming": "No live sessions are scheduled.",
+      "past": "Past sessions",
+      "waitingForHost": "Starting soon. The Join button appears when your instructor starts."
+    },
+    "call": {
+      "mic": "Microphone",
+      "camera": "Camera",
+      "screen": "Share screen",
+      "chat": "Chat",
+      "peopleTab": "People",
+      "leave": "Leave",
+      "unread": "unread messages",
+      "elapsed": "Live for {time}",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "minimize": "Minimize and keep browsing",
+      "expand": "Back to the session",
+      "miniLabel": "Live session (minimized)",
+      "reconnecting": "Connection lost. Reconnecting…",
+      "closePanel": "Close panel",
+      "chatEmpty": "No messages yet. Say hello!",
+      "you": "You",
+      "message": "Message",
+      "messagePlaceholder": "Write a message…",
+      "send": "Send",
+      "micOn": "Microphone on",
+      "micOff": "Microphone off",
+      "blockedByHost": "Turned off by your instructor",
+      "endsAt": "Ends {time}",
+      "endsIn": "Ends in {time}",
+      "overtime": "Over time",
+      "cameraOn": "Camera on",
+      "cameraOff": "Camera off",
+      "loading": "Loading…",
+      "view": {
+        "room": "In the room",
+        "attendance": "Attendance"
+      },
+      "attendanceSummary": "{present} here · {left} left · {absent} not joined",
+      "status": {
+        "absent": "Not joined"
+      },
+      "minutesSoFar": "{count} min"
     }
   }
 }

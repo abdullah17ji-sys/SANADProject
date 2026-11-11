@@ -11,6 +11,7 @@ import {
   GalleryVerticalEnd,
   ListChecks,
   Loader2,
+  Radio,
   Target,
 } from "lucide-react";
 import { btnPrimary, btnSecondary, card, cx, input, label } from "@/components/courses/ui";
@@ -22,6 +23,7 @@ const KIND_ICON = {
   quiz: ListChecks,
   flashcards: GalleryVerticalEnd,
   review: Target,
+  live: Radio,
 };
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -332,6 +334,7 @@ function taskHref(task, course) {
   if (task.kind === "material") return `${base}?m=${task.refId}`;
   if (task.kind === "quiz") return `/dashboard/explore/${course.id}/quizzes/${task.refId}`;
   if (task.kind === "flashcards") return `${base}/flashcards`;
+  if (task.kind === "live") return `${base}/live`;
   return task.refId ? `${base}?m=${task.refId}` : `${base}/assistant`;
 }
 

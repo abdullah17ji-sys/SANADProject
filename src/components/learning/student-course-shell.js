@@ -10,6 +10,7 @@ import {
   GalleryVerticalEnd,
   ListChecks,
   MessageCircleQuestion,
+  Radio,
 } from "lucide-react";
 import { cx } from "@/components/courses/ui";
 
@@ -19,6 +20,7 @@ const TABS = [
   { key: "assistant", path: "/assistant", icon: MessageCircleQuestion, owner: true },
   { key: "flashcards", path: "/flashcards", icon: GalleryVerticalEnd, owner: true },
   { key: "plan", path: "/plan", icon: CalendarCheck, owner: true },
+  { key: "live", path: "/live", icon: Radio, owner: true },
 ];
 
 /** Header + tabs shared by every page of a student's course workspace. */

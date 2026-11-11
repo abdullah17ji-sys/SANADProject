@@ -21,6 +21,9 @@ import {
   Trash2,
   UserRound,
   UserPlus,
+  CalendarClock,
+  CalendarX,
+  Radio,
 } from "lucide-react";
 import {
   deleteNotificationAction,
@@ -93,6 +96,10 @@ const KIND_ICON = {
   enrollment: UserPlus,
   completion: GraduationCap,
   certificate: Award,
+  live_scheduled: CalendarClock,
+  live_rescheduled: CalendarClock,
+  live_cancelled: CalendarX,
+  live_started: Radio,
 };
 
 export function NotificationsBell() {
@@ -232,6 +239,7 @@ export function NotificationsBell() {
                             {t(`kinds.${n.kind}`, {
                               student: n.data.student || t("someone"),
                               course: n.data.course || "",
+                              title: n.data.title || "",
                             })}
                           </span>
                           <span className="block text-[11px] text-ink-muted">
