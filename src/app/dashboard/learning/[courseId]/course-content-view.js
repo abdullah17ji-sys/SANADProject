@@ -1,10 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -30,7 +28,7 @@ const TYPE_ICONS = {
   other: File,
 };
 
-export function CourseContentView({ course, initialMaterialId }) {
+export function CourseContentView({ course, initialMaterialId, initialPage = null }) {
   const t = useTranslations("Learning");
   const tc = useTranslations("Courses");
   const locale = useLocale();
@@ -48,28 +46,6 @@ export function CourseContentView({ course, initialMaterialId }) {
 
   return (
     <div className="flex min-h-full flex-col">
-      {/* Top bar */}
-      <div className="border-b border-border bg-paper-raised px-4 py-3 sm:px-6">
-        <div className="mx-auto flex max-w-7xl items-center gap-3">
-          <Link
-            href="/dashboard/learning"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            {t("nav.learning")}
-          </Link>
-          <h1 className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{course.title}</h1>
-          {course.progress ? (
-            <span className="shrink-0 tabular-nums text-[13px] text-ink-soft">
-              {t("course.progressCount", {
-                done: course.progress.completedCount,
-                total: course.progress.totalCount,
-              })}
-            </span>
-          ) : null}
-        </div>
-      </div>
-
       {/* Body: sidebar + content pane */}
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row">
         {/* Sidebar: material list */}
@@ -148,7 +124,10 @@ export function CourseContentView({ course, initialMaterialId }) {
                   {tc(`materials.types.${selectedMaterial.type}`)}
                 </p>
                 <h2 className="mb-4 text-lg font-semibold text-ink">{selectedMaterial.title}</h2>
-                <MaterialViewer material={selectedMaterial} />
+                <MaterialViewer
+                  material={selectedMaterial}
+                  page={selectedMaterial.id === initialMaterialId ? initialPage : null}
+                />
               </div>
 
               {/* Bottom bar: navigation + mark-done */}
@@ -201,7 +180,7 @@ export function CourseContentView({ course, initialMaterialId }) {
 }
 
 /** Renders the material content inline based on its type. */
-function MaterialViewer({ material }) {
+function MaterialViewer({ material, page = null }) {
   const t = useTranslations("Learning");
 
   if (!material.url) {
@@ -235,7 +214,7 @@ function MaterialViewer({ material }) {
     return (
       <iframe
         key={material.id}
-        src={material.url}
+        src={page ? `${material.url}#page=${page}` : material.url}
         title={material.title}
         className="w-full rounded-xl border border-border"
         style={{ height: "70vh" }}
