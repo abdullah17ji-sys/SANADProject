@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   BookOpenText,
+  CalendarCheck,
   GalleryVerticalEnd,
   ListChecks,
   MessageCircleQuestion,
@@ -17,6 +18,7 @@ const TABS = [
   { key: "lessons", path: "", icon: BookOpenText },
   { key: "assistant", path: "/assistant", icon: MessageCircleQuestion, owner: true },
   { key: "flashcards", path: "/flashcards", icon: GalleryVerticalEnd, owner: true },
+  { key: "plan", path: "/plan", icon: CalendarCheck, owner: true },
 ];
 
 /** Header + tabs shared by every page of a student's course workspace. */
