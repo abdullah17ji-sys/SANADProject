@@ -8,6 +8,8 @@ import { StudentQuizView } from "@/app/dashboard/explore/[courseId]/quizzes/[qui
 
 export const metadata = { title: "Quiz | SANAD" };
 export const dynamic = "force-dynamic";
+// AI feedback is generated in after() of the submit action posted to this route.
+export const maxDuration = 60;
 
 /**
  * One quiz for an enrolled student:

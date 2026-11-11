@@ -26,6 +26,7 @@ import {
   submitQuizAction,
 } from "@/app/dashboard/explore/[courseId]/quizzes/actions";
 import { ProgressBar } from "@/components/courses/progress-bar";
+import { AiFeedback, QuestionNote } from "@/components/learning/quiz-feedback";
 import {
   btnPrimary,
   btnSecondary,
@@ -259,6 +260,7 @@ function formatClock(ms) {
 function QuizTaker({ quiz, attempt }) {
   const t = useTranslations("StudentQuizzes");
   const tq = useTranslations("Quizzes");
+  const locale = useLocale();
   const [state, formAction, pending] = useActionState(submitQuizAction, {});
   // Answers typed before a refresh come back (browser only; the quiz body
   // below renders after hydration, so server and browser HTML match).
@@ -344,6 +346,7 @@ function QuizTaker({ quiz, attempt }) {
       <input type="hidden" name="quizId" value={quiz.id} />
       <input type="hidden" name="attemptId" value={attempt.id} />
       <input type="hidden" name="answers" value={JSON.stringify(answers)} />
+      <input type="hidden" name="locale" value={locale} />
 
       <div className={cx(card, "flex flex-wrap items-center gap-x-4 gap-y-3")}>
         <div className="min-w-0 flex-1">
@@ -608,6 +611,8 @@ function QuizResult({ quiz, result }) {
         </div>
       </section>
 
+      <AiFeedback quiz={quiz} result={result} />
+
       <ol className="space-y-3">
         {result.items.map((item, i) => (
           <li
@@ -672,6 +677,9 @@ function QuizResult({ quiz, result }) {
                 </div>
               ) : null}
             </dl>
+            {!item.isCorrect && result.feedback?.notes?.[item.questionId] ? (
+              <QuestionNote text={result.feedback.notes[item.questionId]} />
+            ) : null}
           </li>
         ))}
       </ol>

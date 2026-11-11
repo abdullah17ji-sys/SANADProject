@@ -1735,6 +1735,30 @@
           "body": "Flashcards aren't available for archived courses."
         }
       }
+    },
+    "feedback": {
+      "title": "Feedback on this attempt",
+      "pending": "Writing your feedback. It appears here in a few seconds.",
+      "slow": "Your feedback is taking longer than usual. Refresh the page in a minute.",
+      "failed": "Feedback couldn't be written this time.",
+      "notRequested": "Get personal feedback on your mistakes and what to review.",
+      "request": "Get AI feedback",
+      "retry": "Try again",
+      "requestError": "Feedback couldn't be started. Try again in a minute.",
+      "strengths": "What you've got",
+      "weakAreas": "What to review",
+      "questions": "Questions {list}",
+      "review": "Review {title}",
+      "reviewPage": "Review {title}, page {page}",
+      "toFlashcards": "Practise with flashcards",
+      "toAssistant": "Ask the assistant",
+      "byDifficulty": "Score by difficulty",
+      "difficulty": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "why": "Why"
     }
   }
 }

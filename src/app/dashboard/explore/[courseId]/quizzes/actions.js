@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { idSchema } from "@/lib/courses/validation";
 import {
@@ -8,6 +9,7 @@ import {
   startAttempt,
   submitAttempt,
 } from "@/repositories/student-quiz-repository";
+import { requestQuizFeedback } from "@/services/quiz-feedback-service";
 
 /**
  * Student quiz Server Actions. Reachable by direct POST, so each one validates
@@ -62,6 +64,40 @@ export async function submitQuizAction(_prev, formData) {
 
   const result = await submitAttempt(attemptId.data, cleanAnswers(parsed));
   if (!result.ok) return { error: result.reason };
+  await startFeedback(result.attemptId, formData.get("locale"));
   refresh(ids.courseId, ids.quizId);
   redirect(`${quizPath(ids.courseId, ids.quizId)}?attempt=${result.attemptId}`);
+}
+
+/**
+ * FR81: AI feedback is generated after the response; the results page polls for it.
+ * Never fails the submit: the grade is already saved.
+ */
+async function startFeedback(attemptId, locale) {
+  try {
+    await requestQuizFeedback({
+      attemptId,
+      locale: locale === "ar" ? "ar" : "en",
+      schedule: (task) =>
+        after(async () => {
+          try {
+            await task();
+          } catch (error) {
+            console.error("[quiz-feedback] background task failed:", error);
+          }
+        }),
+    });
+  } catch (error) {
+    console.error("[quiz-feedback] could not start:", error);
+  }
+}
+
+/** "Get AI feedback" / "Try again" on a results page (older attempts, or a failed run). */
+export async function requestFeedbackAction(_prev, formData) {
+  const ids = readIds(formData);
+  const attemptId = idSchema.safeParse(formData.get("attemptId"));
+  if (!ids || !attemptId.success) return { error: "invalid" };
+  await startFeedback(attemptId.data, formData.get("locale"));
+  refresh(ids.courseId, ids.quizId);
+  return { ok: true };
 }

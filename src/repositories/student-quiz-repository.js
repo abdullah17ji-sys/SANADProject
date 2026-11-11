@@ -129,7 +129,7 @@ export async function getAttemptResult(attemptId) {
   if (!s) return null;
   const { data, error } = await s.supabase
     .from("quiz_attempts")
-    .select("id, quiz_id, score, answers, submitted_at")
+    .select("id, quiz_id, score, answers, submitted_at, ai_feedback_status, ai_feedback_json")
     .eq("id", attemptId)
     .eq("student_id", s.user.id)
     .not("submitted_at", "is", null)
@@ -153,6 +153,12 @@ export async function getAttemptResult(attemptId) {
     correctCount: items.filter((i) => i.isCorrect).length,
     total: items.length,
     items,
+    // FR82: null (never requested) | pending | ready | failed
+    feedbackStatus: data.ai_feedback_status ?? null,
+    feedback:
+      data.ai_feedback_status === "ready" && data.ai_feedback_json
+        ? data.ai_feedback_json
+        : null,
   };
 }
 
