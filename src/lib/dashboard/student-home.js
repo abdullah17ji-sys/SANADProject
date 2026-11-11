@@ -7,13 +7,17 @@
 export const LIMITS = { continue: 4, todo: 5 };
 
 /**
- * Where a course opens. On an academy's own subdomain the course lives on the
- * academy site (/courses/<id>); elsewhere in the dashboard (/dashboard/explore/<id>).
+ * Where an enrolled course opens from the dashboard and My learning: straight into its
+ * lessons, at the next material to study (the lessons page picks it). The same address
+ * works on SANAD and on academy sites. The second argument is kept for callers.
  */
-export function courseHref(courseId, { onAcademySite = false } = {}) {
-  return onAcademySite
-    ? `/courses/${courseId}`
-    : `/dashboard/explore/${courseId}`;
+export function courseHref(courseId, _options = {}) {
+  return `/dashboard/learning/${courseId}`;
+}
+
+/** The course's overview page (quizzes, survey, certificate). */
+function courseOverviewHref(courseId, { onAcademySite = false } = {}) {
+  return onAcademySite ? `/courses/${courseId}` : `/dashboard/explore/${courseId}`;
 }
 
 /** The link for one to-do item. A ready certificate is issued by opening its course. */
@@ -25,7 +29,8 @@ export function todoHref(item, { onAcademySite = false } = {}) {
     case "survey":
       return `/dashboard/explore/${item.courseId}/survey`;
     default:
-      return courseHref(item.courseId, { onAcademySite });
+      // A ready certificate is issued by opening the course's overview page.
+      return courseOverviewHref(item.courseId, { onAcademySite });
   }
 }
 

@@ -1835,6 +1835,9 @@
         "live": "Live session"
       },
       "toggleError": "That change wasn't saved. Check your connection and try again."
+    },
+    "overview": {
+      "openLessons": "Open lessons"
     }
   },
   "Live": {

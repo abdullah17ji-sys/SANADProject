@@ -14,6 +14,10 @@ import {
   Presentation,
   File,
   BookOpenText,
+  CalendarCheck,
+  GalleryVerticalEnd,
+  MessageCircleQuestion,
+  Radio,
   Wrench,
   Archive,
   CheckCircle2,
@@ -97,6 +101,7 @@ export function StudentCourseView({
                 {course.description}
               </p>
             ) : null}
+            {course.isEnrolled ? <WorkspaceLinks courseId={course.id} /> : null}
           </section>
 
           <section aria-labelledby="student-materials" className={card}>
@@ -219,6 +224,32 @@ export function StudentCourseView({
           </section>
         </aside>
       </div>
+    </div>
+  );
+}
+
+/** Everything the student can use in this course, one click away (lessons and the AI tools). */
+function WorkspaceLinks({ courseId }) {
+  const t = useTranslations("StudentAI");
+  const base = `/dashboard/learning/${courseId}`;
+  const links = [
+    { key: "assistant", path: "/assistant", icon: MessageCircleQuestion },
+    { key: "flashcards", path: "/flashcards", icon: GalleryVerticalEnd },
+    { key: "plan", path: "/plan", icon: CalendarCheck },
+    { key: "live", path: "/live", icon: Radio },
+  ];
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-5">
+      <Link href={base} className={btnPrimary}>
+        <BookOpenText className="h-4 w-4" aria-hidden="true" />
+        {t("overview.openLessons")}
+      </Link>
+      {links.map(({ key, path, icon: Icon }) => (
+        <Link key={key} href={base + path} className={btnSecondary}>
+          <Icon className="h-4 w-4" aria-hidden="true" />
+          {t(`shell.tabs.${key}`)}
+        </Link>
+      ))}
     </div>
   );
 }
