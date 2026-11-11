@@ -1759,6 +1759,53 @@
         "hard": "Hard"
       },
       "why": "Why"
+    },
+    "plan": {
+      "previewNote": "Preview: as the course owner, this plan is only for you. Each student builds their own from their progress and quiz results.",
+      "setupTitle": "Plan your study",
+      "editTitle": "Change your plan",
+      "setupBody": "Tell us how much time you have. Your plan covers the lessons you haven't finished, quizzes you haven't passed yet, and the topics your quiz feedback asked you to review.",
+      "hoursLabel": "Hours a week",
+      "hoursValue": "{count, plural, one {# hour} other {# hours}} a week",
+      "hoursUnit": "{count, plural, one {hour} other {hours}}",
+      "perDay": "About {minutes} minutes on each study day.",
+      "daysLabel": "Study days",
+      "targetLabel": "Finish by (optional)",
+      "targetHint": "Leave empty to go at your own pace. If the date is too close, the plan tells you how many hours you'd need.",
+      "build": "Build my plan",
+      "rebuild": "Rebuild plan",
+      "building": "Building your plan…",
+      "cancel": "Cancel",
+      "errors": {
+        "past_date": "Pick a date from today on.",
+        "nothing_to_plan": "There's nothing left to plan: you've finished every lesson and passed every quiz.",
+        "archived": "This course is archived, so plans can't be built.",
+        "forbidden": "Only enrolled students can build a study plan.",
+        "invalid": "Check the hours and pick at least one study day.",
+        "unknown": "The plan couldn't be built. Try again."
+      },
+      "title": "Your study plan",
+      "settingsLine": "{hours} hours a week over {days, plural, one {# day} other {# days}}.",
+      "finishOn": "Last task on {date}.",
+      "change": "Change plan",
+      "progress": "{done} of {total} tasks done",
+      "tooLittleTime": "To finish by {date}, you'd need about {hours} hours a week. Add hours or move the date.",
+      "today": "Today, {date}",
+      "allDone": "Every task is done. Well done!",
+      "restDay": "Nothing planned today. Rest, or get ahead on tomorrow's tasks.",
+      "week": "Week {n}",
+      "flashcardSession": "Flashcard review",
+      "overdue": "Overdue",
+      "minutes": "{count} min",
+      "markDone": "Mark “{title}” as done",
+      "markNotDone": "Mark “{title}” as not done",
+      "kinds": {
+        "material": "Lesson",
+        "quiz": "Quiz",
+        "flashcards": "Practice",
+        "review": "Review"
+      },
+      "toggleError": "That change wasn't saved. Check your connection and try again."
     }
   }
 }
