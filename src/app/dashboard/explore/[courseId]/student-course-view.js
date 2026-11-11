@@ -13,7 +13,7 @@ import {
   Image as ImageIcon,
   Presentation,
   File,
-  ExternalLink,
+  BookOpenText,
   Wrench,
   Archive,
   CheckCircle2,
@@ -160,18 +160,18 @@ export function StudentCourseView({
                           </p>
                         </div>
                         {m.url ? (
-                          <a
-                            href={m.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          // Opens the lesson viewer (PDF, slides, video…) rather than the raw
+                          // file: a browser downloads files it can't display, like .pptx.
+                          <Link
+                            href={`/dashboard/learning/${course.id}?m=${m.id}`}
                             className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-primary-soft"
                           >
-                            <ExternalLink
+                            <BookOpenText
                               className="h-4 w-4"
                               aria-hidden="true"
                             />
                             {tc("materials.open")}
-                          </a>
+                          </Link>
                         ) : null}
                         {course.progress ? (
                           <CompletionToggle courseId={course.id} material={m} />

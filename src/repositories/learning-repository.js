@@ -140,7 +140,7 @@ export async function getCourseForStudent(courseId) {
       .select(
         "id, title, description, category, price, status, instructor_id, " +
           "academies(id, name, visibility, maintenance_mode, terms_of_service), " +
-          "course_materials(id, title, type, file_url, order, size_bytes, created_at)"
+          "course_materials(id, title, type, file_url, mime_type, order, size_bytes, created_at)"
       )
       .eq("id", courseId)
       .order("order", { referencedTable: "course_materials", ascending: true })
@@ -207,6 +207,8 @@ export async function getCourseForStudent(courseId) {
       id: m.id,
       title: m.title || m.file_url.split("/").pop(),
       type: m.type,
+      fileName: m.file_url.split("/").pop(),
+      mimeType: m.mime_type ?? null,
       sizeBytes: m.size_bytes,
       url: urls[m.file_url] ?? null,
       completed: completed.has(m.id),

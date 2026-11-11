@@ -6,8 +6,8 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Download,
   Circle,
-  ExternalLink,
   File,
   FileText,
   Image as ImageIcon,
@@ -18,6 +18,8 @@ import {
 import { materialCompletionAction } from "./actions";
 import { btnPrimary, btnSecondary, cx, formatBytes } from "@/components/courses/ui";
 import { ProgressBar } from "@/components/courses/progress-bar";
+import { PresentationViewer } from "@/components/learning/presentation-viewer";
+import { viewerKind } from "@/lib/learning/viewer-kind";
 
 const TYPE_ICONS = {
   pdf: FileText,
@@ -191,8 +193,9 @@ function MaterialViewer({ material, page = null }) {
     );
   }
 
-  if (material.type === "video") {
-    // TODO: RLS — signed URL is already scoped to the enrolled student via getCourseForStudent
+  const kind = viewerKind(material);
+
+  if (kind === "video") {
     return (
       <video
         key={material.id}
@@ -204,11 +207,7 @@ function MaterialViewer({ material, page = null }) {
     );
   }
 
-  if (
-    material.type === "pdf" ||
-    material.type === "document" ||
-    material.type === "presentation"
-  ) {
+  if (kind === "pdf") {
     // TODO: Safari/iOS may block cross-origin iframes for Supabase Storage URLs.
     //       If needed, add /api/proxy/material/[id] that pipes the signed URL server-side.
     return (
@@ -222,7 +221,18 @@ function MaterialViewer({ material, page = null }) {
     );
   }
 
-  if (material.type === "image") {
+  if (kind === "slides") {
+    return (
+      <PresentationViewer
+        key={material.id}
+        url={material.url}
+        title={material.title}
+        page={page}
+      />
+    );
+  }
+
+  if (kind === "image") {
     return (
       <div className="flex justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -236,17 +246,15 @@ function MaterialViewer({ material, page = null }) {
     );
   }
 
-  // Unsupported inline type (e.g. "other") — offer an external link
+  // A file the browser can't show in the page (e.g. .docx, .ppt): say so, offer it.
   return (
-    <div className="flex h-40 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border">
-      <a
-        href={material.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cx(btnSecondary, "gap-1.5")}
-      >
-        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        {t("player.openExternal")}
+    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border px-6 py-12 text-center">
+      <File className="h-7 w-7 text-ink-faint" aria-hidden="true" />
+      <p className="text-sm font-medium text-ink">{t("player.cantPreviewTitle")}</p>
+      <p className="max-w-sm text-[13px] text-ink-soft">{t("player.cantPreviewBody")}</p>
+      <a href={material.url} target="_blank" rel="noopener noreferrer" className={cx(btnSecondary, "gap-1.5")}>
+        <Download className="h-4 w-4" aria-hidden="true" />
+        {t("player.download")}
       </a>
     </div>
   );

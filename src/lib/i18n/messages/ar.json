@@ -1285,7 +1285,20 @@
       "openExternal": "فتح في تبويب جديد",
       "prev": "السابق",
       "next": "التالي",
-      "noUrl": "هذا الملف غير متاح حالياً."
+      "noUrl": "هذا الملف غير متاح حالياً.",
+      "loadingSlides": "جارٍ تحميل الشرائح…",
+      "slidesFailed": "تعذّر عرض هذه الشرائح هنا. استخدم «تنزيل» لفتحها على جهازك.",
+      "cantPreviewTitle": "لا يمكن عرض هذا الملف في الصفحة",
+      "cantPreviewBody": "نزّله لفتحه بالتطبيق المناسب على جهازك.",
+      "download": "تنزيل",
+      "slide": "الشريحة",
+      "ofSlides": "من {count}",
+      "prevSlide": "الشريحة السابقة",
+      "nextSlide": "الشريحة التالية",
+      "goToSlide": "انتقل إلى الشريحة",
+      "fullscreen": "ملء الشاشة",
+      "exitFullscreen": "الخروج من ملء الشاشة",
+      "slidesLabel": "{title}، الشريحة {current} من {count}"
     }
   },
   "StudentQuizzes": {
