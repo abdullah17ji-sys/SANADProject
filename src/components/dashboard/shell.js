@@ -33,6 +33,7 @@ export function DashboardShell({
   photoUrl,
   academy,
   instructor,
+  portal = null,
   children,
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -54,6 +55,7 @@ export function DashboardShell({
         photoUrl={photoUrl}
         academy={academy}
         instructor={instructor}
+        portal={portal}
         collapsed={collapsed}
         onToggle={toggleSidebar}
       />
@@ -81,6 +83,7 @@ export function DashboardShell({
               photoUrl={photoUrl}
               academy={academy}
               instructor={instructor}
+              portal={portal}
               mobile
             />
           </div>

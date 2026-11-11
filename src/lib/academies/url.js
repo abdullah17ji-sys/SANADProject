@@ -24,6 +24,19 @@ export function academyUrl(slug, root = rootDomain()) {
   return root ? `${protocolFor(root)}://${slug}.${root}` : `/a/${slug}`;
 }
 
+/**
+ * The host the visitor actually used. Prefer x-forwarded-host: Next.js follows a Server
+ * Action's redirect() with an internal fetch whose Host is the server's own origin (no
+ * academy subdomain), but it forwards the original host in x-forwarded-host, as hosting
+ * platforms do. Trusting it can't raise anyone's access: at most a request is treated as
+ * an academy site, where everyone is a student.
+ * @param {{ get(name: string): string | null }} headers
+ */
+export function requestHost(headers) {
+  const forwarded = headers.get("x-forwarded-host");
+  return (forwarded ? forwarded.split(",")[0].trim() : null) || headers.get("host");
+}
+
 /** The academy slug when `host` is <slug>.<root>, otherwise null. */
 export function slugFromHost(host, root = rootDomain()) {
   if (!root || !host) return null;

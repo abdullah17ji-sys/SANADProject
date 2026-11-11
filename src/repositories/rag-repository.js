@@ -1,4 +1,5 @@
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { onAcademySite } from "@/lib/academies/host-context";
 
 /**
  * Data access for the RAG layer, under the CALLER'S session (publishable key + cookies).
@@ -64,12 +65,9 @@ async function accessFor(s, courseId) {
   ]);
   if (error || !course) return { ok: false, reason: "not_found" };
 
-  const role =
-    course.instructor_id === s.user.id
-      ? "owner"
-      : enrollment
-        ? "student"
-        : null;
+  // The owner role exists on SANAD only; on an academy site the owner is a student there.
+  const ownerHere = course.instructor_id === s.user.id && !(await onAcademySite());
+  const role = ownerHere ? "owner" : enrollment ? "student" : null;
   if (!role) return { ok: false, reason: "forbidden" };
 
   return {

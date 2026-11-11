@@ -267,6 +267,12 @@
         "title": "Create your academy on SANAD",
         "badge": "Instructor access"
       }
+    },
+    "academyPanel": {
+      "headline": "Sign in to {academy}",
+      "subline": "Your courses, materials, quizzes and certificates from this academy, in one place.",
+      "separate": "This academy has its own sign-in. Use the same SANAD account; signing in or out here doesn't affect other academies.",
+      "footnote": "Powered by SANAD"
     }
   },
   "Dashboard": {
@@ -299,7 +305,8 @@
       "studentBadge": "Student",
       "certificates": "Certificates",
       "collapse": "Collapse sidebar",
-      "expand": "Expand sidebar"
+      "expand": "Expand sidebar",
+      "poweredBy": "Powered by"
     },
     "soon": "Soon",
     "search": "Search courses and materials",
@@ -1988,5 +1995,15 @@
       },
       "minutesSoFar": "{count} min"
     }
+  },
+  "AcademiesHub": {
+    "title": "Your academies",
+    "titleNamed": "Welcome, {name}",
+    "body": "SANAD is where instructors build and run their academies. You learn inside each academy's own site. Open one below and sign in there with the same account.",
+    "emptyTitle": "You haven't joined an academy yet",
+    "emptyBody": "When an instructor shares their academy link with you, join a course there and it will appear here.",
+    "courses": "{count, plural, one {# course} other {# courses}}",
+    "teachPrompt": "Want to teach on SANAD?",
+    "teachLink": "Create your academy"
   }
 }

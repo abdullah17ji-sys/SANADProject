@@ -6,13 +6,15 @@ import { isSameOrigin, jsonError } from "@/lib/auth/http";
  *
  * Route Handler (not a Server Component) because clearing the auth cookies is
  * a cookie write, which Next.js 16 only permits here or in a Server Action.
- * Other tabs notice via supabase onAuthStateChange and follow.
+ * Other tabs of THIS site notice via supabase onAuthStateChange and follow.
  */
 export async function POST(request) {
   if (!isSameOrigin(request)) return jsonError("forbidden", 403);
 
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // Local scope: each site (SANAD and every academy) has its own session, so signing out
+  // here must not end the others (the default "global" revokes every session).
+  await supabase.auth.signOut({ scope: "local" });
 
   return Response.json(
     { ok: true },

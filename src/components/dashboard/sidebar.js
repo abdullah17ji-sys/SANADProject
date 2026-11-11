@@ -47,7 +47,7 @@ function initials(text) {
   return words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2);
 }
 
-function NavRow({ item, active, t, collapsed = false }) {
+function NavRow({ item, active, t, collapsed = false, accent = null }) {
   const Icon = item.icon;
   const label = t(`sidebar.${item.key}`);
   const base =
@@ -80,6 +80,7 @@ function NavRow({ item, active, t, collapsed = false }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       title={collapsed ? label : undefined}
+      style={active && accent ? { background: accent, color: "#fff" } : undefined}
       className={
         base +
         (active
@@ -102,6 +103,23 @@ function SectionLabel({ children, collapsed = false }) {
   );
 }
 
+/**
+ * The academy's brand colour as the accent of its student site. Near-white colours can't
+ * carry white text, so they fall back to SANAD's ink.
+ */
+function portalAccent(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? "");
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // White text needs at least ~4.5:1 contrast.
+  return 1.05 / (luminance + 0.05) >= 4.5 ? `#${m[1]}` : null;
+}
+
 const softCard =
   "rounded-[2rem] border border-warm-200/70 bg-gradient-to-br from-warm-50 via-paper-raised to-warm-100/50 shadow-soft";
 
@@ -114,11 +132,16 @@ export function DashboardSidebar({
   mobile = false,
   collapsed: collapsedProp = false,
   onToggle = null,
+  portal = null,
 }) {
   const t = useTranslations("Dashboard");
   const pathname = usePathname();
   // The phone menu is always full width.
   const collapsed = !mobile && collapsedProp;
+  // On an academy's site the sidebar belongs to that academy: its name, logo and colour,
+  // and the student menu only. SANAD stays in the background ("Powered by SANAD").
+  const accent = portal ? portalAccent(portal.primaryColor) : null;
+  const showInstructor = instructor && !portal;
 
   return (
     <aside
@@ -154,6 +177,32 @@ export function DashboardSidebar({
           (collapsed ? "justify-center px-2" : "px-5")
         }
       >
+        {portal ? (
+          <Link
+            href="/dashboard"
+            aria-label={portal.name}
+            title={collapsed ? portal.name : undefined}
+            className="flex min-w-0 items-center gap-2.5"
+          >
+            <span
+              className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg text-sm font-bold text-white"
+              style={{ background: accent ?? "hsl(var(--ink))" }}
+            >
+              {portal.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={portal.logoUrl} alt="" className="h-full w-full bg-white object-contain p-0.5" />
+              ) : (
+                portal.name.slice(0, 1)
+              )}
+            </span>
+            <span
+              dir="auto"
+              className={collapsed ? "sr-only" : "truncate text-[15px] font-semibold tracking-tight text-ink"}
+            >
+              {portal.name}
+            </span>
+          </Link>
+        ) : (
         <Link href="/" aria-label="SANAD" className="flex items-center gap-2">
           <Image
             src="/logo.png"
@@ -172,10 +221,11 @@ export function DashboardSidebar({
               : t("sidebar.studentBadge")}
           </span>
         </Link>
+        )}
       </div>
 
       {/* Students get their own menu: no academy card, no "New course". */}
-      {instructor ? (
+      {showInstructor ? (
         <div className="space-y-3 px-3 pt-3">
           <Link
             href="/dashboard/academy"
@@ -230,7 +280,7 @@ export function DashboardSidebar({
         </div>
       ) : null}
 
-      {instructor ? (
+      {showInstructor ? (
         <nav className="flex flex-1 flex-col gap-6 overflow-y-auto p-3 pt-5">
           <NavRow item={HOME} active={isActive(pathname, HOME.href)} t={t} collapsed={collapsed} />
 
@@ -286,6 +336,7 @@ export function DashboardSidebar({
               active={isActive(pathname, item.href)}
               t={t}
               collapsed={collapsed}
+              accent={accent}
             />
           ))}
         </nav>
@@ -298,7 +349,7 @@ export function DashboardSidebar({
         />
         <Link
           href={
-            instructor
+            showInstructor
               ? "/dashboard/settings/general"
               : "/dashboard/settings/profile"
           }
@@ -344,6 +395,12 @@ export function DashboardSidebar({
             ) : null}
           </div>
         </div>
+        {portal && !collapsed ? (
+          <p className="relative px-3 pt-1 text-[11px] text-ink-faint">
+            {t("sidebar.poweredBy")}{" "}
+            <span className="font-semibold text-ink-muted">SANAD</span>
+          </p>
+        ) : null}
       </div>
     </aside>
   );

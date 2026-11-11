@@ -6,6 +6,8 @@ import {
   isInstructorAccount,
 } from "@/repositories/academy-repository";
 import { DashboardShell } from "@/components/dashboard/shell";
+import { academySlugOfRequest } from "@/lib/academies/host-context";
+import { getPublicAcademy } from "@/repositories/academy-repository";
 
 // Shows the signed-in user's name/email in the shell, so never cache it.
 export const dynamic = "force-dynamic";
@@ -14,11 +16,17 @@ export default async function DashboardLayout({ children }) {
   const user = await getAuthenticatedUser();
   if (!user) redirect("/login?next=%2Fdashboard");
 
-  const [profile, academy, instructor] = await Promise.all([
+  const slug = await academySlugOfRequest();
+  const [profile, academy, instructor, site] = await Promise.all([
     getOwnProfile(),
     getOwnAcademy(),
     isInstructorAccount(),
+    // On an academy's site the dashboard is that academy's student area, in its branding.
+    slug ? getPublicAcademy(slug) : null,
   ]);
+  const portal = site
+    ? { name: site.name, slug, logoUrl: site.logoUrl, primaryColor: site.primaryColor }
+    : null;
 
   return (
     <DashboardShell
@@ -28,6 +36,7 @@ export default async function DashboardLayout({ children }) {
       photoUrl={profile?.photo_url ?? null}
       academy={academy ? { name: academy.name, slug: academy.slug } : null}
       instructor={instructor}
+      portal={portal}
     >
       {children}
     </DashboardShell>
