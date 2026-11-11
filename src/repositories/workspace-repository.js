@@ -21,7 +21,8 @@ async function session() {
 // Instructor kinds stay out of the bell when the account is in student context.
 const KINDS = {
   instructor: ["enrollment", "completion"],
-  student: ["certificate"],
+  // FR65: live session notices go to enrolled students.
+  student: ["certificate", "live_scheduled", "live_rescheduled", "live_cancelled", "live_started"],
 };
 
 const kindsFor = (instructor) => KINDS[instructor ? "instructor" : "student"];

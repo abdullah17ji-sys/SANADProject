@@ -3,6 +3,7 @@ import {
   buildTipsMessages,
   estimateMaterialMinutes,
   hoursNeeded,
+  mergeLiveSessions,
   planItems,
   scheduleItems,
   tipsOutputSchema,
@@ -12,6 +13,7 @@ import {
 import { getCourseAccess } from "@/repositories/rag-repository";
 import { getCourseForStudent } from "@/repositories/learning-repository";
 import { listCourseQuizzes } from "@/repositories/student-quiz-repository";
+import { listCourseSessions } from "@/repositories/live-session-repository";
 import {
   deleteStudyPlan,
   getPlanInputs,
@@ -33,6 +35,7 @@ export const defaultDeps = {
   getCourseAccess,
   getCourseForStudent,
   listCourseQuizzes,
+  listCourseSessions,
   getPlanInputs,
   getStudyPlan,
   saveStudyPlan,
@@ -54,10 +57,11 @@ async function studentAccess(courseId, deps) {
 
 /** What the schedule is built from, gathered under the student's session. */
 async function gatherItems(courseId, deps) {
-  const [course, quizzes, inputs] = await Promise.all([
+  const [course, quizzes, inputs, live] = await Promise.all([
     deps.getCourseForStudent(courseId),
     deps.listCourseQuizzes(courseId),
     deps.getPlanInputs(courseId),
+    deps.listCourseSessions(courseId),
   ]);
   if (!course || !inputs.ok) return null;
   const materials = course.materials.map((m) => ({
@@ -68,6 +72,7 @@ async function gatherItems(courseId, deps) {
   }));
   return {
     course,
+    liveSessions: live?.ok ? live.sessions.filter((s) => s.status === "scheduled") : [],
     weakAreas: inputs.weakAreas,
     items: planItems({
       materials,
@@ -91,9 +96,14 @@ export async function buildStudyPlan({ courseId, settings, locale }, deps = defa
   if (!gathered) return { ok: false, reason: "unknown" };
   const today = deps.today();
   if (settings.targetDate && settings.targetDate < today) return { ok: false, reason: "past_date" };
-  if (!gathered.items.length) return { ok: false, reason: "nothing_to_plan" };
+  if (!gathered.items.length && !gathered.liveSessions.length)
+    return { ok: false, reason: "nothing_to_plan" };
 
-  const schedule = scheduleItems(gathered.items, { today, ...settings });
+  const scheduled = scheduleItems(gathered.items, { today, ...settings });
+  const schedule = {
+    ...scheduled,
+    tasks: mergeLiveSessions(scheduled.tasks, gathered.liveSessions, { today }),
+  };
 
   let summary = null;
   let tips = new Map();

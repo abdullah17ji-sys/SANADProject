@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { DashboardHeader } from "@/components/dashboard/header";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
+import { LiveCallProvider } from "@/components/live/live-call-provider";
 
 export function DashboardShell({
   userId,
@@ -18,6 +19,7 @@ export function DashboardShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
+    <LiveCallProvider>
     <div className="flex min-h-screen w-full bg-paper">
       {instructor ? <LiveRefresh userId={userId} /> : null}
       <DashboardSidebar
@@ -68,5 +70,6 @@ export function DashboardShell({
         <main className="flex-1">{children}</main>
       </div>
     </div>
+    </LiveCallProvider>
   );
 }

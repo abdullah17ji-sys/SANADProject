@@ -401,3 +401,37 @@ describe("buildStudyPlan", () => {
     expect(await buildStudyPlan({ courseId: COURSE, settings }, stranger)).toEqual({ ok: false, reason: "forbidden" });
   });
 });
+
+describe("buildStudyPlan with live sessions (FR84)", () => {
+  it("adds scheduled live sessions as dated tasks", async () => {
+    const saved = vi.fn(async () => ({ ok: true }));
+    const result = await buildStudyPlan(
+      {
+        courseId: COURSE,
+        settings: { hoursPerWeek: 5, studyDays: [0, 1, 2, 3, 4], targetDate: null },
+        locale: "en",
+      },
+      {
+        getCourseAccess: vi.fn(async () => ({ ok: true, role: "student", course: { status: "published" } })),
+        getCourseForStudent: vi.fn(async () => ({ title: "N", materials: [{ id: "m1", title: "U1", type: "pdf", completed: false }] })),
+        listCourseQuizzes: vi.fn(async () => []),
+        listCourseSessions: vi.fn(async () => ({
+          ok: true,
+          sessions: [
+            { id: "live1", title: "Q&A", status: "scheduled", scheduledDate: "2026-11-12T15:00:00Z", durationMinutes: 60 },
+            { id: "gone", title: "Old", status: "cancelled", scheduledDate: "2026-11-13T15:00:00Z", durationMinutes: 60 },
+          ],
+        })),
+        getPlanInputs: vi.fn(async () => ({ ok: true, tokens: {}, weakAreas: [], hasFlashcards: false })),
+        saveStudyPlan: saved,
+        chatJson: vi.fn(async () => { throw new Error("off"); }),
+        today: () => "2026-11-12",
+      },
+    );
+    expect(result.ok).toBe(true);
+    expect(saved.mock.calls[0][0].tasks.map((t) => `${t.kind}:${t.refId}:${t.scheduledOn}`)).toEqual([
+      "live:live1:2026-11-12",
+      "material:m1:2026-11-12",
+    ]);
+  });
+});
