@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   BookOpenText,
+  GalleryVerticalEnd,
   ListChecks,
   MessageCircleQuestion,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { cx } from "@/components/courses/ui";
 const TABS = [
   { key: "lessons", path: "", icon: BookOpenText },
   { key: "assistant", path: "/assistant", icon: MessageCircleQuestion, owner: true },
+  { key: "flashcards", path: "/flashcards", icon: GalleryVerticalEnd, owner: true },
 ];
 
 /** Header + tabs shared by every page of a student's course workspace. */

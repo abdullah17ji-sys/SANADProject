@@ -1682,6 +1682,59 @@
         "unknown": "Something went wrong and the question wasn't answered. Try again."
       },
       "previewNote": "Preview: you're seeing the assistant as your students do. Your questions aren't saved and don't count toward any limit."
+    },
+    "flashcards": {
+      "progressLabel": "Deck progress",
+      "summary": "{total, plural, one {# card} other {# cards}}: {known} learned, {review} to review",
+      "previewNote": "Preview: these are the cards your students study. Your marks aren't saved.",
+      "preparing": "Making flashcards from {count, plural, one {# material} other {# materials}}. New cards appear here on their own.",
+      "chooseMaterial": "Study cards from",
+      "allMaterials": "All materials",
+      "onlyReview": "Only cards marked “review again” ({count})",
+      "study": "Study {count, plural, one {# card} other {# cards}}",
+      "studyAgain": "Study {count, plural, one {# card} other {# cards}} again",
+      "shuffle": "Shuffle",
+      "restart": "Start over",
+      "nothingToReview": "No cards are marked “review again”.",
+      "someFailed": "Some materials couldn't be turned into cards. They'll be retried later.",
+      "doneTitle": "Session done",
+      "doneBody": "You went through {count, plural, one {# card} other {# cards}}. {review, plural, =0 {Nothing is left to review.} one {# card is marked to review again.} other {# cards are marked to review again.}}",
+      "position": "Card {n} of {total}",
+      "stop": "End session",
+      "question": "Question",
+      "answer": "Answer",
+      "tapToFlip": "Tap the card or press Space to see the answer",
+      "showAnswer": "Show answer",
+      "showQuestion": "Show question",
+      "spaceKey": "Space",
+      "reviewAgain": "Review again",
+      "gotIt": "Got it",
+      "back": "Previous",
+      "source": "Open in lessons",
+      "sourcePage": "Open page {page}",
+      "saveError": "Your last answer wasn't saved. Check your connection; the next ones will try again.",
+      "empty": {
+        "making": {
+          "title": "Making your flashcards",
+          "body": "The AI is picking the key ideas from the course materials. This takes about a minute."
+        },
+        "waiting": {
+          "title": "The materials are still being read",
+          "body": "Flashcards are made once the course materials are processed. Check back in a few minutes."
+        },
+        "noMaterial": {
+          "title": "No flashcards yet",
+          "body": "Your instructor hasn't added material the AI can read. Cards will appear once they do."
+        },
+        "failed": {
+          "title": "Flashcards couldn't be made",
+          "body": "The AI didn't manage to make cards from these materials. Try again later."
+        },
+        "archived": {
+          "title": "This course is archived",
+          "body": "Flashcards aren't available for archived courses."
+        }
+      }
     }
   }
 }
