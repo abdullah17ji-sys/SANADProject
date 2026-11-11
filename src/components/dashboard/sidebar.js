@@ -10,6 +10,7 @@ import {
   Award,
   BookOpen,
   Building2,
+  ChevronLeft,
   Compass,
   ExternalLink,
   GraduationCap,
@@ -46,10 +47,12 @@ function initials(text) {
   return words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2);
 }
 
-function NavRow({ item, active, t }) {
+function NavRow({ item, active, t, collapsed = false }) {
   const Icon = item.icon;
+  const label = t(`sidebar.${item.key}`);
   const base =
-    "flex h-10 items-center gap-3 rounded-full px-3 text-sm font-medium transition-colors duration-200";
+    "flex h-10 items-center gap-3 rounded-full text-sm font-medium transition-colors duration-200 " +
+    (collapsed ? "mx-auto w-10 justify-center" : "px-3");
   const content = (
     <>
       <Icon
@@ -57,7 +60,7 @@ function NavRow({ item, active, t }) {
         strokeWidth={1.75}
         aria-hidden="true"
       />
-      <span className="flex-1 text-start">{t(`sidebar.${item.key}`)}</span>
+      <span className={collapsed ? "sr-only" : "flex-1 text-start"}>{label}</span>
     </>
   );
 
@@ -76,6 +79,7 @@ function NavRow({ item, active, t }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
+      title={collapsed ? label : undefined}
       className={
         base +
         (active
@@ -88,7 +92,9 @@ function NavRow({ item, active, t }) {
   );
 }
 
-function SectionLabel({ children }) {
+function SectionLabel({ children, collapsed = false }) {
+  // In the rail a thin rule keeps the grouping without the words.
+  if (collapsed) return <hr className="mx-auto mb-2 w-6 border-border" aria-hidden="true" />;
   return (
     <p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.18em] text-ink-muted uppercase">
       {children}
@@ -106,18 +112,48 @@ export function DashboardSidebar({
   academy,
   instructor = false,
   mobile = false,
+  collapsed: collapsedProp = false,
+  onToggle = null,
 }) {
   const t = useTranslations("Dashboard");
   const pathname = usePathname();
+  // The phone menu is always full width.
+  const collapsed = !mobile && collapsedProp;
 
   return (
     <aside
+      data-collapsed={collapsed || undefined}
       className={
-        "w-64 shrink-0 flex-col border-e border-border bg-paper-raised " +
+        "sticky top-0 h-screen shrink-0 flex-col border-e border-border bg-paper-raised transition-[width] duration-200 ease-out motion-reduce:transition-none " +
+        (collapsed ? "w-[4.5rem] " : "w-64 ") +
         (mobile ? "flex" : "hidden md:flex")
       }
     >
-      <div className="flex h-16 items-center gap-2 border-b border-border px-5">
+      {onToggle && !mobile ? (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+          title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+          className="shadow-soft absolute -end-3 top-[4.25rem] z-20 inline-flex h-6 w-6 items-center justify-center rounded-full border border-border bg-paper-raised text-ink-soft transition-colors hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {/* Points toward the edge it folds into: start when open, end when folded. */}
+          <ChevronLeft
+            className={
+              "h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none " +
+              (collapsed ? "rotate-180 rtl:rotate-0" : "rtl:rotate-180")
+            }
+            aria-hidden="true"
+          />
+        </button>
+      ) : null}
+      <div
+        className={
+          "flex h-16 items-center gap-2 border-b border-border " +
+          (collapsed ? "justify-center px-2" : "px-5")
+        }
+      >
         <Link href="/" aria-label="SANAD" className="flex items-center gap-2">
           <Image
             src="/logo.png"
@@ -126,10 +162,10 @@ export function DashboardSidebar({
             height={28}
             className="h-7 w-7"
           />
-          <span className="text-[15px] font-semibold tracking-tight text-ink">
+          <span className={collapsed ? "sr-only" : "text-[15px] font-semibold tracking-tight text-ink"}>
             SANAD
           </span>
-          <span className="shadow-soft inline-flex items-center gap-1 rounded-full bg-warm px-2 py-0.5 text-[10px] font-bold text-ink">
+          <span className={collapsed ? "hidden" : "shadow-soft inline-flex items-center gap-1 rounded-full bg-warm px-2 py-0.5 text-[10px] font-bold text-ink"}>
             <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
             {instructor
               ? t("sidebar.instructorBadge")
@@ -143,11 +179,20 @@ export function DashboardSidebar({
         <div className="space-y-3 px-3 pt-3">
           <Link
             href="/dashboard/academy"
+            title={collapsed ? (academy ? academy.name : t("sidebar.noAcademy")) : undefined}
             className={
-              softCard +
-              " hover:shadow-lifted flex items-center gap-3 p-2.5 transition-shadow"
+              collapsed
+                ? "mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-warm-50 text-sm font-bold text-ink ring-1 ring-warm-200/70 transition-shadow hover:shadow-lifted"
+                : softCard + " hover:shadow-lifted flex items-center gap-3 p-2.5 transition-shadow"
             }
           >
+            {collapsed ? (
+              <>
+                <span aria-hidden="true">{academy ? initials(academy.name) : <Building2 className="h-4 w-4" />}</span>
+                <span className="sr-only">{academy ? academy.name : t("sidebar.noAcademy")}</span>
+              </>
+            ) : (
+            <>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper-raised text-sm font-bold text-ink ring-1 ring-warm-200/70">
               {academy ? (
                 initials(academy.name)
@@ -167,24 +212,30 @@ export function DashboardSidebar({
               className="h-3.5 w-3.5 shrink-0 text-ink-muted"
               aria-hidden="true"
             />
+            </>
+            )}
           </Link>
 
           <Link
             href="/dashboard/courses/new"
-            className="shadow-soft flex h-10 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+            title={collapsed ? t("sidebar.newCourse") : undefined}
+            className={
+              "shadow-soft flex h-10 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-paper transition-opacity hover:opacity-90 " +
+              (collapsed ? "mx-auto w-10" : "")
+            }
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            {t("sidebar.newCourse")}
+            <span className={collapsed ? "sr-only" : undefined}>{t("sidebar.newCourse")}</span>
           </Link>
         </div>
       ) : null}
 
       {instructor ? (
         <nav className="flex flex-1 flex-col gap-6 overflow-y-auto p-3 pt-5">
-          <NavRow item={HOME} active={isActive(pathname, HOME.href)} t={t} />
+          <NavRow item={HOME} active={isActive(pathname, HOME.href)} t={t} collapsed={collapsed} />
 
           <div>
-            <SectionLabel>{t("sidebar.section")}</SectionLabel>
+            <SectionLabel collapsed={collapsed}>{t("sidebar.section")}</SectionLabel>
             <div className="flex flex-col gap-0.5">
               {ACADEMY_NAV.map((item) => (
                 <NavRow
@@ -192,12 +243,22 @@ export function DashboardSidebar({
                   item={item}
                   active={item.href ? isActive(pathname, item.href) : false}
                   t={t}
+                  collapsed={collapsed}
                 />
               ))}
             </div>
           </div>
 
-          {academy?.slug ? (
+          {academy?.slug && collapsed ? (
+            <Link
+              href={academyUrl(academy.slug)}
+              title={t("sidebar.viewAsStudent")}
+              className="mx-auto flex h-10 w-10 items-center justify-center rounded-full text-warm-800 hover:bg-paper-sunken"
+            >
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">{t("sidebar.viewAsStudent")}</span>
+            </Link>
+          ) : academy?.slug ? (
             <div className="rounded-[2rem] border border-border bg-paper-sunken/60 p-3">
               <SectionLabel>{t("sidebar.publicLink")}</SectionLabel>
               <p
@@ -224,6 +285,7 @@ export function DashboardSidebar({
               item={item}
               active={isActive(pathname, item.href)}
               t={t}
+              collapsed={collapsed}
             />
           ))}
         </nav>
@@ -243,8 +305,10 @@ export function DashboardSidebar({
           aria-current={
             isActive(pathname, "/dashboard/settings") ? "page" : undefined
           }
+          title={collapsed ? t("sidebar.settings") : undefined}
           className={
-            "relative flex h-10 items-center gap-3 rounded-full px-3 text-sm font-medium transition-colors duration-200 " +
+            "relative flex h-10 items-center gap-3 rounded-full text-sm font-medium transition-colors duration-200 " +
+            (collapsed ? "mx-auto w-10 justify-center " : "px-3 ") +
             (isActive(pathname, "/dashboard/settings")
               ? "shadow-soft bg-ink text-paper"
               : "text-ink-soft hover:bg-paper-sunken hover:text-ink")
@@ -255,16 +319,23 @@ export function DashboardSidebar({
             strokeWidth={1.75}
             aria-hidden="true"
           />
-          <span className="flex-1 text-start">{t("sidebar.settings")}</span>
+          <span className={collapsed ? "sr-only" : "flex-1 text-start"}>{t("sidebar.settings")}</span>
         </Link>
 
-        <div className={softCard + " relative flex items-center gap-3 p-2.5"}>
+        <div
+          title={collapsed ? name || email : undefined}
+          className={
+            collapsed
+              ? "relative mx-auto flex w-fit justify-center"
+              : softCard + " relative flex items-center gap-3 p-2.5"
+          }
+        >
           <Avatar
             url={photoUrl}
             name={name || email}
             className="h-9 w-9 text-[13px]"
           />
-          <div className="min-w-0">
+          <div className={collapsed ? "sr-only" : "min-w-0"}>
             <p className="truncate text-sm font-semibold text-ink">
               {name || email}
             </p>
