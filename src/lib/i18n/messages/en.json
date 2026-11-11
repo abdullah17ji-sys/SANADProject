@@ -297,7 +297,9 @@
       "learning": "My learning",
       "ragDemo": "RAG demo",
       "studentBadge": "Student",
-      "certificates": "Certificates"
+      "certificates": "Certificates",
+      "collapse": "Collapse sidebar",
+      "expand": "Expand sidebar"
     },
     "soon": "Soon",
     "search": "Search courses and materials",

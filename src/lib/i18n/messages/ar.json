@@ -297,7 +297,9 @@
       "learning": "تعلّمي",
       "ragDemo": "تجربة RAG",
       "studentBadge": "طالب",
-      "certificates": "الشهادات"
+      "certificates": "الشهادات",
+      "collapse": "طيّ الشريط الجانبي",
+      "expand": "توسيع الشريط الجانبي"
     },
     "soon": "قريباً",
     "search": "ابحث في الدورات والمواد",

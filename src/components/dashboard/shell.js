@@ -1,11 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { X } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { DashboardHeader } from "@/components/dashboard/header";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
 import { LiveCallProvider } from "@/components/live/live-call-provider";
+
+// The desktop sidebar can fold into an icon rail; the choice is kept in this browser.
+const SIDEBAR_KEY = "sanad:sidebar-collapsed";
+const sidebarListeners = new Set();
+function subscribeSidebar(fn) {
+  sidebarListeners.add(fn);
+  window.addEventListener("storage", fn);
+  return () => {
+    sidebarListeners.delete(fn);
+    window.removeEventListener("storage", fn);
+  };
+}
+function readSidebar() {
+  try {
+    return window.localStorage.getItem(SIDEBAR_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function DashboardShell({
   userId,
@@ -17,6 +36,13 @@ export function DashboardShell({
   children,
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const collapsed = useSyncExternalStore(subscribeSidebar, readSidebar, () => false);
+  const toggleSidebar = useCallback(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_KEY, readSidebar() ? "0" : "1");
+    } catch {}
+    sidebarListeners.forEach((fn) => fn());
+  }, []);
 
   return (
     <LiveCallProvider>
@@ -28,6 +54,8 @@ export function DashboardShell({
         photoUrl={photoUrl}
         academy={academy}
         instructor={instructor}
+        collapsed={collapsed}
+        onToggle={toggleSidebar}
       />
 
       {mobileNavOpen ? (
