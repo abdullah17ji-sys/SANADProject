@@ -1618,5 +1618,70 @@
       "bodyAcademy": "Browse the courses at {academy} and enroll to see your progress, quizzes and certificates here.",
       "cta": "Browse courses"
     }
+  },
+  "StudentAI": {
+    "shell": {
+      "back": "My learning",
+      "progress": "{percent}% done",
+      "tabsLabel": "Course sections",
+      "tabs": {
+        "lessons": "Lessons",
+        "assistant": "Ask",
+        "flashcards": "Flashcards",
+        "plan": "Study plan",
+        "quizzes": "Quizzes"
+      }
+    },
+    "assistant": {
+      "title": "Course assistant",
+      "newChat": "New conversation",
+      "history": "Past conversations",
+      "noHistory": "Your conversations will appear here.",
+      "untitled": "Untitled conversation",
+      "emptyTitle": "Ask anything about this course",
+      "emptyBody": "Answers come only from the materials of {course}, with links to the page they came from.",
+      "starters": {
+        "summarize": "Summarize “{title}”",
+        "mainIdeas": "What are the main ideas in “{title}”?",
+        "quizFocus": "What should I focus on before the quiz?"
+      },
+      "inputLabel": "Your question",
+      "placeholder": "Ask a question about the course…",
+      "send": "Send question",
+      "thinking": "Reading the course materials…",
+      "sources": "Sources",
+      "sourceN": "Source {n}",
+      "page": "p. {page}",
+      "pages": "pp. {from}–{to}",
+      "remaining": "{count, plural, one {# question} other {# questions}} left today",
+      "capReached": "You've used today's questions. You can ask again tomorrow.",
+      "notReady": {
+        "preparing": {
+          "title": "The assistant is reading the materials",
+          "body": "It can answer questions as soon as the first material is processed. Check back in a few minutes."
+        },
+        "noMaterial": {
+          "title": "Nothing to read yet",
+          "body": "Your instructor hasn't added material the assistant can read. It will be ready once they do."
+        },
+        "archived": {
+          "title": "This course is archived",
+          "body": "The assistant is closed for archived courses. Your past conversations stay here."
+        }
+      },
+      "errors": {
+        "not_ready": "The materials are still being processed. Try again in a few minutes.",
+        "daily_cap": "You've reached today's question limit. You can ask again tomorrow.",
+        "archived": "This course is archived, so the assistant is closed.",
+        "forbidden": "Only students enrolled in this course can use the assistant.",
+        "not_found": "This conversation no longer exists. Start a new one.",
+        "model_timeout": "The answer took too long. Ask again, or make the question shorter.",
+        "model_unavailable": "The assistant isn't responding right now. Try again in a minute.",
+        "empty_answer": "The assistant didn't produce an answer. Try rephrasing the question.",
+        "invalid": "Write a question of at least two characters.",
+        "unknown": "Something went wrong and the question wasn't answered. Try again."
+      },
+      "previewNote": "Preview: you're seeing the assistant as your students do. Your questions aren't saved and don't count toward any limit."
+    }
   }
 }
