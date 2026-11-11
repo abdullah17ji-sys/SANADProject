@@ -203,9 +203,9 @@ describe("getStudentDashboard", () => {
 });
 
 describe("student home links", () => {
-  it("opens a course on the academy site when the student is on it", () => {
-    expect(courseHref("c1")).toBe("/dashboard/explore/c1");
-    expect(courseHref("c1", { onAcademySite: true })).toBe("/courses/c1");
+  it("opens an enrolled course straight into its lessons, on any site", () => {
+    expect(courseHref("c1")).toBe("/dashboard/learning/c1");
+    expect(courseHref("c1", { onAcademySite: true })).toBe("/dashboard/learning/c1");
   });
 
   it("sends each to-do item to the right page", () => {

@@ -35,7 +35,12 @@ export function CourseContentView({ course, initialMaterialId, initialPage = nul
   const tc = useTranslations("Courses");
   const locale = useLocale();
 
-  const firstId = initialMaterialId ?? course.materials[0]?.id ?? null;
+  // Without ?m=, open where the student left off: the first material not marked done.
+  const firstId =
+    initialMaterialId ??
+    course.materials.find((m) => !m.completed)?.id ??
+    course.materials[0]?.id ??
+    null;
   const [selectedId, setSelectedId] = useState(firstId);
 
   const selectedMaterial = course.materials.find((m) => m.id === selectedId) ?? null;
