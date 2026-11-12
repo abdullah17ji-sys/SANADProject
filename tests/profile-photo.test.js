@@ -38,7 +38,10 @@ function builder(table) {
       error: null,
     }),
     then: (resolve) =>
-      resolve({ data: null, error: op === "update" ? state.updateError : null }),
+      resolve({
+        data: null,
+        error: op === "update" ? state.updateError : null,
+      }),
   };
   return api;
 }
@@ -171,9 +174,7 @@ describe("profile photo repository", () => {
     state.current = `${ME}/old.png`;
     expect(await setOwnPhoto(`${ME}/new.webp`)).toEqual({ ok: true });
     expect(updates()).toEqual([{ profile_photo: `${ME}/new.webp` }]);
-    const eqs = state.calls.filter(
-      (c) => c.op === "update" && c.name === "eq",
-    );
+    const eqs = state.calls.filter((c) => c.op === "update" && c.name === "eq");
     expect(eqs[0].args).toEqual(["id", ME]);
     expect(removed()).toEqual([[`${ME}/old.png`]]);
   });

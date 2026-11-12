@@ -1,6 +1,7 @@
 // TEMPORARY sprint demo (see "Sprint demo (temporary)" in docs/rag-progress.md).
 // Delete this file with the rest of the demo once the real Phase 2 chatbot exists.
 import { getAiConfig } from "@/lib/ai/config";
+import { AgentCallError, generateText } from "@/mastra/generate-text";
 import { detectLanguage } from "@/lib/ai/rag/normalize";
 
 /**
@@ -34,11 +35,13 @@ export class AnswerError extends Error {
   }
 }
 
-// The timeout can fire before the headers or while the body is still streaming in.
-function failure(error, detail) {
-  return error?.name === "TimeoutError"
+function failure(error) {
+  if (error instanceof AgentCallError && error.kind === "not_configured") {
+    return new AnswerError("not_configured");
+  }
+  return error instanceof AgentCallError && error.kind === "timeout"
     ? new AnswerError("model_timeout", `chat timed out after ${TIMEOUT_MS / 1000} s`)
-    : new AnswerError("model_unavailable", `${detail}: ${error?.name}: ${error?.message}`);
+    : new AnswerError("model_unavailable", `chat failed: ${error?.message}`);
 }
 
 /** @returns {{ role: "system" | "user", content: string }[]} */
@@ -79,88 +82,44 @@ export function citedIndexes(answer, count) {
 }
 
 /**
+ * Answers through the Mastra study-content agent.
  * @param {{ question: string, context: string, count: number,
- *   config?: ReturnType<typeof getAiConfig>, fetchImpl?: typeof fetch }} input
+ *   config?: ReturnType<typeof getAiConfig> }} input
  *   count = number of excerpts in `context`
  * @returns {Promise<{ answer: string, cited: number[], model: string | null }>}
  * @throws {AnswerError}
  */
-export async function answerFromContext({
-  question,
-  context,
-  count,
-  config = getAiConfig(),
-  fetchImpl = fetch,
-}) {
+export async function answerFromContext({ question, context, count, config = getAiConfig() }) {
   // Nothing retrieved: refuse without spending a model request.
   if (!count || !context.trim()) {
     const lang = detectLanguage(question) === "ar" ? "ar" : "en";
     return { answer: NOT_IN_MATERIAL[lang], cited: [], model: null };
   }
-  // "main, backup, ...": OpenRouter tries the next model when one fails or is rate-limited.
-  const models = String(config.AI_CHAT_MODEL ?? "")
-    .split(",")
-    .map((m) => m.trim())
-    .filter(Boolean);
-  if (!models.length) throw new AnswerError("not_configured");
 
-  let response;
+  const [system, user] = buildAnswerMessages(question, context);
+  let reply;
   try {
-    response = await fetchImpl(
-      `${config.OPENROUTER_BASE_URL}/chat/completions`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${config.OPENROUTER_API_KEY}`,
-          "Content-Type": "application/json",
-          "X-Title": "SANAD",
-        },
-        body: JSON.stringify({
-          model: models[0],
-          ...(models.length > 1 && { models }),
-          messages: buildAnswerMessages(question, context),
-          temperature: 0.2,
-          max_tokens: 1500,
-          // Reasoning models: keep the thinking short and out of the reply.
-          reasoning: { effort: "low", exclude: true },
-        }),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      },
-    );
+    reply = await generateText({
+      instructions: system.content,
+      prompt: user.content,
+      temperature: 0.2,
+      maxOutputTokens: 1500,
+      timeoutMs: TIMEOUT_MS,
+      // Reasoning models: keep the thinking short and out of the reply.
+      reasoning: true,
+      config,
+    });
   } catch (error) {
-    throw failure(error, "network");
-  }
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new AnswerError(
-      "model_unavailable",
-      `chat failed (${response.status}): ${detail.slice(0, 300)}`,
-    );
+    throw failure(error);
   }
 
-  let body;
-  try {
-    body = await response.json();
-  } catch (error) {
-    throw failure(error, "chat returned an unreadable body");
-  }
-  // OpenRouter can answer 200 with an upstream provider error.
-  if (body?.error)
-    throw new AnswerError(
-      "model_unavailable",
-      `chat upstream error: ${String(body.error.message ?? "").slice(0, 300)}`,
-    );
   // Some models cite as 【1】 or with Arabic-Indic digits [١]: normalize to [1].
-  const answer = String(body?.choices?.[0]?.message?.content ?? "")
+  const answer = reply.text
     .replace(
       /[【\[]\s*([0-9٠-٩]+)\s*[】\]]/g,
       (_, n) => `[${n.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x0660)}]`,
     )
     .trim();
   if (!answer) throw new AnswerError("empty_answer");
-  return {
-    answer,
-    cited: citedIndexes(answer, count),
-    model: typeof body.model === "string" ? body.model : models[0],
-  };
+  return { answer, cited: citedIndexes(answer, count), model: reply.model };
 }

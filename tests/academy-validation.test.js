@@ -9,7 +9,12 @@ import {
 } from "@/lib/academies/validation";
 
 const ACADEMY = "11111111-1111-4111-8111-111111111111";
-const base = { name: "Al-Noor Academy", slug: "al-noor", description: "", primaryColor: "#0F766E" };
+const base = {
+  name: "Al-Noor Academy",
+  slug: "al-noor",
+  description: "",
+  primaryColor: "#0F766E",
+};
 
 const ok = (input) => createAcademySchema.safeParse({ ...base, ...input });
 const issueField = (r) => r.error.issues[0].path[0];
@@ -83,11 +88,14 @@ describe("brand color (ACD-019)", () => {
     expect(ok({ primaryColor: undefined }).data.primaryColor).toBeNull();
   });
 
-  it.each(["red", "#fff", "0f766e", "#0f766g", "#0f766e00", "url(x)"])("rejects %j", (primaryColor) => {
-    const r = ok({ primaryColor });
-    expect(r.success).toBe(false);
-    expect(issueField(r)).toBe("primaryColor");
-  });
+  it.each(["red", "#fff", "0f766e", "#0f766g", "#0f766e00", "url(x)"])(
+    "rejects %j",
+    (primaryColor) => {
+      const r = ok({ primaryColor });
+      expect(r.success).toBe(false);
+      expect(issueField(r)).toBe("primaryColor");
+    },
+  );
 });
 
 describe("visibility settings (ACD-020)", () => {
@@ -109,8 +117,12 @@ describe("visibility settings (ACD-020)", () => {
 
 describe("update schema (ACD-030)", () => {
   it("requires a valid academy id", () => {
-    expect(updateAcademySchema.safeParse({ ...base, academyId: ACADEMY }).success).toBe(true);
-    expect(updateAcademySchema.safeParse({ ...base, academyId: "nope" }).success).toBe(false);
+    expect(
+      updateAcademySchema.safeParse({ ...base, academyId: ACADEMY }).success,
+    ).toBe(true);
+    expect(
+      updateAcademySchema.safeParse({ ...base, academyId: "nope" }).success,
+    ).toBe(false);
     expect(updateAcademySchema.safeParse(base).success).toBe(false);
   });
 });
@@ -138,7 +150,9 @@ describe("logo file checks (ACD-040..043)", () => {
 
 describe("logo storage path (ACD-044)", () => {
   it("puts the file in the academy's folder with an extension from its MIME type", () => {
-    expect(buildLogoPath(ACADEMY, "image/jpeg", "abc-123")).toBe(`${ACADEMY}/abc-123.jpg`);
+    expect(buildLogoPath(ACADEMY, "image/jpeg", "abc-123")).toBe(
+      `${ACADEMY}/abc-123.jpg`,
+    );
     expect(buildLogoPath(ACADEMY, "image/png", "r")).toBe(`${ACADEMY}/r.png`);
   });
 

@@ -25,7 +25,9 @@ describe("resend cooldown", () => {
     expect(tooSoon.reason).toBe("cooldown");
     expect(tooSoon.retryAfterMs).toBeGreaterThan(0);
 
-    expect(checkSendAllowed(C, IP, t0 + LIMITS.RESEND_COOLDOWN_MS + 1).ok).toBe(true);
+    expect(checkSendAllowed(C, IP, t0 + LIMITS.RESEND_COOLDOWN_MS + 1).ok).toBe(
+      true,
+    );
   });
 });
 
@@ -77,7 +79,9 @@ describe("verification challenge", () => {
     const t0 = 1_000_000;
     recordSend(C, IP, t0);
     for (let i = 0; i < LIMITS.MAX_ATTEMPTS; i += 1) {
-      expect(checkVerifyAllowed(C, IP, t0 + 1000).ok, `attempt ${i}`).toBe(true);
+      expect(checkVerifyAllowed(C, IP, t0 + 1000).ok, `attempt ${i}`).toBe(
+        true,
+      );
       recordFailedVerify(C, IP, t0 + 1000);
     }
     const blocked = checkVerifyAllowed(C, IP, t0 + 1000);

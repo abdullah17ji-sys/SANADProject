@@ -28,12 +28,7 @@
       "mockup": {
         "title": "Your courses",
         "domain": "yourname.sanad.app",
-        "tabs": [
-          "Overview",
-          "Instructor",
-          "Topics",
-          "Reviews"
-        ],
+        "tabs": ["Overview", "Instructor", "Topics", "Reviews"],
         "activeTab": 2,
         "buy": "Buy",
         "courses": [
@@ -1989,6 +1984,7 @@
       "closePanel": "Close panel",
       "chatEmpty": "No messages yet. Say hello!",
       "you": "You",
+      "hostTag": "Host",
       "message": "Message",
       "messagePlaceholder": "Write a message…",
       "send": "Send",

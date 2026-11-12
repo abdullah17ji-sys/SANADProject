@@ -18,6 +18,6 @@ export async function POST(request) {
 
   return Response.json(
     { ok: true },
-    { status: 200, headers: { "Cache-Control": "no-store" } }
+    { status: 200, headers: { "Cache-Control": "no-store" } },
   );
 }

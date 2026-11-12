@@ -24,11 +24,26 @@ export function ResetPasswordForm() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold text-ink">{t("reset")}</h1>
-      {!recovery.ready ? <p role="status">{t("checking")}</p> : recovery.token ? (
-        <PasswordForm action={resetPasswordAction} token={recovery.token} recovery />
-      ) : <ErrorAlert>{t("errors.invalidRecovery")}</ErrorAlert>}
-      <Link href="/forgot-password" className="block text-sm font-medium text-primary">{t("newLink")}</Link>
-      <Link href="/login" className="block text-sm font-medium text-primary">{t("backToLogin")}</Link>
+      {!recovery.ready ? (
+        <p role="status">{t("checking")}</p>
+      ) : recovery.token ? (
+        <PasswordForm
+          action={resetPasswordAction}
+          token={recovery.token}
+          recovery
+        />
+      ) : (
+        <ErrorAlert>{t("errors.invalidRecovery")}</ErrorAlert>
+      )}
+      <Link
+        href="/forgot-password"
+        className="block text-sm font-medium text-primary"
+      >
+        {t("newLink")}
+      </Link>
+      <Link href="/login" className="block text-sm font-medium text-primary">
+        {t("backToLogin")}
+      </Link>
     </div>
   );
 }

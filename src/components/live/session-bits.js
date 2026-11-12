@@ -8,20 +8,26 @@ import { cx } from "@/components/courses/ui";
  * Gregorian in both languages (decided 2026-10-08).
  */
 export function formatSessionTime(iso, locale) {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
+  return new Intl.DateTimeFormat(
+    locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB",
+    {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    },
+  ).format(new Date(iso));
 }
 
 function clock(iso, locale) {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-nu-latn" : "en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
+  return new Intl.DateTimeFormat(
+    locale === "ar" ? "ar-SA-u-nu-latn" : "en-GB",
+    {
+      hour: "2-digit",
+      minute: "2-digit",
+    },
+  ).format(new Date(iso));
 }
 
 /** "Thu 12 Nov, 18:00 – 19:30" in the viewer's time zone. */
@@ -55,7 +61,12 @@ const PHASE_STYLE = {
 export function PhaseBadge({ phase }) {
   const t = useTranslations("Live");
   return (
-    <span className={cx("rounded-full px-2 py-0.5 text-[11px] font-semibold", PHASE_STYLE[phase])}>
+    <span
+      className={cx(
+        "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+        PHASE_STYLE[phase],
+      )}
+    >
       {t(`phase.${phase}`)}
     </span>
   );

@@ -11,7 +11,9 @@ export async function generateMetadata({ params }) {
   const { role } = await params;
   return {
     title:
-      role === "instructor" ? "Create your academy | SANAD" : "Start learning | SANAD",
+      role === "instructor"
+        ? "Create your academy | SANAD"
+        : "Start learning | SANAD",
   };
 }
 
@@ -38,7 +40,12 @@ export default async function JoinPage({ params }) {
   const slug = await academySlugOfRequest();
   const site = slug ? await getPublicAcademy(slug) : null;
   const academy = site
-    ? { name: site.name, description: site.description, logoUrl: site.logoUrl, primaryColor: site.primaryColor }
+    ? {
+        name: site.name,
+        description: site.description,
+        logoUrl: site.logoUrl,
+        primaryColor: site.primaryColor,
+      }
     : null;
 
   return (

@@ -10,7 +10,10 @@ export async function materialCompletionAction(_prev, formData) {
   const materialId = idSchema.safeParse(formData.get("materialId"));
   if (!courseId.success || !materialId.success) return { error: "invalid" };
 
-  const result = await setMaterialCompletion(materialId.data, formData.get("completed") === "true");
+  const result = await setMaterialCompletion(
+    materialId.data,
+    formData.get("completed") === "true",
+  );
   if (!result.ok) return { error: result.reason };
 
   revalidatePath(`/dashboard/learning/${courseId.data}`);

@@ -33,7 +33,10 @@ vi.mock("@/lib/supabase/admin", () => ({
   AdminUnavailableError: class extends Error {},
 }));
 
-import { updateOwnName, normalizeIntent } from "@/repositories/profile-repository";
+import {
+  updateOwnName,
+  normalizeIntent,
+} from "@/repositories/profile-repository";
 
 beforeEach(() => {
   captured.updates = [];
@@ -120,7 +123,16 @@ describe("sign-up intent", () => {
   });
 
   it("discards anything else rather than trusting client input", () => {
-    for (const bad of ["admin", "Instructor", "owner", "", null, undefined, 1, {}]) {
+    for (const bad of [
+      "admin",
+      "Instructor",
+      "owner",
+      "",
+      null,
+      undefined,
+      1,
+      {},
+    ]) {
       expect(normalizeIntent(bad), JSON.stringify(bad)).toBeNull();
     }
   });

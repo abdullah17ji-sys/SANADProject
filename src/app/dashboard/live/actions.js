@@ -36,7 +36,13 @@ export async function endSessionAction(sessionId) {
 const moderateSchema = z.object({
   sessionId: idSchema,
   identity: idSchema.optional(),
-  action: z.enum(["mute", "camera_off", "remove", "mute_all", "cameras_off_all"]),
+  action: z.enum([
+    "mute",
+    "camera_off",
+    "remove",
+    "mute_all",
+    "cameras_off_all",
+  ]),
 });
 
 export async function moderateAction(input) {
@@ -48,7 +54,11 @@ export async function moderateAction(input) {
 
 const allowSchema = z.object({
   sessionId: idSchema,
-  allow: z.object({ talk: z.boolean(), video: z.boolean(), share: z.boolean() }),
+  allow: z.object({
+    talk: z.boolean(),
+    video: z.boolean(),
+    share: z.boolean(),
+  }),
 });
 
 /** The host switches what students may use in the room (microphone / camera / screen). */

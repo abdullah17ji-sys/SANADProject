@@ -16,7 +16,8 @@ export default async function StudentCourseLayout({ children, params }) {
   const course = await loadStudentCourse(courseId);
   if (!course) notFound();
   // UX guard; RLS on materials, chunks and chats is the real gate.
-  if (!course.isEnrolled && !course.isOwner) redirect(`/dashboard/explore/${courseId}`);
+  if (!course.isEnrolled && !course.isOwner)
+    redirect(`/dashboard/explore/${courseId}`);
 
   return (
     <StudentCourseShell

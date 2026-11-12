@@ -37,7 +37,9 @@ export async function getCourseDeck(courseId) {
   const [materials, sets, concepts, reviews] = await Promise.all([
     s.supabase
       .from("course_materials")
-      .select("id, title, file_url, order, created_at, ai_enabled, ai_status, ai_active_hash")
+      .select(
+        "id, title, file_url, order, created_at, ai_enabled, ai_status, ai_active_hash",
+      )
       .eq("course_id", courseId)
       .order("order", { ascending: true })
       .order("created_at", { ascending: true }),
@@ -47,7 +49,9 @@ export async function getCourseDeck(courseId) {
       .eq("course_id", courseId),
     s.supabase
       .from("material_concepts")
-      .select("id, material_id, source_hash, position, term, question, explanation, page_start")
+      .select(
+        "id, material_id, source_hash, position, term, question, explanation, page_start",
+      )
       .eq("course_id", courseId)
       .order("position", { ascending: true }),
     s.supabase
@@ -118,7 +122,12 @@ export async function resetReviews(courseId) {
  * the deck at once don't both spend a model request. Returns claimed: false when a fresh
  * claim exists, the set is already ready for this version, or it failed too often.
  */
-export async function claimConceptSet({ materialId, courseId, sourceHash, now = Date.now() }) {
+export async function claimConceptSet({
+  materialId,
+  courseId,
+  sourceHash,
+  now = Date.now(),
+}) {
   const admin = createAdminClient();
   const { data: current, error } = await admin
     .from("material_concept_sets")
@@ -128,14 +137,19 @@ export async function claimConceptSet({ materialId, courseId, sourceHash, now = 
   if (error) return { ok: false, reason: "unknown" };
 
   const sameVersion = current?.source_hash === sourceHash;
-  if (sameVersion && current.status === "ready") return { ok: true, claimed: false };
+  if (sameVersion && current.status === "ready")
+    return { ok: true, claimed: false };
   if (
     sameVersion &&
     current.status === "generating" &&
     now - new Date(current.updated_at).getTime() < STALE_CLAIM_MS
   )
     return { ok: true, claimed: false };
-  if (sameVersion && current.status === "failed" && current.attempts >= MAX_CONCEPT_ATTEMPTS)
+  if (
+    sameVersion &&
+    current.status === "failed" &&
+    current.attempts >= MAX_CONCEPT_ATTEMPTS
+  )
     return { ok: true, claimed: false };
 
   const attempts = sameVersion ? current.attempts + 1 : 1;
@@ -163,7 +177,12 @@ export async function claimConceptSet({ materialId, courseId, sourceHash, now = 
 }
 
 /** Replaces the material's concepts with a new set and marks it ready. */
-export async function saveConceptSet({ materialId, courseId, sourceHash, concepts }) {
+export async function saveConceptSet({
+  materialId,
+  courseId,
+  sourceHash,
+  concepts,
+}) {
   const admin = createAdminClient();
   const { error: deleteError } = await admin
     .from("material_concepts")
@@ -189,7 +208,11 @@ export async function saveConceptSet({ materialId, courseId, sourceHash, concept
   }
   const { error } = await admin
     .from("material_concept_sets")
-    .update({ status: "ready", error: null, updated_at: new Date().toISOString() })
+    .update({
+      status: "ready",
+      error: null,
+      updated_at: new Date().toISOString(),
+    })
     .eq("material_id", materialId)
     .eq("source_hash", sourceHash);
   if (error) return { ok: false, reason: "unknown" };

@@ -16,7 +16,12 @@ import {
 import { btnPrimary, btnSecondary, btnIcon, cx } from "@/components/courses/ui";
 
 const ARROW_STEP = 8;
-const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const ARROWS = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 /** Light/dark squares so transparent parts of the logo are visible. */
 const CHECKERBOARD =
@@ -37,12 +42,24 @@ const SHAPES = {
     type: "image/png",
     ext: "png",
     place: (image, canvas, zoom, offset) =>
-      placeLogo({ imageWidth: image.naturalWidth, imageHeight: image.naturalHeight, size: canvas.width, zoom, offset }),
+      placeLogo({
+        imageWidth: image.naturalWidth,
+        imageHeight: image.naturalHeight,
+        size: canvas.width,
+        zoom,
+        offset,
+      }),
     clampOffset: (_image, _zoom, offset) => offset,
     dialogClass: "w-[min(26rem,calc(100vw-2rem))]",
     canvasClass: "aspect-square w-64",
     background: CHECKERBOARD,
-    messages: { title: "title", hint: "hint", canvasLabel: "canvasLabel", size: "size", apply: "apply" },
+    messages: {
+      title: "title",
+      hint: "hint",
+      canvasLabel: "canvasLabel",
+      size: "size",
+      apply: "apply",
+    },
   },
   cover: {
     width: COVER_OUTPUT.width,
@@ -60,7 +77,12 @@ const SHAPES = {
         offset,
       }),
     clampOffset: (image, zoom, offset) =>
-      clampCoverOffset({ imageWidth: image.naturalWidth, imageHeight: image.naturalHeight, zoom, offset }),
+      clampCoverOffset({
+        imageWidth: image.naturalWidth,
+        imageHeight: image.naturalHeight,
+        zoom,
+        offset,
+      }),
     dialogClass: "w-[min(44rem,calc(100vw-2rem))]",
     canvasClass: "aspect-[4/1] w-full",
     background: "var(--color-paper-sunken)",
@@ -87,7 +109,12 @@ function draw(canvas, shape, image, zoom, offset) {
  * move, slider/buttons to resize. The canvas is drawn at the export size, so
  * "Use this …" exports exactly what is shown (see SHAPES for the format).
  */
-export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply }) {
+export function LogoEditor({
+  file,
+  shape: shapeName = "logo",
+  onCancel,
+  onApply,
+}) {
   const t = useTranslations("Academy.editor");
   const shape = SHAPES[shapeName];
   const m = shape.messages;
@@ -127,7 +154,8 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
   const shown = image ? shape.clampOffset(image, zoom, offset) : offset;
 
   useEffect(() => {
-    if (image && canvasRef.current) draw(canvasRef.current, shape, image, zoom, offset);
+    if (image && canvasRef.current)
+      draw(canvasRef.current, shape, image, zoom, offset);
   }, [shape, image, zoom, offset]);
 
   function onPointerDown(e) {
@@ -149,7 +177,7 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
       shape.clampOffset(image, zoom, {
         x: drag.start.x + (e.clientX - drag.x) * drag.scale,
         y: drag.start.y + (e.clientY - drag.y) * drag.scale,
-      })
+      }),
     );
   }
 
@@ -161,7 +189,12 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
     const dir = ARROWS[e.key];
     if (!dir || !image) return;
     e.preventDefault();
-    setOffset(shape.clampOffset(image, zoom, { x: shown.x + dir[0] * ARROW_STEP, y: shown.y + dir[1] * ARROW_STEP }));
+    setOffset(
+      shape.clampOffset(image, zoom, {
+        x: shown.x + dir[0] * ARROW_STEP,
+        y: shown.y + dir[1] * ARROW_STEP,
+      }),
+    );
   }
 
   function apply() {
@@ -177,7 +210,7 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
         onApply(new File([blob], name, { type: shape.type }));
       },
       shape.type,
-      COVER_QUALITY
+      COVER_QUALITY,
     );
   }
 
@@ -190,14 +223,16 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
         onCancel();
       }}
       className={cx(
-        "m-auto rounded-2xl border border-border bg-paper-raised p-5 text-ink shadow-soft backdrop:bg-black/50 sm:p-6",
-        shape.dialogClass
+        "shadow-soft m-auto rounded-2xl border border-border bg-paper-raised p-5 text-ink backdrop:bg-black/50 sm:p-6",
+        shape.dialogClass,
       )}
     >
       <h2 id="logo-editor-title" className="text-base font-semibold text-ink">
         {t(m.title)}
       </h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{t(m.hint)}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+        {t(m.hint)}
+      </p>
 
       <div className="mt-4 flex justify-center">
         {loadFailed ? (
@@ -220,7 +255,7 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
             style={{ background: shape.background }}
             className={cx(
               shape.canvasClass,
-              "max-w-full cursor-grab touch-none rounded-xl border border-border outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+              "max-w-full cursor-grab touch-none rounded-xl border border-border outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing",
             )}
           />
         )}
@@ -246,7 +281,9 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
           max={shape.zoom.max}
           step={shape.zoom.step}
           value={zoom}
-          onChange={(e) => setZoom(clampZoom(Number(e.target.value), shape.zoom))}
+          onChange={(e) =>
+            setZoom(clampZoom(Number(e.target.value), shape.zoom))
+          }
           disabled={!image}
           className="min-w-0 flex-1 accent-primary"
         />
@@ -259,7 +296,10 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
         >
           <ZoomIn className="h-4 w-4" aria-hidden="true" />
         </button>
-        <span className="w-12 text-end text-[13px] tabular-nums text-ink-soft" dir="ltr">
+        <span
+          className="w-12 text-end text-[13px] text-ink-soft tabular-nums"
+          dir="ltr"
+        >
           {Math.round(zoom * 100)}%
         </span>
       </div>
@@ -281,8 +321,15 @@ export function LogoEditor({ file, shape: shapeName = "logo", onCancel, onApply 
           <button type="button" onClick={onCancel} className={btnSecondary}>
             {t("cancel")}
           </button>
-          <button type="button" onClick={apply} disabled={!image || exporting} className={btnPrimary}>
-            {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          <button
+            type="button"
+            onClick={apply}
+            disabled={!image || exporting}
+            className={btnPrimary}
+          >
+            {exporting ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : null}
             {t(m.apply)}
           </button>
         </div>

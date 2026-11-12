@@ -47,7 +47,11 @@ export async function getStudyPlan(courseId) {
   if (!data) return { ok: true, plan: null };
   const tasks = (data.study_plan_tasks ?? [])
     .map(toTask)
-    .sort((a, b) => (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") || a.order - b.order);
+    .sort(
+      (a, b) =>
+        (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") ||
+        a.order - b.order,
+    );
   return {
     ok: true,
     plan: {
@@ -93,19 +97,21 @@ export async function saveStudyPlan({ courseId, settings, summary, tasks }) {
   if (clearError) return { ok: false, reason: "unknown" };
 
   if (tasks.length) {
-    const { error: insertError } = await s.supabase.from("study_plan_tasks").insert(
-      tasks.map((t, order) => ({
-        study_plan_id: plan.id,
-        kind: t.kind,
-        ref_id: t.refId,
-        title: t.title,
-        scheduled_on: t.scheduledOn,
-        deadline: `${t.scheduledOn}T23:59:59Z`,
-        minutes: t.minutes,
-        tip: t.tip ?? null,
-        order,
-      })),
-    );
+    const { error: insertError } = await s.supabase
+      .from("study_plan_tasks")
+      .insert(
+        tasks.map((t, order) => ({
+          study_plan_id: plan.id,
+          kind: t.kind,
+          ref_id: t.refId,
+          title: t.title,
+          scheduled_on: t.scheduledOn,
+          deadline: `${t.scheduledOn}T23:59:59Z`,
+          minutes: t.minutes,
+          tip: t.tip ?? null,
+          order,
+        })),
+      );
     if (insertError) return { ok: false, reason: "unknown" };
   }
   return { ok: true, planId: plan.id };
@@ -162,7 +168,9 @@ export async function getPlanInputs(courseId) {
       .eq("course_id", courseId),
   ]);
 
-  const active = new Map((materials.data ?? []).map((m) => [m.id, m.ai_active_hash]));
+  const active = new Map(
+    (materials.data ?? []).map((m) => [m.id, m.ai_active_hash]),
+  );
   const tokens = {};
   for (const c of chunks.data ?? []) {
     if (active.get(c.material_id) !== c.file_hash) continue;

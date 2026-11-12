@@ -32,9 +32,7 @@ export function WelcomeCard({ audience, name }) {
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-paper px-5 py-12">
       <div className="w-full max-w-md text-center">
- 
-
-        <div className="mt-8 rounded-2xl border border-border bg-paper-raised p-8 shadow-soft">
+        <div className="shadow-soft mt-8 rounded-2xl border border-border bg-paper-raised p-8">
           <Image
             src="/logo.png"
             alt=""

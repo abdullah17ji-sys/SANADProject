@@ -29,9 +29,26 @@ import {
 } from "@/app/dashboard/courses/actions";
 import { MaterialAiStatus } from "@/components/courses/material-ai-status";
 import { hasPendingAi } from "@/lib/courses/material-ai";
-import { buildStoragePath, MAX_UPLOAD_BYTES, MATERIAL_TYPES, materialMetadataSchema, detectMaterialType, titleFromFileName } from "@/lib/courses/validation";
-import { materialListItems, moveMaterialIds } from "@/lib/courses/material-list";
-import { btnIcon, btnPrimary, btnSecondary, input, cx, formatBytes } from "@/components/courses/ui";
+import {
+  buildStoragePath,
+  MAX_UPLOAD_BYTES,
+  MATERIAL_TYPES,
+  materialMetadataSchema,
+  detectMaterialType,
+  titleFromFileName,
+} from "@/lib/courses/validation";
+import {
+  materialListItems,
+  moveMaterialIds,
+} from "@/lib/courses/material-list";
+import {
+  btnIcon,
+  btnPrimary,
+  btnSecondary,
+  input,
+  cx,
+  formatBytes,
+} from "@/components/courses/ui";
 
 const ICONS = {
   pdf: FileText,
@@ -78,7 +95,8 @@ export function MaterialsManager({ courseId, materials }) {
     const started = Date.now();
     const timer = setInterval(() => {
       if (Date.now() - started > AI_POLL_MAX_MS) clearInterval(timer);
-      else if (!mutationLock.current && document.visibilityState === "visible") router.refresh();
+      else if (!mutationLock.current && document.visibilityState === "visible")
+        router.refresh();
     }, AI_POLL_MS);
     return () => clearInterval(timer);
   }, [aiPending, router]);
@@ -88,14 +106,23 @@ export function MaterialsManager({ courseId, materials }) {
     const files = Array.from(fileList ?? []);
     if (!files.length) return;
     setMessages([]);
-    setSelected(files.map((file) => ({ id: crypto.randomUUID(), file, title: titleFromFileName(file.name), type: detectMaterialType(file.name, file.type) })));
+    setSelected(
+      files.map((file) => ({
+        id: crypto.randomUUID(),
+        file,
+        title: titleFromFileName(file.name),
+        type: detectMaterialType(file.name, file.type),
+      })),
+    );
     if (fileInput.current) fileInput.current.value = "";
   }
 
   async function handleFiles(event) {
     event.preventDefault();
     if (mutationLock.current || isPending || !selected.length) return;
-    if (selected.some((entry) => !materialMetadataSchema.safeParse(entry).success)) {
+    if (
+      selected.some((entry) => !materialMetadataSchema.safeParse(entry).success)
+    ) {
       setMessages([t("materials.invalidMetadata")]);
       return;
     }
@@ -118,7 +145,10 @@ export function MaterialsManager({ courseId, materials }) {
         const path = buildStoragePath(courseId, file.name, crypto.randomUUID());
         const { error: upError } = await supabase.storage
           .from("course-materials")
-          .upload(path, file, { contentType: file.type || undefined, upsert: false });
+          .upload(path, file, {
+            contentType: file.type || undefined,
+            upsert: false,
+          });
         if (upError) throw upError;
 
         const result = await recordMaterialAction({
@@ -177,7 +207,10 @@ export function MaterialsManager({ courseId, materials }) {
       const path = buildStoragePath(courseId, file.name, crypto.randomUUID());
       const { error: upError } = await supabase.storage
         .from("course-materials")
-        .upload(path, file, { contentType: file.type || undefined, upsert: false });
+        .upload(path, file, {
+          contentType: file.type || undefined,
+          upsert: false,
+        });
       if (upError) throw upError;
       const result = await replaceMaterialAction({
         materialId: id,
@@ -219,7 +252,9 @@ export function MaterialsManager({ courseId, materials }) {
         if (result?.error) throw new Error(result.error);
       } catch (error) {
         setOptimisticOrder(null);
-        setMessages([t("errors." + (error?.message === "stale" ? "stale" : "unknown"))]);
+        setMessages([
+          t("errors." + (error?.message === "stale" ? "stale" : "unknown")),
+        ]);
       } finally {
         // Re-read even after failure: row-by-row persistence may have partially succeeded.
         router.refresh();
@@ -274,10 +309,15 @@ export function MaterialsManager({ courseId, materials }) {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="materials-heading" className="text-base font-semibold text-ink">
+          <h2
+            id="materials-heading"
+            className="text-base font-semibold text-ink"
+          >
             {t("materials.title")}
           </h2>
-          <p className="mt-0.5 text-[13px] text-ink-muted">{t("materials.subtitle")}</p>
+          <p className="mt-0.5 text-[13px] text-ink-muted">
+            {t("materials.subtitle")}
+          </p>
         </div>
         <input
           ref={fileInput}
@@ -299,7 +339,11 @@ export function MaterialsManager({ courseId, materials }) {
         />
         <label
           htmlFor="material-files"
-          className={cx(btnPrimary, "cursor-pointer", busy && "pointer-events-none opacity-50")}
+          className={cx(
+            btnPrimary,
+            "cursor-pointer",
+            busy && "pointer-events-none opacity-50",
+          )}
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
           {t("materials.selectFiles")}
@@ -307,37 +351,92 @@ export function MaterialsManager({ courseId, materials }) {
       </div>
 
       {selected.length ? (
-        <form onSubmit={handleFiles} className="mt-4 space-y-3 rounded-xl border border-border p-3">
-          <h3 className="text-sm font-semibold text-ink">{t("materials.review")}</h3>
+        <form
+          onSubmit={handleFiles}
+          className="mt-4 space-y-3 rounded-xl border border-border p-3"
+        >
+          <h3 className="text-sm font-semibold text-ink">
+            {t("materials.review")}
+          </h3>
           {selected.map((entry) => (
-            <fieldset key={entry.id} disabled={busy} className="grid min-w-0 gap-2 rounded-lg bg-paper-sunken p-3 sm:grid-cols-2">
+            <fieldset
+              key={entry.id}
+              disabled={busy}
+              className="grid min-w-0 gap-2 rounded-lg bg-paper-sunken p-3 sm:grid-cols-2"
+            >
               <legend className="sr-only">{entry.file.name}</legend>
-              <p className="break-all text-xs text-ink-muted sm:col-span-2">{entry.file.name} · {formatBytes(entry.file.size, locale)}</p>
+              <p className="text-xs break-all text-ink-muted sm:col-span-2">
+                {entry.file.name} · {formatBytes(entry.file.size, locale)}
+              </p>
               <label className="text-sm text-ink-soft">
                 {t("materials.titleLabel")}
-                <input className={cx(input, "mt-1 h-10")} required maxLength={200} value={entry.title}
-                  onChange={(e) => setSelected((list) => list.map((item) => item.id === entry.id ? { ...item, title: e.target.value } : item))} />
+                <input
+                  className={cx(input, "mt-1 h-10")}
+                  required
+                  maxLength={200}
+                  value={entry.title}
+                  onChange={(e) =>
+                    setSelected((list) =>
+                      list.map((item) =>
+                        item.id === entry.id
+                          ? { ...item, title: e.target.value }
+                          : item,
+                      ),
+                    )
+                  }
+                />
               </label>
               <label className="text-sm text-ink-soft">
                 {t("materials.typeLabel")}
-                <select className={cx(input, "mt-1 h-10")} value={entry.type}
-                  onChange={(e) => setSelected((list) => list.map((item) => item.id === entry.id ? { ...item, type: e.target.value } : item))}>
-                  {MATERIAL_TYPES.map((type) => <option key={type} value={type}>{t(`materials.types.${type}`)}</option>)}
+                <select
+                  className={cx(input, "mt-1 h-10")}
+                  value={entry.type}
+                  onChange={(e) =>
+                    setSelected((list) =>
+                      list.map((item) =>
+                        item.id === entry.id
+                          ? { ...item, type: e.target.value }
+                          : item,
+                      ),
+                    )
+                  }
+                >
+                  {MATERIAL_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {t(`materials.types.${type}`)}
+                    </option>
+                  ))}
                 </select>
               </label>
-              {entry.file.size > MAX_UPLOAD_BYTES ? <p className="text-xs text-danger sm:col-span-2">{t("materials.tooLarge", { name: entry.file.name })}</p> : null}
+              {entry.file.size > MAX_UPLOAD_BYTES ? (
+                <p className="text-xs text-danger sm:col-span-2">
+                  {t("materials.tooLarge", { name: entry.file.name })}
+                </p>
+              ) : null}
             </fieldset>
           ))}
           <div className="flex gap-2">
-            <button type="submit" disabled={busy} className={btnPrimary}>{t("materials.uploadReviewed")}</button>
-            <button type="button" disabled={busy} onClick={() => setSelected([])} className={btnSecondary}>{t("form.cancel")}</button>
+            <button type="submit" disabled={busy} className={btnPrimary}>
+              {t("materials.uploadReviewed")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setSelected([])}
+              className={btnSecondary}
+            >
+              {t("form.cancel")}
+            </button>
           </div>
         </form>
       ) : null}
 
-      <div aria-live="polite" className="empty:hidden mt-4 space-y-2">
+      <div aria-live="polite" className="mt-4 space-y-2 empty:hidden">
         {uploading.map((name) => (
-          <p key={name} className="flex items-center gap-2 text-[13px] text-ink-soft">
+          <p
+            key={name}
+            className="flex items-center gap-2 text-[13px] text-ink-soft"
+          >
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             {t("materials.uploading", { name })}
           </p>
@@ -359,7 +458,8 @@ export function MaterialsManager({ courseId, materials }) {
             const Icon = ICONS[m.type] ?? File;
             const confirming = confirmId === m.id;
             return (
-              <li key={m.id}
+              <li
+                key={m.id}
                 onDragOver={(event) => {
                   if (busy || !dragId.current) return;
                   event.preventDefault();
@@ -374,30 +474,53 @@ export function MaterialsManager({ courseId, materials }) {
                   setDropId(null);
                   saveOrder(sourceId, m.id);
                 }}
-                className={cx("flex items-center gap-3 px-3 py-2.5", dropId === m.id && "bg-primary-soft")}>
-                <span draggable={!busy} title={t("materials.drag")}
+                className={cx(
+                  "flex items-center gap-3 px-3 py-2.5",
+                  dropId === m.id && "bg-primary-soft",
+                )}
+              >
+                <span
+                  draggable={!busy}
+                  title={t("materials.drag")}
                   aria-label={t("materials.drag")}
                   onDragStart={(event) => {
-                    if (busy || mutationLock.current) { event.preventDefault(); return; }
+                    if (busy || mutationLock.current) {
+                      event.preventDefault();
+                      return;
+                    }
                     dragId.current = m.id;
                     event.dataTransfer.effectAllowed = "move";
                     event.dataTransfer.setData("text/plain", m.id);
                   }}
-                  onDragEnd={() => { dragId.current = null; setDropId(null); }}
-                  className={cx("shrink-0 text-ink-muted", busy ? "opacity-50" : "cursor-grab active:cursor-grabbing")}>
+                  onDragEnd={() => {
+                    dragId.current = null;
+                    setDropId(null);
+                  }}
+                  className={cx(
+                    "shrink-0 text-ink-muted",
+                    busy ? "opacity-50" : "cursor-grab active:cursor-grabbing",
+                  )}
+                >
                   <GripVertical className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="w-5 shrink-0 text-center text-[12px] tabular-nums text-ink-faint">{i + 1}</span>
+                <span className="w-5 shrink-0 text-center text-[12px] text-ink-faint tabular-nums">
+                  {i + 1}
+                </span>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-ink" title={m.title}>
+                  <p
+                    className="truncate text-sm font-medium text-ink"
+                    title={m.title}
+                  >
                     {m.title}
                   </p>
                   <p className="text-[12px] text-ink-muted">
                     {t(`materials.types.${m.type}`)}
-                    {m.sizeBytes != null ? ` · ${formatBytes(m.sizeBytes, locale)}` : ""}
+                    {m.sizeBytes != null
+                      ? ` · ${formatBytes(m.sizeBytes, locale)}`
+                      : ""}
                   </p>
                   {m.ai ? (
                     <MaterialAiStatus
@@ -405,10 +528,18 @@ export function MaterialsManager({ courseId, materials }) {
                       ai={m.ai}
                       disabled={busy}
                       onToggle={(enabled) =>
-                        runAiAction(m.id, () => setMaterialAiAction(m.id, enabled), "materials.ai.toggleFailed")
+                        runAiAction(
+                          m.id,
+                          () => setMaterialAiAction(m.id, enabled),
+                          "materials.ai.toggleFailed",
+                        )
                       }
                       onRetry={() =>
-                        runAiAction(m.id, () => retryMaterialAiAction(m.id), "materials.ai.retryFailed")
+                        runAiAction(
+                          m.id,
+                          () => retryMaterialAiAction(m.id),
+                          "materials.ai.retryFailed",
+                        )
                       }
                     />
                   ) : null}
@@ -423,7 +554,12 @@ export function MaterialsManager({ courseId, materials }) {
                       autoFocus
                       className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-danger px-3 text-[13px] font-semibold text-danger-foreground disabled:opacity-50"
                     >
-                      {busyId === m.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+                      {busyId === m.id ? (
+                        <Loader2
+                          className="h-3.5 w-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : null}
                       {t("materials.confirmDelete")}
                     </button>
                     <button
@@ -478,7 +614,10 @@ export function MaterialsManager({ courseId, materials }) {
                       title={t("materials.replace")}
                     >
                       {busyId === m.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        <Loader2
+                          className="h-4 w-4 animate-spin"
+                          aria-hidden="true"
+                        />
                       ) : (
                         <RefreshCw className="h-4 w-4" aria-hidden="true" />
                       )}

@@ -7,13 +7,23 @@
  * @returns {"pdf" | "slides" | "video" | "image" | "file"}
  */
 export function viewerKind(material) {
-  const ext = String(material.fileName ?? "").toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? "";
+  const ext =
+    String(material.fileName ?? "")
+      .toLowerCase()
+      .match(/\.([a-z0-9]+)$/)?.[1] ?? "";
   const mime = String(material.mimeType ?? "").toLowerCase();
 
   if (ext === "pdf" || mime === "application/pdf") return "pdf";
   if (ext === "pptx" || mime.includes("presentationml")) return "slides";
-  if (["mp4", "webm", "ogg", "mov", "m4v"].includes(ext) || mime.startsWith("video/")) return "video";
-  if (["png", "jpg", "jpeg", "gif", "webp", "avif", "svg"].includes(ext) || mime.startsWith("image/"))
+  if (
+    ["mp4", "webm", "ogg", "mov", "m4v"].includes(ext) ||
+    mime.startsWith("video/")
+  )
+    return "video";
+  if (
+    ["png", "jpg", "jpeg", "gif", "webp", "avif", "svg"].includes(ext) ||
+    mime.startsWith("image/")
+  )
     return "image";
   // Nothing on the file itself: trust the label only for types browsers show reliably.
   if (!ext && !mime) {

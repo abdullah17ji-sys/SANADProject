@@ -66,7 +66,8 @@ async function accessFor(s, courseId) {
   if (error || !course) return { ok: false, reason: "not_found" };
 
   // The owner role exists on SANAD only; on an academy site the owner is a student there.
-  const ownerHere = course.instructor_id === s.user.id && !(await onAcademySite());
+  const ownerHere =
+    course.instructor_id === s.user.id && !(await onAcademySite());
   const role = ownerHere ? "owner" : enrollment ? "student" : null;
   if (!role) return { ok: false, reason: "forbidden" };
 

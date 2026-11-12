@@ -17,7 +17,13 @@ import {
 import { CreateAcademyCard } from "@/components/courses/academy-cards";
 import { StatusBadge } from "@/components/courses/status-badge";
 import { Price } from "@/components/courses/price";
-import { btnPrimary, btnSecondary, card, cx, formatDate } from "@/components/courses/ui";
+import {
+  btnPrimary,
+  btnSecondary,
+  card,
+  cx,
+  formatDate,
+} from "@/components/courses/ui";
 
 export function InstructorOverview({ name, overview }) {
   const t = useTranslations("Overview");
@@ -53,7 +59,13 @@ export function InstructorOverview({ name, overview }) {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
           icon={Wallet}
-          value={<Price price={overview.revenueEstimate} locale={locale} freeLabel="0" />}
+          value={
+            <Price
+              price={overview.revenueEstimate}
+              locale={locale}
+              freeLabel="0"
+            />
+          }
           label={t("stats.revenue")}
           hint={t("stats.revenueHint")}
         />
@@ -73,7 +85,10 @@ export function InstructorOverview({ name, overview }) {
           icon={GraduationCap}
           value={totals.courses}
           label={t("stats.courses")}
-          hint={t("stats.coursesHint", { published: totals.published, draft: totals.draft })}
+          hint={t("stats.coursesHint", {
+            published: totals.published,
+            draft: totals.draft,
+          })}
         />
       </div>
 
@@ -91,9 +106,13 @@ export function InstructorOverview({ name, overview }) {
         />
         <MetricTile
           icon={Award}
-          value={overview.avgQuizScore == null ? "—" : `${overview.avgQuizScore}%`}
+          value={
+            overview.avgQuizScore == null ? "—" : `${overview.avgQuizScore}%`
+          }
           label={t("metrics.avgQuizScore")}
-          hint={overview.avgQuizScore == null ? t("metrics.avgQuizScoreHint") : ""}
+          hint={
+            overview.avgQuizScore == null ? t("metrics.avgQuizScoreHint") : ""
+          }
         />
         <MetricTile
           icon={CheckCircle2}
@@ -108,7 +127,11 @@ export function InstructorOverview({ name, overview }) {
         <TopCoursesCard t={t} topCourses={overview.topCourses} />
       </div>
 
-      <RecentEnrollmentsCard t={t} locale={locale} recentEnrollments={overview.recentEnrollments} />
+      <RecentEnrollmentsCard
+        t={t}
+        locale={locale}
+        recentEnrollments={overview.recentEnrollments}
+      />
     </div>
   );
 }
@@ -117,15 +140,23 @@ function Header({ t, name, academyName }) {
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight text-ink">
-        {academyName ? t("titleWithAcademy", { name: academyName }) : t("title")}
+        {academyName
+          ? t("titleWithAcademy", { name: academyName })
+          : t("title")}
       </h1>
-      <p className="mt-1 text-sm text-ink-soft">{name ? t("greeting", { name }) : t("subtitle")}</p>
+      <p className="mt-1 text-sm text-ink-soft">
+        {name ? t("greeting", { name }) : t("subtitle")}
+      </p>
     </div>
   );
 }
 
 function AcademyCard({ t, academy, totals }) {
-  const status = academy.maintenance ? "maintenance" : academy.visible ? "active" : "hidden";
+  const status = academy.maintenance
+    ? "maintenance"
+    : academy.visible
+      ? "active"
+      : "hidden";
   const statusStyles = {
     active: "bg-success/15 text-success",
     hidden: "bg-paper-sunken text-ink-soft",
@@ -141,13 +172,22 @@ function AcademyCard({ t, academy, totals }) {
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-[15px] font-semibold text-ink">{academy.name}</h2>
-              <span className={cx("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", statusStyles[status])}>
+              <h2 className="truncate text-[15px] font-semibold text-ink">
+                {academy.name}
+              </h2>
+              <span
+                className={cx(
+                  "rounded-full px-2.5 py-0.5 text-[12px] font-semibold",
+                  statusStyles[status],
+                )}
+              >
                 {t(`academy.status.${status}`)}
               </span>
             </div>
             {academy.description ? (
-              <p className="mt-1 line-clamp-2 max-w-md text-[13px] text-ink-soft">{academy.description}</p>
+              <p className="mt-1 line-clamp-2 max-w-md text-[13px] text-ink-soft">
+                {academy.description}
+              </p>
             ) : null}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-ink-soft">
               <span className="inline-flex items-center gap-1.5">
@@ -189,7 +229,9 @@ function ChecklistCard({ t, checklist }) {
   return (
     <div className={card}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold text-ink">{t("checklist.title")}</h2>
+        <h2 className="text-[15px] font-semibold text-ink">
+          {t("checklist.title")}
+        </h2>
         <span className="text-[13px] font-medium text-ink-soft">
           {checklist.done}/{checklist.total}
         </span>
@@ -206,15 +248,27 @@ function ChecklistCard({ t, checklist }) {
       </p>
 
       {pending.length === 0 ? (
-        <p className="mt-4 text-[13px] font-medium text-success">{t("checklist.allDone")}</p>
+        <p className="mt-4 text-[13px] font-medium text-success">
+          {t("checklist.allDone")}
+        </p>
       ) : (
         <ul className="mt-4 space-y-2.5">
           {pending.map((item) => (
-            <li key={item.key} className="flex items-start gap-3 rounded-xl bg-paper-sunken p-3">
-              <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
+            <li
+              key={item.key}
+              className="flex items-start gap-3 rounded-xl bg-paper-sunken p-3"
+            >
+              <Circle
+                className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint"
+                aria-hidden="true"
+              />
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-ink">{t(`checklist.items.${item.key}.title`)}</p>
-                <p className="text-[12px] text-ink-muted">{t(`checklist.items.${item.key}.body`)}</p>
+                <p className="text-[13px] font-medium text-ink">
+                  {t(`checklist.items.${item.key}.title`)}
+                </p>
+                <p className="text-[12px] text-ink-muted">
+                  {t(`checklist.items.${item.key}.body`)}
+                </p>
               </div>
             </li>
           ))}
@@ -232,7 +286,9 @@ function StatTile({ icon: Icon, value, label, hint }) {
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-2xl font-semibold tabular-nums text-ink">{value}</p>
+          <p className="text-2xl font-semibold text-ink tabular-nums">
+            {value}
+          </p>
           <p className="truncate text-[13px] text-ink-soft">{label}</p>
         </div>
       </div>
@@ -248,9 +304,11 @@ function MetricTile({ icon: Icon, value, label, hint }) {
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-xl font-semibold tabular-nums text-ink">{value}</p>
+        <p className="text-xl font-semibold text-ink tabular-nums">{value}</p>
         <p className="truncate text-[13px] text-ink-soft">{label}</p>
-        {hint ? <p className="truncate text-[12px] text-ink-muted">{hint}</p> : null}
+        {hint ? (
+          <p className="truncate text-[12px] text-ink-muted">{hint}</p>
+        ) : null}
       </div>
     </div>
   );
@@ -258,11 +316,15 @@ function MetricTile({ icon: Icon, value, label, hint }) {
 
 function CourseStatusCard({ t, totals }) {
   const hasData = totals.courses > 0;
-  const publishedPct = hasData ? Math.round((totals.published / totals.courses) * 100) : 0;
+  const publishedPct = hasData
+    ? Math.round((totals.published / totals.courses) * 100)
+    : 0;
 
   return (
     <div className={card}>
-      <h2 className="text-[15px] font-semibold text-ink">{t("courseStatus.title")}</h2>
+      <h2 className="text-[15px] font-semibold text-ink">
+        {t("courseStatus.title")}
+      </h2>
       <p className="text-[12px] text-ink-muted">{t("courseStatus.subtitle")}</p>
 
       <div className="mt-4 flex items-center gap-5">
@@ -278,24 +340,37 @@ function CourseStatusCard({ t, totals }) {
         >
           <div className="absolute inset-3 flex items-center justify-center rounded-full bg-paper-raised text-center">
             {hasData ? (
-              <span className="text-lg font-semibold tabular-nums text-ink">{publishedPct}%</span>
+              <span className="text-lg font-semibold text-ink tabular-nums">
+                {publishedPct}%
+              </span>
             ) : (
-              <span className="px-2 text-[11px] text-ink-muted">{t("courseStatus.empty")}</span>
+              <span className="px-2 text-[11px] text-ink-muted">
+                {t("courseStatus.empty")}
+              </span>
             )}
           </div>
         </div>
 
         <ul className="space-y-2 text-[13px] text-ink-soft">
           <li className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-success" aria-hidden="true" />
+            <span
+              className="h-2.5 w-2.5 rounded-full bg-success"
+              aria-hidden="true"
+            />
             {t("courseStatus.published")} · {totals.published}
           </li>
           <li className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-warm-300" aria-hidden="true" />
+            <span
+              className="h-2.5 w-2.5 rounded-full bg-warm-300"
+              aria-hidden="true"
+            />
             {t("courseStatus.draft")} · {totals.draft}
           </li>
           <li className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-ink-faint" aria-hidden="true" />
+            <span
+              className="h-2.5 w-2.5 rounded-full bg-ink-faint"
+              aria-hidden="true"
+            />
             {t("courseStatus.archived")} · {totals.archived}
           </li>
         </ul>
@@ -314,20 +389,31 @@ function TrendCard({ t, trend }) {
     .join(" ");
 
   const midpoint = Math.floor(trend.days.length / 2);
-  const prevWeek = trend.days.slice(Math.max(0, midpoint - 7), midpoint).reduce((s, d) => s + d.count, 0);
-  const growthPct = prevWeek === 0 ? (trend.thisWeek > 0 ? 100 : 0) : Math.round(((trend.thisWeek - prevWeek) / prevWeek) * 100);
+  const prevWeek = trend.days
+    .slice(Math.max(0, midpoint - 7), midpoint)
+    .reduce((s, d) => s + d.count, 0);
+  const growthPct =
+    prevWeek === 0
+      ? trend.thisWeek > 0
+        ? 100
+        : 0
+      : Math.round(((trend.thisWeek - prevWeek) / prevWeek) * 100);
 
   return (
     <div className={card}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-[15px] font-semibold text-ink">{t("trend.title")}</h2>
+          <h2 className="text-[15px] font-semibold text-ink">
+            {t("trend.title")}
+          </h2>
           <p className="text-[12px] text-ink-muted">{t("trend.last30")}</p>
         </div>
         <span
           className={cx(
             "rounded-full px-2 py-0.5 text-[12px] font-semibold",
-            growthPct >= 0 ? "bg-success/15 text-success" : "bg-danger/15 text-danger"
+            growthPct >= 0
+              ? "bg-success/15 text-success"
+              : "bg-danger/15 text-danger",
           )}
         >
           {growthPct >= 0 ? "+" : ""}
@@ -335,11 +421,22 @@ function TrendCard({ t, trend }) {
         </span>
       </div>
 
-      <svg viewBox={`0 0 ${width} ${height}`} className="mt-4 h-20 w-full" preserveAspectRatio="none">
-        <polyline points={points} fill="none" stroke="hsl(var(--success))" strokeWidth="2.5" />
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="mt-4 h-20 w-full"
+        preserveAspectRatio="none"
+      >
+        <polyline
+          points={points}
+          fill="none"
+          stroke="hsl(var(--success))"
+          strokeWidth="2.5"
+        />
       </svg>
 
-      <p className="mt-1 text-[12px] text-ink-muted">{t("trend.thisWeek", { count: trend.thisWeek })}</p>
+      <p className="mt-1 text-[12px] text-ink-muted">
+        {t("trend.thisWeek", { count: trend.thisWeek })}
+      </p>
     </div>
   );
 }
@@ -359,18 +456,33 @@ function EmptyState({ icon: Icon, title, body }) {
 function QuizPerformanceCard({ t, quizLeaders }) {
   return (
     <div className={card}>
-      <h2 className="text-[15px] font-semibold text-ink">{t("quizPerformance.title")}</h2>
-      <p className="text-[12px] text-ink-muted">{t("quizPerformance.subtitle")}</p>
+      <h2 className="text-[15px] font-semibold text-ink">
+        {t("quizPerformance.title")}
+      </h2>
+      <p className="text-[12px] text-ink-muted">
+        {t("quizPerformance.subtitle")}
+      </p>
 
       <div className="mt-4">
         {quizLeaders.length === 0 ? (
-          <EmptyState icon={Award} title={t("quizPerformance.emptyTitle")} body={t("quizPerformance.emptyBody")} />
+          <EmptyState
+            icon={Award}
+            title={t("quizPerformance.emptyTitle")}
+            body={t("quizPerformance.emptyBody")}
+          />
         ) : (
           <ul className="space-y-2">
             {quizLeaders.map((q, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 rounded-xl bg-paper-sunken px-3 py-2.5">
-                <span className="truncate text-[13px] font-medium text-ink">{q.title}</span>
-                <span className="shrink-0 text-[13px] font-semibold text-ink-soft">{q.avgScore}%</span>
+              <li
+                key={i}
+                className="flex items-center justify-between gap-3 rounded-xl bg-paper-sunken px-3 py-2.5"
+              >
+                <span className="truncate text-[13px] font-medium text-ink">
+                  {q.title}
+                </span>
+                <span className="shrink-0 text-[13px] font-semibold text-ink-soft">
+                  {q.avgScore}%
+                </span>
               </li>
             ))}
           </ul>
@@ -383,17 +495,28 @@ function QuizPerformanceCard({ t, quizLeaders }) {
 function TopCoursesCard({ t, topCourses }) {
   return (
     <div className={card}>
-      <h2 className="text-[15px] font-semibold text-ink">{t("topCourses.title")}</h2>
+      <h2 className="text-[15px] font-semibold text-ink">
+        {t("topCourses.title")}
+      </h2>
       <p className="text-[12px] text-ink-muted">{t("topCourses.subtitle")}</p>
 
       <div className="mt-4">
         {topCourses.length === 0 ? (
-          <EmptyState icon={FileText} title={t("topCourses.emptyTitle")} body={t("topCourses.emptyBody")} />
+          <EmptyState
+            icon={FileText}
+            title={t("topCourses.emptyTitle")}
+            body={t("topCourses.emptyBody")}
+          />
         ) : (
           <ul className="space-y-2">
             {topCourses.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl bg-paper-sunken px-3 py-2.5">
-                <span className="truncate text-[13px] font-medium text-ink">{c.title}</span>
+              <li
+                key={c.id}
+                className="flex items-center justify-between gap-3 rounded-xl bg-paper-sunken px-3 py-2.5"
+              >
+                <span className="truncate text-[13px] font-medium text-ink">
+                  {c.title}
+                </span>
                 <StatusBadge status={c.status} />
               </li>
             ))}
@@ -407,8 +530,12 @@ function TopCoursesCard({ t, topCourses }) {
 function RecentEnrollmentsCard({ t, locale, recentEnrollments }) {
   return (
     <div className={card}>
-      <h2 className="text-[15px] font-semibold text-ink">{t("recentEnrollments.title")}</h2>
-      <p className="text-[12px] text-ink-muted">{t("recentEnrollments.subtitle")}</p>
+      <h2 className="text-[15px] font-semibold text-ink">
+        {t("recentEnrollments.title")}
+      </h2>
+      <p className="text-[12px] text-ink-muted">
+        {t("recentEnrollments.subtitle")}
+      </p>
 
       <div className="mt-4">
         {recentEnrollments.length === 0 ? (
@@ -420,12 +547,21 @@ function RecentEnrollmentsCard({ t, locale, recentEnrollments }) {
         ) : (
           <ul className="divide-y divide-border">
             {recentEnrollments.map((e) => (
-              <li key={e.id} className="flex items-center justify-between gap-3 py-3">
+              <li
+                key={e.id}
+                className="flex items-center justify-between gap-3 py-3"
+              >
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-medium text-ink">{e.studentName}</p>
-                  <p className="truncate text-[12px] text-ink-muted">{e.courseTitle}</p>
+                  <p className="truncate text-[13px] font-medium text-ink">
+                    {e.studentName}
+                  </p>
+                  <p className="truncate text-[12px] text-ink-muted">
+                    {e.courseTitle}
+                  </p>
                 </div>
-                <span className="shrink-0 text-[12px] text-ink-muted">{formatDate(e.enrolledAt, locale)}</span>
+                <span className="shrink-0 text-[12px] text-ink-muted">
+                  {formatDate(e.enrolledAt, locale)}
+                </span>
               </li>
             ))}
           </ul>

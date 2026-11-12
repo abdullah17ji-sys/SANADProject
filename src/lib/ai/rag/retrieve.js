@@ -131,6 +131,29 @@ function pageLabel(chunk) {
     : `p. ${chunk.pageStart}`;
 }
 
+/** One excerpt as the model sees it: "[n] Material: … | p. 4 | Section: …" + its text. */
+export function contextBlock(chunk, index) {
+  const meta = [
+    `Material: ${chunk.materialTitle}`,
+    pageLabel(chunk),
+    chunk.headingPath.length ? `Section: ${chunk.headingPath.join(" > ")}` : "",
+  ].filter(Boolean);
+  return `[${index}] ${meta.join(" | ")}\n${chunk.content}`;
+}
+
+/** @returns {import("@/lib/ai/rag/types").Citation} */
+export function citationFor(chunk, index) {
+  return {
+    index,
+    chunkId: chunk.id,
+    materialId: chunk.materialId,
+    materialTitle: chunk.materialTitle,
+    pageStart: chunk.pageStart,
+    pageEnd: chunk.pageEnd,
+    headingPath: chunk.headingPath,
+  };
+}
+
 /**
  * Numbers chunks as [1], [2], ... and keeps adding them (best first) while they fit in the
  * token budget. The first chunk is always included so a tiny budget still yields context.
@@ -147,29 +170,14 @@ export function formatContext(chunks, maxTokens) {
 
   for (const chunk of chunks) {
     const index = blocks.length + 1;
-    const meta = [
-      `Material: ${chunk.materialTitle}`,
-      pageLabel(chunk),
-      chunk.headingPath.length
-        ? `Section: ${chunk.headingPath.join(" > ")}`
-        : "",
-    ].filter(Boolean);
-    const block = `[${index}] ${meta.join(" | ")}\n${chunk.content}`;
+    const block = contextBlock(chunk, index);
     const cost = countTokens(block);
     if (blocks.length && tokens + cost > maxTokens) break;
 
     blocks.push(block);
     tokens += cost;
     used.push(chunk);
-    citations.push({
-      index,
-      chunkId: chunk.id,
-      materialId: chunk.materialId,
-      materialTitle: chunk.materialTitle,
-      pageStart: chunk.pageStart,
-      pageEnd: chunk.pageEnd,
-      headingPath: chunk.headingPath,
-    });
+    citations.push(citationFor(chunk, index));
   }
 
   return { context: blocks.join("\n\n"), citations, chunks: used };

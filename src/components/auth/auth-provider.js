@@ -14,7 +14,11 @@ import { createClient } from "@/lib/supabase/client";
  * onAuthStateChange also keeps other tabs in step: signing out in one tab fires
  * SIGNED_OUT in the others, which flips this state and refreshes the router.
  */
-const AuthContext = createContext({ user: null, loading: true, signOut: async () => {} });
+const AuthContext = createContext({
+  user: null,
+  loading: true,
+  signOut: async () => {},
+});
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -65,7 +69,7 @@ export function AuthProvider({ children }) {
         router.refresh();
       },
     }),
-    [user, loading, router]
+    [user, loading, router],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

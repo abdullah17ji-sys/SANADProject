@@ -65,7 +65,7 @@ export async function listCatalog(search = "") {
     .from("courses")
     .select(
       "id, title, description, category, price, instructor_id, created_at, " +
-        "academies!inner(id, name, visibility, maintenance_mode)"
+        "academies!inner(id, name, visibility, maintenance_mode)",
     )
     .eq("status", "published")
     .eq("academies.visibility", true)
@@ -75,12 +75,17 @@ export async function listCatalog(search = "") {
   const academySlug = await currentAcademySlug();
   if (academySlug) query = query.eq("academies.url_slug", academySlug);
 
-  const q = String(search ?? "").trim().slice(0, 80);
+  const q = String(search ?? "")
+    .trim()
+    .slice(0, 80);
   if (q) query = query.ilike("title", `%${escapeLike(q)}%`);
 
   const [{ data, error }, { data: mine }] = await Promise.all([
     query,
-    s.supabase.from("enrollments").select("course_id").eq("student_id", s.user.id),
+    s.supabase
+      .from("enrollments")
+      .select("course_id")
+      .eq("student_id", s.user.id),
   ]);
   if (error) return [];
 
@@ -106,14 +111,24 @@ export async function listMyLearning() {
   const [{ data, error }, { data: progressRows }] = await Promise.all([
     s.supabase
       .from("enrollments")
-      .select("id, enrolled_at, status, courses(id, title, category, status, academies(name))")
+      .select(
+        "id, enrolled_at, status, courses(id, title, category, status, academies(name))",
+      )
       .eq("student_id", s.user.id)
       .order("enrolled_at", { ascending: false }),
-    s.supabase.from("progress").select("course_id, progress_percent").eq("student_id", s.user.id),
+    s.supabase
+      .from("progress")
+      .select("course_id, progress_percent")
+      .eq("student_id", s.user.id),
   ]);
   if (error) return [];
   // No progress row yet = nothing completed = 0%.
-  const percentByCourse = new Map((progressRows ?? []).map((p) => [p.course_id, toPercent(p.progress_percent)]));
+  const percentByCourse = new Map(
+    (progressRows ?? []).map((p) => [
+      p.course_id,
+      toPercent(p.progress_percent),
+    ]),
+  );
   return (data ?? [])
     .filter((e) => e.courses)
     .map((e) => ({
@@ -134,31 +149,38 @@ export async function getCourseForStudent(courseId) {
   const s = await session();
   if (!s) return null;
 
-  const [{ data: c, error }, { data: enrollment }, { data: progress }] = await Promise.all([
-    s.supabase
-      .from("courses")
-      .select(
-        "id, title, description, category, price, status, instructor_id, " +
-          "academies(id, name, visibility, maintenance_mode, terms_of_service), " +
-          "course_materials(id, title, type, file_url, mime_type, order, size_bytes, created_at)"
-      )
-      .eq("id", courseId)
-      .order("order", { referencedTable: "course_materials", ascending: true })
-      .order("created_at", { referencedTable: "course_materials", ascending: true })
-      .maybeSingle(),
-    s.supabase
-      .from("enrollments")
-      .select("id, enrolled_at, status")
-      .eq("course_id", courseId)
-      .eq("student_id", s.user.id)
-      .maybeSingle(),
-    s.supabase
-      .from("progress")
-      .select("completed_materials, progress_percent")
-      .eq("course_id", courseId)
-      .eq("student_id", s.user.id)
-      .maybeSingle(),
-  ]);
+  const [{ data: c, error }, { data: enrollment }, { data: progress }] =
+    await Promise.all([
+      s.supabase
+        .from("courses")
+        .select(
+          "id, title, description, category, price, status, instructor_id, " +
+            "academies(id, name, visibility, maintenance_mode, terms_of_service), " +
+            "course_materials(id, title, type, file_url, mime_type, order, size_bytes, created_at)",
+        )
+        .eq("id", courseId)
+        .order("order", {
+          referencedTable: "course_materials",
+          ascending: true,
+        })
+        .order("created_at", {
+          referencedTable: "course_materials",
+          ascending: true,
+        })
+        .maybeSingle(),
+      s.supabase
+        .from("enrollments")
+        .select("id, enrolled_at, status")
+        .eq("course_id", courseId)
+        .eq("student_id", s.user.id)
+        .maybeSingle(),
+      s.supabase
+        .from("progress")
+        .select("completed_materials, progress_percent")
+        .eq("course_id", courseId)
+        .eq("student_id", s.user.id)
+        .maybeSingle(),
+    ]);
   if (error || !c) return null;
 
   // On an academy site the owner acts as a student (preview and owner tools live on SANAD).
@@ -166,7 +188,7 @@ export async function getCourseForStudent(courseId) {
   const isEnrolled = Boolean(enrollment);
   // Materials come back only when RLS allows (enrolled or owner). Never show
   // them otherwise, even if a policy were ever loosened by mistake.
-  const materials = isEnrolled || isOwner ? c.course_materials ?? [] : [];
+  const materials = isEnrolled || isOwner ? (c.course_materials ?? []) : [];
 
   let urls = {};
   if (materials.length) {
@@ -174,14 +196,17 @@ export async function getCourseForStudent(courseId) {
       .from(BUCKET)
       .createSignedUrls(
         materials.map((m) => m.file_url),
-        SIGNED_URL_TTL_SECONDS
+        SIGNED_URL_TTL_SECONDS,
       );
-    for (const item of signed ?? []) if (item?.path && item.signedUrl) urls[item.path] = item.signedUrl;
+    for (const item of signed ?? [])
+      if (item?.path && item.signedUrl) urls[item.path] = item.signedUrl;
   }
 
   // Progress is only meaningful for an enrolled student (the owner previews, they don't progress).
   const completed = new Set(
-    isEnrolled && Array.isArray(progress?.completed_materials) ? progress.completed_materials : []
+    isEnrolled && Array.isArray(progress?.completed_materials)
+      ? progress.completed_materials
+      : [],
   );
 
   const course = {
@@ -285,7 +310,9 @@ export async function listMyAcademies() {
   if (!s) return [];
   const { data, error } = await s.supabase
     .from("enrollments")
-    .select("course_id, courses(id, academies(id, name, url_slug, tagline, branding))")
+    .select(
+      "course_id, courses(id, academies(id, name, url_slug, tagline, branding))",
+    )
     .eq("student_id", s.user.id);
   if (error) return [];
   const byId = new Map();
@@ -298,7 +325,9 @@ export async function listMyAcademies() {
       slug: a.url_slug,
       tagline: a.tagline ?? "",
       logoUrl: a.branding?.logo_path
-        ? s.supabase.storage.from("academy-branding").getPublicUrl(a.branding.logo_path).data.publicUrl
+        ? s.supabase.storage
+            .from("academy-branding")
+            .getPublicUrl(a.branding.logo_path).data.publicUrl
         : null,
       primaryColor: a.branding?.primary_color ?? null,
       courseCount: 0,

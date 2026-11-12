@@ -447,13 +447,11 @@ suite("Chat history RLS (FR75, NFR05)", () => {
       .insert({ course_id: w.courseX.id, student_id: w.users["student-a"].id })
       .select("id")
       .single();
-    await w.admin
-      .from("chat_messages")
-      .insert({
-        session_id: session.id,
-        role: "user",
-        content: "private question",
-      });
+    await w.admin.from("chat_messages").insert({
+      session_id: session.id,
+      role: "user",
+      content: "private question",
+    });
 
     const write = await studentA
       .from("chat_messages")

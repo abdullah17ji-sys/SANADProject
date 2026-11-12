@@ -1,6 +1,6 @@
 "use client";
 
-import { academyLabel, academyUrl } from "@/lib/academies/url";
+import { useAcademyLinks } from "@/components/academy/site-root-provider";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -13,14 +13,32 @@ import {
   setAcademyCoverAction,
   removeAcademyCoverAction,
 } from "@/app/dashboard/academy/actions";
-import { ACADEMY_LIMITS, LOGO_TYPES, buildLogoPath, logoError } from "@/lib/academies/validation";
+import {
+  ACADEMY_LIMITS,
+  LOGO_TYPES,
+  buildLogoPath,
+  logoError,
+} from "@/lib/academies/validation";
 import { createClient } from "@/lib/supabase/client";
-import { btnPrimary, btnSecondary, card, cx, input, label } from "@/components/courses/ui";
+import {
+  btnPrimary,
+  btnSecondary,
+  card,
+  cx,
+  input,
+  label,
+} from "@/components/courses/ui";
 import { LogoEditor } from "@/components/academy/logo-editor";
 
 /** The app's own primary color, used until the instructor picks one. */
 const DEFAULT_COLOR = "#12543e";
-const KNOWN_ERRORS = ["invalid", "unauthenticated", "forbidden", "not_found", "already_exists"];
+const KNOWN_ERRORS = [
+  "invalid",
+  "unauthenticated",
+  "forbidden",
+  "not_found",
+  "already_exists",
+];
 
 /**
  * The two branding images. Each is a file input named after its key plus a
@@ -127,7 +145,9 @@ function FieldMessage({ id, error, hint }) {
       </p>
     );
   }
-  return hint ? <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p> : null;
+  return hint ? (
+    <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p>
+  ) : null;
 }
 
 function Toggle({ name, defaultChecked, title, body, disabled }) {
@@ -142,7 +162,9 @@ function Toggle({ name, defaultChecked, title, body, disabled }) {
       />
       <span>
         <span className="block text-sm font-medium text-ink">{title}</span>
-        <span className="mt-0.5 block text-[13px] leading-relaxed text-ink-soft">{body}</span>
+        <span className="mt-0.5 block text-[13px] leading-relaxed text-ink-soft">
+          {body}
+        </span>
       </span>
     </label>
   );
@@ -246,7 +268,10 @@ function ImageField({ kind, currentUrl, pending, serverError, cleared }) {
             width={text.preview.width}
             height={64}
             unoptimized
-            className={cx("rounded-xl border border-border bg-paper", text.preview.className)}
+            className={cx(
+              "rounded-xl border border-border bg-paper",
+              text.preview.className,
+            )}
           />
         ) : null}
         <label
@@ -263,7 +288,9 @@ function ImageField({ kind, currentUrl, pending, serverError, cleared }) {
           }}
           className={cx(
             "flex min-h-16 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-3 text-center text-sm text-ink-soft transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
-            dragOver ? "border-primary bg-primary/5" : "border-border hover:bg-paper-sunken",
+            dragOver
+              ? "border-primary bg-primary/5"
+              : "border-border hover:bg-paper-sunken",
             pending && "pointer-events-none opacity-60",
           )}
         >
@@ -286,21 +313,42 @@ function ImageField({ kind, currentUrl, pending, serverError, cleared }) {
       {edited ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
           <span>{t(text.ready)}</span>
-          <button type="button" onClick={() => setEditing(true)} disabled={pending} className={btnSecondary}>
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            disabled={pending}
+            className={btnSecondary}
+          >
             {t("form.logoAdjust")}
           </button>
-          <button type="button" onClick={clear} disabled={pending} className={btnSecondary}>
+          <button
+            type="button"
+            onClick={clear}
+            disabled={pending}
+            className={btnSecondary}
+          >
             {t("form.logoClear")}
           </button>
         </div>
       ) : null}
       <FieldMessage
         id={errorId}
-        error={errorCode ? t(text.error(errorCode)) : cleared ? t(text.reselect) : null}
+        error={
+          errorCode
+            ? t(text.error(errorCode))
+            : cleared
+              ? t(text.reselect)
+              : null
+        }
         hint={t(text.hint)}
       />
       {editing && source ? (
-        <LogoEditor file={source} shape={kind} onCancel={() => closeEditor(null)} onApply={closeEditor} />
+        <LogoEditor
+          file={source}
+          shape={kind}
+          onCancel={() => closeEditor(null)}
+          onApply={closeEditor}
+        />
       ) : null}
     </>
   );
@@ -315,6 +363,7 @@ function ImageField({ kind, currentUrl, pending, serverError, cleared }) {
  * values back and the form is re-seeded from them (keyed remount).
  */
 export function AcademyForm({ academy = null, siteOrigin = "" }) {
+  const { academyUrl, academyLabel } = useAcademyLinks();
   const t = useTranslations("Academy");
   const isEdit = Boolean(academy);
   const [state, formAction, pending] = useActionState(submitAcademy, {});
@@ -338,24 +387,35 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
   };
   const field = state?.fields ?? {};
   const aria = (name) =>
-    field[name] ? { "aria-invalid": true, "aria-describedby": `academy-${name}-error` } : {};
+    field[name]
+      ? { "aria-invalid": true, "aria-describedby": `academy-${name}-error` }
+      : {};
   const alertCode = state?.fields ? "invalid" : (state?.error ?? null);
 
   return (
     <form
-      key={state?.values ? JSON.stringify(state.values) + (state.savedAt ?? "") : "initial"}
+      key={
+        state?.values
+          ? JSON.stringify(state.values) + (state.savedAt ?? "")
+          : "initial"
+      }
       action={formAction}
       className={cx(card, "space-y-6")}
       noValidate
     >
-      {isEdit ? <input type="hidden" name="academyId" value={academy.id} /> : null}
+      {isEdit ? (
+        <input type="hidden" name="academyId" value={academy.id} />
+      ) : null}
 
       {alertCode ? (
         <div
           role="alert"
           className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
         >
-          {t("errors." + (KNOWN_ERRORS.includes(alertCode) ? alertCode : "unknown"))}
+          {t(
+            "errors." +
+              (KNOWN_ERRORS.includes(alertCode) ? alertCode : "unknown"),
+          )}
         </div>
       ) : null}
 
@@ -370,7 +430,9 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
       ))}
 
       <section className="space-y-5">
-        <h2 className="text-base font-semibold text-ink">{t("sections.details")}</h2>
+        <h2 className="text-base font-semibold text-ink">
+          {t("sections.details")}
+        </h2>
 
         <div>
           <label htmlFor="academy-name" className={label}>
@@ -388,7 +450,10 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
             className={cx(input, "h-11")}
             {...aria("name")}
           />
-          <FieldMessage id="academy-name-error" error={field.name ? t("fields.name") : null} />
+          <FieldMessage
+            id="academy-name-error"
+            error={field.name ? t("fields.name") : null}
+          />
         </div>
 
         <div>
@@ -434,12 +499,16 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
           />
           <FieldMessage
             id="academy-slug-error"
-            error={field.slug ? t(field.slug === "taken" ? "fields.slugTaken" : "fields.slug") : null}
+            error={
+              field.slug
+                ? t(field.slug === "taken" ? "fields.slugTaken" : "fields.slug")
+                : null
+            }
             hint={t("form.slugHint")}
           />
           <p className="mt-1 text-[13px] text-ink-muted">
             {t("form.slugPreview")}{" "}
-            <span dir="ltr" className="break-all font-medium text-ink-soft">
+            <span dir="ltr" className="font-medium break-all text-ink-soft">
               {academyLabel(values.slug || "my-academy")}
             </span>
           </p>
@@ -452,14 +521,19 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
               className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
             >
               {t("form.viewPublic")}
-              <ExternalLink className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
+              <ExternalLink
+                className="h-3.5 w-3.5 rtl:-scale-x-100"
+                aria-hidden="true"
+              />
             </a>
           ) : null}
         </div>
       </section>
 
       <section className="space-y-5 border-t border-border pt-6">
-        <h2 className="text-base font-semibold text-ink">{t("sections.branding")}</h2>
+        <h2 className="text-base font-semibold text-ink">
+          {t("sections.branding")}
+        </h2>
 
         <div>
           <ImageField
@@ -471,7 +545,12 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
           />
           {academy?.coverUrl ? (
             <label className="mt-3 inline-flex items-center gap-2 text-[13px] text-ink-soft">
-              <input type="checkbox" name="removeCover" disabled={pending} className="h-4 w-4 accent-danger" />
+              <input
+                type="checkbox"
+                name="removeCover"
+                disabled={pending}
+                className="h-4 w-4 accent-danger"
+              />
               {t("form.removeCover")}
             </label>
           ) : null}
@@ -487,7 +566,12 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
           />
           {academy?.logoUrl ? (
             <label className="mt-3 inline-flex items-center gap-2 text-[13px] text-ink-soft">
-              <input type="checkbox" name="removeLogo" disabled={pending} className="h-4 w-4 accent-danger" />
+              <input
+                type="checkbox"
+                name="removeLogo"
+                disabled={pending}
+                className="h-4 w-4 accent-danger"
+              />
               {t("form.removeLogo")}
             </label>
           ) : null}
@@ -515,7 +599,9 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
       </section>
 
       <section className="space-y-3 border-t border-border pt-6">
-        <h2 className="text-base font-semibold text-ink">{t("sections.visibility")}</h2>
+        <h2 className="text-base font-semibold text-ink">
+          {t("sections.visibility")}
+        </h2>
         <Toggle
           name="visible"
           defaultChecked={values.visible}
@@ -534,7 +620,9 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
 
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-6">
         <button type="submit" disabled={pending} className={btnPrimary}>
-          {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {pending ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : null}
           {isEdit
             ? pending
               ? t("form.saving")
@@ -544,7 +632,10 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
               : t("form.create")}
         </button>
         {showSaved ? (
-          <span role="status" className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
+          <span
+            role="status"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-success"
+          >
             <Check className="h-4 w-4" aria-hidden="true" />
             {state.created ? t("form.created") : t("form.saved")}
           </span>

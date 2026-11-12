@@ -205,7 +205,9 @@ describe("getStudentDashboard", () => {
 describe("student home links", () => {
   it("opens an enrolled course straight into its lessons, on any site", () => {
     expect(courseHref("c1")).toBe("/dashboard/learning/c1");
-    expect(courseHref("c1", { onAcademySite: true })).toBe("/dashboard/learning/c1");
+    expect(courseHref("c1", { onAcademySite: true })).toBe(
+      "/dashboard/learning/c1",
+    );
   });
 
   it("sends each to-do item to the right page", () => {
@@ -246,14 +248,39 @@ describe("student home links", () => {
 
 describe("learning page profile", () => {
   const courses = [
-    { id: "a", completed: true, progressPercent: 100, materialsDone: 4, materialsTotal: 4 },
-    { id: "b", completed: false, progressPercent: 25, materialsDone: 1, materialsTotal: 4 },
-    { id: "c", completed: false, progressPercent: 0, materialsDone: 0, materialsTotal: 0 },
+    {
+      id: "a",
+      completed: true,
+      progressPercent: 100,
+      materialsDone: 4,
+      materialsTotal: 4,
+    },
+    {
+      id: "b",
+      completed: false,
+      progressPercent: 25,
+      materialsDone: 1,
+      materialsTotal: 4,
+    },
+    {
+      id: "c",
+      completed: false,
+      progressPercent: 0,
+      materialsDone: 0,
+      materialsTotal: 0,
+    },
   ];
 
   it("filters courses by tab", () => {
-    expect(filterCourses(courses, "all").map((c) => c.id)).toEqual(["a", "b", "c"]);
-    expect(filterCourses(courses, "inProgress").map((c) => c.id)).toEqual(["b", "c"]);
+    expect(filterCourses(courses, "all").map((c) => c.id)).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
+    expect(filterCourses(courses, "inProgress").map((c) => c.id)).toEqual([
+      "b",
+      "c",
+    ]);
     expect(filterCourses(courses, "completed").map((c) => c.id)).toEqual(["a"]);
   });
 

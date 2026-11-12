@@ -11,7 +11,9 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
  * client import into a loud crash rather than a silent key leak.
  */
 if (typeof window !== "undefined") {
-  throw new Error("supabase/admin.js was imported in the browser — never do this.");
+  throw new Error(
+    "supabase/admin.js was imported in the browser — never do this.",
+  );
 }
 
 export class AdminUnavailableError extends Error {

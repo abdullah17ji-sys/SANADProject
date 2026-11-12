@@ -9,7 +9,8 @@ import { leaveSession } from "@/services/live-session-service";
 export async function POST(request, { params }) {
   if (!isSameOrigin(request)) return new Response(null, { status: 403 });
   const { sessionId } = await params;
-  if (!z.string().uuid().safeParse(sessionId).success) return new Response(null, { status: 404 });
+  if (!z.string().uuid().safeParse(sessionId).success)
+    return new Response(null, { status: 404 });
   const result = await leaveSession(sessionId);
   return new Response(null, { status: result.ok ? 204 : 400 });
 }

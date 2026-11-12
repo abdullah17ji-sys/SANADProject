@@ -73,7 +73,11 @@ export function ExploreView({ courses, query }) {
             <li key={c.id}>
               <Link
                 // Joined courses open straight into their lessons; others show the overview to join.
-                href={c.isEnrolled ? `/dashboard/learning/${c.id}` : `/dashboard/explore/${c.id}`}
+                href={
+                  c.isEnrolled
+                    ? `/dashboard/learning/${c.id}`
+                    : `/dashboard/explore/${c.id}`
+                }
                 className={cx(
                   card,
                   "flex h-full flex-col transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary",

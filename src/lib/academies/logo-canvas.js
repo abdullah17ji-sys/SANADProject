@@ -51,11 +51,23 @@ export function clampCoverOffset({ imageWidth, imageHeight, zoom, offset }) {
  * as COVER_OUTPUT). At zoom 1 the image fills the frame (cover); the pan never
  * uncovers an edge.
  */
-export function placeCover({ imageWidth, imageHeight, width, height, zoom, offset }) {
+export function placeCover({
+  imageWidth,
+  imageHeight,
+  width,
+  height,
+  zoom,
+  offset,
+}) {
   const scale = coverScale(imageWidth, imageHeight, width, height, zoom);
   const w = imageWidth * scale;
   const h = imageHeight * scale;
   const ratio = width / COVER_OUTPUT.width;
   const o = clampCoverOffset({ imageWidth, imageHeight, zoom, offset });
-  return { x: (width - w) / 2 + o.x * ratio, y: (height - h) / 2 + o.y * ratio, width: w, height: h };
+  return {
+    x: (width - w) / 2 + o.x * ratio,
+    y: (height - h) / 2 + o.y * ratio,
+    width: w,
+    height: h,
+  };
 }

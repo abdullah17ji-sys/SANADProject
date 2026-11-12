@@ -20,7 +20,8 @@ export default async function CourseContentPage({ params, searchParams }) {
 
   const sp = await searchParams;
   const initialMaterialId = idSchema.safeParse(sp?.m).success ? sp.m : null;
-  const initialPage = Number.isInteger(Number(sp?.p)) && Number(sp.p) > 0 ? Number(sp.p) : null;
+  const initialPage =
+    Number.isInteger(Number(sp?.p)) && Number(sp.p) > 0 ? Number(sp.p) : null;
 
   return (
     <CourseContentView

@@ -50,8 +50,10 @@ export const defaultDeps = {
 async function studentAccess(courseId, deps) {
   const access = await deps.getCourseAccess(courseId);
   if (!access.ok) return access;
-  if (access.role !== "student" && access.role !== "owner") return { ok: false, reason: "forbidden" };
-  if (access.course.status === "archived") return { ok: false, reason: "archived" };
+  if (access.role !== "student" && access.role !== "owner")
+    return { ok: false, reason: "forbidden" };
+  if (access.course.status === "archived")
+    return { ok: false, reason: "archived" };
   return access;
 }
 
@@ -68,11 +70,16 @@ async function gatherItems(courseId, deps) {
     id: m.id,
     title: m.title,
     completed: m.completed,
-    minutes: estimateMaterialMinutes({ type: m.type, tokens: inputs.tokens[m.id] }),
+    minutes: estimateMaterialMinutes({
+      type: m.type,
+      tokens: inputs.tokens[m.id],
+    }),
   }));
   return {
     course,
-    liveSessions: live?.ok ? live.sessions.filter((s) => s.status === "scheduled") : [],
+    liveSessions: live?.ok
+      ? live.sessions.filter((s) => s.status === "scheduled")
+      : [],
     weakAreas: inputs.weakAreas,
     items: planItems({
       materials,
@@ -88,14 +95,18 @@ async function gatherItems(courseId, deps) {
  * @param {{ courseId: string, settings: { hoursPerWeek: number, studyDays: number[],
  *   targetDate: string | null }, locale: "ar" | "en" }} input  validated by the action
  */
-export async function buildStudyPlan({ courseId, settings, locale }, deps = defaultDeps) {
+export async function buildStudyPlan(
+  { courseId, settings, locale },
+  deps = defaultDeps,
+) {
   const access = await studentAccess(courseId, deps);
   if (!access.ok) return access;
 
   const gathered = await gatherItems(courseId, deps);
   if (!gathered) return { ok: false, reason: "unknown" };
   const today = deps.today();
-  if (settings.targetDate && settings.targetDate < today) return { ok: false, reason: "past_date" };
+  if (settings.targetDate && settings.targetDate < today)
+    return { ok: false, reason: "past_date" };
   if (!gathered.items.length && !gathered.liveSessions.length)
     return { ok: false, reason: "nothing_to_plan" };
 
@@ -115,7 +126,12 @@ export async function buildStudyPlan({ courseId, settings, locale }, deps = defa
       settings,
       language: locale === "ar" ? "ar" : "en",
     });
-    const raw = await deps.chatJson({ system, user, schema: tipsOutputSchema, attempts: 1 });
+    const raw = await deps.chatJson({
+      system,
+      user,
+      schema: tipsOutputSchema,
+      attempts: 1,
+    });
     ({ summary, tips } = normalizeTips(raw, schedule.tasks.length));
   } catch (error) {
     console.warn("[study-plan] tips unavailable:", error?.message);
@@ -152,9 +168,13 @@ export async function getStudyPlanPage(courseId, deps = defaultDeps) {
   if (!plan) return { ok: true, preview, plan: null, today };
 
   const course = await deps.getCourseForStudent(courseId);
-  const completed = new Set(course?.materials.filter((m) => m.completed).map((m) => m.id) ?? []);
+  const completed = new Set(
+    course?.materials.filter((m) => m.completed).map((m) => m.id) ?? [],
+  );
   const quizzes = await deps.listCourseQuizzes(courseId);
-  const passed = new Set(quizzes.filter((q) => (q.bestScore ?? 0) >= 70).map((q) => q.id));
+  const passed = new Set(
+    quizzes.filter((q) => (q.bestScore ?? 0) >= 70).map((q) => q.id),
+  );
 
   // A task counts as done when ticked, or when its material / quiz is done elsewhere.
   const tasks = plan.tasks.map((t) => ({
@@ -164,7 +184,9 @@ export async function getStudyPlanPage(courseId, deps = defaultDeps) {
       (t.kind === "material" && completed.has(t.refId)) ||
       (t.kind === "quiz" && passed.has(t.refId)),
   }));
-  const doneMinutes = tasks.filter((t) => t.done).reduce((s, t) => s + (t.minutes ?? 0), 0);
+  const doneMinutes = tasks
+    .filter((t) => t.done)
+    .reduce((s, t) => s + (t.minutes ?? 0), 0);
   const totalMinutes = tasks.reduce((s, t) => s + (t.minutes ?? 0), 0);
   const overdue = tasks.filter((t) => !t.done && t.scheduledOn < today).length;
   const lastDay = tasks.at(-1)?.scheduledOn ?? null;
@@ -196,7 +218,10 @@ export async function getStudyPlanPage(courseId, deps = defaultDeps) {
   };
 }
 
-export async function toggleStudyTask({ courseId, taskId, done }, deps = defaultDeps) {
+export async function toggleStudyTask(
+  { courseId, taskId, done },
+  deps = defaultDeps,
+) {
   const access = await studentAccess(courseId, deps);
   if (!access.ok) return access;
   return deps.setTaskDone(taskId, done);

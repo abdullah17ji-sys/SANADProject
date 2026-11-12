@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Globe } from "lucide-react";
 import { updateGeneralAction } from "@/app/dashboard/settings/actions";
-import { rootDomain } from "@/lib/academies/url";
+import { useAcademyLinks } from "@/components/academy/site-root-provider";
 import { ACADEMY_LIMITS } from "@/lib/academies/validation";
 import { cx } from "@/components/courses/ui";
 import { NoAcademy } from "@/components/settings/no-academy";
@@ -21,6 +21,7 @@ export function GeneralSettings({ academy, siteHost }) {
   const t = useTranslations("Settings.general");
   const ta = useTranslations("Academy");
   const [state, formAction, pending] = useActionState(updateGeneralAction, {});
+  const { root } = useAcademyLinks();
 
   if (!academy) return <NoAcademy />;
 
@@ -41,7 +42,6 @@ export function GeneralSettings({ academy, siteHost }) {
       : f.slug
         ? ta("fields.slug")
         : null;
-  const root = rootDomain();
   const domain = root ? `.${root}` : "";
 
   return (

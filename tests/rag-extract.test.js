@@ -8,7 +8,11 @@ import {
 } from "@/lib/ai/rag/extract/arabic";
 import { stripRepeatedLines } from "@/lib/ai/rag/extract/clean-pages";
 import { pageQuality, needsOcr } from "@/lib/ai/rag/extract/quality";
-import { extractPdf, extractMaterial, ExtractError } from "@/lib/ai/rag/extract";
+import {
+  extractPdf,
+  extractMaterial,
+  ExtractError,
+} from "@/lib/ai/rag/extract";
 import { bytes, makePdf, zipBytes } from "./fixtures/pdf";
 import { buildPptx, para, shape, slideXml } from "./fixtures/pptx";
 
@@ -140,12 +144,13 @@ describe("repairArabicGlyphs (font-mapping damage seen in real course PDFs)", ()
 });
 
 describe("reversed visual-order Arabic", () => {
-  const reversed = "ةيبرتلا ةصاخلا يف لافطلأا لصفلا لولأا ملعتلا تابوعص ".repeat(3);
+  const reversed =
+    "ةيبرتلا ةصاخلا يف لافطلأا لصفلا لولأا ملعتلا تابوعص ".repeat(3);
   it("detects text stored in visual (reversed) order", () => {
     expect(isReversedArabic(reversed)).toBe(true);
-    expect(isReversedArabic("التربية الخاصة في الأطفال الفصل الأول ".repeat(4))).toBe(
-      false,
-    );
+    expect(
+      isReversedArabic("التربية الخاصة في الأطفال الفصل الأول ".repeat(4)),
+    ).toBe(false);
   });
   it("is not fooled by clean Arabic full of words ending in لا (review finding)", () => {
     const clean = "أولا مثلا فعلا قليلا إلا بلا كثيرا جدا هنا ".repeat(4);
@@ -315,10 +320,17 @@ describe("extractMaterial", () => {
         file: "slide1.xml",
         xml: slideXml(
           shape("title", para("Routing")),
-          shape(null, para("Routers forward packets."), para("BGP links ASes.")),
+          shape(
+            null,
+            para("Routers forward packets."),
+            para("BGP links ASes."),
+          ),
         ),
       },
-      { file: "slide2.xml", xml: slideXml(shape(null, para("No title here."))) },
+      {
+        file: "slide2.xml",
+        xml: slideXml(shape(null, para("No title here."))),
+      },
     ]);
     const result = await extractMaterial(new Uint8Array(data));
     expect(result.pagesTotal).toBe(2);
@@ -329,7 +341,9 @@ describe("extractMaterial", () => {
       { text: "Routers forward packets.", size: 1 },
       { text: "BGP links ASes.", size: 1 },
     ]);
-    expect(result.pages[1].lines).toEqual([{ text: "No title here.", size: 1 }]);
+    expect(result.pages[1].lines).toEqual([
+      { text: "No title here.", size: 1 },
+    ]);
   });
 
   it("reads a PPTX by its bytes even when it is named .pdf", async () => {
@@ -341,13 +355,17 @@ describe("extractMaterial", () => {
   });
 
   it("reads a PDF like extractPdf", async () => {
-    const result = await extractMaterial(makePdf([["Hello world from a PDF page"]]));
+    const result = await extractMaterial(
+      makePdf([["Hello world from a PDF page"]]),
+    );
     expect(result.pagesTotal).toBe(1);
     expect(result.pages[0].text).toContain("Hello world");
   });
 
   it("rejects a zip that is not a presentation, and unknown bytes, as not_pdf", async () => {
-    await expect(extractMaterial(zipBytes())).rejects.toMatchObject({ reason: "not_pdf" });
+    await expect(extractMaterial(zipBytes())).rejects.toMatchObject({
+      reason: "not_pdf",
+    });
     await expect(extractMaterial(bytes("plain text"))).rejects.toMatchObject({
       reason: "not_pdf",
     });

@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -40,7 +46,10 @@ export function FlashcardsView({ courseId, deck }) {
   const marks = useMemo(
     () =>
       Object.fromEntries(
-        deck.cards.map((c) => [c.id, c.id in overrides ? overrides[c.id] : c.status]),
+        deck.cards.map((c) => [
+          c.id,
+          c.id in overrides ? overrides[c.id] : c.status,
+        ]),
       ),
     [deck.cards, overrides],
   );
@@ -68,7 +77,10 @@ export function FlashcardsView({ courseId, deck }) {
     return () => clearTimeout(id);
   }, [preparing, polls, router]);
 
-  const cardsById = useMemo(() => new Map(deck.cards.map((c) => [c.id, c])), [deck.cards]);
+  const cardsById = useMemo(
+    () => new Map(deck.cards.map((c) => [c.id, c])),
+    [deck.cards],
+  );
   const pool = deck.cards.filter(
     (c) =>
       (materialId === "all" || c.materialId === materialId) &&
@@ -82,14 +94,11 @@ export function FlashcardsView({ courseId, deck }) {
     { known: 0, review: 0, unseen: 0 },
   );
 
-  const start = useCallback(
-    (ids) => {
-      setQueue(ids);
-      setIndex(0);
-      setFlipped(false);
-    },
-    [],
-  );
+  const start = useCallback((ids) => {
+    setQueue(ids);
+    setIndex(0);
+    setFlipped(false);
+  }, []);
 
   const current = queue ? cardsById.get(queue[index]) : null;
   const finished = queue && index >= queue.length;
@@ -101,8 +110,8 @@ export function FlashcardsView({ courseId, deck }) {
       setFlipped(false);
       setIndex((i) => i + 1);
       if (!deck.preview) {
-        markFlashcardAction({ courseId, conceptId: current.id, status }).then((r) =>
-          setSaveError(Boolean(r?.error)),
+        markFlashcardAction({ courseId, conceptId: current.id, status }).then(
+          (r) => setSaveError(Boolean(r?.error)),
         );
       }
     },
@@ -149,9 +158,18 @@ export function FlashcardsView({ courseId, deck }) {
             })}
           </p>
         </div>
-        <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-paper-sunken" aria-hidden="true">
-          <span className="bg-success" style={{ width: `${(counts.known / deck.cards.length) * 100}%` }} />
-          <span className="bg-warm-400" style={{ width: `${(counts.review / deck.cards.length) * 100}%` }} />
+        <div
+          className="mt-2 flex h-2 overflow-hidden rounded-full bg-paper-sunken"
+          aria-hidden="true"
+        >
+          <span
+            className="bg-success"
+            style={{ width: `${(counts.known / deck.cards.length) * 100}%` }}
+          />
+          <span
+            className="bg-warm-400"
+            style={{ width: `${(counts.review / deck.cards.length) * 100}%` }}
+          />
         </div>
       </section>
 
@@ -179,7 +197,9 @@ export function FlashcardsView({ courseId, deck }) {
           onRestart={() =>
             startRestart(async () => {
               if (!deck.preview) await restartFlashcardsAction(courseId);
-              setOverrides(Object.fromEntries(deck.cards.map((c) => [c.id, null])));
+              setOverrides(
+                Object.fromEntries(deck.cards.map((c) => [c.id, null])),
+              );
               setOnlyReview(false);
               setQueue(null);
             })
@@ -196,7 +216,14 @@ export function FlashcardsView({ courseId, deck }) {
           flipped={flipped}
           onFlip={() => setFlipped((f) => !f)}
           onMark={mark}
-          onBack={index > 0 ? () => { setIndex((i) => i - 1); setFlipped(false); } : null}
+          onBack={
+            index > 0
+              ? () => {
+                  setIndex((i) => i - 1);
+                  setFlipped(false);
+                }
+              : null
+          }
           onStop={() => setQueue(null)}
         />
       )}
@@ -211,7 +238,11 @@ export function FlashcardsView({ courseId, deck }) {
 }
 
 function Shell({ children }) {
-  return <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 sm:py-10">{children}</div>;
+  return (
+    <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+      {children}
+    </div>
+  );
 }
 
 function PreviewNote() {
@@ -226,8 +257,14 @@ function PreviewNote() {
 function PreparingNote({ count }) {
   const t = useTranslations("StudentAI");
   return (
-    <p role="status" className="mb-6 flex items-center gap-2 rounded-xl border border-border bg-paper-raised px-4 py-3 text-[13px] text-ink-soft">
-      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden="true" />
+    <p
+      role="status"
+      className="mb-6 flex items-center gap-2 rounded-xl border border-border bg-paper-raised px-4 py-3 text-[13px] text-ink-soft"
+    >
+      <Loader2
+        className="h-4 w-4 shrink-0 animate-spin text-primary"
+        aria-hidden="true"
+      />
       {t("flashcards.preparing", { count })}
     </p>
   );
@@ -247,12 +284,22 @@ function EmptyDeck({ deck, preparing }) {
   return (
     <div className="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
       {preparing ? (
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" aria-hidden="true" />
+        <Loader2
+          className="mx-auto h-6 w-6 animate-spin text-primary"
+          aria-hidden="true"
+        />
       ) : (
-        <GalleryVerticalEnd className="mx-auto h-6 w-6 text-ink-faint" aria-hidden="true" />
+        <GalleryVerticalEnd
+          className="mx-auto h-6 w-6 text-ink-faint"
+          aria-hidden="true"
+        />
       )}
-      <p className="mt-3 text-base font-semibold text-ink">{t(`flashcards.empty.${key}.title`)}</p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">{t(`flashcards.empty.${key}.body`)}</p>
+      <p className="mt-3 text-base font-semibold text-ink">
+        {t(`flashcards.empty.${key}.title`)}
+      </p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">
+        {t(`flashcards.empty.${key}.body`)}
+      </p>
     </div>
   );
 }
@@ -278,35 +325,49 @@ function SessionSetup({
     <div className="space-y-6">
       {finished ? (
         <div className="rounded-2xl border border-success/30 bg-success/5 px-5 py-5">
-          <p className="font-display text-2xl text-ink">{t("flashcards.doneTitle")}</p>
+          <p className="font-display text-2xl text-ink">
+            {t("flashcards.doneTitle")}
+          </p>
           <p className="mt-1 text-sm text-ink-soft">
-            {t("flashcards.doneBody", { count: sessionLength, review: counts.review })}
+            {t("flashcards.doneBody", {
+              count: sessionLength,
+              review: counts.review,
+            })}
           </p>
         </div>
       ) : null}
 
       <fieldset>
-        <legend className="mb-2 text-[13px] font-medium text-ink">{t("flashcards.chooseMaterial")}</legend>
+        <legend className="mb-2 text-[13px] font-medium text-ink">
+          {t("flashcards.chooseMaterial")}
+        </legend>
         <div className="flex flex-wrap gap-2">
-          {[{ id: "all", title: t("flashcards.allMaterials"), count: deck.cards.length }, ...withCards].map(
-            (m) => (
-              <button
-                key={m.id}
-                type="button"
-                aria-pressed={materialId === m.id}
-                onClick={() => setMaterialId(m.id)}
-                className={cx(
-                  "inline-flex max-w-full items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] transition-colors",
-                  materialId === m.id
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-paper-raised text-ink-soft hover:border-primary/40 hover:text-ink",
-                )}
-              >
-                <span dir="auto" className="truncate">{m.title}</span>
-                <span className="tabular-nums opacity-70">{m.count}</span>
-              </button>
-            ),
-          )}
+          {[
+            {
+              id: "all",
+              title: t("flashcards.allMaterials"),
+              count: deck.cards.length,
+            },
+            ...withCards,
+          ].map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={materialId === m.id}
+              onClick={() => setMaterialId(m.id)}
+              className={cx(
+                "inline-flex max-w-full items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] transition-colors",
+                materialId === m.id
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-paper-raised text-ink-soft hover:border-primary/40 hover:text-ink",
+              )}
+            >
+              <span dir="auto" className="truncate">
+                {m.title}
+              </span>
+              <span className="tabular-nums opacity-70">{m.count}</span>
+            </button>
+          ))}
         </div>
       </fieldset>
 
@@ -321,10 +382,22 @@ function SessionSetup({
       </label>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={!pool.length} onClick={() => onStart(false)} className={btnPrimary}>
-          {finished ? t("flashcards.studyAgain", { count: pool.length }) : t("flashcards.study", { count: pool.length })}
+        <button
+          type="button"
+          disabled={!pool.length}
+          onClick={() => onStart(false)}
+          className={btnPrimary}
+        >
+          {finished
+            ? t("flashcards.studyAgain", { count: pool.length })
+            : t("flashcards.study", { count: pool.length })}
         </button>
-        <button type="button" disabled={pool.length < 2} onClick={() => onStart(true)} className={btnSecondary}>
+        <button
+          type="button"
+          disabled={pool.length < 2}
+          onClick={() => onStart(true)}
+          className={btnSecondary}
+        >
           <Shuffle className="h-4 w-4" aria-hidden="true" />
           {t("flashcards.shuffle")}
         </button>
@@ -345,17 +418,32 @@ function SessionSetup({
         ) : null}
       </div>
       {onlyReview && !pool.length ? (
-        <p className="text-[13px] text-ink-muted">{t("flashcards.nothingToReview")}</p>
+        <p className="text-[13px] text-ink-muted">
+          {t("flashcards.nothingToReview")}
+        </p>
       ) : null}
 
       {deck.materials.some((m) => m.state === "failed") ? (
-        <p className="text-[12px] text-ink-muted">{t("flashcards.someFailed")}</p>
+        <p className="text-[12px] text-ink-muted">
+          {t("flashcards.someFailed")}
+        </p>
       ) : null}
     </div>
   );
 }
 
-function Study({ courseId, card, position, total, remaining, flipped, onFlip, onMark, onBack, onStop }) {
+function Study({
+  courseId,
+  card,
+  position,
+  total,
+  remaining,
+  flipped,
+  onFlip,
+  onMark,
+  onBack,
+  onStop,
+}) {
   const t = useTranslations("StudentAI");
   const source = `/dashboard/learning/${courseId}?m=${card.materialId}${card.page ? `&p=${card.page}` : ""}`;
   const behind = Math.min(2, remaining);
@@ -363,8 +451,14 @@ function Study({ courseId, card, position, total, remaining, flipped, onFlip, on
   return (
     <div>
       <div className="mb-3 flex items-center justify-between text-[13px] text-ink-muted">
-        <span className="tabular-nums">{t("flashcards.position", { n: position, total })}</span>
-        <button type="button" onClick={onStop} className="rounded-md px-2 py-1 hover:bg-paper-sunken hover:text-ink">
+        <span className="tabular-nums">
+          {t("flashcards.position", { n: position, total })}
+        </span>
+        <button
+          type="button"
+          onClick={onStop}
+          className="rounded-md px-2 py-1 hover:bg-paper-sunken hover:text-ink"
+        >
           {t("flashcards.stop")}
         </button>
       </div>
@@ -375,7 +469,7 @@ function Study({ courseId, card, position, total, remaining, flipped, onFlip, on
           <div
             key={i}
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-full rounded-2xl border border-border bg-paper-raised shadow-soft"
+            className="shadow-soft absolute inset-x-0 top-0 h-full rounded-2xl border border-border bg-paper-raised"
             style={{
               transform: `translateY(${(i + 1) * 9}px) scale(${1 - (i + 1) * 0.035}) rotate(${i === 0 ? -0.8 : 1}deg)`,
               zIndex: -1 - i,
@@ -388,13 +482,20 @@ function Study({ courseId, card, position, total, remaining, flipped, onFlip, on
           <button
             type="button"
             onClick={onFlip}
-            aria-label={flipped ? t("flashcards.showQuestion") : t("flashcards.showAnswer")}
+            aria-label={
+              flipped
+                ? t("flashcards.showQuestion")
+                : t("flashcards.showAnswer")
+            }
             className="relative block h-[22rem] w-full rounded-2xl text-start outline-offset-4 transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none sm:h-[20rem]"
             style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
           >
             <CardFace style={ruled} hidden={flipped}>
               <CardHeader card={card} label={t("flashcards.question")} />
-              <p dir="auto" className="mt-8 font-display text-[1.65rem] leading-snug text-ink sm:text-3xl">
+              <p
+                dir="auto"
+                className="mt-8 font-display text-[1.65rem] leading-snug text-ink sm:text-3xl"
+              >
                 {card.question}
               </p>
               <p className="absolute inset-x-6 bottom-5 text-center text-[12px] text-ink-faint">
@@ -403,10 +504,16 @@ function Study({ courseId, card, position, total, remaining, flipped, onFlip, on
             </CardFace>
             <CardFace style={ruled} back hidden={!flipped}>
               <CardHeader card={card} label={t("flashcards.answer")} />
-              <p dir="auto" className="mt-6 font-display text-3xl leading-tight text-primary">
+              <p
+                dir="auto"
+                className="mt-6 font-display text-3xl leading-tight text-primary"
+              >
                 {card.term}
               </p>
-              <p dir="auto" className="mt-3 text-[15px] leading-8 text-ink-soft">
+              <p
+                dir="auto"
+                className="mt-3 text-[15px] leading-8 text-ink-soft"
+              >
                 {card.explanation}
               </p>
             </CardFace>
@@ -430,7 +537,9 @@ function Study({ courseId, card, position, total, remaining, flipped, onFlip, on
             href={source}
             className="inline-flex h-10 items-center rounded-xl px-3 text-sm text-ink-soft hover:bg-paper-sunken hover:text-ink"
           >
-            {card.page ? t("flashcards.sourcePage", { page: card.page }) : t("flashcards.source")}
+            {card.page
+              ? t("flashcards.sourcePage", { page: card.page })
+              : t("flashcards.source")}
           </Link>
         </div>
 
@@ -443,7 +552,9 @@ function Study({ courseId, card, position, total, remaining, flipped, onFlip, on
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               {t("flashcards.reviewAgain")}
-              <kbd className="hidden rounded border border-warm-300 px-1 text-[11px] font-normal sm:inline">1</kbd>
+              <kbd className="hidden rounded border border-warm-300 px-1 text-[11px] font-normal sm:inline">
+                1
+              </kbd>
             </button>
             <button
               type="button"
@@ -452,7 +563,9 @@ function Study({ courseId, card, position, total, remaining, flipped, onFlip, on
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               {t("flashcards.gotIt")}
-              <kbd className="hidden rounded border border-primary-foreground/40 px-1 text-[11px] font-normal sm:inline">2</kbd>
+              <kbd className="hidden rounded border border-primary-foreground/40 px-1 text-[11px] font-normal sm:inline">
+                2
+              </kbd>
             </button>
           </div>
         ) : (
@@ -472,7 +585,7 @@ function CardFace({ children, back = false, hidden, style }) {
   return (
     <div
       aria-hidden={hidden}
-      className="absolute inset-0 overflow-y-auto rounded-2xl border border-border bg-paper-raised px-6 pt-4 pb-12 shadow-soft [backface-visibility:hidden]"
+      className="shadow-soft absolute inset-0 overflow-y-auto rounded-2xl border border-border bg-paper-raised px-6 pt-4 pb-12 [backface-visibility:hidden]"
       style={{ ...style, transform: back ? "rotateY(180deg)" : undefined }}
     >
       {children}

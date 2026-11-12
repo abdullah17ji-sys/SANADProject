@@ -1,6 +1,7 @@
 /**
  * Public academy addresses: <slug>.<root domain> (e.g. academytest.sanad.app).
- * NEXT_PUBLIC_ROOT_DOMAIN holds the root (with port in dev, e.g. localhost:3000).
+ * NEXT_PUBLIC_ROOT_DOMAIN holds the root (e.g. sanad.app, or localhost in dev). Any port on it
+ * is only a default: hosts match by name, and links use the port the visitor is on (siteRoot).
  * Without it the old /a/<slug> path is used. Pure, so it runs in the proxy and the browser.
  */
 
@@ -8,6 +9,24 @@ const RESERVED = new Set(["www", "app", "api"]);
 
 export function rootDomain() {
   return (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "").trim().toLowerCase();
+}
+
+/** "name:port" → { name, port }; port is "" when absent. */
+function splitHost(host) {
+  const m = host.toLowerCase().match(/^(.*?)(?::(\d+))?$/);
+  return { name: m[1], port: m[2] ?? "" };
+}
+
+/**
+ * The root as the visitor reaches it: the configured name with the request's port, so the
+ * same build serves on :3000, :6060 or any other port. Hosts outside the root keep the default.
+ */
+export function siteRoot(host, root = rootDomain()) {
+  if (!root || !host) return root;
+  const r = splitHost(root);
+  const h = splitHost(host);
+  if (h.name !== r.name && !h.name.endsWith(`.${r.name}`)) return root;
+  return h.port ? `${r.name}:${h.port}` : r.name;
 }
 
 function protocolFor(root) {
@@ -34,15 +53,18 @@ export function academyUrl(slug, root = rootDomain()) {
  */
 export function requestHost(headers) {
   const forwarded = headers.get("x-forwarded-host");
-  return (forwarded ? forwarded.split(",")[0].trim() : null) || headers.get("host");
+  return (
+    (forwarded ? forwarded.split(",")[0].trim() : null) || headers.get("host")
+  );
 }
 
-/** The academy slug when `host` is <slug>.<root>, otherwise null. */
+/** The academy slug when `host` is <slug>.<root> on any port, otherwise null. */
 export function slugFromHost(host, root = rootDomain()) {
   if (!root || !host) return null;
-  const h = host.toLowerCase();
-  if (!h.endsWith(`.${root}`)) return null;
-  const sub = h.slice(0, -(root.length + 1));
+  const h = splitHost(host).name;
+  const r = splitHost(root).name;
+  if (!h.endsWith(`.${r}`)) return null;
+  const sub = h.slice(0, -(r.length + 1));
   if (!sub || sub.includes(".") || RESERVED.has(sub)) return null;
   return sub;
 }

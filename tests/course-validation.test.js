@@ -17,41 +17,95 @@ const COURSE = "22222222-2222-4222-8222-222222222222";
 
 describe("course input validation", () => {
   it("accepts a minimal course and defaults price to 0 (free)", () => {
-    const r = createCourseSchema.safeParse({ academyId: ACADEMY, title: "Algebra", price: "" });
+    const r = createCourseSchema.safeParse({
+      academyId: ACADEMY,
+      title: "Algebra",
+      price: "",
+    });
     expect(r.success).toBe(true);
-    expect(r.data).toMatchObject({ title: "Algebra", price: 0, description: null, category: null });
+    expect(r.data).toMatchObject({
+      title: "Algebra",
+      price: 0,
+      description: null,
+      category: null,
+    });
   });
 
   it("trims the title and rejects whitespace-only titles (CRS-003/004)", () => {
-    expect(createCourseSchema.safeParse({ academyId: ACADEMY, title: "  ", price: 0 }).success).toBe(false);
-    const r = createCourseSchema.safeParse({ academyId: ACADEMY, title: "  Algebra  ", price: 0 });
+    expect(
+      createCourseSchema.safeParse({
+        academyId: ACADEMY,
+        title: "  ",
+        price: 0,
+      }).success,
+    ).toBe(false);
+    const r = createCourseSchema.safeParse({
+      academyId: ACADEMY,
+      title: "  Algebra  ",
+      price: 0,
+    });
     expect(r.data.title).toBe("Algebra");
   });
 
   it("rejects negative, non-numeric and over-precise prices (CRS-006/008)", () => {
     for (const price of ["-50", "abc", "10.555", "Infinity"]) {
-      expect(createCourseSchema.safeParse({ academyId: ACADEMY, title: "A", price }).success).toBe(false);
+      expect(
+        createCourseSchema.safeParse({ academyId: ACADEMY, title: "A", price })
+          .success,
+      ).toBe(false);
     }
-    expect(createCourseSchema.safeParse({ academyId: ACADEMY, title: "A", price: "99.50" }).data.price).toBe(99.5);
+    expect(
+      createCourseSchema.safeParse({
+        academyId: ACADEMY,
+        title: "A",
+        price: "99.50",
+      }).data.price,
+    ).toBe(99.5);
   });
 
   it("rejects titles over the limit instead of truncating silently (CRS-011)", () => {
-    expect(createCourseSchema.safeParse({ academyId: ACADEMY, title: "x".repeat(121), price: 0 }).success).toBe(false);
+    expect(
+      createCourseSchema.safeParse({
+        academyId: ACADEMY,
+        title: "x".repeat(121),
+        price: 0,
+      }).success,
+    ).toBe(false);
   });
 
   it("keeps Arabic text and emoji intact (CRS-010/104)", () => {
-    const r = createCourseSchema.safeParse({ academyId: ACADEMY, title: "مقدمة في الجبر 📐", price: 0 });
+    const r = createCourseSchema.safeParse({
+      academyId: ACADEMY,
+      title: "مقدمة في الجبر 📐",
+      price: 0,
+    });
     expect(r.data.title).toBe("مقدمة في الجبر 📐");
   });
 
   it("requires real uuids for ids, so forged ids never reach the database", () => {
-    expect(createCourseSchema.safeParse({ academyId: "abc", title: "A", price: 0 }).success).toBe(false);
-    expect(updateCourseSchema.safeParse({ courseId: "1 OR 1=1", title: "A", price: 0 }).success).toBe(false);
+    expect(
+      createCourseSchema.safeParse({ academyId: "abc", title: "A", price: 0 })
+        .success,
+    ).toBe(false);
+    expect(
+      updateCourseSchema.safeParse({
+        courseId: "1 OR 1=1",
+        title: "A",
+        price: 0,
+      }).success,
+    ).toBe(false);
   });
 
   it("maps errors to one code per field", () => {
-    const r = createCourseSchema.safeParse({ academyId: ACADEMY, title: "", price: "-1" });
-    expect(fieldErrors(r.error)).toMatchObject({ title: "required", price: "required" });
+    const r = createCourseSchema.safeParse({
+      academyId: ACADEMY,
+      title: "",
+      price: "-1",
+    });
+    expect(fieldErrors(r.error)).toMatchObject({
+      title: "required",
+      price: "required",
+    });
   });
 });
 
@@ -76,9 +130,17 @@ describe("material type detection", () => {
     ["NOTES.PDF", "", "pdf"],
     ["lecture.mp4", "video/mp4", "video"],
     ["diagram.png", "image/png", "image"],
-    ["slides.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "presentation"],
+    [
+      "slides.pptx",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "presentation",
+    ],
     ["slides.key", "", "presentation"],
-    ["essay.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "document"],
+    [
+      "essay.docx",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "document",
+    ],
     ["data.csv", "text/csv", "document"],
     ["archive.zip", "application/zip", "other"],
     ["noextension", "", "other"],
@@ -96,17 +158,27 @@ describe("material type detection", () => {
 describe("material upload metadata", () => {
   it("accepts and trims custom titles with every existing type", () => {
     for (const type of MATERIAL_TYPES) {
-      expect(materialMetadataSchema.parse({ title: "  Custom lesson  ", type })).toEqual({ title: "Custom lesson", type });
+      expect(
+        materialMetadataSchema.parse({ title: "  Custom lesson  ", type }),
+      ).toEqual({ title: "Custom lesson", type });
     }
-    expect(materialMetadataSchema.parse({ title: "x".repeat(200), type: "other" }).title).toHaveLength(200);
+    expect(
+      materialMetadataSchema.parse({ title: "x".repeat(200), type: "other" })
+        .title,
+    ).toHaveLength(200);
   });
 
   it.each(["", "   ", "x".repeat(201)])("rejects invalid title %j", (title) => {
-    expect(materialMetadataSchema.safeParse({ title, type: "pdf" }).success).toBe(false);
+    expect(
+      materialMetadataSchema.safeParse({ title, type: "pdf" }).success,
+    ).toBe(false);
   });
 
   it("rejects missing metadata and invented types", () => {
-    expect(materialMetadataSchema.safeParse({ title: "Lesson", type: "audio" }).success).toBe(false);
+    expect(
+      materialMetadataSchema.safeParse({ title: "Lesson", type: "audio" })
+        .success,
+    ).toBe(false);
     expect(materialMetadataSchema.safeParse({}).success).toBe(false);
   });
 });

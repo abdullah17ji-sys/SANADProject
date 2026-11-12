@@ -1,4 +1,4 @@
-import { getAiConfig } from "@/lib/ai/config";
+import { AgentCallError, generateText } from "@/mastra/generate-text";
 
 if (typeof window !== "undefined") {
   throw new Error("lib/ai/llm.js was imported in the browser — never do this.");
@@ -27,67 +27,33 @@ export function extractJson(content) {
 }
 
 /**
- * One chat completion that must return JSON matching a zod schema. Retries once when the
- * reply is not valid JSON for the schema.
+ * One reply from the Mastra study-content agent that must be JSON matching a zod schema
+ * (quizzes, quiz feedback, flashcards, study plans). Asks again once when the reply is not
+ * valid JSON for the schema.
  * @template T
  * @param {{ system: string, user: string, schema: import("zod").ZodType<T>, temperature?: number,
- *   attempts?: number, fetchImpl?: typeof fetch }} options
+ *   attempts?: number }} options
  * @returns {Promise<T>}
  */
-export async function chatJson({
-  system,
-  user,
-  schema,
-  temperature = 0.4,
-  attempts = 2,
-  fetchImpl = fetch,
-}) {
-  const config = getAiConfig();
-  // A comma-separated AI_CHAT_MODEL is sent to OpenRouter as a fallback list.
-  const models = String(config.AI_CHAT_MODEL ?? "")
-    .split(",")
-    .map((m) => m.trim())
-    .filter(Boolean);
-  if (!models.length)
-    throw new LlmError("not_configured", "AI_CHAT_MODEL is not set");
-
+export async function chatJson({ system, user, schema, temperature = 0.4, attempts = 2 }) {
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    let response;
+    let reply;
     try {
-      response = await fetchImpl(
-        `${config.OPENROUTER_BASE_URL}/chat/completions`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${config.OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: models[0],
-            ...(models.length > 1 && { models }),
-            temperature,
-            messages: [
-              { role: "system", content: system },
-              { role: "user", content: user },
-            ],
-          }),
-          signal: AbortSignal.timeout(90_000),
-        },
-      );
+      reply = await generateText({
+        instructions: system,
+        prompt: user,
+        temperature,
+        timeoutMs: 90_000,
+      });
     } catch (error) {
-      throw new LlmError("request_failed", String(error?.message ?? error));
-    }
-    if (!response.ok) {
       throw new LlmError(
-        "request_failed",
-        `OpenRouter responded ${response.status}`,
+        error instanceof AgentCallError && error.kind === "not_configured"
+          ? "not_configured"
+          : "request_failed",
+        String(error?.message ?? error),
       );
     }
-
-    const body = await response.json().catch(() => null);
-    const parsed = schema.safeParse(
-      extractJson(body?.choices?.[0]?.message?.content),
-    );
+    const parsed = schema.safeParse(extractJson(reply.text));
     if (parsed.success) return parsed.data;
   }
   throw new LlmError(

@@ -51,6 +51,9 @@ export function showJoinInvite({ signedIn, mode, maintenance }) {
 /** Student sign-up only happens from an academy: its own subdomain or a /join link back to /a/<slug>. */
 export function isAcademyStudentJoin({ onAcademyHost, next }) {
   if (onAcademyHost) return true;
-  const match = typeof next === "string" ? next.match(/^\/a\/([^/?#]+)(?:\/courses\/[^/?#]+)?\/?$/) : null;
+  const match =
+    typeof next === "string"
+      ? next.match(/^\/a\/([^/?#]+)(?:\/courses\/[^/?#]+)?\/?$/)
+      : null;
   return Boolean(match && isPublicSlug(match[1]));
 }

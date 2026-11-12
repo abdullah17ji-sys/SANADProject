@@ -17,7 +17,8 @@ function inline(text, keyPrefix, { onCite, citedSet, citeLabel }) {
   let i = 0;
   // Split on citations first, then bold inside each plain piece.
   for (const match of text.matchAll(CITE)) {
-    if (match.index > last) out.push(...bold(text.slice(last, match.index), `${keyPrefix}-t${i}`));
+    if (match.index > last)
+      out.push(...bold(text.slice(last, match.index), `${keyPrefix}-t${i}`));
     const n = Number(match[1]);
     out.push(
       citedSet.has(n) ? (
@@ -42,7 +43,8 @@ function inline(text, keyPrefix, { onCite, citedSet, citeLabel }) {
     last = match.index + match[0].length;
     i++;
   }
-  if (last < text.length) out.push(...bold(text.slice(last), `${keyPrefix}-end`));
+  if (last < text.length)
+    out.push(...bold(text.slice(last), `${keyPrefix}-end`));
   return out;
 }
 
@@ -74,7 +76,11 @@ function bold(text, keyPrefix) {
 }
 
 export function AnswerText({ text, citations = [], onCite, citeLabel }) {
-  const ctx = { onCite, citeLabel, citedSet: new Set(citations.map((c) => c.index)) };
+  const ctx = {
+    onCite,
+    citeLabel,
+    citedSet: new Set(citations.map((c) => c.index)),
+  };
 
   return (
     <div className="space-y-3 text-[15px] leading-7 text-ink-soft">
@@ -84,7 +90,11 @@ export function AnswerText({ text, citations = [], onCite, citeLabel }) {
           return (
             <List
               key={bi}
-              className={block.ordered ? "list-decimal space-y-1 ps-5" : "list-disc space-y-1 ps-5"}
+              className={
+                block.ordered
+                  ? "list-decimal space-y-1 ps-5"
+                  : "list-disc space-y-1 ps-5"
+              }
             >
               {block.items.map((item, li) => (
                 <li key={li} dir="auto">

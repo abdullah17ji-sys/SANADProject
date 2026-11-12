@@ -51,7 +51,8 @@ function sweep(now) {
     const staleChallenge =
       b.challenge && now - b.challenge.issuedAt > LIMITS.OTP_TTL_MS;
     if (staleChallenge) b.challenge = null;
-    if (!b.sends.length && !b.verifies.length && !b.challenge) store.delete(key);
+    if (!b.sends.length && !b.verifies.length && !b.challenge)
+      store.delete(key);
   }
 }
 

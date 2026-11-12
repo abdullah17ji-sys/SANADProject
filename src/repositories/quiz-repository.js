@@ -418,27 +418,33 @@ export async function listAcademyEnrollments() {
   if (ids.length === 0) return { enrollments: [], courses: [] };
   const titles = new Map(courses.map((c) => [c.id, c.title]));
 
-  const [{ data: rows, error: enrollError }, { data: progress }, { data: attempts }] =
-    await Promise.all([
-      s.supabase
-        .from("enrollments")
-        .select("id, student_id, course_id, enrolled_at, profiles(name)")
-        .in("course_id", ids)
-        .order("enrolled_at", { ascending: false }),
-      s.supabase
-        .from("progress")
-        .select("student_id, course_id, progress_percent")
-        .in("course_id", ids),
-      s.supabase
-        .from("quiz_attempts")
-        .select("student_id, quizzes!inner(course_id)")
-        .in("quizzes.course_id", ids)
-        .not("score", "is", null),
-    ]);
+  const [
+    { data: rows, error: enrollError },
+    { data: progress },
+    { data: attempts },
+  ] = await Promise.all([
+    s.supabase
+      .from("enrollments")
+      .select("id, student_id, course_id, enrolled_at, profiles(name)")
+      .in("course_id", ids)
+      .order("enrolled_at", { ascending: false }),
+    s.supabase
+      .from("progress")
+      .select("student_id, course_id, progress_percent")
+      .in("course_id", ids),
+    s.supabase
+      .from("quiz_attempts")
+      .select("student_id, quizzes!inner(course_id)")
+      .in("quizzes.course_id", ids)
+      .not("score", "is", null),
+  ]);
   if (enrollError) return null;
 
   const percentByKey = new Map(
-    (progress ?? []).map((p) => [`${p.student_id}:${p.course_id}`, Number(p.progress_percent)]),
+    (progress ?? []).map((p) => [
+      `${p.student_id}:${p.course_id}`,
+      Number(p.progress_percent),
+    ]),
   );
   const quizzesByKey = new Map();
   for (const a of attempts ?? []) {
@@ -513,7 +519,9 @@ export async function getAcademyStudent(studentId) {
   ]);
   if (enrollError || !enrollments?.length) return null;
 
-  const progressByCourse = new Map((progress ?? []).map((p) => [p.course_id, p]));
+  const progressByCourse = new Map(
+    (progress ?? []).map((p) => [p.course_id, p]),
+  );
   const title = (id) => courseById.get(id)?.title ?? "";
   const scores = (attempts ?? []).map((a) => Number(a.score));
 
@@ -530,7 +538,8 @@ export async function getAcademyStudent(studentId) {
         completedMaterials: Array.isArray(p?.completed_materials)
           ? p.completed_materials.length
           : 0,
-        materialCount: courseById.get(e.course_id)?.course_materials?.[0]?.count ?? 0,
+        materialCount:
+          courseById.get(e.course_id)?.course_materials?.[0]?.count ?? 0,
       };
     }),
     quizzes: (attempts ?? []).map((a) => ({
@@ -589,7 +598,9 @@ export async function listQuizSubmissions(quizId) {
     summary: {
       count: attempts.length,
       students: new Set(attempts.map((a) => a.studentId)).size,
-      average: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
+      average: scores.length
+        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+        : null,
       highest: scores.length ? Math.max(...scores) : null,
       lowest: scores.length ? Math.min(...scores) : null,
     },

@@ -10,8 +10,16 @@ vi.mock("@/lib/supabase/admin", () => ({
 
 import { ensureUserForContact } from "@/lib/supabase/identity";
 
-const EMAIL = { channel: "email", email: "user@example.com", value: "user@example.com" };
-const PHONE = { channel: "whatsapp", phone: "+966512345678", value: "+966512345678" };
+const EMAIL = {
+  channel: "email",
+  email: "user@example.com",
+  value: "user@example.com",
+};
+const PHONE = {
+  channel: "whatsapp",
+  phone: "+966512345678",
+  value: "+966512345678",
+};
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -89,7 +97,10 @@ describe("race conditions", () => {
     adminMock.rpc
       .mockResolvedValueOnce({ data: null, error: null })
       .mockResolvedValueOnce({ data: "found-later", error: null });
-    adminMock.auth.admin.createUser.mockResolvedValueOnce({ data: {}, error: null });
+    adminMock.auth.admin.createUser.mockResolvedValueOnce({
+      data: {},
+      error: null,
+    });
 
     const res = await ensureUserForContact(EMAIL);
     expect(res.userId).toBe("found-later");

@@ -46,7 +46,10 @@ export function LoginForm({ role = null, variant = "default" }) {
   const [cooldown, setCooldown] = useState(0);
   const codeInputRef = useRef(null);
 
-  const next = useMemo(() => searchParams.get("next") || "/dashboard", [searchParams]);
+  const next = useMemo(
+    () => searchParams.get("next") || "/dashboard",
+    [searchParams],
+  );
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -191,7 +194,12 @@ export function LoginForm({ role = null, variant = "default" }) {
           {step === "contact" ? heading : t("codeTitle")}
         </h1>
       )}
-      <p className={(isCard && !role && step === "contact" ? "mt-4" : "mt-2") + " text-sm text-ink-soft"}>
+      <p
+        className={
+          (isCard && !role && step === "contact" ? "mt-4" : "mt-2") +
+          " text-sm text-ink-soft"
+        }
+      >
         {step === "contact" ? subheading : t("codeSentTo", { contact })}
       </p>
 
@@ -228,7 +236,11 @@ export function LoginForm({ role = null, variant = "default" }) {
           <div role="tablist" aria-label={heading} className="mb-4 flex gap-2">
             {[
               { key: "email", Icon: Mail, label: t("channelEmail") },
-              { key: "whatsapp", Icon: WhatsappIcon, label: t("channelWhatsapp") },
+              {
+                key: "whatsapp",
+                Icon: WhatsappIcon,
+                label: t("channelWhatsapp"),
+              },
             ].map(({ key, Icon, label }) => (
               <button
                 key={key}
@@ -272,18 +284,29 @@ export function LoginForm({ role = null, variant = "default" }) {
               inputMode={channel === "email" ? "email" : "tel"}
               autoComplete={channel === "email" ? "email" : "tel"}
               placeholder={
-                channel === "email" ? t("emailPlaceholder") : t("phonePlaceholder")
+                channel === "email"
+                  ? t("emailPlaceholder")
+                  : t("phonePlaceholder")
               }
-              aria-describedby={channel === "whatsapp" ? "phone-hint" : undefined}
+              aria-describedby={
+                channel === "whatsapp" ? "phone-hint" : undefined
+              }
               className={inputBase + " text-start"}
             />
             {channel === "whatsapp" ? (
-              <p id="phone-hint" className="mt-1.5 text-start text-xs text-ink-soft">
+              <p
+                id="phone-hint"
+                className="mt-1.5 text-start text-xs text-ink-soft"
+              >
                 {t("phoneHint")}
               </p>
             ) : null}
 
-            <button type="submit" disabled={busy || !contact} className={primaryBtn}>
+            <button
+              type="submit"
+              disabled={busy || !contact}
+              className={primaryBtn}
+            >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : null}
@@ -303,14 +326,20 @@ export function LoginForm({ role = null, variant = "default" }) {
             </p>
           ) : null}
           {channel === "email" ? (
-            <Link href="/forgot-password" className="mt-4 block text-center text-sm font-medium text-primary">
+            <Link
+              href="/forgot-password"
+              className="mt-4 block text-center text-sm font-medium text-primary"
+            >
               {t("forgotPassword")}
             </Link>
           ) : null}
         </>
       ) : (
         <form onSubmit={handleVerify} className="mt-6" noValidate>
-          <label htmlFor="otp" className="mb-1.5 block text-start text-[13px] font-medium text-ink">
+          <label
+            htmlFor="otp"
+            className="mb-1.5 block text-start text-[13px] font-medium text-ink"
+          >
             {t("codeLabel")}
           </label>
           {/* dir="ltr" is required: under RTL the digits would render reversed. */}
@@ -320,7 +349,11 @@ export function LoginForm({ role = null, variant = "default" }) {
             ref={codeInputRef}
             value={code}
             onChange={(e) =>
-              setCode(e.target.value.replace(NON_DIGITS, "").slice(0, MAX_CODE_LENGTH))
+              setCode(
+                e.target.value
+                  .replace(NON_DIGITS, "")
+                  .slice(0, MAX_CODE_LENGTH),
+              )
             }
             disabled={busy}
             required
@@ -329,10 +362,16 @@ export function LoginForm({ role = null, variant = "default" }) {
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={MAX_CODE_LENGTH}
-            className={inputBase + " text-center font-mono text-xl tracking-[0.4em]"}
+            className={
+              inputBase + " text-center font-mono text-xl tracking-[0.4em]"
+            }
           />
 
-          <button type="submit" disabled={busy || code.length < MIN_CODE_LENGTH} className={primaryBtn}>
+          <button
+            type="submit"
+            disabled={busy || code.length < MIN_CODE_LENGTH}
+            className={primaryBtn}
+          >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : null}
@@ -359,7 +398,9 @@ export function LoginForm({ role = null, variant = "default" }) {
               disabled={busy || cooldown > 0}
               className="text-[13px] font-medium text-primary transition-opacity hover:opacity-80 disabled:opacity-50"
             >
-              {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("resend")}
+              {cooldown > 0
+                ? t("resendIn", { seconds: cooldown })
+                : t("resend")}
             </button>
           </div>
         </form>

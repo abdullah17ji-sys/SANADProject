@@ -23,7 +23,9 @@ import { createLiveKitProvider } from "@/lib/live/livekit-provider";
 
 export class LiveNotConfiguredError extends Error {
   constructor() {
-    super("Live sessions are not configured (LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET)");
+    super(
+      "Live sessions are not configured (LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET)",
+    );
     this.name = "LiveNotConfiguredError";
   }
 }

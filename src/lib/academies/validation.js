@@ -59,12 +59,21 @@ const primaryColor = z
   .string()
   .trim()
   .transform((v) => (v === "" ? null : v.toLowerCase()))
-  .pipe(z.string().regex(/^#[0-9a-f]{6}$/).nullable())
+  .pipe(
+    z
+      .string()
+      .regex(/^#[0-9a-f]{6}$/)
+      .nullable(),
+  )
   .optional()
   .transform((v) => v ?? null);
 
 export const academyFieldsSchema = z.object({
-  name: z.string().trim().min(ACADEMY_LIMITS.nameMin).max(ACADEMY_LIMITS.nameMax),
+  name: z
+    .string()
+    .trim()
+    .min(ACADEMY_LIMITS.nameMin)
+    .max(ACADEMY_LIMITS.nameMax),
   description: optionalText(ACADEMY_LIMITS.descriptionMax),
   slug,
   primaryColor,
@@ -73,9 +82,18 @@ export const academyFieldsSchema = z.object({
 });
 
 export const createAcademySchema = academyFieldsSchema;
-export const updateAcademySchema = academyFieldsSchema.extend({ academyId: uuid });
+export const updateAcademySchema = academyFieldsSchema.extend({
+  academyId: uuid,
+});
 
-export const ACADEMY_FIELDS = ["name", "description", "slug", "primaryColor", "visible", "maintenance"];
+export const ACADEMY_FIELDS = [
+  "name",
+  "description",
+  "slug",
+  "primaryColor",
+  "visible",
+  "maintenance",
+];
 
 /** Client-side check of a chosen logo file. null = fine, otherwise an error code. */
 export function logoError(file) {
@@ -94,9 +112,16 @@ export function buildLogoPath(academyId, mimeType, randomId) {
 
 /** True when `path` is a logo key directly inside this academy's folder. */
 export function isLogoPathInAcademy(path, academyId) {
-  if (typeof path !== "string" || !academyId || !path.startsWith(`${academyId}/`)) return false;
+  if (
+    typeof path !== "string" ||
+    !academyId ||
+    !path.startsWith(`${academyId}/`)
+  )
+    return false;
   const exts = [...new Set(Object.values(LOGO_TYPES))].join("|");
-  return new RegExp(`^[A-Za-z0-9-]{1,64}\\.(${exts})$`).test(path.slice(academyId.length + 1));
+  return new RegExp(`^[A-Za-z0-9-]{1,64}\\.(${exts})$`).test(
+    path.slice(academyId.length + 1),
+  );
 }
 
 /* ------------------------------------------------------------ settings pages */
@@ -114,7 +139,9 @@ const httpUrl = z
 export const generalExtrasSchema = z.object({
   tagline: optionalText(120),
 });
-export const updateGeneralSchema = updateAcademySchema.extend(generalExtrasSchema.shape);
+export const updateGeneralSchema = updateAcademySchema.extend(
+  generalExtrasSchema.shape,
+);
 export const GENERAL_FIELDS = [...ACADEMY_FIELDS, "tagline"];
 
 export const contactSchema = z.object({
@@ -152,4 +179,7 @@ export const policiesSchema = z.object({
 });
 export const POLICY_FIELDS = ["privacyPolicy", "termsOfService"];
 
-export const maintenanceSchema = z.object({ academyId: uuid, maintenance: checkbox });
+export const maintenanceSchema = z.object({
+  academyId: uuid,
+  maintenance: checkbox,
+});

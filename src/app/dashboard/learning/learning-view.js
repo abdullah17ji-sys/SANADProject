@@ -39,12 +39,7 @@ export function LearningView({ profile, dashboard }) {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-8">
-      <ProfileCard
-        t={t}
-        locale={locale}
-        profile={profile}
-        academy={academy}
-      />
+      <ProfileCard t={t} locale={locale} profile={profile} academy={academy} />
 
       {courses.length === 0 ? (
         <div
@@ -136,7 +131,7 @@ export function LearningView({ profile, dashboard }) {
                     className={cx(
                       "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
                       filter === key
-                        ? "bg-paper-raised text-ink shadow-soft"
+                        ? "shadow-soft bg-paper-raised text-ink"
                         : "text-ink-soft hover:text-ink",
                     )}
                   >

@@ -3,7 +3,15 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu as MenuIcon, X, Check, Sun, Moon, ArrowUpLeft, ArrowUpRight } from "lucide-react";
+import {
+  Menu as MenuIcon,
+  X,
+  Check,
+  Sun,
+  Moon,
+  ArrowUpLeft,
+  ArrowUpRight,
+} from "lucide-react";
 import { Menu } from "@base-ui/react/menu";
 import { useTranslations } from "next-intl";
 import { useLocaleSwitcher } from "@/components/locale-provider";
@@ -22,8 +30,14 @@ const LOCALES = [
 
 function FlagIcon({ country, className = "" }) {
   return (
-    <span className={`inline-block overflow-hidden rounded-[3px] ring-1 ring-inset ring-black/10 ${className}`}>
-      <img src={`https://flagcdn.com/w40/${country}.png`} alt="" className="h-full w-full object-cover" />
+    <span
+      className={`inline-block overflow-hidden rounded-[3px] ring-1 ring-black/10 ring-inset ${className}`}
+    >
+      <img
+        src={`https://flagcdn.com/w40/${country}.png`}
+        alt=""
+        className="h-full w-full object-cover"
+      />
     </span>
   );
 }
@@ -35,19 +49,27 @@ export function LanguageMenu({ locale, setLocale }) {
     <Menu.Root>
       <Menu.Trigger
         aria-label={current.name}
-        className="group inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft outline-none transition-colors duration-200 hover:border-primary/40 hover:text-primary data-[popup-open]:border-primary/40 data-[popup-open]:text-primary"
+        className="group inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft transition-colors duration-200 outline-none hover:border-primary/40 hover:text-primary data-[popup-open]:border-primary/40 data-[popup-open]:text-primary"
       >
         <FlagIcon country={current.country} className="h-4 w-[22px]" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-50 outline-none">
-          <Menu.Popup className="w-44 origin-[var(--transform-origin)] rounded-xl border border-border bg-paper-raised p-1.5 shadow-lifted outline-none transition-[transform,opacity] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
-            <Menu.RadioGroup value={locale} onValueChange={(value) => setLocale(value)}>
+        <Menu.Positioner
+          side="bottom"
+          align="end"
+          sideOffset={8}
+          className="z-50 outline-none"
+        >
+          <Menu.Popup className="shadow-lifted w-44 origin-[var(--transform-origin)] rounded-xl border border-border bg-paper-raised p-1.5 transition-[transform,opacity] duration-150 ease-out outline-none data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+            <Menu.RadioGroup
+              value={locale}
+              onValueChange={(value) => setLocale(value)}
+            >
               {LOCALES.map((l) => (
                 <Menu.RadioItem
                   key={l.code}
                   value={l.code}
-                  className="flex cursor-default select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-soft outline-none transition-colors data-[highlighted]:bg-paper-sunken data-[highlighted]:text-ink data-[checked]:bg-primary-soft data-[checked]:font-medium data-[checked]:text-primary"
+                  className="flex cursor-default items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-soft transition-colors outline-none select-none data-[checked]:bg-primary-soft data-[checked]:font-medium data-[checked]:text-primary data-[highlighted]:bg-paper-sunken data-[highlighted]:text-ink"
                 >
                   <FlagIcon country={l.country} className="h-4 w-[22px]" />
                   <span className="flex-1 text-start">{l.name}</span>
@@ -93,7 +115,7 @@ export function ThemeToggle({ fullWidth = false }) {
         type="button"
         onClick={toggleTheme}
         suppressHydrationWarning
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-paper-raised text-sm font-medium text-ink shadow-soft transition-colors duration-500"
+        className="shadow-soft flex h-10 w-full items-center justify-center gap-2 rounded-full border border-border bg-paper-raised text-sm font-medium text-ink transition-colors duration-500"
       >
         <ThemeIcon />
         {label}
@@ -107,7 +129,7 @@ export function ThemeToggle({ fullWidth = false }) {
       onClick={toggleTheme}
       aria-label={label}
       suppressHydrationWarning
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-paper-raised text-ink shadow-soft transition-colors duration-500"
+      className="shadow-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-paper-raised text-ink transition-colors duration-500"
     >
       <ThemeIcon />
     </button>
@@ -126,7 +148,7 @@ export function Header({ studentLoginHref = null }) {
       key={key}
       href={href}
       onClick={() => setOpen(false)}
-      className={`text-[13px] font-medium leading-[18px] transition-colors duration-200 hover:text-ink ${
+      className={`text-[13px] leading-[18px] font-medium transition-colors duration-200 hover:text-ink ${
         key === "home" ? "text-ink" : "text-ink-soft"
       }`}
     >
@@ -147,7 +169,14 @@ export function Header({ studentLoginHref = null }) {
     <header className="sticky top-0 z-50 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-9 sm:py-[21.6px]">
         <Link href="/" className="flex h-9 shrink-0 items-center gap-2.5">
-          <Image src="/logo.png" alt="" width={36} height={36} priority className="h-9 w-9" />
+          <Image
+            src="/logo.png"
+            alt=""
+            width={36}
+            height={36}
+            priority
+            className="h-9 w-9"
+          />
           <span className="text-lg font-semibold tracking-tight text-ink">
             {t("brand")}
           </span>

@@ -108,7 +108,11 @@ export async function sendOtp({ channel, email, phone, templateId }) {
   const { res, payload } = await request("/send-otp", body);
 
   if (res.status === 401 || res.status === 403) {
-    throw new AuthenticaError("config", "Authentica rejected the API key", res.status);
+    throw new AuthenticaError(
+      "config",
+      "Authentica rejected the API key",
+      res.status,
+    );
   }
   if (res.status === 429) {
     throw new AuthenticaError("rejected", "Authentica rate limit reached", 429);
@@ -117,7 +121,7 @@ export async function sendOtp({ channel, email, phone, templateId }) {
     throw new AuthenticaError(
       "upstream",
       payload?.message || "Authentica could not send the code",
-      res.status
+      res.status,
     );
   }
   return true;
@@ -137,14 +141,22 @@ export async function verifyOtp({ channel, email, phone, otp }) {
   const { res, payload } = await request("/verify-otp", body);
 
   if (res.status === 401 || res.status === 403) {
-    throw new AuthenticaError("config", "Authentica rejected the API key", res.status);
+    throw new AuthenticaError(
+      "config",
+      "Authentica rejected the API key",
+      res.status,
+    );
   }
   // 422 is the documented-by-observation "bad OTP" response.
   if (res.status === 422 || (res.status >= 400 && res.status < 500)) {
     return false;
   }
   if (res.status >= 500) {
-    throw new AuthenticaError("upstream", "Authentica is unavailable", res.status);
+    throw new AuthenticaError(
+      "upstream",
+      "Authentica is unavailable",
+      res.status,
+    );
   }
   if (!res.ok) return false;
   if (isExplicitlyNegative(payload)) return false;

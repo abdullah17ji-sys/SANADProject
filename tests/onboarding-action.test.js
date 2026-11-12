@@ -55,12 +55,16 @@ describe("saveNameAction", () => {
 
   it("never redirects an unauthenticated caller (Server Actions are public)", async () => {
     updateOwnName.mockResolvedValue({ ok: false, reason: "unauthenticated" });
-    expect(await call("Ahmed Ali")).toEqual({ returned: { error: "not_configured" } });
+    expect(await call("Ahmed Ali")).toEqual({
+      returned: { error: "not_configured" },
+    });
   });
 
   it("reports a write failure instead of pretending it worked", async () => {
     updateOwnName.mockResolvedValue({ ok: false, reason: "write_failed" });
-    expect(await call("Ahmed Ali")).toEqual({ returned: { error: "provider_down" } });
+    expect(await call("Ahmed Ali")).toEqual({
+      returned: { error: "provider_down" },
+    });
   });
 
   it("returns a new student to where they were heading (FR49)", async () => {

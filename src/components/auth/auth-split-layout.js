@@ -52,7 +52,11 @@ const VARIANTS = {
  * `academy` ({ name, description, logoUrl, primaryColor }) turns the panel into that
  * academy's: on an academy's own site students sign in to the academy, not to SANAD.
  */
-export function AuthSplitLayout({ children, variant = "default", academy = null }) {
+export function AuthSplitLayout({
+  children,
+  variant = "default",
+  academy = null,
+}) {
   const t = useTranslations("Auth");
   const tHome = useTranslations("Home");
   const { locale } = useLocaleSwitcher();
@@ -82,14 +86,14 @@ export function AuthSplitLayout({ children, variant = "default", academy = null 
         <div
           aria-hidden="true"
           className={
-            "pointer-events-none absolute -top-24 start-[-6rem] h-96 w-96 rounded-full bg-gradient-to-br blur-3xl " +
+            "pointer-events-none absolute start-[-6rem] -top-24 h-96 w-96 rounded-full bg-gradient-to-br blur-3xl " +
             theme.washOne
           }
         />
         <div
           aria-hidden="true"
           className={
-            "pointer-events-none absolute bottom-[-8rem] end-[-4rem] h-96 w-96 rounded-full bg-gradient-to-br blur-3xl " +
+            "pointer-events-none absolute end-[-4rem] bottom-[-8rem] h-96 w-96 rounded-full bg-gradient-to-br blur-3xl " +
             theme.washTwo
           }
         />
@@ -99,18 +103,31 @@ export function AuthSplitLayout({ children, variant = "default", academy = null 
             <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white text-lg font-bold text-ink">
               {academy.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={academy.logoUrl} alt="" className="h-full w-full object-contain p-1" />
+                <img
+                  src={academy.logoUrl}
+                  alt=""
+                  className="h-full w-full object-contain p-1"
+                />
               ) : (
                 academy.name.slice(0, 1)
               )}
             </span>
-            <span dir="auto" className="text-lg font-semibold tracking-tight text-white">
+            <span
+              dir="auto"
+              className="text-lg font-semibold tracking-tight text-white"
+            >
               {academy.name}
             </span>
           </Link>
         ) : (
           <Link href="/" className="relative flex items-center gap-2.5">
-            <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9" />
+            <Image
+              src="/logo.png"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9"
+            />
             <span className="text-lg font-semibold tracking-tight text-white">
               {tHome("brand")}
             </span>
@@ -119,35 +136,46 @@ export function AuthSplitLayout({ children, variant = "default", academy = null 
 
         {academy ? (
           <div className="relative max-w-md">
-            <h2 className="text-4xl font-semibold leading-tight tracking-tight text-white">
+            <h2 className="text-4xl leading-tight font-semibold tracking-tight text-white">
               {t("academyPanel.headline", { academy: academy.name })}
             </h2>
-            <p dir="auto" className="mt-4 text-[15px] leading-relaxed text-white/70">
+            <p
+              dir="auto"
+              className="mt-4 text-[15px] leading-relaxed text-white/70"
+            >
               {academy.description || t("academyPanel.subline")}
             </p>
-            <p className="mt-6 text-sm text-white/55">{t("academyPanel.separate")}</p>
+            <p className="mt-6 text-sm text-white/55">
+              {t("academyPanel.separate")}
+            </p>
           </div>
         ) : (
-        <div className="relative max-w-md">
-          <h2 className="text-4xl font-semibold leading-tight tracking-tight text-white">
-            {t(panel + ".headline")}{" "}
-            <span className={theme.accent}>{t(panel + ".highlight")}</span>
-          </h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-white/60">
-            {t(panel + ".subline")}
-          </p>
+          <div className="relative max-w-md">
+            <h2 className="text-4xl leading-tight font-semibold tracking-tight text-white">
+              {t(panel + ".headline")}{" "}
+              <span className={theme.accent}>{t(panel + ".highlight")}</span>
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-white/60">
+              {t(panel + ".subline")}
+            </p>
 
-          <ul className="mt-8 flex flex-col gap-3.5">
-            {(Array.isArray(points) ? points : []).map((point) => (
-              <li key={point} className="flex items-start gap-3 text-sm text-white/75">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10">
-                  <Check className={"h-3 w-3 " + theme.check} aria-hidden="true" />
-                </span>
-                {point}
-              </li>
-            ))}
-          </ul>
-        </div>
+            <ul className="mt-8 flex flex-col gap-3.5">
+              {(Array.isArray(points) ? points : []).map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-3 text-sm text-white/75"
+                >
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10">
+                    <Check
+                      className={"h-3 w-3 " + theme.check}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         <p className="relative text-xs text-white/35">

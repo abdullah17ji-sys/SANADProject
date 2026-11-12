@@ -9,7 +9,6 @@ import {
   sessionTitle,
   stripFences,
 } from "@/lib/ai/rag/assistant";
-import { readSse } from "@/lib/ai/chat-stream";
 import { askCourseAssistant } from "@/services/chatbot-service";
 import { RagAccessError } from "@/lib/ai/rag/types";
 
@@ -25,9 +24,12 @@ describe("assistant helpers", () => {
     expect(searchQueryFor("and why?", history)).toBe(
       "What is Dijkstra's algorithm?\nand why?",
     );
-    expect(searchQueryFor("Explain the difference between TCP and UDP congestion control", history)).toBe(
-      "Explain the difference between TCP and UDP congestion control",
-    );
+    expect(
+      searchQueryFor(
+        "Explain the difference between TCP and UDP congestion control",
+        history,
+      ),
+    ).toBe("Explain the difference between TCP and UDP congestion control");
     expect(searchQueryFor("why?", [])).toBe("why?");
   });
 
@@ -35,8 +37,12 @@ describe("assistant helpers", () => {
     expect(replyLanguage("ما هو البروتوكول؟", "en")).toBe("ar");
     expect(replyLanguage("What is a protocol?", "ar")).toBe("en");
     expect(replyLanguage("اشرح TCP handshake بالتفصيل", "ar")).toBe("ar");
-    expect(replyLanguage("لخّص «Unit 01 - Introduction & Structures»", "ar")).toBe("ar");
-    expect(replyLanguage("TCP مقابل UDP: which is faster for streaming?", "en")).toBe("ar");
+    expect(
+      replyLanguage("لخّص «Unit 01 - Introduction & Structures»", "ar"),
+    ).toBe("ar");
+    expect(
+      replyLanguage("TCP مقابل UDP: which is faster for streaming?", "en"),
+    ).toBe("ar");
     expect(replyLanguage("1 + 1", "ar")).toBe("ar");
   });
 
@@ -73,7 +79,9 @@ describe("assistant helpers", () => {
       headingPath: ["Ch", `H${index}`],
     }));
     expect(citedIndexes("A [3] B [1] C [3] D [9]", 3)).toEqual([3, 1]);
-    expect(keepCited("x [٢] y 【3】", citations).map((c) => c.index)).toEqual([2, 3]);
+    expect(keepCited("x [٢] y 【3】", citations).map((c) => c.index)).toEqual([
+      2, 3,
+    ]);
     expect(keepCited("x [2]", citations)[0]).toEqual({
       index: 2,
       materialId: "m2",
@@ -87,24 +95,6 @@ describe("assistant helpers", () => {
   it("titles a conversation from its first question", () => {
     expect(sessionTitle("  What   is  TCP? ")).toBe("What is TCP?");
     expect(sessionTitle("a".repeat(100))).toHaveLength(58);
-  });
-});
-
-describe("readSse", () => {
-  it("parses data lines split across chunks and skips comments and [DONE]", async () => {
-    const parts = [
-      ": OPENROUTER PROCESSING\n\ndata: {\"a\":",
-      "1}\n\ndata: {\"a\":2}\n\ndata: [DONE]\n\n",
-    ];
-    const body = new ReadableStream({
-      start(c) {
-        for (const p of parts) c.enqueue(new TextEncoder().encode(p));
-        c.close();
-      },
-    });
-    const events = [];
-    for await (const e of readSse(body)) events.push(e);
-    expect(events).toEqual([{ a: 1 }, { a: 2 }]);
   });
 });
 
@@ -145,7 +135,7 @@ function deps(overrides = {}) {
       ],
       chunks: [{ id: "c1" }],
     })),
-    streamChat: vi.fn(async function* () {
+    streamAnswer: vi.fn(async function* () {
       yield { type: "delta", text: "It is a fact " };
       yield { type: "delta", text: "[1]." };
       yield { type: "done", model: "m", promptTokens: 10, completionTokens: 5 };
@@ -166,15 +156,30 @@ describe("askCourseAssistant", () => {
   it("creates a conversation, streams the answer and stores both messages with sources", async () => {
     const d = deps();
     const events = await collect(
-      askCourseAssistant({ courseId: COURSE, question: "What is the fact?" }, d),
+      askCourseAssistant(
+        { courseId: COURSE, question: "What is the fact?" },
+        d,
+      ),
     );
-    expect(events.map((e) => e.type)).toEqual(["session", "delta", "delta", "done"]);
+    expect(events.map((e) => e.type)).toEqual([
+      "session",
+      "delta",
+      "delta",
+      "done",
+    ]);
     expect(events.at(-1).citations).toEqual([
       expect.objectContaining({ index: 1, materialId: "m1", pageStart: 4 }),
     ]);
     expect(d.appended.map((m) => m.role)).toEqual(["user", "assistant"]);
     expect(d.appended[1].content).toBe("It is a fact [1].");
-    expect(d.countQuestionsSince).toHaveBeenCalledWith("student-1", "2026-11-11T00:00:00.000Z");
+    expect(d.countQuestionsSince).toHaveBeenCalledWith(
+      "student-1",
+      "2026-11-11T00:00:00.000Z",
+    );
+    const call = d.streamAnswer.mock.calls[0][0];
+    expect(call.language).toBe("en");
+    expect(call.turns.at(-1).role).toBe("user");
+    expect(call.turns.some((m) => m.role === "system")).toBe(false);
   });
 
   it("gives the owner an unsaved preview: no conversation, no storage, no daily cap", async () => {
@@ -197,29 +202,56 @@ describe("askCourseAssistant", () => {
       ),
     );
     expect(events.map((e) => e.type)).toEqual(["delta", "delta", "done"]);
-    expect(owner.getCourseContext.mock.calls[0][1]).toBe("What is the fact?\nand why?");
+    expect(owner.getCourseContext.mock.calls[0][1]).toBe(
+      "What is the fact?\nand why?",
+    );
     expect(owner.countQuestionsSince).not.toHaveBeenCalled();
     expect(owner.createChatSession).not.toHaveBeenCalled();
     expect(owner.appendChatMessage).not.toHaveBeenCalled();
   });
 
   it("refuses non-members, unready courses and the daily cap before any work", async () => {
-    const stranger = deps({ getCourseAccess: vi.fn(async () => ({ ok: false, reason: "forbidden" })) });
-    expect(await collect(askCourseAssistant({ courseId: COURSE, question: "hi there" }, stranger))).toEqual([
-      { type: "error", code: "forbidden" },
-    ]);
+    const stranger = deps({
+      getCourseAccess: vi.fn(async () => ({ ok: false, reason: "forbidden" })),
+    });
+    expect(
+      await collect(
+        askCourseAssistant(
+          { courseId: COURSE, question: "hi there" },
+          stranger,
+        ),
+      ),
+    ).toEqual([{ type: "error", code: "forbidden" }]);
 
-    const notReady = deps({ getCourseIngestionStatus: vi.fn(async () => ({ ready: 0, total: 2 })) });
-    expect((await collect(askCourseAssistant({ courseId: COURSE, question: "hi there" }, notReady)))[0].code).toBe(
-      "not_ready",
-    );
+    const notReady = deps({
+      getCourseIngestionStatus: vi.fn(async () => ({ ready: 0, total: 2 })),
+    });
+    expect(
+      (
+        await collect(
+          askCourseAssistant(
+            { courseId: COURSE, question: "hi there" },
+            notReady,
+          ),
+        )
+      )[0].code,
+    ).toBe("not_ready");
 
-    const capped = deps({ countQuestionsSince: vi.fn(async () => ({ ok: true, count: 50 })) });
-    expect((await collect(askCourseAssistant({ courseId: COURSE, question: "hi there" }, capped)))[0].code).toBe(
-      "daily_cap",
-    );
+    const capped = deps({
+      countQuestionsSince: vi.fn(async () => ({ ok: true, count: 50 })),
+    });
+    expect(
+      (
+        await collect(
+          askCourseAssistant(
+            { courseId: COURSE, question: "hi there" },
+            capped,
+          ),
+        )
+      )[0].code,
+    ).toBe("daily_cap");
     expect(capped.createChatSession).not.toHaveBeenCalled();
-    expect(capped.streamChat).not.toHaveBeenCalled();
+    expect(capped.streamAnswer).not.toHaveBeenCalled();
   });
 
   it("rejects a conversation from another course", async () => {
@@ -230,7 +262,10 @@ describe("askCourseAssistant", () => {
       })),
     });
     const events = await collect(
-      askCourseAssistant({ courseId: COURSE, sessionId: SESSION, question: "hello" }, d),
+      askCourseAssistant(
+        { courseId: COURSE, sessionId: SESSION, question: "hello" },
+        d,
+      ),
     );
     expect(events).toEqual([{ type: "error", code: "not_found" }]);
     expect(d.appendChatMessage).not.toHaveBeenCalled();
@@ -238,22 +273,32 @@ describe("askCourseAssistant", () => {
 
   it("answers 'not in the material' without a model call when nothing is retrieved", async () => {
     const d = deps({
-      getCourseContext: vi.fn(async () => ({ context: "", citations: [], chunks: [] })),
+      getCourseContext: vi.fn(async () => ({
+        context: "",
+        citations: [],
+        chunks: [],
+      })),
     });
-    const events = await collect(askCourseAssistant({ courseId: COURSE, question: "ما هو الطقس؟" }, d));
-    expect(d.streamChat).not.toHaveBeenCalled();
-    expect(events.find((e) => e.type === "delta").text).toBe(NOT_IN_MATERIAL.ar);
+    const events = await collect(
+      askCourseAssistant({ courseId: COURSE, question: "ما هو الطقس؟" }, d),
+    );
+    expect(d.streamAnswer).not.toHaveBeenCalled();
+    expect(events.find((e) => e.type === "delta").text).toBe(
+      NOT_IN_MATERIAL.ar,
+    );
     expect(d.appended.at(-1).role).toBe("assistant");
   });
 
   it("reports a model failure without storing an answer (the question still counts)", async () => {
     const { StreamError } = await import("@/lib/ai/chat-stream");
     const d = deps({
-      streamChat: vi.fn(async function* () {
+      streamAnswer: vi.fn(async function* () {
         throw new StreamError("model_timeout");
       }),
     });
-    const events = await collect(askCourseAssistant({ courseId: COURSE, question: "What is it?" }, d));
+    const events = await collect(
+      askCourseAssistant({ courseId: COURSE, question: "What is it?" }, d),
+    );
     expect(events.at(-1)).toEqual({ type: "error", code: "model_timeout" });
     expect(d.appended.map((m) => m.role)).toEqual(["user"]);
   });
@@ -264,7 +309,9 @@ describe("askCourseAssistant", () => {
         throw new RagAccessError("forbidden");
       }),
     });
-    const events = await collect(askCourseAssistant({ courseId: COURSE, question: "What is it?" }, d));
+    const events = await collect(
+      askCourseAssistant({ courseId: COURSE, question: "What is it?" }, d),
+    );
     expect(events.at(-1)).toEqual({ type: "error", code: "forbidden" });
   });
 });
@@ -272,7 +319,11 @@ describe("askCourseAssistant", () => {
 describe("answer blocks", () => {
   it("splits a lead-in line from the bullets under it", async () => {
     const { toBlocks } = await import("@/components/learning/answer-blocks");
-    expect(toBlocks("Intro [1].\n\nKey differences:\n- one [1]\n- two\nSo, done.\n\n1. a\n2. b")).toEqual([
+    expect(
+      toBlocks(
+        "Intro [1].\n\nKey differences:\n- one [1]\n- two\nSo, done.\n\n1. a\n2. b",
+      ),
+    ).toEqual([
       { type: "p", text: "Intro [1]." },
       { type: "p", text: "Key differences:" },
       { type: "list", ordered: false, items: ["one [1]", "two"] },

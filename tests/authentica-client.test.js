@@ -20,59 +20,89 @@ afterEach(() => {
 describe("verifyOtp — fail-closed parsing", () => {
   it("accepts only an explicit positive flag", async () => {
     vi.stubGlobal("fetch", mockFetch(200, { status: true, message: "ok" }));
-    await expect(verifyOtp({ channel: "email", email: "a@b.com", otp: "123456" })).resolves.toBe(true);
+    await expect(
+      verifyOtp({ channel: "email", email: "a@b.com", otp: "123456" }),
+    ).resolves.toBe(true);
   });
 
   it("rejects the observed wrong-code response (422 status:false)", async () => {
-    vi.stubGlobal("fetch", mockFetch(422, { status: false, message: "Failed to verify OTP" }));
-    await expect(verifyOtp({ channel: "email", email: "a@b.com", otp: "000000" })).resolves.toBe(false);
+    vi.stubGlobal(
+      "fetch",
+      mockFetch(422, { status: false, message: "Failed to verify OTP" }),
+    );
+    await expect(
+      verifyOtp({ channel: "email", email: "a@b.com", otp: "000000" }),
+    ).resolves.toBe(false);
   });
 
   it("rejects ambiguous 200s that carry no positive flag", async () => {
     // The single most dangerous case: a 200 with an unrecognised body must NOT
     // be read as success, or an API change becomes an auth bypass.
-    for (const body of [{}, null, { message: "ok" }, { data: {} }, { status: "true" }, { verified: "yes" }, []]) {
+    for (const body of [
+      {},
+      null,
+      { message: "ok" },
+      { data: {} },
+      { status: "true" },
+      { verified: "yes" },
+      [],
+    ]) {
       vi.stubGlobal("fetch", mockFetch(200, body));
       await expect(
         verifyOtp({ channel: "email", email: "a@b.com", otp: "123456" }),
-        JSON.stringify(body)
+        JSON.stringify(body),
       ).resolves.toBe(false);
     }
   });
 
   it("rejects when a negative flag is present even alongside a positive one", async () => {
     vi.stubGlobal("fetch", mockFetch(200, { status: true, verified: false }));
-    await expect(verifyOtp({ channel: "email", email: "a@b.com", otp: "1" })).resolves.toBe(false);
+    await expect(
+      verifyOtp({ channel: "email", email: "a@b.com", otp: "1" }),
+    ).resolves.toBe(false);
   });
 
   it("throws rather than returning false when the provider is down", async () => {
     // A 5xx must not be reported as "wrong code" — the caller has to be able
     // to tell an outage from a failed guess.
     vi.stubGlobal("fetch", mockFetch(500, { message: "boom" }));
-    await expect(verifyOtp({ channel: "email", email: "a@b.com", otp: "1" })).rejects.toBeInstanceOf(AuthenticaError);
+    await expect(
+      verifyOtp({ channel: "email", email: "a@b.com", otp: "1" }),
+    ).rejects.toBeInstanceOf(AuthenticaError);
   });
 
   it("throws a config error on a rejected API key", async () => {
-    vi.stubGlobal("fetch", mockFetch(401, { errors: [{ message: "Unauthorized" }] }));
-    await expect(verifyOtp({ channel: "email", email: "a@b.com", otp: "1" })).rejects.toMatchObject({ kind: "config" });
+    vi.stubGlobal(
+      "fetch",
+      mockFetch(401, { errors: [{ message: "Unauthorized" }] }),
+    );
+    await expect(
+      verifyOtp({ channel: "email", email: "a@b.com", otp: "1" }),
+    ).rejects.toMatchObject({ kind: "config" });
   });
 
   it("surfaces network failure as an error, never as success", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNRESET")));
-    await expect(verifyOtp({ channel: "email", email: "a@b.com", otp: "1" })).rejects.toMatchObject({ kind: "network" });
+    await expect(
+      verifyOtp({ channel: "email", email: "a@b.com", otp: "1" }),
+    ).rejects.toMatchObject({ kind: "network" });
   });
 
   it("surfaces a timeout as an error", async () => {
     const abortErr = new Error("aborted");
     abortErr.name = "AbortError";
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(abortErr));
-    await expect(verifyOtp({ channel: "email", email: "a@b.com", otp: "1" })).rejects.toMatchObject({ kind: "timeout" });
+    await expect(
+      verifyOtp({ channel: "email", email: "a@b.com", otp: "1" }),
+    ).rejects.toMatchObject({ kind: "timeout" });
   });
 
   it("throws when the API key is missing rather than silently skipping auth", async () => {
     delete process.env.AUTHENTICA_API_KEY;
     vi.stubGlobal("fetch", mockFetch(200, { status: true }));
-    await expect(verifyOtp({ channel: "email", email: "a@b.com", otp: "1" })).rejects.toMatchObject({ kind: "config" });
+    await expect(
+      verifyOtp({ channel: "email", email: "a@b.com", otp: "1" }),
+    ).rejects.toMatchObject({ kind: "config" });
   });
 });
 
@@ -84,7 +114,10 @@ describe("sendOtp", () => {
 
     const [url, init] = f.mock.calls[0];
     expect(url).toContain("/send-otp");
-    expect(JSON.parse(init.body)).toMatchObject({ method: "email", email: "a@b.com" });
+    expect(JSON.parse(init.body)).toMatchObject({
+      method: "email",
+      email: "a@b.com",
+    });
     expect(init.headers["X-Authorization"]).toBe("test-key");
   });
 
@@ -107,11 +140,15 @@ describe("sendOtp", () => {
 
   it("throws on a failed send so the quota is not consumed", async () => {
     vi.stubGlobal("fetch", mockFetch(422, { status: false, message: "bad" }));
-    await expect(sendOtp({ channel: "email", email: "a@b.com" })).rejects.toBeInstanceOf(AuthenticaError);
+    await expect(
+      sendOtp({ channel: "email", email: "a@b.com" }),
+    ).rejects.toBeInstanceOf(AuthenticaError);
   });
 
   it("classifies 429 as rejected, not as a generic outage", async () => {
     vi.stubGlobal("fetch", mockFetch(429, { message: "slow down" }));
-    await expect(sendOtp({ channel: "email", email: "a@b.com" })).rejects.toMatchObject({ kind: "rejected" });
+    await expect(
+      sendOtp({ channel: "email", email: "a@b.com" }),
+    ).rejects.toMatchObject({ kind: "rejected" });
   });
 });

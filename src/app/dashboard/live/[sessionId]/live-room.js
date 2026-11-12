@@ -64,7 +64,10 @@ export function LiveRoom({ session, backHref }) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-12 text-center">
       <p className="text-[13px] text-ink-muted">{session.courseTitle}</p>
-      <h1 dir="auto" className="mt-1 font-display text-4xl leading-tight text-ink">
+      <h1
+        dir="auto"
+        className="mt-1 font-display text-4xl leading-tight text-ink"
+      >
         {session.title}
       </h1>
 
@@ -81,19 +84,40 @@ export function LiveRoom({ session, backHref }) {
         </div>
       ) : (
         <>
-          <p className="mx-auto mt-3 max-w-sm text-sm text-ink-soft">{t("room.lobby")}</p>
+          <p className="mx-auto mt-3 max-w-sm text-sm text-ink-soft">
+            {t("room.lobby")}
+          </p>
 
           <fieldset className="mx-auto mt-6 flex gap-2">
             <legend className="sr-only">{t("room.devices")}</legend>
-            <DeviceChoice on={mic} onChange={setMic} labelOn={t("room.micOn")} labelOff={t("room.micOff")} IconOn={Mic} IconOff={MicOff} />
-            <DeviceChoice on={camera} onChange={setCamera} labelOn={t("room.cameraOn")} labelOff={t("room.cameraOff")} IconOn={Video} IconOff={VideoOff} />
+            <DeviceChoice
+              on={mic}
+              onChange={setMic}
+              labelOn={t("room.micOn")}
+              labelOff={t("room.micOff")}
+              IconOn={Mic}
+              IconOff={MicOff}
+            />
+            <DeviceChoice
+              on={camera}
+              onChange={setCamera}
+              labelOn={t("room.cameraOn")}
+              labelOff={t("room.cameraOff")}
+              IconOn={Video}
+              IconOff={VideoOff}
+            />
           </fieldset>
 
           {otherCall ? (
-            <p className="mx-auto mt-4 max-w-sm text-[13px] text-warm-800">{t("room.otherCall")}</p>
+            <p className="mx-auto mt-4 max-w-sm text-[13px] text-warm-800">
+              {t("room.otherCall")}
+            </p>
           ) : null}
           {error ? (
-            <p role="alert" className="mx-auto mt-6 max-w-md rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
+            <p
+              role="alert"
+              className="mx-auto mt-6 max-w-md rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
+            >
               {t(`room.errors.${error}`)}
             </p>
           ) : null}
@@ -108,7 +132,9 @@ export function LiveRoom({ session, backHref }) {
               disabled={joining || Boolean(otherCall)}
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
-              {joining ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+              {joining ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : null}
               {t("room.join")}
             </button>
           </div>
@@ -127,7 +153,9 @@ function DeviceChoice({ on, onChange, labelOn, labelOff, IconOn, IconOff }) {
       onClick={() => onChange(!on)}
       className={cx(
         "inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors",
-        on ? "border-primary bg-primary/10 text-primary" : "border-border bg-paper-raised text-ink-soft hover:text-ink",
+        on
+          ? "border-primary bg-primary/10 text-primary"
+          : "border-border bg-paper-raised text-ink-soft hover:text-ink",
       )}
     >
       <Icon className="h-4 w-4" aria-hidden="true" />

@@ -42,7 +42,7 @@ async function findUserId(admin, identity) {
     if (missing) {
       throw new IdentityError(
         "missing_migration",
-        "Apply supabase/migrations/0001_auth_support.sql — find_user_id_by_contact is missing."
+        "Apply supabase/migrations/0001_auth_support.sql — find_user_id_by_contact is missing.",
       );
     }
     throw new IdentityError("lookup_failed", error.message);

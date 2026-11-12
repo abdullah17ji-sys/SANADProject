@@ -4,10 +4,19 @@ import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Loader2, Check } from "lucide-react";
-import { createCourseAction, updateCourseAction } from "@/app/dashboard/courses/actions";
+import {
+  createCourseAction,
+  updateCourseAction,
+} from "@/app/dashboard/courses/actions";
 import { COURSE_LIMITS } from "@/lib/courses/validation";
 import { FormAlert } from "@/components/courses/form-alert";
-import { btnPrimary, btnSecondary, input, label, cx } from "@/components/courses/ui";
+import {
+  btnPrimary,
+  btnSecondary,
+  input,
+  label,
+  cx,
+} from "@/components/courses/ui";
 
 function FieldMessage({ name, error, hint }) {
   if (error) {
@@ -17,7 +26,9 @@ function FieldMessage({ name, error, hint }) {
       </p>
     );
   }
-  return hint ? <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p> : null;
+  return hint ? (
+    <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p>
+  ) : null;
 }
 
 /**
@@ -33,7 +44,7 @@ export function CourseForm({ mode, course = null, academies = [] }) {
   const isEdit = mode === "edit";
   const [state, formAction, pending] = useActionState(
     isEdit ? updateCourseAction : createCourseAction,
-    {}
+    {},
   );
 
   // "Saved" shows for the latest save until its timer hides it (derived, not
@@ -54,9 +65,13 @@ export function CourseForm({ mode, course = null, academies = [] }) {
     category: course?.category ?? "",
     price: course ? String(course.price) : "0",
   };
-  const err = (name) => (state?.fields?.[name] ? t("fields." + state.fields[name]) : null);
-  const aria = (name) => (err(name) ? { "aria-invalid": true, "aria-describedby": `${name}-error` } : {});
-  const alertCode = state?.fields ? "invalid" : state?.error ?? null;
+  const err = (name) =>
+    state?.fields?.[name] ? t("fields." + state.fields[name]) : null;
+  const aria = (name) =>
+    err(name)
+      ? { "aria-invalid": true, "aria-describedby": `${name}-error` }
+      : {};
+  const alertCode = state?.fields ? "invalid" : (state?.error ?? null);
 
   return (
     <form
@@ -65,7 +80,9 @@ export function CourseForm({ mode, course = null, academies = [] }) {
       className="space-y-5"
       noValidate
     >
-      {isEdit ? <input type="hidden" name="courseId" value={course.id} /> : null}
+      {isEdit ? (
+        <input type="hidden" name="courseId" value={course.id} />
+      ) : null}
 
       <FormAlert error={alertCode} />
 
@@ -164,13 +181,19 @@ export function CourseForm({ mode, course = null, academies = [] }) {
             className={cx(input, "h-11 text-start")}
             {...aria("price")}
           />
-          <FieldMessage name="price" error={err("price")} hint={t("form.priceHint")} />
+          <FieldMessage
+            name="price"
+            error={err("price")}
+            hint={t("form.priceHint")}
+          />
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <button type="submit" disabled={pending} className={btnPrimary}>
-          {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {pending ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : null}
           {isEdit
             ? pending
               ? t("form.saving")
@@ -185,7 +208,10 @@ export function CourseForm({ mode, course = null, academies = [] }) {
           </Link>
         ) : null}
         {showSaved ? (
-          <span role="status" className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
+          <span
+            role="status"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-success"
+          >
             <Check className="h-4 w-4" aria-hidden="true" />
             {t("form.saved")}
           </span>

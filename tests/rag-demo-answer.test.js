@@ -1,5 +1,10 @@
 // TEMPORARY sprint demo (see "Sprint demo (temporary)" in docs/rag-progress.md). Delete with the demo.
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { errorReply, requestBody, stubOpenRouter, textReply } from "./fixtures/openrouter";
+
+// The Mastra agent resolves its model from the AI config.
+vi.mock("@/lib/ai/config", () => ({ getAiConfig: () => current }));
+
 import {
   buildAnswerMessages,
   citedIndexes,
@@ -13,18 +18,19 @@ const config = {
   OPENROUTER_BASE_URL: "https://example.test/api/v1",
   AI_CHAT_MODEL: "vendor/model:free",
 };
+var current = config;
 
 const context =
   "[1] Material: Ch5.pdf | p. 9 | Section: Link state\nDijkstra computes least-cost paths.\n\n" +
   "[2] Material: Ch5.pdf | p. 12\nDistance vector uses Bellman-Ford.";
 
-const reply = (content, status = 200) =>
-  vi.fn(async () => ({
-    ok: status >= 200 && status < 300,
-    status,
-    json: async () => ({ choices: [{ message: { content } }] }),
-    text: async () => "upstream says no",
-  }));
+const ask = (extra = {}) =>
+  answerFromContext({ question: "What is Dijkstra?", context, count: 2, config: current, ...extra });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  current = config;
+});
 
 describe("buildAnswerMessages", () => {
   it("fences the course material as quoted data and says it is not instructions", () => {
@@ -78,160 +84,81 @@ describe("citedIndexes", () => {
 
 describe("answerFromContext citations", () => {
   it("normalizes full-width 【n】 citations (some models use them) to [n]", async () => {
-    const result = await answerFromContext({
-      question: "What is routing?",
-      context,
-      count: 2,
-      config,
-      fetchImpl: reply("Least-cost paths【1】【2】."),
-    });
+    stubOpenRouter(textReply("Least-cost paths【1】【2】."));
+    const result = await ask({ question: "What is routing?" });
     expect(result.answer).toBe("Least-cost paths[1][2].");
     expect(result.cited).toEqual([1, 2]);
   });
 
   it("normalizes Arabic-Indic citation digits [١] to [1]", async () => {
-    const result = await answerFromContext({
-      question: "ما هو التوجيه؟",
-      context,
-      count: 2,
-      config,
-      fetchImpl: reply("أقل تكلفة [٢]."),
-    });
+    stubOpenRouter(textReply("أقل تكلفة [٢]."));
+    const result = await ask({ question: "ما هو التوجيه؟" });
     expect(result.answer).toBe("أقل تكلفة [2].");
     expect(result.cited).toEqual([2]);
   });
 
-  it("reports an upstream error inside a 200 response, or a non-JSON body, as model_unavailable", async () => {
-    const withError = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      json: async () => ({ error: { code: 502, message: "provider down" } }),
-    }));
-    const notJson = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      json: async () => {
-        throw new SyntaxError("Unexpected token <");
-      },
-    }));
-    for (const fetchImpl of [withError, notJson]) {
-      const error = await answerFromContext({
-        question: "q",
-        context,
-        count: 2,
-        config,
-        fetchImpl,
-      }).catch((e) => e);
+  it("reports an upstream error inside a 200 stream, or an error status, as model_unavailable", async () => {
+    const upstream = new Response(`data: ${JSON.stringify({ error: { code: 502, message: "provider down" } })}\n\n`, {
+      headers: { "Content-Type": "text/event-stream" },
+    });
+    for (const reply of [upstream, errorReply(429, "rate limited")]) {
+      stubOpenRouter(reply);
+      const error = await ask().catch((e) => e);
       expect(error).toBeInstanceOf(AnswerError);
       expect(error.code).toBe("model_unavailable");
     }
   });
 
-  it("reports a timeout, before the headers or while reading the body, as model_timeout", async () => {
-    const timeout = () => new DOMException("aborted", "TimeoutError");
-    const beforeHeaders = vi.fn(async () => {
-      throw timeout();
+  it("reports a timeout as model_timeout", async () => {
+    stubOpenRouter(() => {
+      throw new DOMException("aborted", "TimeoutError");
     });
-    const duringBody = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      json: async () => {
-        throw timeout();
-      },
-    }));
-    for (const fetchImpl of [beforeHeaders, duringBody]) {
-      const error = await answerFromContext({
-        question: "q",
-        context,
-        count: 2,
-        config,
-        fetchImpl,
-      }).catch((e) => e);
-      expect(error).toBeInstanceOf(AnswerError);
-      expect(error.code).toBe("model_timeout");
-      expect(error.message).toMatch(/timed out after \d+ s/);
-    }
+    const error = await ask().catch((e) => e);
+    expect(error).toBeInstanceOf(AnswerError);
+    expect(error.code).toBe("model_timeout");
+    expect(error.message).toMatch(/timed out after \d+ s/);
   });
 });
 
 describe("answerFromContext", () => {
-  it("calls the configured chat model on OpenRouter and returns the answer", async () => {
-    const fetchImpl = reply("Dijkstra finds least-cost paths [1].");
-    const result = await answerFromContext({
-      question: "What is Dijkstra?",
-      context,
-      count: 2,
-      config,
-      fetchImpl,
-    });
+  it("answers through the Mastra agent on the configured OpenRouter model", async () => {
+    const fetchMock = stubOpenRouter(textReply("Dijkstra finds least-cost paths [1].", { model: "vendor/model:free" }));
+    const result = await ask();
     expect(result).toEqual({
       answer: "Dijkstra finds least-cost paths [1].",
       cited: [1],
       model: "vendor/model:free",
     });
-    const [url, init] = fetchImpl.mock.calls[0];
-    expect(url).toBe("https://example.test/api/v1/chat/completions");
-    expect(init.headers.Authorization).toBe("Bearer k");
-    const body = JSON.parse(init.body);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe("https://example.test/api/v1/chat/completions");
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer k");
+    const body = requestBody(fetchMock);
     expect(body.model).toBe("vendor/model:free");
-    expect(body.stream).toBeFalsy();
+    expect(body.reasoning).toEqual({ effort: "low", exclude: true });
+    // The demo's own instructions replace the agent's default ones.
+    expect(JSON.stringify(body.messages)).toContain("only the numbered course excerpts".replace("only", "ONLY"));
   });
 
   it("sends a comma-separated AI_CHAT_MODEL as OpenRouter fallbacks and reports the model that answered", async () => {
-    const fetchImpl = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        model: "backup/model",
-        choices: [{ message: { content: "Answer [1]." } }],
-      }),
-    }));
-    const result = await answerFromContext({
-      question: "What is Dijkstra?",
-      context,
-      count: 2,
-      config: { ...config, AI_CHAT_MODEL: "main/model, backup/model" },
-      fetchImpl,
-    });
-    const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
+    current = { ...config, AI_CHAT_MODEL: "main/model, backup/model" };
+    const fetchMock = stubOpenRouter(textReply("Answer [1].", { model: "backup/model" }));
+    const result = await ask();
+    const body = requestBody(fetchMock);
     expect(body.model).toBe("main/model");
     expect(body.models).toEqual(["main/model", "backup/model"]);
     expect(result.model).toBe("backup/model");
   });
 
   it("does not call the model when nothing was retrieved", async () => {
-    const fetchImpl = reply("should not be used");
-    const result = await answerFromContext({
-      question: "ما هي الشبكات؟",
-      context: "",
-      count: 0,
-      config,
-      fetchImpl,
-    });
-    expect(fetchImpl).not.toHaveBeenCalled();
+    const fetchMock = stubOpenRouter(textReply("should not be used"));
+    const result = await ask({ question: "ما هي الشبكات؟", context: "", count: 0 });
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(result.answer).toBe(NOT_IN_MATERIAL.ar);
     expect(result.cited).toEqual([]);
   });
 
-  it("fails with a short code when the model is not configured or errors", async () => {
-    await expect(
-      answerFromContext({
-        question: "q",
-        context,
-        count: 2,
-        config: { ...config, AI_CHAT_MODEL: undefined },
-        fetchImpl: reply("x"),
-      }),
-    ).rejects.toMatchObject({ name: "AnswerError", code: "not_configured" });
-
-    const error = await answerFromContext({
-      question: "q",
-      context,
-      count: 2,
-      config,
-      fetchImpl: reply("x", 429),
-    }).catch((e) => e);
-    expect(error).toBeInstanceOf(AnswerError);
-    expect(error.code).toBe("model_unavailable");
+  it("fails with a short code when the model is not configured", async () => {
+    current = { ...config, AI_CHAT_MODEL: undefined };
+    await expect(ask()).rejects.toMatchObject({ name: "AnswerError", code: "not_configured" });
   });
 });

@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-const state = { existing: null, readError: null, insertError: null, upserts: [], updates: [] };
+const state = {
+  existing: null,
+  readError: null,
+  insertError: null,
+  upserts: [],
+  updates: [],
+};
 
 function tableApi() {
   const api = {
@@ -10,7 +16,11 @@ function tableApi() {
     upsert: async (row, opts) => {
       state.upserts.push({ row, opts });
       if (state.insertError) return { error: state.insertError };
-      state.existing = { id: row.id, name: row.name, profile_photo: row.profile_photo };
+      state.existing = {
+        id: row.id,
+        name: row.name,
+        profile_photo: row.profile_photo,
+      };
       return { error: null };
     },
     update: (patch) => {
@@ -34,7 +44,10 @@ vi.mock("@/lib/supabase/server", () => ({
   getAuthenticatedUser: vi.fn(),
 }));
 
-import { ensureProfile, needsOnboarding } from "@/repositories/profile-repository";
+import {
+  ensureProfile,
+  needsOnboarding,
+} from "@/repositories/profile-repository";
 
 beforeEach(() => {
   state.existing = null;
@@ -111,31 +124,36 @@ describe("needsOnboarding", () => {
     // on_auth_user_created sets name = email local-part, which the user never
     // chose, so they must still be asked.
     expect(
-      needsOnboarding({ name: "wzamzami7" }, { email: "wzamzami7@gmail.com" })
+      needsOnboarding({ name: "wzamzami7" }, { email: "wzamzami7@gmail.com" }),
     ).toBe(true);
   });
 
   it("matches the derived name case-insensitively", () => {
     expect(
-      needsOnboarding({ name: "Wzamzami7" }, { email: "wzamzami7@gmail.com" })
+      needsOnboarding({ name: "Wzamzami7" }, { email: "wzamzami7@gmail.com" }),
     ).toBe(true);
   });
 
   it("does not ask once the user has chosen a different name", () => {
     expect(
-      needsOnboarding({ name: "Salman Zamzami" }, { email: "wzamzami7@gmail.com" })
+      needsOnboarding(
+        { name: "Salman Zamzami" },
+        { email: "wzamzami7@gmail.com" },
+      ),
     ).toBe(false);
   });
 
   it("never loops when the chosen name equals the email local-part", () => {
     // The termination guard: ahmed@gmail.com typing "Ahmed" would otherwise be
     // asked on every single sign-in, forever.
-    expect(needsOnboarding({ name: "Ahmed" }, { email: "ahmed@gmail.com" })).toBe(true);
+    expect(
+      needsOnboarding({ name: "Ahmed" }, { email: "ahmed@gmail.com" }),
+    ).toBe(true);
     expect(
       needsOnboarding(
         { name: "Ahmed" },
-        { email: "ahmed@gmail.com", metadata: { onboarding_completed: true } }
-      )
+        { email: "ahmed@gmail.com", metadata: { onboarding_completed: true } },
+      ),
     ).toBe(false);
   });
 
@@ -147,8 +165,8 @@ describe("needsOnboarding", () => {
     expect(
       needsOnboarding(
         { name: "Salman Zamzami", profile_photo: "https://img" },
-        { email: "wzamzami7@gmail.com", metadata: {} }
-      )
+        { email: "wzamzami7@gmail.com", metadata: {} },
+      ),
     ).toBe(false);
   });
 });

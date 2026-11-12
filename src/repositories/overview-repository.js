@@ -21,7 +21,12 @@ function buildChecklist(totals) {
     { key: "addMaterial", done: totals.materials > 0 },
   ];
   const done = items.filter((i) => i.done).length;
-  return { items, done, total: items.length, percent: Math.round((done / items.length) * 100) };
+  return {
+    items,
+    done,
+    total: items.length,
+    percent: Math.round((done / items.length) * 100),
+  };
 }
 
 function buildTrend(rows) {
@@ -36,7 +41,9 @@ function buildTrend(rows) {
   }
   const days = [];
   for (let i = 29; i >= 0; i--) {
-    const key = new Date(today.getTime() - i * DAY_MS).toISOString().slice(0, 10);
+    const key = new Date(today.getTime() - i * DAY_MS)
+      .toISOString()
+      .slice(0, 10);
     days.push({ date: key, count: countByDay.get(key) ?? 0 });
   }
   const thisWeek = days.slice(-7).reduce((sum, d) => sum + d.count, 0);
@@ -66,21 +73,29 @@ export async function getInstructorOverview() {
   if (!s) return null;
   const { supabase, user } = s;
 
-  const [{ count: academyCount }, { data: academyRows }, { data: courseRows, error: courseError }] =
-    await Promise.all([
-      supabase.from("academies").select("id", { count: "exact", head: true }).eq("instructor_id", user.id),
-      supabase
-        .from("academies")
-        .select("id, name, description, visibility, maintenance_mode, created_at")
-        .eq("instructor_id", user.id)
-        .order("created_at", { ascending: true })
-        .limit(1),
-      supabase
-        .from("courses")
-        .select("id, title, status, price, created_at, course_materials(count), enrollments(count)")
-        .eq("instructor_id", user.id)
-        .order("created_at", { ascending: false }),
-    ]);
+  const [
+    { count: academyCount },
+    { data: academyRows },
+    { data: courseRows, error: courseError },
+  ] = await Promise.all([
+    supabase
+      .from("academies")
+      .select("id", { count: "exact", head: true })
+      .eq("instructor_id", user.id),
+    supabase
+      .from("academies")
+      .select("id, name, description, visibility, maintenance_mode, created_at")
+      .eq("instructor_id", user.id)
+      .order("created_at", { ascending: true })
+      .limit(1),
+    supabase
+      .from("courses")
+      .select(
+        "id, title, status, price, created_at, course_materials(count), enrollments(count)",
+      )
+      .eq("instructor_id", user.id)
+      .order("created_at", { ascending: false }),
+  ]);
   if (courseError) return null;
 
   const courses = (courseRows ?? []).map((c) => ({
@@ -115,34 +130,47 @@ export async function getInstructorOverview() {
   };
 
   const courseIds = courses.map((c) => c.id);
-  if (courseIds.length === 0) return { ...emptyOverview(academy, totals), recentCourses: [] };
+  if (courseIds.length === 0)
+    return { ...emptyOverview(academy, totals), recentCourses: [] };
 
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
   const trendStart = new Date(Date.now() - 30 * DAY_MS);
 
-  const [{ data: enrollmentRows }, { data: progressRows }, { data: attemptRows }, { data: recentRows }] =
-    await Promise.all([
-      supabase.from("enrollments").select("student_id, course_id, enrolled_at, access_source").in("course_id", courseIds),
-      supabase.from("progress").select("progress_percent").in("course_id", courseIds),
-      supabase
-        .from("quiz_attempts")
-        .select("score, quiz_id, quizzes!inner(course_id, title)")
-        .in("quizzes.course_id", courseIds)
-        .not("score", "is", null),
-      supabase
-        .from("enrollments")
-        .select("id, enrolled_at, course_id, courses(title), profiles(name)")
-        .in("course_id", courseIds)
-        .order("enrolled_at", { ascending: false })
-        .limit(5),
-    ]);
+  const [
+    { data: enrollmentRows },
+    { data: progressRows },
+    { data: attemptRows },
+    { data: recentRows },
+  ] = await Promise.all([
+    supabase
+      .from("enrollments")
+      .select("student_id, course_id, enrolled_at, access_source")
+      .in("course_id", courseIds),
+    supabase
+      .from("progress")
+      .select("progress_percent")
+      .in("course_id", courseIds),
+    supabase
+      .from("quiz_attempts")
+      .select("score, quiz_id, quizzes!inner(course_id, title)")
+      .in("quizzes.course_id", courseIds)
+      .not("score", "is", null),
+    supabase
+      .from("enrollments")
+      .select("id, enrolled_at, course_id, courses(title), profiles(name)")
+      .in("course_id", courseIds)
+      .order("enrolled_at", { ascending: false })
+      .limit(5),
+  ]);
 
   const enrollments = enrollmentRows ?? [];
   const uniqueStudents = new Set(enrollments.map((e) => e.student_id)).size;
   const newStudentsThisMonth = new Set(
-    enrollments.filter((e) => new Date(e.enrolled_at) >= monthStart).map((e) => e.student_id)
+    enrollments
+      .filter((e) => new Date(e.enrolled_at) >= monthStart)
+      .map((e) => e.student_id),
   ).size;
 
   const priceByCourse = new Map(courses.map((c) => [c.id, c.price]));
@@ -152,17 +180,26 @@ export async function getInstructorOverview() {
 
   const progress = progressRows ?? [];
   const materialsCompletionPercent = progress.length
-    ? Math.round(progress.reduce((sum, p) => sum + Number(p.progress_percent), 0) / progress.length)
+    ? Math.round(
+        progress.reduce((sum, p) => sum + Number(p.progress_percent), 0) /
+          progress.length,
+      )
     : 0;
 
   const attempts = attemptRows ?? [];
   const avgQuizScore = attempts.length
-    ? Math.round(attempts.reduce((sum, a) => sum + Number(a.score), 0) / attempts.length)
+    ? Math.round(
+        attempts.reduce((sum, a) => sum + Number(a.score), 0) / attempts.length,
+      )
     : null;
 
   const quizTotals = new Map();
   for (const a of attempts) {
-    const entry = quizTotals.get(a.quiz_id) ?? { title: a.quizzes?.title ?? "", total: 0, count: 0 };
+    const entry = quizTotals.get(a.quiz_id) ?? {
+      title: a.quizzes?.title ?? "",
+      total: 0,
+      count: 0,
+    };
     entry.total += Number(a.score);
     entry.count += 1;
     quizTotals.set(a.quiz_id, entry);
@@ -188,7 +225,9 @@ export async function getInstructorOverview() {
     academy,
     totals,
     checklist: buildChecklist(totals),
-    enrollmentTrend: buildTrend(enrollments.filter((e) => new Date(e.enrolled_at) >= trendStart)),
+    enrollmentTrend: buildTrend(
+      enrollments.filter((e) => new Date(e.enrolled_at) >= trendStart),
+    ),
     uniqueStudents,
     newStudentsThisMonth,
     revenueEstimate,

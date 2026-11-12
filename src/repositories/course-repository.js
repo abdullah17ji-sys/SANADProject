@@ -32,7 +32,8 @@ function failure(error) {
   if (!error) return { ok: false, reason: "unknown" };
   // 42501 = RLS rejected the row; 23514 = CHECK constraint; 23505 = unique
   if (error.code === "42501") return { ok: false, reason: "forbidden" };
-  if (error.code === "23514" || error.code === "22P02") return { ok: false, reason: "invalid" };
+  if (error.code === "23514" || error.code === "22P02")
+    return { ok: false, reason: "invalid" };
   return { ok: false, reason: "unknown" };
 }
 
@@ -94,7 +95,7 @@ export async function listOwnCourses() {
     .from("courses")
     .select(
       "id, title, category, price, status, created_at, academy_id, " +
-        "academies(name, visibility), course_materials(count), enrollments(count)"
+        "academies(name, visibility), course_materials(count), enrollments(count)",
     )
     .eq("instructor_id", s.user.id)
     .order("created_at", { ascending: false });
@@ -124,12 +125,15 @@ export const getOwnCourse = cache(async function getOwnCourse(courseId) {
       "id, title, description, category, price, status, created_at, " +
         "academies(id, name, visibility, maintenance_mode), " +
         "course_materials(id, title, type, file_url, order, size_bytes, mime_type, created_at, ai_enabled, ai_status, ai_error), " +
-        "enrollments(count), quizzes(count)"
+        "enrollments(count), quizzes(count)",
     )
     .eq("id", courseId)
     .eq("instructor_id", s.user.id)
     .order("order", { referencedTable: "course_materials", ascending: true })
-    .order("created_at", { referencedTable: "course_materials", ascending: true })
+    .order("created_at", {
+      referencedTable: "course_materials",
+      ascending: true,
+    })
     .maybeSingle();
   if (error || !data) return null;
 
@@ -140,20 +144,29 @@ export const getOwnCourse = cache(async function getOwnCourse(courseId) {
       .from(BUCKET)
       .createSignedUrls(
         materials.map((m) => m.file_url),
-        SIGNED_URL_TTL_SECONDS
+        SIGNED_URL_TTL_SECONDS,
       );
-    for (const item of signed ?? []) if (item?.path && item.signedUrl) urls[item.path] = item.signedUrl;
+    for (const item of signed ?? [])
+      if (item?.path && item.signedUrl) urls[item.path] = item.signedUrl;
   }
 
   // FR72: progress of AI extraction jobs still running (owner-readable under RLS).
   const progress = {};
-  if (materials.some((m) => m.ai_status === "queued" || m.ai_status === "processing")) {
+  if (
+    materials.some(
+      (m) => m.ai_status === "queued" || m.ai_status === "processing",
+    )
+  ) {
     const { data: jobs } = await s.supabase
       .from("material_ingestion_jobs")
       .select("material_id, pages_done, pages_total")
       .eq("course_id", courseId)
       .in("status", ["queued", "processing"]);
-    for (const j of jobs ?? []) progress[j.material_id] = { pagesDone: j.pages_done, pagesTotal: j.pages_total };
+    for (const j of jobs ?? [])
+      progress[j.material_id] = {
+        pagesDone: j.pages_done,
+        pagesTotal: j.pages_total,
+      };
   }
 
   return {
@@ -193,7 +206,13 @@ export const getOwnCourse = cache(async function getOwnCourse(courseId) {
   };
 });
 
-export async function createCourse({ academyId, title, description, category, price }) {
+export async function createCourse({
+  academyId,
+  title,
+  description,
+  category,
+  price,
+}) {
   const s = await session();
   if (!s) return { ok: false, reason: "unauthenticated" };
   const { data, error } = await s.supabase
@@ -213,7 +232,13 @@ export async function createCourse({ academyId, title, description, category, pr
   return { ok: true, id: data.id };
 }
 
-export async function updateCourse({ courseId, title, description, category, price }) {
+export async function updateCourse({
+  courseId,
+  title,
+  description,
+  category,
+  price,
+}) {
   const s = await session();
   if (!s) return { ok: false, reason: "unauthenticated" };
   const { data, error } = await s.supabase
@@ -247,9 +272,11 @@ export async function setCourseStatus(courseId, nextStatus) {
   if (!s) return { ok: false, reason: "unauthenticated" };
   const course = await ownCourseSummary(s, courseId);
   if (!course) return { ok: false, reason: "not_found" };
-  if (!canTransition(course.status, nextStatus)) return { ok: false, reason: "invalid_transition" };
+  if (!canTransition(course.status, nextStatus))
+    return { ok: false, reason: "invalid_transition" };
   // Taking a course back to draft would hide it from students who already joined.
-  if (nextStatus === "draft" && course.studentCount > 0) return { ok: false, reason: "has_students" };
+  if (nextStatus === "draft" && course.studentCount > 0)
+    return { ok: false, reason: "has_students" };
 
   const { data, error } = await s.supabase
     .from("courses")
@@ -285,7 +312,8 @@ export async function deleteCourse(courseId) {
   if (!data?.length) return { ok: false, reason: "has_students" };
 
   // The DB cascade removes material rows but never Storage objects.
-  if (course.paths.length) await s.supabase.storage.from(BUCKET).remove(course.paths);
+  if (course.paths.length)
+    await s.supabase.storage.from(BUCKET).remove(course.paths);
   return { ok: true };
 }
 
@@ -296,7 +324,14 @@ export async function deleteCourse(courseId) {
  * The upload itself is guarded by Storage RLS (only the owner can write into
  * `<courseId>/`); here we re-check the path so a row can't point elsewhere.
  */
-export async function addMaterial({ courseId, path, title, type, sizeBytes, mimeType }) {
+export async function addMaterial({
+  courseId,
+  path,
+  title,
+  type,
+  sizeBytes,
+  mimeType,
+}) {
   const s = await session();
   if (!s) return { ok: false, reason: "unauthenticated" };
   if (!isPathInCourse(path, courseId)) return { ok: false, reason: "invalid" };
@@ -363,7 +398,13 @@ export async function deleteMaterial(materialId) {
  * file into the course folder; we point the row at it, reset the AI-extracted
  * text (it described the old file), then remove the old object.
  */
-export async function replaceMaterial({ materialId, path, type, sizeBytes, mimeType }) {
+export async function replaceMaterial({
+  materialId,
+  path,
+  type,
+  sizeBytes,
+  mimeType,
+}) {
   const s = await session();
   if (!s) return { ok: false, reason: "unauthenticated" };
 
@@ -375,7 +416,8 @@ export async function replaceMaterial({ materialId, path, type, sizeBytes, mimeT
     .maybeSingle();
   if (readError) return failure(readError);
   if (!row) return { ok: false, reason: "not_found" };
-  if (!isPathInCourse(path, row.course_id)) return { ok: false, reason: "invalid" };
+  if (!isPathInCourse(path, row.course_id))
+    return { ok: false, reason: "invalid" };
 
   const { data, error } = await s.supabase
     .from("course_materials")
@@ -395,7 +437,8 @@ export async function replaceMaterial({ materialId, path, type, sizeBytes, mimeT
   if (error) return failure(error);
   if (!data?.length) return { ok: false, reason: "not_found" };
 
-  if (row.file_url !== path) await s.supabase.storage.from(BUCKET).remove([row.file_url]);
+  if (row.file_url !== path)
+    await s.supabase.storage.from(BUCKET).remove([row.file_url]);
   return { ok: true, courseId: row.course_id };
 }
 
@@ -464,7 +507,11 @@ export async function reorderMaterials(courseId, orderedIds) {
 
   const current = new Set((rows ?? []).map((r) => r.id));
   const wanted = new Set(orderedIds);
-  if (current.size !== wanted.size || orderedIds.length !== wanted.size || [...current].some((id) => !wanted.has(id))) {
+  if (
+    current.size !== wanted.size ||
+    orderedIds.length !== wanted.size ||
+    [...current].some((id) => !wanted.has(id))
+  ) {
     return { ok: false, reason: "stale" };
   }
 

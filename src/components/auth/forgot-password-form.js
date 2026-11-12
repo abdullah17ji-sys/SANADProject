@@ -15,14 +15,37 @@ export function ForgotPasswordForm() {
       <h1 className="text-2xl font-semibold text-ink">{t("forgot")}</h1>
       <p className="text-sm text-ink-muted">{t("recoveryBody")}</p>
       <form action={action} className="space-y-4">
-        {state.error ? <ErrorAlert>{t(`errors.${state.error}`)}</ErrorAlert> : null}
-        {state.ok ? <p role="status" className="text-sm text-ink">{t("sent")}</p> : null}
+        {state.error ? (
+          <ErrorAlert>{t(`errors.${state.error}`)}</ErrorAlert>
+        ) : null}
+        {state.ok ? (
+          <p role="status" className="text-sm text-ink">
+            {t("sent")}
+          </p>
+        ) : null}
         <Field id="recovery-email" label={t("email")}>
-          <input id="recovery-email" name="email" type="email" autoComplete="email" dir="ltr" required maxLength={254} disabled={pending} className={fieldInput} />
+          <input
+            id="recovery-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            dir="ltr"
+            required
+            maxLength={254}
+            disabled={pending}
+            className={fieldInput}
+          />
         </Field>
-        <button type="submit" disabled={pending} className={btnPrimary}>{pending ? t("sending") : t("send")}</button>
+        <button type="submit" disabled={pending} className={btnPrimary}>
+          {pending ? t("sending") : t("send")}
+        </button>
       </form>
-      <Link href="/login" className="inline-block text-sm font-medium text-primary">{t("backToLogin")}</Link>
+      <Link
+        href="/login"
+        className="inline-block text-sm font-medium text-primary"
+      >
+        {t("backToLogin")}
+      </Link>
     </div>
   );
 }

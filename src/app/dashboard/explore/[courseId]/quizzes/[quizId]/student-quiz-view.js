@@ -47,11 +47,12 @@ const KNOWN_ERRORS = [
   "unauthenticated",
 ];
 
+/** "Back" returns to the course's Exams tab. */
 function coursePath(quiz) {
-  return `/dashboard/explore/${quiz.courseId}`;
+  return `/dashboard/learning/${quiz.courseId}/quizzes`;
 }
 function quizPath(quiz) {
-  return `${coursePath(quiz)}/quizzes/${quiz.id}`;
+  return `/dashboard/explore/${quiz.courseId}/quizzes/${quiz.id}`;
 }
 
 /** Answers typed so far survive a refresh (per attempt, this browser only). */

@@ -1,7 +1,15 @@
 "use client";
 
 import "@livekit/components-styles";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 import { CallView } from "@/components/live/call-view";
@@ -55,7 +63,8 @@ export function LiveCallProvider({ children }) {
       }
       setCall(null);
       setMinimized(false);
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      if (document.fullscreenElement)
+        document.exitFullscreen?.().catch(() => {});
     },
     [router, sendLeave],
   );
@@ -73,10 +82,12 @@ export function LiveCallProvider({ children }) {
       minimized,
       start,
       minimize: () => {
-        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        if (document.fullscreenElement)
+          document.exitFullscreen?.().catch(() => {});
         setMinimized(true);
         // On the session's own page there is nothing to browse: go back to the course.
-        if (call && pathname === `/dashboard/live/${call.session.id}`) router.push(call.backHref);
+        if (call && pathname === `/dashboard/live/${call.session.id}`)
+          router.push(call.backHref);
       },
       expand: () => setMinimized(false),
       finish,
@@ -88,14 +99,16 @@ export function LiveCallProvider({ children }) {
     <LiveCallContext.Provider value={value}>
       {children}
       {/* Room to scroll the page clear of the floating player while it is minimized. */}
-      {call && minimized ? <div aria-hidden="true" className="h-60 lg:h-72" /> : null}
+      {call && minimized ? (
+        <div aria-hidden="true" className="h-60 lg:h-72" />
+      ) : null}
       {call ? (
         // Our own wrapper does the positioning: LiveKit's stylesheet sets its container to
         // position: relative, which would override a fixed class on LiveKitRoom itself.
         <div
           className={
             minimized
-              ? "fixed bottom-3 end-3 z-[70] w-[min(17rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl shadow-2xl ring-1 ring-black/20 lg:bottom-4 lg:end-4 lg:w-80"
+              ? "fixed end-3 bottom-3 z-[70] w-[min(17rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl shadow-2xl ring-1 ring-black/20 lg:end-4 lg:bottom-4 lg:w-80"
               : "fixed inset-0 z-[70]"
           }
         >

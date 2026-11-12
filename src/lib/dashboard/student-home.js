@@ -17,7 +17,9 @@ export function courseHref(courseId, _options = {}) {
 
 /** The course's overview page (quizzes, survey, certificate). */
 function courseOverviewHref(courseId, { onAcademySite = false } = {}) {
-  return onAcademySite ? `/courses/${courseId}` : `/dashboard/explore/${courseId}`;
+  return onAcademySite
+    ? `/courses/${courseId}`
+    : `/dashboard/explore/${courseId}`;
 }
 
 /** The link for one to-do item. A ready certificate is issued by opening its course. */
@@ -54,7 +56,9 @@ export function learningSummary(courses) {
   const materialsDone = courses.reduce((sum, c) => sum + c.materialsDone, 0);
   const materialsTotal = courses.reduce((sum, c) => sum + c.materialsTotal, 0);
   const overallPercent = courses.length
-    ? Math.round(courses.reduce((sum, c) => sum + c.progressPercent, 0) / courses.length)
+    ? Math.round(
+        courses.reduce((sum, c) => sum + c.progressPercent, 0) / courses.length,
+      )
     : 0;
   return { overallPercent, materialsDone, materialsTotal };
 }

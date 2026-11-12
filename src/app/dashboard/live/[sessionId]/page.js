@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { idSchema } from "@/lib/courses/validation";
-import { getCourseRole, getSession } from "@/repositories/live-session-repository";
+import {
+  getCourseRole,
+  getSession,
+} from "@/repositories/live-session-repository";
 import { LiveRoom } from "./live-room";
 import { sessionEnd } from "@/lib/live/sessions";
 
