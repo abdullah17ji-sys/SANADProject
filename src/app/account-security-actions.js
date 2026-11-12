@@ -1,10 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { changeAccountPassword, completePasswordRecovery, sendPasswordRecovery } from "@/services/account-security-service";
+import {
+  changeAccountPassword,
+  completePasswordRecovery,
+  sendPasswordRecovery,
+} from "@/services/account-security-service";
 
 function passwordInput(formData) {
-  return { password: formData.get("password"), confirmation: formData.get("confirmation") };
+  return {
+    password: formData.get("password"),
+    confirmation: formData.get("confirmation"),
+  };
 }
 
 export async function changePasswordAction(_previous, formData) {
@@ -18,5 +25,8 @@ export async function forgotPasswordAction(_previous, formData) {
 }
 
 export async function resetPasswordAction(_previous, formData) {
-  return completePasswordRecovery(passwordInput(formData), formData.get("token_hash"));
+  return completePasswordRecovery(
+    passwordInput(formData),
+    formData.get("token_hash"),
+  );
 }

@@ -59,7 +59,10 @@ export function photoUrlFor(supabase, value) {
  * profile, which callers treat as non-fatal (sign-in still succeeds) because
  * blocking login on a profile repair would be worse than a missing display name.
  */
-export async function ensureProfile(userId, { name = null, photo = null } = {}) {
+export async function ensureProfile(
+  userId,
+  { name = null, photo = null } = {},
+) {
   if (!userId) return { ok: false, created: false, profile: null };
   if (!isAdminConfigured()) {
     return { ok: false, created: false, profile: null, reason: "no_admin_key" };
@@ -99,7 +102,7 @@ export async function ensureProfile(userId, { name = null, photo = null } = {}) 
     .from("profiles")
     .upsert(
       { id: userId, name: name ?? "", profile_photo: photo ?? null },
-      { onConflict: "id", ignoreDuplicates: true }
+      { onConflict: "id", ignoreDuplicates: true },
     );
 
   if (insertError) return { ok: false, created: false, profile: null };
@@ -125,7 +128,10 @@ export async function ensureProfile(userId, { name = null, photo = null } = {}) 
  * it, a user whose real name genuinely equals their email local-part would be
  * asked on every single sign-in.
  */
-export function needsOnboarding(profile, { email = null, metadata = null } = {}) {
+export function needsOnboarding(
+  profile,
+  { email = null, metadata = null } = {},
+) {
   if (metadata && metadata.onboarding_completed) return false;
   if (!profile) return true;
 
@@ -179,14 +185,23 @@ export async function updateOwnName(name, { intent = null } = {}) {
   // Supabase dashboard's "Display name" column reads — and what the OAuth
   // providers populate. Mirroring it keeps an OTP signup looking the same as a
   // Google one instead of showing NULL. Both keys: Google sets both.
-  const metadata = { onboarding_completed: true, name: clean, full_name: clean };
+  const metadata = {
+    onboarding_completed: true,
+    name: clean,
+    full_name: clean,
+  };
   const cleanIntent = normalizeIntent(intent);
   if (cleanIntent) metadata.signup_intent = cleanIntent;
 
-  const { error: metaError } = await supabase.auth.updateUser({ data: metadata });
+  const { error: metaError } = await supabase.auth.updateUser({
+    data: metadata,
+  });
   if (metaError) {
     // Non-fatal: the name is saved. Worst case the user is asked once more.
-    console.warn("[auth] could not set onboarding_completed:", metaError.message);
+    console.warn(
+      "[auth] could not set onboarding_completed:",
+      metaError.message,
+    );
   }
 
   return { ok: true };

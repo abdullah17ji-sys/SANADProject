@@ -3,7 +3,10 @@ import { normalizeEmail } from "@/lib/auth/contact";
 
 /* ---------- AUTH-118 / AUTH-119: the client cannot influence identity ------ */
 
-vi.mock("@/lib/authentica/client", () => ({ sendOtp: vi.fn(), verifyOtp: vi.fn() }));
+vi.mock("@/lib/authentica/client", () => ({
+  sendOtp: vi.fn(),
+  verifyOtp: vi.fn(),
+}));
 vi.mock("@/lib/supabase/identity", () => ({
   ensureUserForContact: vi.fn(),
   getUserMetadata: vi.fn(async () => ({})),
@@ -16,13 +19,22 @@ vi.mock("@/repositories/profile-repository", () => ({
   updateOwnName: vi.fn(),
   normalizeIntent: (v) => (["student", "instructor"].includes(v) ? v : null),
 }));
-vi.mock("@/lib/supabase/admin", () => ({ isAdminConfigured: vi.fn(() => true) }));
+vi.mock("@/lib/supabase/admin", () => ({
+  isAdminConfigured: vi.fn(() => true),
+}));
 
 import * as authentica from "@/lib/authentica/client";
 import { ensureUserForContact } from "@/lib/supabase/identity";
 import { mintSession } from "@/lib/supabase/session";
-import { ensureProfile, needsOnboarding } from "@/repositories/profile-repository";
-import { requestOtp, verifyOtpAndSignIn, AuthResult } from "@/services/auth-service";
+import {
+  ensureProfile,
+  needsOnboarding,
+} from "@/repositories/profile-repository";
+import {
+  requestOtp,
+  verifyOtpAndSignIn,
+  AuthResult,
+} from "@/services/auth-service";
 import { __resetRateLimits } from "@/lib/auth/rate-limit";
 
 const IP = "9.9.9.9";
@@ -32,7 +44,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   authentica.sendOtp.mockResolvedValue(true);
   authentica.verifyOtp.mockResolvedValue(true);
-  ensureUserForContact.mockResolvedValue({ userId: "real-user", created: false });
+  ensureUserForContact.mockResolvedValue({
+    userId: "real-user",
+    created: false,
+  });
   mintSession.mockResolvedValue(true);
   ensureProfile.mockResolvedValue({ ok: true, profile: { name: "A" } });
   needsOnboarding.mockReturnValue(false);
@@ -84,7 +99,7 @@ describe("client-supplied fields cannot shortcut verification", () => {
     });
 
     expect(ensureUserForContact).toHaveBeenCalledWith(
-      expect.objectContaining({ channel: "email", email: "a@b.com" })
+      expect.objectContaining({ channel: "email", email: "a@b.com" }),
     );
   });
 });

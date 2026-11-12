@@ -21,7 +21,8 @@ export async function prepareFlashcardsAction(courseId) {
   after(async () => {
     try {
       const result = await prepareFlashcards(courseId);
-      if (!result.ok) console.warn("[flashcards] prepare refused:", result.reason);
+      if (!result.ok)
+        console.warn("[flashcards] prepare refused:", result.reason);
     } catch (error) {
       console.error("[flashcards] prepare failed:", error);
     }

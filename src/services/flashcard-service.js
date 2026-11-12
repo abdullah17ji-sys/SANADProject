@@ -63,7 +63,11 @@ export function buildDeck(raw, now = Date.now()) {
     let state = "unavailable";
     if (readable) {
       if (current && set.status === "ready") state = "ready";
-      else if (current && set.status === "failed" && set.attempts >= MAX_CONCEPT_ATTEMPTS)
+      else if (
+        current &&
+        set.status === "failed" &&
+        set.attempts >= MAX_CONCEPT_ATTEMPTS
+      )
         state = "failed";
       else if (
         current &&
@@ -75,7 +79,9 @@ export function buildDeck(raw, now = Date.now()) {
     }
 
     const own = readable
-      ? raw.concepts.filter((c) => c.material_id === m.id && c.source_hash === m.activeHash)
+      ? raw.concepts.filter(
+          (c) => c.material_id === m.id && c.source_hash === m.activeHash,
+        )
       : [];
     for (const c of own) {
       cards.push({
@@ -90,7 +96,8 @@ export function buildDeck(raw, now = Date.now()) {
       });
     }
     // Materials the AI can't read never get cards; keep them out of the deck's filters.
-    if (readable) materials.push({ id: m.id, title: m.title, state, count: own.length });
+    if (readable)
+      materials.push({ id: m.id, title: m.title, state, count: own.length });
   }
 
   const known = cards.filter((c) => c.status === "known").length;
@@ -98,8 +105,15 @@ export function buildDeck(raw, now = Date.now()) {
   return {
     materials,
     cards: studyOrder(cards),
-    stats: { total: cards.length, known, review, unseen: cards.length - known - review },
-    preparing: materials.filter((m) => m.state === "pending" || m.state === "generating").length,
+    stats: {
+      total: cards.length,
+      known,
+      review,
+      unseen: cards.length - known - review,
+    },
+    preparing: materials.filter(
+      (m) => m.state === "pending" || m.state === "generating",
+    ).length,
     waitingForMaterial: raw.materials.some((m) => m.aiEnabled && !m.activeHash),
   };
 }
@@ -130,7 +144,10 @@ async function generateForMaterial({ courseId, material }, deps) {
 
   try {
     const sections = await deps.getMaterialSections(material.id);
-    const units = selectCoverage(sectionsToUnits(sections), CONCEPT_LIMITS.contextTokens);
+    const units = selectCoverage(
+      sectionsToUnits(sections),
+      CONCEPT_LIMITS.contextTokens,
+    );
     if (!units.length) {
       await deps.saveConceptSet({
         materialId: material.id,
@@ -140,9 +157,19 @@ async function generateForMaterial({ courseId, material }, deps) {
       });
       return "empty";
     }
-    const { system, user } = buildConceptMessages({ title: material.title, units });
-    const output = await deps.chatJson({ system, user, schema: conceptOutputSchema, temperature: 0.3 });
-    const concepts = normalizeConcepts(output.concepts, { pages: pagesOf(units) });
+    const { system, user } = buildConceptMessages({
+      title: material.title,
+      units,
+    });
+    const output = await deps.chatJson({
+      system,
+      user,
+      schema: conceptOutputSchema,
+      temperature: 0.3,
+    });
+    const concepts = normalizeConcepts(output.concepts, {
+      pages: pagesOf(units),
+    });
     if (!concepts.length) throw new LlmError("invalid_output");
     const saved = await deps.saveConceptSet({
       materialId: material.id,
@@ -159,8 +186,16 @@ async function generateForMaterial({ courseId, material }, deps) {
         : error instanceof RagAccessError
           ? error.reason
           : "internal_error";
-    console.error("[flashcards] generation failed:", material.id, error?.message);
-    await deps.failConceptSet({ materialId: material.id, sourceHash: material.activeHash, code });
+    console.error(
+      "[flashcards] generation failed:",
+      material.id,
+      error?.message,
+    );
+    await deps.failConceptSet({
+      materialId: material.id,
+      sourceHash: material.activeHash,
+      code,
+    });
     return "failed";
   }
 }
@@ -173,13 +208,18 @@ async function generateForMaterial({ courseId, material }, deps) {
 export async function prepareFlashcards(courseId, deps = defaultDeps) {
   const access = await deps.getCourseAccess(courseId);
   if (!access.ok) return access;
-  if (access.course.status === "archived") return { ok: false, reason: "archived" };
+  if (access.course.status === "archived")
+    return { ok: false, reason: "archived" };
   const raw = await deps.getCourseDeck(courseId);
   if (!raw.ok) return raw;
 
   const deck = buildDeck(raw, deps.now());
-  const pendingIds = new Set(deck.materials.filter((m) => m.state === "pending").map((m) => m.id));
-  const todo = raw.materials.filter((m) => pendingIds.has(m.id)).slice(0, PER_RUN);
+  const pendingIds = new Set(
+    deck.materials.filter((m) => m.state === "pending").map((m) => m.id),
+  );
+  const todo = raw.materials
+    .filter((m) => pendingIds.has(m.id))
+    .slice(0, PER_RUN);
 
   const results = [];
   for (const material of todo) {
@@ -189,7 +229,10 @@ export async function prepareFlashcards(courseId, deps = defaultDeps) {
 }
 
 /** "Got it" / "Review again" for the caller. Students only. */
-export async function markFlashcard({ courseId, conceptId, status }, deps = defaultDeps) {
+export async function markFlashcard(
+  { courseId, conceptId, status },
+  deps = defaultDeps,
+) {
   const access = await deps.getCourseAccess(courseId);
   if (!access.ok) return access;
   if (access.role !== "student") return { ok: false, reason: "forbidden" };

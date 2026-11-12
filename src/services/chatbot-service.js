@@ -1,5 +1,6 @@
 import { getAiConfig } from "@/lib/ai/config";
-import { streamChat, StreamError } from "@/lib/ai/chat-stream";
+import { StreamError } from "@/lib/ai/chat-stream";
+import { streamAnswer } from "@/mastra/stream-answer";
 import {
   getCourseContext,
   getCourseIngestionStatus,
@@ -7,7 +8,7 @@ import {
 import { RagAccessError } from "@/lib/ai/rag/types";
 import {
   NOT_IN_MATERIAL,
-  buildAssistantMessages,
+  buildAssistantTurns,
   keepCited,
   normalizeCitationMarks,
   replyLanguage,
@@ -49,7 +50,8 @@ export const defaultDeps = {
   getChatSession,
   listChatSessions,
   appendChatMessage,
-  streamChat,
+  // The Mastra course agent (src/mastra), on AI_CHAT_MODEL through OpenRouter.
+  streamAnswer,
   dailyCap: () => {
     try {
       return getAiConfig().CHAT_DAILY_CAP;
@@ -93,7 +95,13 @@ export async function* askCourseAssistant(input, deps = defaultDeps) {
   if (!status.ready) return yield { type: "error", code: "not_ready" };
 
   if (preview) {
-    yield* answer({ input, access, deps, history: input.previewHistory ?? [], sessionId: null });
+    yield* answer({
+      input,
+      access,
+      deps,
+      history: input.previewHistory ?? [],
+      sessionId: null,
+    });
     return;
   }
 
@@ -172,18 +180,23 @@ async function* answer({ input, access, deps, history, sessionId }) {
     };
   }
 
-  const messages = buildAssistantMessages({
+  const turns = buildAssistantTurns({
     question,
     context: context.context,
     history,
-    courseTitle: access.course.title,
-    language,
   });
 
   let answer = "";
   let usage = {};
   try {
-    for await (const event of deps.streamChat({ messages, signal })) {
+    for await (const event of deps.streamAnswer({
+      courseId,
+      courseTitle: access.course.title,
+      language,
+      turns,
+      citations: context.citations,
+      signal,
+    })) {
       if (event.type === "delta") {
         answer += event.text;
         yield { type: "delta", text: event.text };
@@ -198,7 +211,8 @@ async function* answer({ input, access, deps, history, sessionId }) {
   }
 
   const content = normalizeCitationMarks(answer).trim();
-  const citations = keepCited(content, context.citations);
+  // The agent may have searched again: its citations include the excerpts it found.
+  const citations = keepCited(content, usage.citations ?? context.citations);
   const saved = await save({
     role: "assistant",
     content,
@@ -217,7 +231,11 @@ async function* answer({ input, access, deps, history, sessionId }) {
  * @returns {Promise<{ ok: true, ready: number, total: number, sessions: object[],
  *   session: object | null, remaining: number, dailyCap: number } | { ok: false, reason: string }>}
  */
-export async function getAssistantPage(courseId, sessionId, deps = defaultDeps) {
+export async function getAssistantPage(
+  courseId,
+  sessionId,
+  deps = defaultDeps,
+) {
   const access = await deps.getCourseAccess(courseId);
   if (!access.ok) return access;
   if (access.role === "owner") {
@@ -239,7 +257,9 @@ export async function getAssistantPage(courseId, sessionId, deps = defaultDeps) 
   if (access.role !== "student") return { ok: false, reason: "forbidden" };
 
   const [status, list, open, used] = await Promise.all([
-    deps.getCourseIngestionStatus(courseId).catch(() => ({ ready: 0, total: 0 })),
+    deps
+      .getCourseIngestionStatus(courseId)
+      .catch(() => ({ ready: 0, total: 0 })),
     deps.listChatSessions(courseId),
     sessionId ? deps.getChatSession(sessionId) : Promise.resolve(null),
     deps.countQuestionsSince(access.user.id, startOfUtcDay(deps.now())),

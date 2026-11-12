@@ -5,7 +5,8 @@
 
 export const cx = (...parts) => parts.filter(Boolean).join(" ");
 
-export const card = "rounded-2xl border border-border bg-paper-raised p-5 shadow-soft sm:p-6";
+export const card =
+  "rounded-2xl border border-border bg-paper-raised p-5 shadow-soft sm:p-6";
 
 export const btnPrimary =
   "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";

@@ -233,14 +233,19 @@ describe("processJob", () => {
     expect(repo.rows[0].heading_path).toEqual(["Mitochondria"]);
     expect(repo.rows[0].page_start).toBe(1);
     expect(repo.rows.at(-1).page_end).toBe(2);
-    expect(repo.rows.map((r) => r.content).join(" ")).toContain("Ribosomes build proteins");
+    expect(repo.rows.map((r) => r.content).join(" ")).toContain(
+      "Ribosomes build proteins",
+    );
   });
 
   it("ingests a PPTX that was renamed to .pdf", async () => {
     const file = await buildPptx([
       {
         file: "slide1.xml",
-        xml: slideXml(shape("title", para("Routing")), shape(null, para("Routers forward packets."))),
+        xml: slideXml(
+          shape("title", para("Routing")),
+          shape(null, para("Routers forward packets.")),
+        ),
       },
     ]);
     const repo = fakeRepo({ file });

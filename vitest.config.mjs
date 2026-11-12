@@ -13,5 +13,7 @@ export default defineConfig({
     // Needs a running local Supabase: `npm run test:integration` (vitest.integration.config.mjs).
     exclude: ["tests/integration/**", "node_modules/**"],
     restoreMocks: true,
+    // No Mastra usage telemetry from test runs.
+    env: { MASTRA_TELEMETRY_DISABLED: "1" },
   },
 });

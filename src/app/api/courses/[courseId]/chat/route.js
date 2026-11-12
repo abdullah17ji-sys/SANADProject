@@ -55,7 +55,9 @@ export async function POST(request, { params }) {
       } catch (error) {
         console.error("[assistant] route failed:", error);
         controller.enqueue(
-          encoder.encode(`${JSON.stringify({ type: "error", code: "unknown" })}\n`),
+          encoder.encode(
+            `${JSON.stringify({ type: "error", code: "unknown" })}\n`,
+          ),
         );
         controller.close();
       }

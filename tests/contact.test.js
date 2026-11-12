@@ -14,13 +14,15 @@ describe("email validation", () => {
   it("accepts ordinary addresses", () => {
     expect(normalizeEmail("user@example.com")).toBe("user@example.com");
     expect(normalizeEmail("first.last+tag@sub.example.co.uk")).toBe(
-      "first.last+tag@sub.example.co.uk"
+      "first.last+tag@sub.example.co.uk",
     );
   });
 
   it("normalises case and surrounding whitespace so they cannot fork an account", () => {
     expect(normalizeEmail("  User@Example.COM  ")).toBe("user@example.com");
-    expect(normalizeEmail("USER@EXAMPLE.COM")).toBe(normalizeEmail("user@example.com"));
+    expect(normalizeEmail("USER@EXAMPLE.COM")).toBe(
+      normalizeEmail("user@example.com"),
+    );
   });
 
   it("rejects malformed addresses", () => {
@@ -74,7 +76,9 @@ describe("Saudi phone normalisation", () => {
   });
 
   it("is idempotent", () => {
-    expect(normalizeSaudiPhone(normalizeSaudiPhone("0512345678"))).toBe(CANONICAL);
+    expect(normalizeSaudiPhone(normalizeSaudiPhone("0512345678"))).toBe(
+      CANONICAL,
+    );
   });
 
   it("rejects non-Saudi and non-mobile numbers", () => {

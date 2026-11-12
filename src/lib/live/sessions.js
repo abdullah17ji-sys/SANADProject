@@ -17,26 +17,35 @@ export const LIVE_LIMITS = {
 
 export const sessionInputSchema = z
   .object({
-  title: z.string().trim().min(1).max(LIVE_LIMITS.title),
-  description: z
-    .string()
-    .trim()
-    .max(LIVE_LIMITS.description)
-    .transform((s) => s || null)
-    .nullable()
-    .default(null),
-  // ISO instants with offset, computed in the browser from the instructor's local date,
-  // start time and end time.
-  startsAt: z.string().datetime({ offset: true }),
-  endsAt: z.string().datetime({ offset: true }),
-})
+    title: z.string().trim().min(1).max(LIVE_LIMITS.title),
+    description: z
+      .string()
+      .trim()
+      .max(LIVE_LIMITS.description)
+      .transform((s) => s || null)
+      .nullable()
+      .default(null),
+    // ISO instants with offset, computed in the browser from the instructor's local date,
+    // start time and end time.
+    startsAt: z.string().datetime({ offset: true }),
+    endsAt: z.string().datetime({ offset: true }),
+  })
   .transform(({ endsAt, ...rest }, ctx) => {
-    const minutes = Math.round((Date.parse(endsAt) - Date.parse(rest.startsAt)) / 60_000);
+    const minutes = Math.round(
+      (Date.parse(endsAt) - Date.parse(rest.startsAt)) / 60_000,
+    );
     if (minutes <= 0) {
-      ctx.addIssue({ code: "custom", path: ["endsAt"], message: "end_before_start" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["endsAt"],
+        message: "end_before_start",
+      });
       return z.NEVER;
     }
-    if (minutes < LIVE_LIMITS.minDuration || minutes > LIVE_LIMITS.maxDuration) {
+    if (
+      minutes < LIVE_LIMITS.minDuration ||
+      minutes > LIVE_LIMITS.maxDuration
+    ) {
       ctx.addIssue({ code: "custom", path: ["endsAt"], message: "bad_length" });
       return z.NEVER;
     }
@@ -45,7 +54,9 @@ export const sessionInputSchema = z
 
 /** The planned end of a session (ISO). */
 export function sessionEnd(session) {
-  return new Date(Date.parse(session.scheduledDate) + session.durationMinutes * 60_000).toISOString();
+  return new Date(
+    Date.parse(session.scheduledDate) + session.durationMinutes * 60_000,
+  ).toISOString();
 }
 
 export function roomNameFor(sessionId) {
@@ -66,7 +77,8 @@ export function sessionPhase(session, now = Date.now()) {
   if (session.status === "ended") return "ended";
   const start = Date.parse(session.scheduledDate);
   const end = start + minutes(session.durationMinutes);
-  if (session.status === "live") return now > end + minutes(LIVE_LIMITS.overrunMinutes) ? "ended" : "live";
+  if (session.status === "live")
+    return now > end + minutes(LIVE_LIMITS.overrunMinutes) ? "ended" : "live";
   if (now < start - minutes(LIVE_LIMITS.startEarlyMinutes)) return "upcoming";
   if (now < end) return "open";
   return "missed";
@@ -74,7 +86,9 @@ export function sessionPhase(session, now = Date.now()) {
 
 /** Merges overlapping [from, to] intervals (ms) and returns their total length in ms. */
 export function coveredMs(intervals) {
-  const sorted = intervals.filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0]);
+  const sorted = intervals
+    .filter(([a, b]) => b > a)
+    .sort((x, y) => x[0] - y[0]);
   let total = 0;
   let cur = null;
   for (const [a, b] of sorted) {
@@ -107,7 +121,10 @@ export function attendanceByParticipant(rows, session, now = Date.now()) {
   const out = new Map();
   for (const [id, list] of groups) {
     const ms = coveredMs(
-      list.map((r) => [Date.parse(r.joinTime), r.leaveTime ? Date.parse(r.leaveTime) : until]),
+      list.map((r) => [
+        Date.parse(r.joinTime),
+        r.leaveTime ? Date.parse(r.leaveTime) : until,
+      ]),
     );
     const mins = Math.round(ms / 60_000);
     out.set(id, {

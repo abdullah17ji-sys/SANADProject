@@ -18,7 +18,14 @@ export const COURSE_LIMITS = {
 /** 50 MB — the Supabase free-tier per-file ceiling. */
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
-export const MATERIAL_TYPES = ["pdf", "video", "image", "presentation", "document", "other"];
+export const MATERIAL_TYPES = [
+  "pdf",
+  "video",
+  "image",
+  "presentation",
+  "document",
+  "other",
+];
 export const materialMetadataSchema = z.object({
   title: z.string().trim().min(1).max(200),
   type: z.enum(MATERIAL_TYPES),
@@ -48,7 +55,7 @@ const price = z
       .finite()
       .min(0)
       .max(COURSE_LIMITS.priceMax)
-      .refine((n) => Math.round(n * 100) === n * 100, "max_two_decimals")
+      .refine((n) => Math.round(n * 100) === n * 100, "max_two_decimals"),
   );
 
 export const courseFieldsSchema = z.object({
@@ -58,7 +65,9 @@ export const courseFieldsSchema = z.object({
   price,
 });
 
-export const createCourseSchema = courseFieldsSchema.extend({ academyId: uuid });
+export const createCourseSchema = courseFieldsSchema.extend({
+  academyId: uuid,
+});
 export const updateCourseSchema = courseFieldsSchema.extend({ courseId: uuid });
 
 export const idSchema = uuid;
@@ -81,7 +90,8 @@ export function canTransition(from, to) {
 
 /** Reads a FormData (or plain object) into a plain object of strings. */
 export function formToObject(form, keys) {
-  const get = (k) => (typeof form?.get === "function" ? form.get(k) : form?.[k]);
+  const get = (k) =>
+    typeof form?.get === "function" ? form.get(k) : form?.[k];
   const out = {};
   for (const k of keys) {
     const v = get(k);
@@ -97,7 +107,11 @@ export function fieldErrors(zodError) {
     const field = issue.path[0];
     if (field && !out[field]) {
       out[field] =
-        issue.code === "too_small" ? "required" : issue.code === "too_big" ? "too_long" : "invalid";
+        issue.code === "too_small"
+          ? "required"
+          : issue.code === "too_big"
+            ? "too_long"
+            : "invalid";
     }
   }
   return out;
@@ -121,8 +135,21 @@ const EXT_TYPES = {
 };
 
 const MEDIA_EXT_TYPES = {
-  mp4: "video", webm: "video", mov: "video", m4v: "video", avi: "video", mkv: "video", ogv: "video",
-  png: "image", jpg: "image", jpeg: "image", webp: "image", gif: "image", avif: "image", bmp: "image", svg: "image",
+  mp4: "video",
+  webm: "video",
+  mov: "video",
+  m4v: "video",
+  avi: "video",
+  mkv: "video",
+  ogv: "video",
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  webp: "image",
+  gif: "image",
+  avif: "image",
+  bmp: "image",
+  svg: "image",
 };
 
 /** Extension of a file name, lower-case, letters/digits only, or "" if none/unsafe. */
@@ -138,9 +165,15 @@ export function detectMaterialType(fileName, mimeType) {
   if (mime === "application/pdf" || ext === "pdf") return "pdf";
   if (mime.startsWith("video/")) return "video";
   if (mime.startsWith("image/")) return "image";
-  if (mime.includes("presentation") || mime.includes("powerpoint")) return "presentation";
+  if (mime.includes("presentation") || mime.includes("powerpoint"))
+    return "presentation";
   if (EXT_TYPES[ext]) return EXT_TYPES[ext];
-  if (mime.startsWith("text/") || mime.includes("word") || mime.includes("document")) return "document";
+  if (
+    mime.startsWith("text/") ||
+    mime.includes("word") ||
+    mime.includes("document")
+  )
+    return "document";
   if (MEDIA_EXT_TYPES[ext]) return MEDIA_EXT_TYPES[ext];
   return "other";
 }
@@ -165,6 +198,8 @@ export function isPathInCourse(path, courseId) {
 
 /** Material title from a file name: drop the extension, trim, cap the length. */
 export function titleFromFileName(name) {
-  const base = String(name ?? "").replace(/\.[A-Za-z0-9]{1,10}$/, "").trim();
+  const base = String(name ?? "")
+    .replace(/\.[A-Za-z0-9]{1,10}$/, "")
+    .trim();
   return (base || "file").slice(0, 200);
 }

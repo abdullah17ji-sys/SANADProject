@@ -46,10 +46,9 @@ describe("splitSentences", () => {
     ).toEqual(["See e.g. the table.", "Ask Dr. Ali and د. تركي now."]);
   });
   it("keeps a list number with its item", () => {
-    expect(splitSentences("1. First point here. 2. Second point here.")).toEqual([
-      "1. First point here.",
-      "2. Second point here.",
-    ]);
+    expect(
+      splitSentences("1. First point here. 2. Second point here."),
+    ).toEqual(["1. First point here.", "2. Second point here."]);
   });
 
   it("keeps decimals together", () => {
@@ -296,7 +295,9 @@ describe("chunkDocument", () => {
       ...opts,
       materialTitle: "Chapter_4_v8.0_r1.pdf",
     });
-    expect(chunk.embeddingText.split("\n")[1]).toBe("Material: Chapter 4 v8.0 r1");
+    expect(chunk.embeddingText.split("\n")[1]).toBe(
+      "Material: Chapter 4 v8.0 r1",
+    );
   });
 
   it("detects Arabic and mixed chunks", () => {

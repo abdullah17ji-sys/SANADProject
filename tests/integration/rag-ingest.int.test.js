@@ -350,7 +350,9 @@ suite("RAG ingestion worker (FR72)", () => {
         .eq("id", material.id);
       expect(await repo.enqueueOrphans()).toBeGreaterThanOrEqual(1);
       expect(await activeJobs(material.id)).toHaveLength(1);
-      expect((await read("course_materials", material.id)).ai_status).toBe("queued");
+      expect((await read("course_materials", material.id)).ai_status).toBe(
+        "queued",
+      );
     });
 
     it("a cancelled job's late markProcessing cannot flip a switched-off material", async () => {
@@ -362,7 +364,9 @@ suite("RAG ingestion worker (FR72)", () => {
         .update({ ai_enabled: false, ai_status: "disabled" })
         .eq("id", material.id);
       await repo.markProcessing(material.id);
-      expect((await read("course_materials", material.id)).ai_status).toBe("disabled");
+      expect((await read("course_materials", material.id)).ai_status).toBe(
+        "disabled",
+      );
     });
   });
 });

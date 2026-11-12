@@ -125,9 +125,16 @@ export async function removeProfilePhotoAction() {
 /** Stored in the caller's own auth metadata: private, unlike the publicly readable profiles table. */
 export async function updateNotificationsAction(_prev, formData) {
   const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
   if (authError || !user) return { error: "unknown" };
-  const prefs = mergeNotificationPreferences(user.user_metadata?.notification_prefs, formData, await isInstructorAccount());
+  const prefs = mergeNotificationPreferences(
+    user.user_metadata?.notification_prefs,
+    formData,
+    await isInstructorAccount(),
+  );
   const { error } = await supabase.auth.updateUser({
     data: { notification_prefs: prefs },
   });

@@ -30,9 +30,16 @@ import {
   mergeUserMetadata,
 } from "@/lib/supabase/identity";
 import { mintSession } from "@/lib/supabase/session";
-import { ensureProfile, needsOnboarding } from "@/repositories/profile-repository";
+import {
+  ensureProfile,
+  needsOnboarding,
+} from "@/repositories/profile-repository";
 import { isAdminConfigured } from "@/lib/supabase/admin";
-import { requestOtp, verifyOtpAndSignIn, AuthResult } from "@/services/auth-service";
+import {
+  requestOtp,
+  verifyOtpAndSignIn,
+  AuthResult,
+} from "@/services/auth-service";
 import { __resetRateLimits } from "@/lib/auth/rate-limit";
 
 const IP = "1.1.1.1";
@@ -70,14 +77,18 @@ describe("requestOtp — validation", () => {
   it("passes the canonical E.164 phone to Authentica, not the raw input", async () => {
     await requestOtp({ contact: "05 1234-5678", channel: "whatsapp", ip: IP });
     expect(authentica.sendOtp).toHaveBeenCalledWith(
-      expect.objectContaining({ channel: "whatsapp", phone: "+966512345678" })
+      expect.objectContaining({ channel: "whatsapp", phone: "+966512345678" }),
     );
   });
 
   it("lowercases the email before sending", async () => {
-    await requestOtp({ contact: "  User@Example.COM ", channel: "email", ip: IP });
+    await requestOtp({
+      contact: "  User@Example.COM ",
+      channel: "email",
+      ip: IP,
+    });
     expect(authentica.sendOtp).toHaveBeenCalledWith(
-      expect.objectContaining({ email: "user@example.com" })
+      expect.objectContaining({ email: "user@example.com" }),
     );
   });
 });
@@ -88,12 +99,20 @@ describe("requestOtp — failure handling", () => {
     err.kind = "network";
     authentica.sendOtp.mockRejectedValueOnce(err);
 
-    const first = await requestOtp({ contact: "a@b.com", channel: "email", ip: IP });
+    const first = await requestOtp({
+      contact: "a@b.com",
+      channel: "email",
+      ip: IP,
+    });
     expect(first.result).toBe(AuthResult.PROVIDER_DOWN);
 
     // The failed attempt must not have started the cooldown.
     authentica.sendOtp.mockResolvedValueOnce(true);
-    const second = await requestOtp({ contact: "a@b.com", channel: "email", ip: IP });
+    const second = await requestOtp({
+      contact: "a@b.com",
+      channel: "email",
+      ip: IP,
+    });
     expect(second.result).toBe(AuthResult.OK);
   });
 
@@ -101,13 +120,21 @@ describe("requestOtp — failure handling", () => {
     const err = new Error("bad key");
     err.kind = "config";
     authentica.sendOtp.mockRejectedValueOnce(err);
-    const res = await requestOtp({ contact: "a@b.com", channel: "email", ip: IP });
+    const res = await requestOtp({
+      contact: "a@b.com",
+      channel: "email",
+      ip: IP,
+    });
     expect(res.result).toBe(AuthResult.NOT_CONFIGURED);
   });
 
   it("throttles a rapid resend", async () => {
     await requestOtp({ contact: "a@b.com", channel: "email", ip: IP });
-    const again = await requestOtp({ contact: "a@b.com", channel: "email", ip: IP });
+    const again = await requestOtp({
+      contact: "a@b.com",
+      channel: "email",
+      ip: IP,
+    });
     expect(again.result).toBe(AuthResult.RATE_LIMITED);
     expect(authentica.sendOtp).toHaveBeenCalledTimes(1);
   });
@@ -218,7 +245,7 @@ describe("verifyOtpAndSignIn", () => {
   it("does not sign in when Supabase fails after Authentica succeeded", async () => {
     await primed();
     ensureUserForContact.mockRejectedValueOnce(
-      Object.assign(new Error("db"), { code: "lookup_failed" })
+      Object.assign(new Error("db"), { code: "lookup_failed" }),
     );
     const res = await verifyOtpAndSignIn({
       contact: "a@b.com",
@@ -233,7 +260,7 @@ describe("verifyOtpAndSignIn", () => {
   it("surfaces a missing migration as configuration, not a transient fault", async () => {
     await primed();
     ensureUserForContact.mockRejectedValueOnce(
-      Object.assign(new Error("fn"), { code: "missing_migration" })
+      Object.assign(new Error("fn"), { code: "missing_migration" }),
     );
     const res = await verifyOtpAndSignIn({
       contact: "a@b.com",
@@ -259,7 +286,11 @@ describe("verifyOtpAndSignIn", () => {
 
   it("still signs in when profile repair fails, but routes to onboarding", async () => {
     await primed();
-    ensureProfile.mockResolvedValueOnce({ ok: false, created: false, profile: null });
+    ensureProfile.mockResolvedValueOnce({
+      ok: false,
+      created: false,
+      profile: null,
+    });
     const res = await verifyOtpAndSignIn({
       contact: "a@b.com",
       channel: "email",
@@ -272,7 +303,10 @@ describe("verifyOtpAndSignIn", () => {
 
   it("returns an identical shape for new and returning accounts (no enumeration)", async () => {
     await primed("new@b.com");
-    ensureUserForContact.mockResolvedValueOnce({ userId: "u-new", created: true });
+    ensureUserForContact.mockResolvedValueOnce({
+      userId: "u-new",
+      created: true,
+    });
     needsOnboarding.mockReturnValue(false);
     const fresh = await verifyOtpAndSignIn({
       contact: "new@b.com",
@@ -283,7 +317,10 @@ describe("verifyOtpAndSignIn", () => {
 
     __resetRateLimits();
     await primed("old@b.com");
-    ensureUserForContact.mockResolvedValueOnce({ userId: "u-old", created: false });
+    ensureUserForContact.mockResolvedValueOnce({
+      userId: "u-old",
+      created: false,
+    });
     const returning = await verifyOtpAndSignIn({
       contact: "old@b.com",
       channel: "email",
@@ -304,7 +341,7 @@ describe("verifyOtpAndSignIn", () => {
       ip: IP,
     });
     expect(ensureUserForContact).toHaveBeenCalledWith(
-      expect.objectContaining({ channel: "whatsapp", phone: "+966512345678" })
+      expect.objectContaining({ channel: "whatsapp", phone: "+966512345678" }),
     );
   });
 });
@@ -327,7 +364,7 @@ describe("sign-up intent from the entry point", () => {
     expect(mergeUserMetadata).toHaveBeenCalledWith(
       "user-1",
       { signup_intent: "instructor" },
-      expect.anything()
+      expect.anything(),
     );
   });
 
@@ -335,9 +372,16 @@ describe("sign-up intent from the entry point", () => {
     for (const bogus of ["admin", "owner", "INSTRUCTOR", "", null, 7]) {
       __resetRateLimits();
       vi.clearAllMocks();
-      ensureUserForContact.mockResolvedValue({ userId: "user-1", created: false });
+      ensureUserForContact.mockResolvedValue({
+        userId: "user-1",
+        created: false,
+      });
       getUserMetadata.mockResolvedValue({});
-      ensureProfile.mockResolvedValue({ ok: true, created: false, profile: { name: "A" } });
+      ensureProfile.mockResolvedValue({
+        ok: true,
+        created: false,
+        profile: { name: "A" },
+      });
       needsOnboarding.mockReturnValue(false);
 
       const res = await signIn(bogus);

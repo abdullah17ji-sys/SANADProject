@@ -13,10 +13,12 @@ export default async function AssistantPage({ params, searchParams }) {
   const course = await loadStudentCourse(courseId);
   if (!course) notFound();
   // Enrolled students chat; the owner gets an unsaved preview.
-  if (!course.isEnrolled && !course.isOwner) redirect(`/dashboard/learning/${courseId}`);
+  if (!course.isEnrolled && !course.isOwner)
+    redirect(`/dashboard/learning/${courseId}`);
 
   const { s } = await searchParams;
-  const sessionId = typeof s === "string" && idSchema.safeParse(s).success ? s : null;
+  const sessionId =
+    typeof s === "string" && idSchema.safeParse(s).success ? s : null;
 
   const state = await getAssistantPage(courseId, sessionId);
   if (!state.ok) notFound();

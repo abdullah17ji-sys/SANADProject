@@ -257,7 +257,8 @@ function mergeSmallSections(sections, budget, small) {
       const bodyOffset = offset + (heading ? heading.length + 1 : 0);
       run.text += `\n${text}`;
       run.tokens += tokens + 1;
-      if (heading) run.segments.push({ start: offset, page: s.segments[0].page });
+      if (heading)
+        run.segments.push({ start: offset, page: s.segments[0].page });
       for (const g of s.segments)
         run.segments.push({ start: g.start + bodyOffset, page: g.page });
       continue;

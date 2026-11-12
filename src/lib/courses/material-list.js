@@ -11,7 +11,8 @@ export function moveMaterialIds(ids, sourceId, targetId) {
 
 /** Optimism holds only until fresh server props arrive; never copy metadata. */
 export function materialListItems(materials, optimisticOrder) {
-  if (!optimisticOrder || optimisticOrder.source !== materials) return materials;
+  if (!optimisticOrder || optimisticOrder.source !== materials)
+    return materials;
   const byId = new Map(materials.map((material) => [material.id, material]));
   return optimisticOrder.ids.map((id) => byId.get(id));
 }

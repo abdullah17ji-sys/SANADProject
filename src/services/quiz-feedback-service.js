@@ -52,7 +52,10 @@ export const defaultDeps = {
  * Generates and stores the feedback of one attempt. The caller has claimed it.
  * @returns {Promise<"ready" | "failed">}
  */
-export async function generateQuizFeedback({ attemptId, studentId, locale }, deps = defaultDeps) {
+export async function generateQuizFeedback(
+  { attemptId, studentId, locale },
+  deps = defaultDeps,
+) {
   const loaded = await deps.loadAttemptForFeedback(attemptId, studentId);
   if (!loaded.ok) return "failed";
   const { attempt } = loaded;
@@ -67,11 +70,18 @@ export async function generateQuizFeedback({ attemptId, studentId, locale }, dep
     // FR79: the deterministic analysis is stored with the feedback for the results page.
     const withAnalysis = (fb) => ({
       ...fb,
-      analysis: { byDifficulty: analysis.byDifficulty, byType: analysis.byType },
+      analysis: {
+        byDifficulty: analysis.byDifficulty,
+        byType: analysis.byType,
+      },
     });
 
     if (!analysis.wrong.length) {
-      await deps.saveFeedback(attemptId, studentId, withAnalysis(perfectFeedback(language)));
+      await deps.saveFeedback(
+        attemptId,
+        studentId,
+        withAnalysis(perfectFeedback(language)),
+      );
       return "ready";
     }
 
@@ -96,13 +106,29 @@ export async function generateQuizFeedback({ attemptId, studentId, locale }, dep
       context: context.context,
       language,
     });
-    const raw = await deps.chatJson({ system, user, schema: feedbackOutputSchema, temperature: 0.3 });
-    const feedback = normalizeFeedback(raw, { analysis, citations: context.citations });
-    const saved = await deps.saveFeedback(attemptId, studentId, withAnalysis(feedback));
+    const raw = await deps.chatJson({
+      system,
+      user,
+      schema: feedbackOutputSchema,
+      temperature: 0.3,
+    });
+    const feedback = normalizeFeedback(raw, {
+      analysis,
+      citations: context.citations,
+    });
+    const saved = await deps.saveFeedback(
+      attemptId,
+      studentId,
+      withAnalysis(feedback),
+    );
     if (!saved.ok) throw new Error("save_failed");
     return "ready";
   } catch (error) {
-    console.error("[quiz-feedback] generation failed:", attemptId, error?.message);
+    console.error(
+      "[quiz-feedback] generation failed:",
+      attemptId,
+      error?.message,
+    );
     await deps.failFeedback(attemptId, studentId);
     return "failed";
   }
@@ -113,7 +139,10 @@ export async function generateQuizFeedback({ attemptId, studentId, locale }, dep
  * the response (pass next/server's after).
  * @returns {Promise<{ ok: true, started: boolean } | { ok: false, reason: string }>}
  */
-export async function requestQuizFeedback({ attemptId, locale, schedule }, deps = defaultDeps) {
+export async function requestQuizFeedback(
+  { attemptId, locale, schedule },
+  deps = defaultDeps,
+) {
   const studentId = await deps.currentUserId();
   if (!studentId) return { ok: false, reason: "unauthenticated" };
   const claim = await deps.claimFeedback(attemptId, studentId, deps.now());

@@ -22,7 +22,13 @@ async function session() {
 const KINDS = {
   instructor: ["enrollment", "completion"],
   // FR65: live session notices go to enrolled students.
-  student: ["certificate", "live_scheduled", "live_rescheduled", "live_cancelled", "live_started"],
+  student: [
+    "certificate",
+    "live_scheduled",
+    "live_rescheduled",
+    "live_cancelled",
+    "live_started",
+  ],
 };
 
 const kindsFor = (instructor) => KINDS[instructor ? "instructor" : "student"];

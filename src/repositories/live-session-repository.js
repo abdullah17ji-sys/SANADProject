@@ -54,20 +54,25 @@ export function toSession(r) {
 export async function getCourseRole(courseId) {
   const s = await session();
   if (!s) return { ok: false, reason: "unauthenticated" };
-  const [{ data: course }, { data: enrollment }, { data: profile }] = await Promise.all([
-    s.supabase
-      .from("courses")
-      .select("id, title, status, instructor_id, academy_id")
-      .eq("id", courseId)
-      .maybeSingle(),
-    s.supabase
-      .from("enrollments")
-      .select("id")
-      .eq("course_id", courseId)
-      .eq("student_id", s.user.id)
-      .maybeSingle(),
-    s.supabase.from("profiles").select("name").eq("id", s.user.id).maybeSingle(),
-  ]);
+  const [{ data: course }, { data: enrollment }, { data: profile }] =
+    await Promise.all([
+      s.supabase
+        .from("courses")
+        .select("id, title, status, instructor_id, academy_id")
+        .eq("id", courseId)
+        .maybeSingle(),
+      s.supabase
+        .from("enrollments")
+        .select("id")
+        .eq("course_id", courseId)
+        .eq("student_id", s.user.id)
+        .maybeSingle(),
+      s.supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", s.user.id)
+        .maybeSingle(),
+    ]);
   if (!course) return { ok: false, reason: "not_found" };
   return {
     ok: true,
@@ -112,7 +117,15 @@ export async function getSession(sessionId) {
 }
 
 /** FR29. The service checked that the caller owns the course. */
-export async function createSession({ id, courseId, title, description, startsAt, durationMinutes, roomName }) {
+export async function createSession({
+  id,
+  courseId,
+  title,
+  description,
+  startsAt,
+  durationMinutes,
+  roomName,
+}) {
   const s = await session();
   if (!s) return { ok: false, reason: "unauthenticated" };
   const { data, error } = await s.supabase
@@ -141,7 +154,8 @@ export async function updateSession(sessionId, patch) {
   if (patch.title !== undefined) row.title = patch.title;
   if (patch.description !== undefined) row.description = patch.description;
   if (patch.startsAt !== undefined) row.scheduled_date = patch.startsAt;
-  if (patch.durationMinutes !== undefined) row.duration_minutes = patch.durationMinutes;
+  if (patch.durationMinutes !== undefined)
+    row.duration_minutes = patch.durationMinutes;
   if (patch.status !== undefined) row.status = patch.status;
   if (patch.status === "cancelled") row.cancelled_at = new Date().toISOString();
   const { data, error } = await s.supabase
@@ -171,7 +185,11 @@ export async function setSessionState(sessionId, patch) {
 export async function liveCapacity(academyId) {
   const admin = createAdminClient();
   const [{ data: academy }, { count }] = await Promise.all([
-    admin.from("academies").select("max_live_sessions").eq("id", academyId).maybeSingle(),
+    admin
+      .from("academies")
+      .select("max_live_sessions")
+      .eq("id", academyId)
+      .maybeSingle(),
     admin
       .from("live_sessions")
       .select("id, courses!inner(academy_id)", { count: "exact", head: true })
@@ -182,7 +200,12 @@ export async function liveCapacity(academyId) {
 }
 
 /** FR64: a join (one row per connection). */
-export async function recordJoin({ sessionId, participantId, role, at = new Date() }) {
+export async function recordJoin({
+  sessionId,
+  participantId,
+  role,
+  at = new Date(),
+}) {
   const admin = createAdminClient();
   // A participant has at most one open row: a reconnect closes the previous one first.
   await admin
@@ -201,7 +224,11 @@ export async function recordJoin({ sessionId, participantId, role, at = new Date
 }
 
 /** FR64: a leave. Without a participant id, closes everyone (session ended). */
-export async function recordLeave({ sessionId, participantId = null, at = new Date() }) {
+export async function recordLeave({
+  sessionId,
+  participantId = null,
+  at = new Date(),
+}) {
   const admin = createAdminClient();
   let query = admin
     .from("session_attendance")
@@ -246,7 +273,10 @@ export async function listEnrolledStudents(courseId) {
   if (error) return { ok: false, reason: "unknown" };
   return {
     ok: true,
-    students: (data ?? []).map((e) => ({ id: e.student_id, name: e.profiles?.name ?? "" })),
+    students: (data ?? []).map((e) => ({
+      id: e.student_id,
+      name: e.profiles?.name ?? "",
+    })),
   };
 }
 
@@ -259,8 +289,17 @@ export async function notifyStudents({ courseId, kind, data, actionUrl }) {
     .eq("course_id", courseId);
   if (error) return { ok: false, reason: "unknown" };
   if (!enrolled?.length) return { ok: true, sent: 0 };
-  const { error: insertError } = await admin.from("notifications").insert(
-    enrolled.map((e) => ({ user_id: e.student_id, kind, data, action_url: actionUrl })),
-  );
-  return insertError ? { ok: false, reason: "unknown" } : { ok: true, sent: enrolled.length };
+  const { error: insertError } = await admin
+    .from("notifications")
+    .insert(
+      enrolled.map((e) => ({
+        user_id: e.student_id,
+        kind,
+        data,
+        action_url: actionUrl,
+      })),
+    );
+  return insertError
+    ? { ok: false, reason: "unknown" }
+    : { ok: true, sent: enrolled.length };
 }

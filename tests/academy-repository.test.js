@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-const state = { user: { id: "me" }, academies: [], enrollments: [], filters: [] };
+const state = {
+  user: { id: "me" },
+  academies: [],
+  enrollments: [],
+  filters: [],
+};
 
 function table(name) {
   const filters = {};
@@ -12,7 +17,10 @@ function table(name) {
       return api;
     },
     order: async () => ({ data: rows(name, filters), error: null }),
-    maybeSingle: async () => ({ data: rows(name, filters)[0] ?? null, error: null }),
+    maybeSingle: async () => ({
+      data: rows(name, filters)[0] ?? null,
+      error: null,
+    }),
   };
   return api;
 }
@@ -20,13 +28,15 @@ function table(name) {
 function rows(name, filters) {
   const source = name === "academies" ? state.academies : state.enrollments;
   return source.filter((r) =>
-    Object.entries(filters).every(([k, v]) => r[k] === v)
+    Object.entries(filters).every(([k, v]) => r[k] === v),
   );
 }
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: state.user }, error: null }) },
+    auth: {
+      getUser: async () => ({ data: { user: state.user }, error: null }),
+    },
     from: (name) => table(name),
   }),
   getAuthenticatedUser: async () => state.user,
@@ -66,7 +76,9 @@ describe("instructor status is ownership, not a role column", () => {
   });
 
   it("ignores academies owned by someone else", async () => {
-    state.academies = [{ id: "a1", instructor_id: "someone-else", name: "Theirs" }];
+    state.academies = [
+      { id: "a1", instructor_id: "someone-else", name: "Theirs" },
+    ];
     expect(await isInstructor()).toBe(false);
   });
 });

@@ -47,7 +47,7 @@ function logAuthEvent(event, identity, extra = {}) {
       event,
       contact: identity ? maskContact(identity) : "unknown",
       ...extra,
-    })
+    }),
   );
 }
 
@@ -180,5 +180,10 @@ export async function verifyOtpAndSignIn({ contact, channel, otp, ip, role }) {
     : true;
 
   logAuthEvent("signed_in", identity, { created, onboarding });
-  return { result: AuthResult.OK, userId, created, needsOnboarding: onboarding };
+  return {
+    result: AuthResult.OK,
+    userId,
+    created,
+    needsOnboarding: onboarding,
+  };
 }

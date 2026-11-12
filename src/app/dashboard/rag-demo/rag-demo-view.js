@@ -48,16 +48,26 @@ export function RagDemoView({ courses }) {
       </div>
 
       <div className="mt-4 flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4">
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+        <Info
+          className="mt-0.5 h-5 w-5 shrink-0 text-warning"
+          aria-hidden="true"
+        />
         <div>
           <p className="text-sm font-semibold text-ink">{t("noticeTitle")}</p>
-          <p className="mt-1 text-sm leading-relaxed text-ink-soft">{t("notice")}</p>
+          <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+            {t("notice")}
+          </p>
         </div>
       </div>
 
       {course ? (
         // key: a new course starts a fresh conversation.
-        <Chat key={course.id} t={t} course={course} onBack={() => setCourse(null)} />
+        <Chat
+          key={course.id}
+          t={t}
+          course={course}
+          onBack={() => setCourse(null)}
+        />
       ) : (
         <CoursePicker t={t} courses={courses} onPick={setCourse} />
       )}
@@ -101,7 +111,10 @@ function CoursePicker({ t, courses, onPick }) {
                 <BookOpen className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span dir="auto" className="block truncate text-[15px] font-semibold text-ink">
+                <span
+                  dir="auto"
+                  className="block truncate text-[15px] font-semibold text-ink"
+                >
                   {c.title}
                 </span>
                 <span className="mt-0.5 block text-[13px] text-ink-soft">
@@ -157,7 +170,10 @@ function Chat({ t, course, onBack }) {
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           {t("changeCourse")}
         </button>
-        <span dir="auto" className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">
+        <span
+          dir="auto"
+          className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink"
+        >
           {course.title}
         </span>
         <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-ink-soft">
@@ -173,7 +189,9 @@ function Chat({ t, course, onBack }) {
         {messages.length === 0 && !pending ? (
           <div className="m-auto max-w-md text-center">
             <Bot className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("emptyChat")}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              {t("emptyChat")}
+            </p>
           </div>
         ) : null}
 
@@ -194,7 +212,10 @@ function Chat({ t, course, onBack }) {
 
         {pending ? (
           <div className="flex items-center gap-2 text-sm text-ink-soft">
-            <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+            <Loader2
+              className="h-4 w-4 animate-spin text-primary"
+              aria-hidden="true"
+            />
             {t("thinking")}
           </div>
         ) : null}
@@ -216,7 +237,11 @@ function Chat({ t, course, onBack }) {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing
+              ) {
                 e.preventDefault();
                 send();
               }
@@ -230,7 +255,10 @@ function Chat({ t, course, onBack }) {
             disabled={pending || question.trim().length < 2}
             className={cx(btnPrimary, "h-11 shrink-0")}
           >
-            <SendHorizontal className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            <SendHorizontal
+              className="h-4 w-4 rtl:rotate-180"
+              aria-hidden="true"
+            />
             <span className="sr-only sm:not-sr-only">{t("send")}</span>
           </button>
         </div>
@@ -250,20 +278,26 @@ function AssistantMessage({ t, id, result }) {
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
         <Bot className="h-4 w-4" aria-hidden="true" />
       </span>
-      <div className="min-w-0 max-w-[90%] flex-1 space-y-2">
+      <div className="max-w-[90%] min-w-0 flex-1 space-y-2">
         {result.error ? (
           <p
             role="alert"
             className="rounded-2xl rounded-ss-md border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger"
           >
-            {t(`errors.${KNOWN_ERRORS.includes(result.error) ? result.error : "unknown"}`)}
+            {t(
+              `errors.${KNOWN_ERRORS.includes(result.error) ? result.error : "unknown"}`,
+            )}
           </p>
         ) : (
           <p
             dir="auto"
             className="rounded-2xl rounded-ss-md bg-paper-sunken px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-line text-ink"
           >
-            <WithCitations text={result.answer ?? ""} count={chunks.length} anchor={anchor} />
+            <WithCitations
+              text={result.answer ?? ""}
+              count={chunks.length}
+              anchor={anchor}
+            />
           </p>
         )}
 
@@ -292,11 +326,14 @@ function AssistantMessage({ t, id, result }) {
                   id={anchor(c.index)}
                   className={cx(
                     "scroll-mt-24 rounded-lg border border-border bg-paper p-3",
-                    cited.has(c.index) && "border-primary/50 ring-1 ring-primary/30",
+                    cited.has(c.index) &&
+                      "border-primary/50 ring-1 ring-primary/30",
                   )}
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-soft">
-                    <span className="font-semibold text-primary">[{c.index}]</span>
+                    <span className="font-semibold text-primary">
+                      [{c.index}]
+                    </span>
                     <span className="inline-flex items-center gap-1 font-medium text-ink">
                       <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                       <span dir="auto">{c.materialTitle}</span>

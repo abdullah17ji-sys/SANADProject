@@ -18,7 +18,10 @@ export function toAsciiDigits(input) {
     const code = ch.codePointAt(0);
     if (code >= ARABIC_INDIC_OFFSET && code <= ARABIC_INDIC_OFFSET + 9) {
       out += String(code - ARABIC_INDIC_OFFSET);
-    } else if (code >= EASTERN_ARABIC_OFFSET && code <= EASTERN_ARABIC_OFFSET + 9) {
+    } else if (
+      code >= EASTERN_ARABIC_OFFSET &&
+      code <= EASTERN_ARABIC_OFFSET + 9
+    ) {
       out += String(code - EASTERN_ARABIC_OFFSET);
     } else {
       out += ch;
@@ -29,7 +32,8 @@ export function toAsciiDigits(input) {
 
 // Deliberately conservative. Not RFC 5322 — that accepts things no provider
 // will deliver to. Length caps avoid pathological input.
-const EMAIL_RE = /^[^\s@,;:<>()[\]\\"]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$/;
+const EMAIL_RE =
+  /^[^\s@,;:<>()[\]\\"]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$/;
 
 export function normalizeEmail(input) {
   if (typeof input !== "string") return null;

@@ -37,7 +37,12 @@ export default async function DashboardPage() {
   // SANAD itself is for instructors. Someone who only studies sees their academies here,
   // each one linking to its own site (where they sign in separately).
   if (audience === "student" && rootDomain() && !(await onAcademySite())) {
-    return <AcademiesHub name={profile?.name ?? ""} academies={await listMyAcademies()} />;
+    return (
+      <AcademiesHub
+        name={profile?.name ?? ""}
+        academies={await listMyAcademies()}
+      />
+    );
   }
 
   const [overview, student] =

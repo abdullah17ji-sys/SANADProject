@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
-import { getOwnProfile, needsOnboarding } from "@/repositories/profile-repository";
+import {
+  getOwnProfile,
+  needsOnboarding,
+} from "@/repositories/profile-repository";
 import { OnboardingForm } from "@/app/onboarding/onboarding-form";
 import { AuthCardLayout } from "@/components/auth/auth-card-layout";
 import { HOME_DESTINATION, safeRedirectPath } from "@/lib/auth/redirect";

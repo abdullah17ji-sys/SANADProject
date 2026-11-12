@@ -36,13 +36,13 @@ export function isSameOrigin(request) {
 export function jsonError(code, status, extraHeaders = {}) {
   return Response.json(
     { ok: false, code },
-    { status, headers: { "Cache-Control": "no-store", ...extraHeaders } }
+    { status, headers: { "Cache-Control": "no-store", ...extraHeaders } },
   );
 }
 
 export function jsonOk(body = {}) {
   return Response.json(
     { ok: true, ...body },
-    { status: 200, headers: { "Cache-Control": "no-store" } }
+    { status: 200, headers: { "Cache-Control": "no-store" } },
   );
 }

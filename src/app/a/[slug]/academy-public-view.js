@@ -30,11 +30,26 @@ export function AcademyPublicView({
       <main className="flex-1">
         {academy.coverUrl ? (
           // 4:1 like the editor's frame; very wide screens trim a little top/bottom (max-h).
-          <div className="relative aspect-[4/1] max-h-80 w-full overflow-hidden" style={{ background: brand }}>
-            <Image src={academy.coverUrl} alt="" fill priority unoptimized sizes="100vw" className="object-cover" />
+          <div
+            className="relative aspect-[4/1] max-h-80 w-full overflow-hidden"
+            style={{ background: brand }}
+          >
+            <Image
+              src={academy.coverUrl}
+              alt=""
+              fill
+              priority
+              unoptimized
+              sizes="100vw"
+              className="object-cover"
+            />
           </div>
         ) : (
-          <div aria-hidden="true" className="h-28 sm:h-36" style={{ background: brand }} />
+          <div
+            aria-hidden="true"
+            className="h-28 sm:h-36"
+            style={{ background: brand }}
+          />
         )}
 
         <div className="mx-auto w-full max-w-5xl px-4 pb-12 sm:px-8">
@@ -47,17 +62,17 @@ export function AcademyPublicView({
                 width={112}
                 height={112}
                 unoptimized
-                className="h-24 w-24 rounded-2xl border border-border bg-paper-raised object-contain p-1 shadow-soft sm:h-28 sm:w-28"
+                className="shadow-soft h-24 w-24 rounded-2xl border border-border bg-paper-raised object-contain p-1 sm:h-28 sm:w-28"
               />
             ) : (
               <span
                 aria-hidden="true"
-                className="flex h-24 w-24 items-center justify-center rounded-2xl border border-border bg-paper-raised text-3xl font-semibold text-ink shadow-soft sm:h-28 sm:w-28"
+                className="shadow-soft flex h-24 w-24 items-center justify-center rounded-2xl border border-border bg-paper-raised text-3xl font-semibold text-ink sm:h-28 sm:w-28"
               >
                 {academy.name.trim().charAt(0).toUpperCase()}
               </span>
             )}
-            <h1 className="break-words text-2xl font-semibold tracking-tight text-ink sm:pb-1 sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight break-words text-ink sm:pb-1 sm:text-3xl">
               {academy.name}
             </h1>
           </div>
@@ -90,12 +105,24 @@ export function AcademyPublicView({
           ) : null}
 
           {academy.mode === "preview" ? (
-            <div role="status" className={cx(card, "mt-6 flex items-start gap-3 border-warning/40 bg-warning/10")}>
-              <EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+            <div
+              role="status"
+              className={cx(
+                card,
+                "mt-6 flex items-start gap-3 border-warning/40 bg-warning/10",
+              )}
+            >
+              <EyeOff
+                className="mt-0.5 h-5 w-5 shrink-0 text-warning"
+                aria-hidden="true"
+              />
               <div className="text-sm">
                 <p className="font-semibold text-ink">{t("previewTitle")}</p>
                 <p className="mt-1 text-ink-soft">{t("previewBody")}</p>
-                <Link href="/dashboard/academy" className="mt-2 inline-block font-medium text-primary hover:underline">
+                <Link
+                  href="/dashboard/academy"
+                  className="mt-2 inline-block font-medium text-primary hover:underline"
+                >
                   {t("settings")}
                 </Link>
               </div>
@@ -103,21 +130,34 @@ export function AcademyPublicView({
           ) : null}
 
           {academy.maintenance ? (
-            <p role="status" className={cx(card, "mt-6 flex items-start gap-3 text-sm text-ink-soft")}>
+            <p
+              role="status"
+              className={cx(
+                card,
+                "mt-6 flex items-start gap-3 text-sm text-ink-soft",
+              )}
+            >
               <Wrench className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               {t("maintenance")}
             </p>
           ) : null}
 
           {academy.description ? (
-            <p className="mt-6 max-w-3xl whitespace-pre-line break-words text-[15px] leading-relaxed text-ink-soft">
+            <p className="mt-6 max-w-3xl text-[15px] leading-relaxed break-words whitespace-pre-line text-ink-soft">
               {academy.description}
             </p>
           ) : null}
 
-          <h2 className="mt-10 text-lg font-semibold text-ink">{t("courses")}</h2>
+          <h2 className="mt-10 text-lg font-semibold text-ink">
+            {t("courses")}
+          </h2>
           {academy.courses.length === 0 ? (
-            <div className={cx(card, "mt-4 flex flex-col items-center py-10 text-center")}>
+            <div
+              className={cx(
+                card,
+                "mt-4 flex flex-col items-center py-10 text-center",
+              )}
+            >
               <BookOpen className="h-6 w-6 text-ink-faint" aria-hidden="true" />
               <p className="mt-3 text-sm text-ink-soft">{t("noCourses")}</p>
             </div>
@@ -130,18 +170,28 @@ export function AcademyPublicView({
                     style={{ borderTopColor: brand }}
                     className={cx(
                       card,
-                      "flex h-full flex-col border-t-4 transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary"
+                      "flex h-full flex-col border-t-4 transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary",
                     )}
                   >
                     {c.category ? (
-                      <p className="truncate text-[12px] font-medium text-ink-muted">{c.category}</p>
+                      <p className="truncate text-[12px] font-medium text-ink-muted">
+                        {c.category}
+                      </p>
                     ) : null}
-                    <h3 className="mt-1 break-words text-[15px] font-semibold leading-snug text-ink">{c.title}</h3>
+                    <h3 className="mt-1 text-[15px] leading-snug font-semibold break-words text-ink">
+                      {c.title}
+                    </h3>
                     {c.description ? (
-                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-soft">{c.description}</p>
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-soft">
+                        {c.description}
+                      </p>
                     ) : null}
                     <p className="mt-auto pt-4 text-[12px] font-semibold text-ink">
-                      <Price price={c.price} locale={locale} freeLabel={tc("list.free")} />
+                      <Price
+                        price={c.price}
+                        locale={locale}
+                        freeLabel={tc("list.free")}
+                      />
                     </p>
                   </Link>
                 </li>

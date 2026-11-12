@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Loader2, Maximize, Minimize, TriangleAlert } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  Maximize,
+  Minimize,
+  TriangleAlert,
+} from "lucide-react";
 import { cx } from "@/components/courses/ui";
 
 const SLIDE = ".pptx-preview-slide-wrapper";
@@ -36,7 +43,10 @@ export function PresentationViewer({ url, title, page = null }) {
     let timer;
     const observer = new ResizeObserver(([entry]) => {
       clearTimeout(timer);
-      timer = setTimeout(() => setWidth(Math.floor(entry.contentRect.width) - 2), 150);
+      timer = setTimeout(
+        () => setWidth(Math.floor(entry.contentRect.width) - 2),
+        150,
+      );
     });
     observer.observe(el);
     return () => {
@@ -52,7 +62,10 @@ export function PresentationViewer({ url, title, page = null }) {
     const el = box.current?.querySelector(WRAPPER);
     if (!list.length || !el) return;
     const index = Math.min(Math.max(1, n), list.length);
-    el.scrollTo({ top: list[index - 1].offsetTop, behavior: smooth ? "smooth" : "auto" });
+    el.scrollTo({
+      top: list[index - 1].offsetTop,
+      behavior: smooth ? "smooth" : "auto",
+    });
     setCurrent(index);
   }, []);
 
@@ -67,15 +80,24 @@ export function PresentationViewer({ url, title, page = null }) {
     (async () => {
       setState("loading");
       try {
-        const [{ init }, response] = await Promise.all([import("pptx-preview"), fetch(url)]);
+        const [{ init }, response] = await Promise.all([
+          import("pptx-preview"),
+          fetch(url),
+        ]);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.arrayBuffer();
         if (cancelled) return;
         el.replaceChildren();
         // 16:9 slides; in full screen, as large as fits under the toolbar.
-        const maxH = document.fullscreenElement ? window.innerHeight - 52 : Infinity;
+        const maxH = document.fullscreenElement
+          ? window.innerHeight - 52
+          : Infinity;
         const w = Math.floor(Math.min(width, (maxH * 16) / 9));
-        previewer = init(el, { width: w, height: Math.round((w * 9) / 16), mode: "list" });
+        previewer = init(el, {
+          width: w,
+          height: Math.round((w * 9) / 16),
+          mode: "list",
+        });
         await previewer.preview(data);
         if (cancelled) return;
         setCount(el.querySelectorAll(SLIDE).length);
@@ -83,7 +105,10 @@ export function PresentationViewer({ url, title, page = null }) {
         const start = keep > 1 ? keep : page && page > 1 ? page : 1;
         if (start > 1) requestAnimationFrame(() => goTo(start, false));
       } catch (error) {
-        console.error("[lessons] presentation failed to render:", error?.message);
+        console.error(
+          "[lessons] presentation failed to render:",
+          error?.message,
+        );
         if (!cancelled) setState("error");
       }
     })();
@@ -123,7 +148,8 @@ export function PresentationViewer({ url, title, page = null }) {
   }, [state, width]);
 
   useEffect(() => {
-    const sync = () => setFullscreen(document.fullscreenElement === frame.current);
+    const sync = () =>
+      setFullscreen(document.fullscreenElement === frame.current);
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
@@ -155,7 +181,10 @@ export function PresentationViewer({ url, title, page = null }) {
     <div
       ref={frame}
       onKeyDown={onKeyDown}
-      className={cx("flex flex-col overflow-hidden rounded-xl border border-border bg-paper-sunken", fullscreen && "rounded-none border-0")}
+      className={cx(
+        "flex flex-col overflow-hidden rounded-xl border border-border bg-paper-sunken",
+        fullscreen && "rounded-none border-0",
+      )}
     >
       {/* Toolbar */}
       <div className="flex items-center gap-2 border-b border-border bg-paper-raised px-2 py-1.5">
@@ -187,9 +216,11 @@ export function PresentationViewer({ url, title, page = null }) {
             disabled={!ready}
             value={jump}
             placeholder={String(current)}
-            onChange={(e) => setJump(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))}
+            onChange={(e) =>
+              setJump(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))
+            }
             onBlur={() => setJump("")}
-            className="h-8 w-12 rounded-md border border-border bg-paper px-1 text-center tabular-nums text-ink outline-none placeholder:text-ink focus:border-primary/60"
+            className="h-8 w-12 rounded-md border border-border bg-paper px-1 text-center text-ink tabular-nums outline-none placeholder:text-ink focus:border-primary/60"
           />
           <span className="tabular-nums" aria-live="polite">
             {ready ? t("player.ofSlides", { count }) : "…"}
@@ -205,8 +236,14 @@ export function PresentationViewer({ url, title, page = null }) {
           <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
         </button>
         {ready ? (
-          <span className="mx-1 hidden h-1.5 flex-1 overflow-hidden rounded-full bg-paper-sunken sm:block" aria-hidden="true">
-            <span className="block h-full rounded-full bg-primary transition-[width]" style={{ width: `${(current / count) * 100}%` }} />
+          <span
+            className="mx-1 hidden h-1.5 flex-1 overflow-hidden rounded-full bg-paper-sunken sm:block"
+            aria-hidden="true"
+          >
+            <span
+              className="block h-full rounded-full bg-primary transition-[width]"
+              style={{ width: `${(current / count) * 100}%` }}
+            />
           </span>
         ) : (
           <span className="flex-1" />
@@ -218,17 +255,28 @@ export function PresentationViewer({ url, title, page = null }) {
               ? document.exitFullscreen?.().catch(() => {})
               : frame.current?.requestFullscreen?.().catch(() => {})
           }
-          aria-label={fullscreen ? t("player.exitFullscreen") : t("player.fullscreen")}
-          title={fullscreen ? t("player.exitFullscreen") : t("player.fullscreen")}
+          aria-label={
+            fullscreen ? t("player.exitFullscreen") : t("player.fullscreen")
+          }
+          title={
+            fullscreen ? t("player.exitFullscreen") : t("player.fullscreen")
+          }
           className="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-soft hover:bg-paper-sunken hover:text-ink"
         >
-          {fullscreen ? <Minimize className="h-4 w-4" aria-hidden="true" /> : <Maximize className="h-4 w-4" aria-hidden="true" />}
+          {fullscreen ? (
+            <Minimize className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Maximize className="h-4 w-4" aria-hidden="true" />
+          )}
         </button>
       </div>
 
       {state === "error" ? (
         <p className="m-3 flex items-start gap-2 rounded-xl border border-warm-200 bg-warm-50 px-4 py-3 text-sm text-warm-900">
-          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <TriangleAlert
+            className="mt-0.5 h-4 w-4 shrink-0"
+            aria-hidden="true"
+          />
           {t("player.slidesFailed")}
         </p>
       ) : null}
@@ -246,7 +294,9 @@ export function PresentationViewer({ url, title, page = null }) {
           ref={box}
           role="region"
           tabIndex={0}
-          aria-label={ready ? t("player.slidesLabel", { title, current, count }) : title}
+          aria-label={
+            ready ? t("player.slidesLabel", { title, current, count }) : title
+          }
           className={cx(
             "flex min-h-64 w-full justify-center bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
             fullscreen && "h-[calc(100vh-3.25rem)] items-center",

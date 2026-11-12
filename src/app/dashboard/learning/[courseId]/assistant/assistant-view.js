@@ -94,7 +94,13 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
     setMessages((list) => [
       ...list,
       { id: `u-${Date.now()}`, role: "user", content: q, citations: [] },
-      { id: `a-${Date.now()}`, role: "assistant", content: "", citations: [], streaming: true },
+      {
+        id: `a-${Date.now()}`,
+        role: "assistant",
+        content: "",
+        citations: [],
+        streaming: true,
+      },
     ]);
 
     let failed = null;
@@ -110,7 +116,10 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
             previewHistory: messages
               .filter((m) => m.content && !m.streaming)
               .slice(-8)
-              .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) })),
+              .map((m) => ({
+                role: m.role,
+                content: m.content.slice(0, 4000),
+              })),
           }),
         }),
       });
@@ -123,10 +132,18 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
             if (!sessionId) {
               setSessionId(event.sessionId);
               setSessions((list) => [
-                { id: event.sessionId, title: event.title, updatedAt: new Date().toISOString() },
+                {
+                  id: event.sessionId,
+                  title: event.title,
+                  updatedAt: new Date().toISOString(),
+                },
                 ...list.filter((s) => s.id !== event.sessionId),
               ]);
-              window.history.replaceState(null, "", `${base}?s=${event.sessionId}`);
+              window.history.replaceState(
+                null,
+                "",
+                `${base}?s=${event.sessionId}`,
+              );
             }
           } else if (event.type === "delta") {
             updateLast((last) => ({ content: last.content + event.text }));
@@ -150,8 +167,11 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
       // Drop the empty answer; keep a partial one so nothing the student read disappears.
       setMessages((list) => {
         const last = list[list.length - 1];
-        if (last?.role === "assistant" && !last.content) return list.slice(0, -1);
-        return list.map((m, i) => (i === list.length - 1 ? { ...m, streaming: false } : m));
+        if (last?.role === "assistant" && !last.content)
+          return list.slice(0, -1);
+        return list.map((m, i) =>
+          i === list.length - 1 ? { ...m, streaming: false } : m,
+        );
       });
       if (failed === "daily_cap") setRemaining(0);
       setError(KNOWN_ERRORS.has(failed) ? failed : "unknown");
@@ -161,9 +181,12 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
   }
 
   const starters = [
-    materials[0] && t("assistant.starters.summarize", { title: materials[0].title }),
+    materials[0] &&
+      t("assistant.starters.summarize", { title: materials[0].title }),
     (materials[1] ?? materials[0]) &&
-      t("assistant.starters.mainIdeas", { title: (materials[1] ?? materials[0]).title }),
+      t("assistant.starters.mainIdeas", {
+        title: (materials[1] ?? materials[0]).title,
+      }),
     t("assistant.starters.quizFocus"),
   ].filter(Boolean);
 
@@ -175,7 +198,12 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
       )}
     >
       {/* Conversations (students only: the owner preview keeps nothing) */}
-      <aside className={cx("border-b border-border p-4 lg:border-e lg:border-b-0", preview && "hidden")}>
+      <aside
+        className={cx(
+          "border-b border-border p-4 lg:border-e lg:border-b-0",
+          preview && "hidden",
+        )}
+      >
         <Link
           href={base}
           className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-border bg-paper-raised text-sm font-semibold text-ink transition-colors hover:bg-paper-sunken"
@@ -189,7 +217,9 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
             {t("assistant.history")}
           </summary>
           {sessions.length === 0 ? (
-            <p className="mt-2 text-[13px] text-ink-faint">{t("assistant.noHistory")}</p>
+            <p className="mt-2 text-[13px] text-ink-faint">
+              {t("assistant.noHistory")}
+            </p>
           ) : (
             <ul className="mt-2 max-h-72 space-y-0.5 overflow-y-auto lg:max-h-none">
               {sessions.map((s) => (
@@ -199,7 +229,9 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
                     aria-current={s.id === sessionId ? "page" : undefined}
                     className={cx(
                       "block rounded-lg px-2.5 py-2 transition-colors",
-                      s.id === sessionId ? "bg-primary/10" : "hover:bg-paper-sunken",
+                      s.id === sessionId
+                        ? "bg-primary/10"
+                        : "hover:bg-paper-sunken",
                     )}
                   >
                     <span
@@ -222,7 +254,10 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
       </aside>
 
       {/* Conversation */}
-      <section className="flex min-h-[60vh] min-w-0 flex-col" aria-label={t("assistant.title")}>
+      <section
+        className="flex min-h-[60vh] min-w-0 flex-col"
+        aria-label={t("assistant.title")}
+      >
         <div className="flex-1 px-4 py-6 sm:px-8">
           <div className="mx-auto max-w-[44rem]">
             {preview ? (
@@ -260,7 +295,10 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
                 {messages.map((m) =>
                   m.role === "user" ? (
                     <li key={m.id} className="flex justify-end">
-                      <p dir="auto" className="max-w-[85%] rounded-2xl rounded-ee-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-line text-primary-foreground">
+                      <p
+                        dir="auto"
+                        className="max-w-[85%] rounded-2xl rounded-ee-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-line text-primary-foreground"
+                      >
                         {m.content}
                       </p>
                     </li>
@@ -307,13 +345,17 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
                 disabled={!ready || capped}
                 onChange={(e) => setQuestion(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
                     e.preventDefault();
                     send(question);
                   }
                 }}
                 placeholder={t("assistant.placeholder")}
-                className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-ink outline-none [field-sizing:content] placeholder:text-ink-faint disabled:opacity-60"
+                className="[field-sizing:content] max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-ink outline-none placeholder:text-ink-faint disabled:opacity-60"
               />
               <button
                 type="submit"
@@ -322,7 +364,10 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
               >
                 {busy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
                 )}
@@ -344,11 +389,20 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
 
 function NotReady({ state }) {
   const t = useTranslations("StudentAI");
-  const key = state.archived ? "archived" : state.total === 0 ? "noMaterial" : "preparing";
+  const key = state.archived
+    ? "archived"
+    : state.total === 0
+      ? "noMaterial"
+      : "preparing";
   return (
     <div className="mt-8 rounded-2xl border border-dashed border-border px-6 py-10 text-center">
-      <Hourglass className="mx-auto h-6 w-6 text-ink-faint" aria-hidden="true" />
-      <p className="mt-3 text-base font-semibold text-ink">{t(`assistant.notReady.${key}.title`)}</p>
+      <Hourglass
+        className="mx-auto h-6 w-6 text-ink-faint"
+        aria-hidden="true"
+      />
+      <p className="mt-3 text-base font-semibold text-ink">
+        {t(`assistant.notReady.${key}.title`)}
+      </p>
       <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">
         {t(`assistant.notReady.${key}.body`)}
       </p>
@@ -384,7 +438,9 @@ function AssistantMessage({ message, courseId }) {
 
       {message.citations.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[12px] font-medium text-ink-muted">{t("assistant.sources")}</p>
+          <p className="text-[12px] font-medium text-ink-muted">
+            {t("assistant.sources")}
+          </p>
           <ol className="mt-1.5 flex flex-wrap gap-2">
             {message.citations.map((c) => {
               const page = pageLabel(t, c);
@@ -401,12 +457,19 @@ function AssistantMessage({ message, courseId }) {
                         : "border-border bg-paper-raised text-ink-soft hover:border-primary/40 hover:text-ink",
                     )}
                   >
-                    <span className="font-semibold tabular-nums">{c.index}</span>
-                    <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="font-semibold tabular-nums">
+                      {c.index}
+                    </span>
+                    <FileText
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span dir="auto" className="truncate">
                       {c.materialTitle}
                     </span>
-                    {page ? <span className="shrink-0 text-ink-muted">{page}</span> : null}
+                    {page ? (
+                      <span className="shrink-0 text-ink-muted">{page}</span>
+                    ) : null}
                   </Link>
                 </li>
               );

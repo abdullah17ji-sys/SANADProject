@@ -6,7 +6,9 @@ import { z } from "zod";
  * Parsed lazily, so missing keys only switch live sessions off; the rest of the app works.
  */
 if (typeof window !== "undefined") {
-  throw new Error("lib/live/config.js was imported in the browser — never do this.");
+  throw new Error(
+    "lib/live/config.js was imported in the browser — never do this.",
+  );
 }
 
 const schema = z.object({

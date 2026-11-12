@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { academyUrl, requestHost, rootDomain, slugFromHost } from "@/lib/academies/url";
+import {
+  academyUrl,
+  requestHost,
+  rootDomain,
+  siteRoot,
+  slugFromHost,
+} from "@/lib/academies/url";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 import { isAcademyStudentJoin } from "@/lib/academies/public-page";
 
@@ -31,7 +37,11 @@ const AUTH_PAGES = new Set([
   "/join/instructor",
 ]);
 
-const STUDENT_AUTH_REDIRECTS = new Set(["/login", "/register", "/join/instructor"]);
+const STUDENT_AUTH_REDIRECTS = new Set([
+  "/login",
+  "/register",
+  "/join/instructor",
+]);
 // Student pages live on academy sites only. SANAD itself is the instructors' platform.
 const STUDENT_PREFIXES = [
   "/dashboard/explore",
@@ -100,7 +110,10 @@ export async function proxy(request) {
     if (INSTRUCTOR_PREFIXES.some((p) => pathname.startsWith(p))) {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
-  } else if (root && STUDENT_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+  } else if (
+    root &&
+    STUDENT_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))
+  ) {
     // On SANAD, learning happens on each academy's own site; the dashboard lists them.
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
@@ -111,7 +124,10 @@ export async function proxy(request) {
       ? pathname.match(/^\/a\/([^/]+)(\/courses\/[^/]+)?\/?$/)
       : null;
   if (legacy) {
-    return NextResponse.redirect(academyUrl(legacy[1], root) + (legacy[2] ?? ""));
+    return NextResponse.redirect(
+      academyUrl(legacy[1], siteRoot(requestHost(request.headers), root)) +
+        (legacy[2] ?? ""),
+    );
   }
 
   if (

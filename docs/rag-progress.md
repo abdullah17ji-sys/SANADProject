@@ -8,6 +8,7 @@ Spec: "Build the SANAD RAG System (Course Knowledge Base + Retrieval + Course Ch
 each ending with a stop for the user's review.
 
 ## Ground rules from the spec and the user
+
 - Ask before: adding a paid service, a breaking change to an existing table, changing an existing RLS
   policy, or deleting anything.
 - The codebase wins on conventions; the spec wins on behaviour and security. Report every conflict.
@@ -17,20 +18,22 @@ each ending with a stop for the user's review.
   using a Next 16 API (see AGENTS.md).
 
 ## Decisions already made (do not re-ask)
-| Topic | Decision |
-|---|---|
-| `document_embeddings` | Dropped (guarded: refuses if non-empty), replaced by `course_chunks` |
-| `chat_messages` | Dropped and recreated with `chat_sessions` |
-| Embeddings | `nvidia/nemotron-3-embed-1b:free` on OpenRouter, 2048 dims → `halfvec(2048)`, prefixes `query: ` / `passage: ` |
-| Free tier | ~20 req/min, 50 req/day without credits; free endpoints may retain/train on inputs. Fine for dev/demo; switching model = env change + reindex |
-| Chat model | `AI_CHAT_MODEL=nvidia/nemotron-3-super-120b-a12b:free` (user's choice, 2026-10-07, after testing free models — see Sprint demo) |
-| Chat writes | Server-only (students read their history, cannot write/delete — protects the daily cap). Deviation from spec, made for security |
-| Archived courses | Chunks hidden from students (RLS + function); owner keeps read access |
-| Replace without downtime | `course_materials.ai_active_hash`; retrieval only returns chunks of the active hash; atomic swap in `activate_material_chunks` |
-| Seed data | No `seed.sql`; integration tests create and delete their own fixtures |
-| Database | Local Supabase (Docker). Cloud project `sanad` stays untouched until the user says to push |
+
+| Topic                    | Decision                                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `document_embeddings`    | Dropped (guarded: refuses if non-empty), replaced by `course_chunks`                                                                          |
+| `chat_messages`          | Dropped and recreated with `chat_sessions`                                                                                                    |
+| Embeddings               | `nvidia/nemotron-3-embed-1b:free` on OpenRouter, 2048 dims → `halfvec(2048)`, prefixes `query: ` / `passage: `                                |
+| Free tier                | ~20 req/min, 50 req/day without credits; free endpoints may retain/train on inputs. Fine for dev/demo; switching model = env change + reindex |
+| Chat model               | `AI_CHAT_MODEL=nvidia/nemotron-3-super-120b-a12b:free` (user's choice, 2026-10-07, after testing free models — see Sprint demo)               |
+| Chat writes              | Server-only (students read their history, cannot write/delete — protects the daily cap). Deviation from spec, made for security               |
+| Archived courses         | Chunks hidden from students (RLS + function); owner keeps read access                                                                         |
+| Replace without downtime | `course_materials.ai_active_hash`; retrieval only returns chunks of the active hash; atomic swap in `activate_material_chunks`                |
+| Seed data                | No `seed.sql`; integration tests create and delete their own fixtures                                                                         |
+| Database                 | Local Supabase (Docker). Cloud project `sanad` stays untouched until the user says to push                                                    |
 
 ## Local environment
+
 - `supabase start -x realtime,logflare,vector,imgproxy,edge-runtime,supavisor,studio --ignore-health-check`
   (Docker VM has only 2 CPUs / 2.8 GB). Ports moved to 553xx because another local project uses 543xx:
   API `http://127.0.0.1:55321`, DB `55322`.
@@ -42,6 +45,7 @@ each ending with a stop for the user's review.
 ## Status
 
 ### Phase 0 — contract ✅ done, waiting for the user's review
+
 - Migrations `supabase/migrations/20261007100000`…`100500`: AI columns on `course_materials`,
   `course_chunks`, `material_ingestion_jobs` (+ `claim_ingestion_job`, `activate_material_chunks`,
   service-role only), `match_course_chunks` (hybrid vector + full-text, RRF k=60, security invoker),
@@ -54,10 +58,12 @@ each ending with a stop for the user's review.
   `ai_status` via the existing UPDATE policy (self-harm only, display field) — tell the user.
 
 ### Phase 1 — ingestion ✅ done on branch `feature/rag-phase1` (not pushed), waiting for the user's review
+
 Phase 0 approved by the user. Samples: `docs/1_مذكرة_….pdf` (Arabic, 96 pages) and
 `docs/Chapter_4_v8.0_r1.pdf` — **the "English PDF" is really a PPTX renamed to .pdf** (68 slides);
 it is used as the not-a-PDF case. A real English PDF is still needed for the E2E check (step 6).
 Samples are untracked; never commit them.
+
 1. ✅ `src/lib/ai/rag/extract/` — pdf.js items → lines with restored spaces (Word-exported Arabic PDFs
    have no space glyphs), font size per line; Arabic repairs gated by document signatures (reversed
    lam ligatures `اإل`→`الإ`, tatweel mapped to `ة`); reversed visual-order detection; header/footer/
@@ -125,28 +131,29 @@ Samples are untracked; never commit them.
    - No per-instructor rate limit on toggle/retry. Re-runs of an unchanged file are cheap (no
      re-embedding), so left as is.
    - English PDF received (Chapter_5); slide decks chunk too small, see step 6.
-   Follow-ups (not done, by choice): headings that are bold but same size (needs font-name parsing);
-   "partially indexed" status for half-scanned PDFs; `activate_material_chunks` doesn't check
-   `attempts` (harmless: only same-hash, idempotent); `finish` is several statements, not one SQL
-   function.
+     Follow-ups (not done, by choice): headings that are bold but same size (needs font-name parsing);
+     "partially indexed" status for half-scanned PDFs; `activate_material_chunks` doesn't check
+     `attempts` (harmless: only same-hash, idempotent); `finish` is several statements, not one SQL
+     function.
 
 Tests at the end of Phase 1: `npm test` 462 passed + 1 known pre-existing failure (onboarding);
 `npm run test:integration` 40 passed (27 Phase 0 + 13 ingestion); `next build` passes.
 
 ### Sprint demo (temporary) ✅ working, 2026-10-07
+
 A small demo for the sprint review, **not** Phase 2 (no student page, sessions, history, caps or course
 button). Delete these files when the real chatbot lands:
 
-| File | What |
-|---|---|
-| `src/app/dashboard/rag-demo/page.js` | page `/dashboard/rag-demo`, instructors only (`notFound()` otherwise), lists own non-archived courses with their ready-material count |
-| `src/app/dashboard/rag-demo/actions.js` | `askDemoAction`: zod → `getCourseAccess` must be `owner` → `getCourseContext` (user's session, RLS; k 6, 2500 tokens) → answer; returns chunks + timings |
-| `src/app/dashboard/rag-demo/rag-demo-view.js` | "demo only, you simulate the student" notice → course cards (0 ready = disabled) → chat (in-memory only, each question answered on its own); answer with clickable `[n]`, collapsible sources (title, pages, heading path, score), timings, RTL via `dir="auto"` |
-| `ragDemo` item in `src/components/dashboard/sidebar.js` (+ `Dashboard.nav.ragDemo` strings) | "RAG demo" tab, instructor accounts only |
-| `src/lib/ai/rag/demo-answer.js` | answer ONLY from the numbered context; material fenced in `<course_material>` as data; reply in the question's language; fixed refusal sentence; no model call when nothing was retrieved; normalizes `【1】` / `[١]` citations |
-| `tests/rag-demo-answer.test.js` | unit tests for the helper |
-| `scripts/rag-ask.mjs` + `"rag:ask"` in `package.json` | CLI backup: signs in as a real user (`RAG_ASK_EMAIL`/`RAG_ASK_PASSWORD`), prints top 5 chunks with pages under RLS |
-| `RagDemo` block in `src/lib/i18n/messages/{en,ar}.json` | UI strings |
+| File                                                                                        | What                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/dashboard/rag-demo/page.js`                                                        | page `/dashboard/rag-demo`, instructors only (`notFound()` otherwise), lists own non-archived courses with their ready-material count                                                                                                                            |
+| `src/app/dashboard/rag-demo/actions.js`                                                     | `askDemoAction`: zod → `getCourseAccess` must be `owner` → `getCourseContext` (user's session, RLS; k 6, 2500 tokens) → answer; returns chunks + timings                                                                                                         |
+| `src/app/dashboard/rag-demo/rag-demo-view.js`                                               | "demo only, you simulate the student" notice → course cards (0 ready = disabled) → chat (in-memory only, each question answered on its own); answer with clickable `[n]`, collapsible sources (title, pages, heading path, score), timings, RTL via `dir="auto"` |
+| `ragDemo` item in `src/components/dashboard/sidebar.js` (+ `Dashboard.nav.ragDemo` strings) | "RAG demo" tab, instructor accounts only                                                                                                                                                                                                                         |
+| `src/lib/ai/rag/demo-answer.js`                                                             | answer ONLY from the numbered context; material fenced in `<course_material>` as data; reply in the question's language; fixed refusal sentence; no model call when nothing was retrieved; normalizes `【1】` / `[١]` citations                                  |
+| `tests/rag-demo-answer.test.js`                                                             | unit tests for the helper                                                                                                                                                                                                                                        |
+| `scripts/rag-ask.mjs` + `"rag:ask"` in `package.json`                                       | CLI backup: signs in as a real user (`RAG_ASK_EMAIL`/`RAG_ASK_PASSWORD`), prints top 5 chunks with pages under RLS                                                                                                                                               |
+| `RagDemo` block in `src/lib/i18n/messages/{en,ar}.json`                                     | UI strings                                                                                                                                                                                                                                                       |
 
 Model choice (same retrieved chunks for every model, 4 questions): `nemotron-3-super-120b-a12b:free`
 4/4 correct, 1–8 s; `nemotron-3-ultra-550b-a55b:free` 2/4 (37 s once, two empty replies);
@@ -157,19 +164,19 @@ Model choice (same retrieved chunks for every model, 4 questions): `nemotron-3-s
 17.6 s; questions through the same path as the action, as the instructor under RLS, model
 nemotron-3-super). Pages are from the PDF.
 
-| # | Kind | Question | Answer (short) | Cited | Retrieval / answer |
-|---|---|---|---|---|---|
-| 1 | Arabic | ما هي مستويات الوقاية من الإعاقة؟ | ثلاثة مستويات: أولية (منع الإصابة)، ثانوية (منع تحول العطل إلى عجز)، ثالثة (منع تطور العجز إلى إعاقة) | AR pp. 7-8 | 4030 ms (cold) / 4726 ms |
-| 2 | Arabic | ما هو تعريف التربية الخاصة؟ | ثلاثة تعريفات من المذكرة (تدريس مصمم خصيصًا، عملية تعليمية متخصصة، نمط من الخدمات والبرامج) | AR p. 5 | 2532 / 8067 ms |
-| 3 | Arabic | ما هي خصائص الأطفال ذوي صعوبات التعلم؟ | التحصيل الأكاديمي، الذاكرة، الانتباه، الإدراك، المشكلات الاجتماعية والانفعالية | AR pp. 21, 22, 22-23, 23 | 511 / 6451 ms |
-| 4 | English | How does Dijkstra's link state algorithm work? | Global topology via flooding, then Dijkstra from each router; result builds the forwarding table (OSPF) | EN pp. 6-9, 14-15 | 411 / 4713 ms |
-| 5 | English | What is the difference between intra-AS and inter-AS routing? | Inside one AS vs between ASes (BGP); performance vs policy; scaling | EN pp. 10-13, 22-24 | 600 / 6525 ms |
-| 6 | English | What is ICMP used for? | Network-level info between hosts/routers: error reporting, echo request/reply (ping) | EN pp. 25-27 | 722 / 4845 ms |
-| 7 | Cross-lang EN→AR | What are the categories of disability described in the course? | Eight categories (intellectual, learning, visual, hearing, physical/health, emotional/behavioural, speech/language, autism), answered in English | AR pp. 6, 67-68 | 413 / 6959 ms |
-| 8 | Cross-lang EN→AR | What role does the family play for a child with a disability? | Shapes development; parents reinforce and transfer learning home; improves quality of life | AR pp. 8-9 | 445 / 5707 ms |
-| 9 | Cross-lang AR→EN | ما هو بروتوكول BGP؟ | بروتوكول التوجيه بين النطاقات في الإنترنت (eBGP/iBGP، السياسات)، answered in Arabic | EN pp. 16-19 | 263 / 8137 ms |
-| 10 | Out of scope | Who won the 2022 FIFA World Cup? | "This is not in the course material." | — | 324 / 2481 ms |
-| 11 | Out of scope | ما هي عاصمة اليابان؟ | "هذه المعلومة غير موجودة في مادة المقرر." | — | 341 / 1556 ms |
+| #   | Kind             | Question                                                       | Answer (short)                                                                                                                                   | Cited                    | Retrieval / answer       |
+| --- | ---------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ | ------------------------ |
+| 1   | Arabic           | ما هي مستويات الوقاية من الإعاقة؟                              | ثلاثة مستويات: أولية (منع الإصابة)، ثانوية (منع تحول العطل إلى عجز)، ثالثة (منع تطور العجز إلى إعاقة)                                            | AR pp. 7-8               | 4030 ms (cold) / 4726 ms |
+| 2   | Arabic           | ما هو تعريف التربية الخاصة؟                                    | ثلاثة تعريفات من المذكرة (تدريس مصمم خصيصًا، عملية تعليمية متخصصة، نمط من الخدمات والبرامج)                                                      | AR p. 5                  | 2532 / 8067 ms           |
+| 3   | Arabic           | ما هي خصائص الأطفال ذوي صعوبات التعلم؟                         | التحصيل الأكاديمي، الذاكرة، الانتباه، الإدراك، المشكلات الاجتماعية والانفعالية                                                                   | AR pp. 21, 22, 22-23, 23 | 511 / 6451 ms            |
+| 4   | English          | How does Dijkstra's link state algorithm work?                 | Global topology via flooding, then Dijkstra from each router; result builds the forwarding table (OSPF)                                          | EN pp. 6-9, 14-15        | 411 / 4713 ms            |
+| 5   | English          | What is the difference between intra-AS and inter-AS routing?  | Inside one AS vs between ASes (BGP); performance vs policy; scaling                                                                              | EN pp. 10-13, 22-24      | 600 / 6525 ms            |
+| 6   | English          | What is ICMP used for?                                         | Network-level info between hosts/routers: error reporting, echo request/reply (ping)                                                             | EN pp. 25-27             | 722 / 4845 ms            |
+| 7   | Cross-lang EN→AR | What are the categories of disability described in the course? | Eight categories (intellectual, learning, visual, hearing, physical/health, emotional/behavioural, speech/language, autism), answered in English | AR pp. 6, 67-68          | 413 / 6959 ms            |
+| 8   | Cross-lang EN→AR | What role does the family play for a child with a disability?  | Shapes development; parents reinforce and transfer learning home; improves quality of life                                                       | AR pp. 8-9               | 445 / 5707 ms            |
+| 9   | Cross-lang AR→EN | ما هو بروتوكول BGP؟                                            | بروتوكول التوجيه بين النطاقات في الإنترنت (eBGP/iBGP، السياسات)، answered in Arabic                                                              | EN pp. 16-19             | 263 / 8137 ms            |
+| 10  | Out of scope     | Who won the 2022 FIFA World Cup?                               | "This is not in the course material."                                                                                                            | —                        | 324 / 2481 ms            |
+| 11  | Out of scope     | ما هي عاصمة اليابان؟                                           | "هذه المعلومة غير موجودة في مادة المقرر."                                                                                                        | —                        | 341 / 1556 ms            |
 
 11/11 correct: right language, right pages, both out-of-scope questions refused. The page itself was
 also driven in headless Chrome (login cookie → `/dashboard/rag-demo`, RTL, course list, chunk cards);
@@ -209,6 +216,7 @@ free model or daily limit. `.env.development.local` now puts `google/gemini-3.1-
 (fast) with nemotron as the fallback.
 
 **Live demo steps**
+
 1. Start Docker Desktop.
 2. `supabase start -x realtime,logflare,vector,imgproxy,edge-runtime,supavisor,studio --ignore-health-check`,
    then run `supabase status` until the DB is healthy.
@@ -231,20 +239,21 @@ free model or daily limit. `.env.development.local` now puts `google/gemini-3.1-
    course page URL).
 
 ### Merge of `main` (teammate's quiz + RAG work) ⏳ on branch `merge/main-into-rag-phase1`, not committed
+
 2026-10-07. `main` (f110cbd: local supabase, sidebar redesign, quiz authoring, AI quiz generation)
 merged into `feature/rag-phase1` with `--no-commit`; the user tests the site before it is committed.
 The teammate built his own ingestion on our Phase 0 contract (same tables, `retrieve.js` untouched).
 
-| His file | Kept? | Why |
-|---|---|---|
-| `extract/pptx.js` (+ `tests/rag-extract-pptx.test.js`) | **kept** | we had no PPTX extractor |
-| `extract/pdf.js` (`unpdf.extractText`) | dropped | ours keeps font sizes (headings), repairs Arabic, sniffs bytes, gates OCR |
-| `chunk.js` `chunkBlocks` + `prepare.js` | dropped | ours detects headings, merges tiny slide sections, never mixes sections |
-| `ingest.js`, `ingestion-repository.js` | dropped (ours kept) | ours guards job writes (`JobLostError`), skips re-embedding unchanged files, keeps the live version on failure, stores short error codes only, stops at a deadline, Paused state |
-| `api/rag/worker/route.js` | dropped (ours kept) | ours: GET + POST, 404 when the secret is unset |
-| `queueIngestion` in `courses/actions.js` | dropped | replaced by our `scheduleIngestion` (`trigger.js`) |
-| `lib/ai/llm.js` (`chatJson`) | **kept**, adapted | sends a comma-separated `AI_CHAT_MODEL` as OpenRouter fallbacks (it sent the raw string) |
-| quiz authoring/generation, 2 migrations, sidebar redesign, course sub-pages | **kept** | |
+| His file                                                                    | Kept?               | Why                                                                                                                                                                              |
+| --------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `extract/pptx.js` (+ `tests/rag-extract-pptx.test.js`)                      | **kept**            | we had no PPTX extractor                                                                                                                                                         |
+| `extract/pdf.js` (`unpdf.extractText`)                                      | dropped             | ours keeps font sizes (headings), repairs Arabic, sniffs bytes, gates OCR                                                                                                        |
+| `chunk.js` `chunkBlocks` + `prepare.js`                                     | dropped             | ours detects headings, merges tiny slide sections, never mixes sections                                                                                                          |
+| `ingest.js`, `ingestion-repository.js`                                      | dropped (ours kept) | ours guards job writes (`JobLostError`), skips re-embedding unchanged files, keeps the live version on failure, stores short error codes only, stops at a deadline, Paused state |
+| `api/rag/worker/route.js`                                                   | dropped (ours kept) | ours: GET + POST, 404 when the secret is unset                                                                                                                                   |
+| `queueIngestion` in `courses/actions.js`                                    | dropped             | replaced by our `scheduleIngestion` (`trigger.js`)                                                                                                                               |
+| `lib/ai/llm.js` (`chatJson`)                                                | **kept**, adapted   | sends a comma-separated `AI_CHAT_MODEL` as OpenRouter fallbacks (it sent the raw string)                                                                                         |
+| quiz authoring/generation, 2 migrations, sidebar redesign, course sub-pages | **kept**            |                                                                                                                                                                                  |
 
 Adaptations: `extractMaterial()` in `extract/index.js` picks PDF or PPTX **by the bytes** (a PPTX renamed
 to .pdf is now read); slides become pages whose title line is "larger", so our chunker makes it a heading.
@@ -258,22 +267,40 @@ published quizzes only). `20261007120000` is data-only (re-queues pdf/pptx marke
 get a job from the orphan sweep in `/api/rag/worker`, or when the instructor presses Retry).
 
 ### Phase 2 — chatbot ⏳ not started
+
 - `POST /api/courses/[courseId]/chat`: auth → zod → enrolled + published + ≥1 ready material
   (else `not_ready`) → daily cap (`CHAT_DAILY_CAP`) → rewrite follow-up into a standalone query →
   pre-retrieve → Mastra agent (`@mastra/core`, `@openrouter/ai-sdk-provider`) with a
   `searchCourseMaterials` tool whose courseId comes from `requestContext`, max 2 steps → NDJSON stream
   (citations, deltas, done) → persist via `after()` with tokens + latency.
+- **Mastra (2026-11-12):** every chat call now goes through Mastra (`@mastra/core` 1.82, `src/mastra/`),
+  on the first `AI_CHAT_MODEL` (`deepseek/deepseek-v4.1-flash`) via Mastra's built-in OpenRouter provider;
+  the rest of the list goes as OpenRouter `models` fallbacks (`src/mastra/model.js`).
+  - `course-assistant` agent: streamed by `src/mastra/stream-answer.js` with the same events/errors
+    `services/chatbot-service.js` handled. Excerpts are still pre-retrieved, and the agent has the
+    planned `searchCourseMaterials` tool (`src/mastra/tools/`): courseId comes from `RequestContext`
+    (never a tool argument), retrieval runs under the student's RLS, at most `MAX_SEARCHES` = 2 per
+    answer, results fenced and numbered after the given excerpts (`src/mastra/excerpts.js`), so `[n]`
+    citations stay exact. `maxSteps` = 3.
+  - `study-content` agent: `chatJson` (quiz generation, quiz feedback, flashcards/concepts, study plan)
+    and the RAG demo, through `src/mastra/generate-text.js` with per-call instructions.
+  - No `@openrouter/ai-sdk-provider` (Mastra bundles it). No client retries (`maxRetries: 0` + a no-retry
+    `StreamErrorRetryProcessor`). Mastra storage is in-memory (chats stay in Supabase).
+    `MASTRA_TELEMETRY_DISABLED=1`. Mastra forwards `temperature` only for models its registry knows.
+    Embeddings still call OpenRouter directly. Tests fake OpenRouter with `tests/fixtures/openrouter.js`.
 - Prompt: answer only from context; otherwise refuse and point to the instructor; reply in the
   student's language; cite `[n]`; material fenced as data.
 - Student UI at `/dashboard/explore/[courseId]/assistant` + a button on the course page: sessions,
   streaming, citation chips → signed URL `#page=N`, all states, RTL.
 
 ### Phase 3 — eval + ops ⏳ not started
+
 `rag-eval/` (2 courses, ≥30 questions incl. cross-language and ≥5 out-of-scope) → recall@8,
 faithfulness, refusal accuracy, p50/p95 latency → `rag-eval/reports/<date>.md`. `npm run rag:reindex`.
 OCR only if the user approves the cost. QA doc `ragTestCases.md` (same format as `coursesCrudTestCases.md`).
 
 ### Side task — copy cloud data to local ⏳ not started (user asked for it)
+
 Script (e.g. `npm run db:pull-cloud`) each colleague runs with their own credentials:
 `supabase db dump --linked --data-only --use-copy` (auth + public; exclude `document_embeddings`,
 `chat_messages`, migrations table) → restore into local with `session_replication_role = replica` →
@@ -282,4 +309,5 @@ cloud → local with a node script. Needs `SUPABASE_DB_PASSWORD` in `.env.local`
 real users' PII: keep it in gitignored `supabase/.temp`, never commit it.
 
 ## Update this file
+
 At the end of each step: mark it done, note deviations and anything the user decided.

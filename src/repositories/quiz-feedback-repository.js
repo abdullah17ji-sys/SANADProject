@@ -27,7 +27,9 @@ export async function loadAttemptForFeedback(attemptId, studentId) {
   const { data: questions } = ids.length
     ? await admin.from("quiz_questions").select("id, difficulty").in("id", ids)
     : { data: [] };
-  const difficulty = new Map((questions ?? []).map((q) => [q.id, q.difficulty]));
+  const difficulty = new Map(
+    (questions ?? []).map((q) => [q.id, q.difficulty]),
+  );
 
   return {
     ok: true,
@@ -66,7 +68,8 @@ export async function claimFeedback(attemptId, studentId, now = Date.now()) {
     .eq("student_id", studentId)
     .maybeSingle();
   if (!current) return { ok: false, reason: "not_found" };
-  if (current.ai_feedback_status === "ready") return { ok: true, claimed: false };
+  if (current.ai_feedback_status === "ready")
+    return { ok: true, claimed: false };
   if (
     current.ai_feedback_status === "pending" &&
     current.ai_feedback_at &&
@@ -76,7 +79,10 @@ export async function claimFeedback(attemptId, studentId, now = Date.now()) {
 
   let query = admin
     .from("quiz_attempts")
-    .update({ ai_feedback_status: "pending", ai_feedback_at: new Date(now).toISOString() })
+    .update({
+      ai_feedback_status: "pending",
+      ai_feedback_at: new Date(now).toISOString(),
+    })
     .eq("id", attemptId)
     .eq("student_id", studentId);
   // Only if nobody changed it since we read it.
@@ -114,7 +120,10 @@ export async function failFeedback(attemptId, studentId) {
   const admin = createAdminClient();
   await admin
     .from("quiz_attempts")
-    .update({ ai_feedback_status: "failed", ai_feedback_at: new Date().toISOString() })
+    .update({
+      ai_feedback_status: "failed",
+      ai_feedback_at: new Date().toISOString(),
+    })
     .eq("id", attemptId)
     .eq("student_id", studentId);
 }

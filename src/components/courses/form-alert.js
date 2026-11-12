@@ -6,7 +6,16 @@ import { useTranslations } from "next-intl";
 export function FormAlert({ error }) {
   const t = useTranslations("Courses");
   if (!error) return null;
-  const known = ["invalid", "unauthenticated", "forbidden", "not_found", "has_students", "invalid_transition", "stale", "no_questions"];
+  const known = [
+    "invalid",
+    "unauthenticated",
+    "forbidden",
+    "not_found",
+    "has_students",
+    "invalid_transition",
+    "stale",
+    "no_questions",
+  ];
   return (
     <div
       role="alert"

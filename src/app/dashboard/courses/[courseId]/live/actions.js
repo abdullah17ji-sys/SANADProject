@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { idSchema } from "@/lib/courses/validation";
 import { sessionInputSchema } from "@/lib/live/sessions";
-import { cancelSession, editSession, scheduleSession } from "@/services/live-session-service";
+import {
+  cancelSession,
+  editSession,
+  scheduleSession,
+} from "@/services/live-session-service";
 
 /** Instructor live-session Server Actions (FR29 – FR31). The service checks ownership. */
 
@@ -27,8 +31,15 @@ export async function saveSessionAction(_prev, formData) {
   const input = readInput(formData);
   if (!courseId.success) return { error: "invalid" };
   if (!input.success) {
-    const issue = input.error.issues.find((i) => i.path[0] === "endsAt")?.message;
-    return { error: issue === "end_before_start" || issue === "bad_length" ? issue : "invalid" };
+    const issue = input.error.issues.find(
+      (i) => i.path[0] === "endsAt",
+    )?.message;
+    return {
+      error:
+        issue === "end_before_start" || issue === "bad_length"
+          ? issue
+          : "invalid",
+    };
   }
 
   const result = sessionId
@@ -42,7 +53,10 @@ export async function saveSessionAction(_prev, formData) {
 }
 
 export async function cancelSessionAction(courseId, sessionId) {
-  if (!idSchema.safeParse(courseId).success || !idSchema.safeParse(sessionId).success)
+  if (
+    !idSchema.safeParse(courseId).success ||
+    !idSchema.safeParse(sessionId).success
+  )
     return { error: "invalid" };
   const result = await cancelSession(sessionId);
   if (!result.ok) return { error: result.reason };

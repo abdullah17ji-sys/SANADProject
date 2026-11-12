@@ -21,7 +21,11 @@ export function OnboardingForm({ next = "/dashboard" }) {
         : null;
 
   return (
-    <form action={formAction} className="mx-auto w-full max-w-sm text-center" noValidate>
+    <form
+      action={formAction}
+      className="mx-auto w-full max-w-sm text-center"
+      noValidate
+    >
       <Image
         src="/logo.png"
         alt=""
@@ -49,7 +53,7 @@ export function OnboardingForm({ next = "/dashboard" }) {
 
       <label
         htmlFor="name"
-        className="mb-1.5 mt-6 block text-start text-[13px] font-medium text-ink"
+        className="mt-6 mb-1.5 block text-start text-[13px] font-medium text-ink"
       >
         {t("onboarding.nameLabel")}
       </label>
@@ -62,7 +66,7 @@ export function OnboardingForm({ next = "/dashboard" }) {
         autoComplete="name"
         disabled={pending}
         placeholder={t("onboarding.namePlaceholder")}
-        className="h-12 w-full rounded-xl border border-border bg-paper px-4 text-start text-[15px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-primary/50 disabled:opacity-60"
+        className="h-12 w-full rounded-xl border border-border bg-paper px-4 text-start text-[15px] text-ink transition-colors outline-none placeholder:text-ink-soft/60 focus:border-primary/50 disabled:opacity-60"
       />
 
       <button
@@ -70,7 +74,9 @@ export function OnboardingForm({ next = "/dashboard" }) {
         disabled={pending}
         className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
       >
-        {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+        {pending ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : null}
         {pending ? t("onboarding.saving") : t("onboarding.save")}
       </button>
     </form>

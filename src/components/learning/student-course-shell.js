@@ -17,10 +17,21 @@ import { cx } from "@/components/courses/ui";
 // Enrolled students get every tab; the owner previews lessons and the assistant.
 const TABS = [
   { key: "lessons", path: "", icon: BookOpenText },
-  { key: "assistant", path: "/assistant", icon: MessageCircleQuestion, owner: true },
-  { key: "flashcards", path: "/flashcards", icon: GalleryVerticalEnd, owner: true },
+  {
+    key: "assistant",
+    path: "/assistant",
+    icon: MessageCircleQuestion,
+    owner: true,
+  },
+  {
+    key: "flashcards",
+    path: "/flashcards",
+    icon: GalleryVerticalEnd,
+    owner: true,
+  },
   { key: "plan", path: "/plan", icon: CalendarCheck, owner: true },
   { key: "live", path: "/live", icon: Radio, owner: true },
+  { key: "quizzes", path: "/quizzes", icon: ListChecks },
 ];
 
 /** Header + tabs shared by every page of a student's course workspace. */
@@ -41,7 +52,10 @@ export function StudentCourseShell({ course, children }) {
               href="/dashboard/learning"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-md text-sm font-medium text-ink-soft hover:text-ink"
             >
-              <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              <ArrowLeft
+                className="h-4 w-4 rtl:rotate-180"
+                aria-hidden="true"
+              />
               {t("shell.back")}
             </Link>
             {course.progress ? (
@@ -73,7 +87,7 @@ export function StudentCourseShell({ course, children }) {
 
           <nav
             aria-label={t("shell.tabsLabel")}
-            className="-mb-px mt-4 flex gap-1 overflow-x-auto"
+            className="mt-4 -mb-px flex gap-1 overflow-x-auto"
           >
             {tabs.map((tab) => {
               const href = base + tab.path;
@@ -99,15 +113,6 @@ export function StudentCourseShell({ course, children }) {
                 </Link>
               );
             })}
-            {course.isEnrolled ? (
-              <Link
-                href={`/dashboard/explore/${course.id}#student-quizzes`}
-                className="inline-flex h-11 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-semibold text-ink-soft transition-colors hover:text-ink"
-              >
-                <ListChecks className="h-4 w-4" aria-hidden="true" />
-                {t("shell.tabs.quizzes")}
-              </Link>
-            ) : null}
           </nav>
         </div>
       </header>

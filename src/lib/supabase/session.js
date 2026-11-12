@@ -46,7 +46,7 @@ async function mintForEmail(email) {
   if (error || !tokenHash) {
     throw new SessionMintError(
       "mint_failed",
-      error?.message || "Supabase did not return a magic-link token"
+      error?.message || "Supabase did not return a magic-link token",
     );
   }
 
@@ -81,11 +81,11 @@ async function mintForPhone(userId, phone) {
 
   if (signInError) {
     const disabled = /phone.*(disabled|not enabled|unsupported)/i.test(
-      signInError.message ?? ""
+      signInError.message ?? "",
     );
     throw new SessionMintError(
       disabled ? "phone_provider_disabled" : "mint_failed",
-      signInError.message
+      signInError.message,
     );
   }
   return true;

@@ -26,11 +26,13 @@ export function UserMenu({
         onClick={onNavigate}
         aria-hidden={loading ? "true" : undefined}
         className={
-          "inline-flex h-9 items-center gap-2 rounded-full bg-ink px-[18px] text-[13px] font-semibold leading-[18px] text-paper transition-opacity duration-200 hover:opacity-90 " +
+          "inline-flex h-9 items-center gap-2 rounded-full bg-ink px-[18px] text-[13px] leading-[18px] font-semibold text-paper transition-opacity duration-200 hover:opacity-90 " +
           (loading ? "pointer-events-none opacity-0" : "opacity-100")
         }
       >
-        {ArrowIcon ? <ArrowIcon className="h-[13px] w-[13px]" strokeWidth={1.75} /> : null}
+        {ArrowIcon ? (
+          <ArrowIcon className="h-[13px] w-[13px]" strokeWidth={1.75} />
+        ) : null}
         {loginLabel}
       </Link>
     );
@@ -41,7 +43,7 @@ export function UserMenu({
       <Link
         href="/dashboard"
         onClick={onNavigate}
-        className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-[18px] text-[13px] font-semibold leading-[18px] text-paper transition-opacity duration-200 hover:opacity-90"
+        className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-[18px] text-[13px] leading-[18px] font-semibold text-paper transition-opacity duration-200 hover:opacity-90"
       >
         {t("dashboard")}
       </Link>
@@ -51,9 +53,13 @@ export function UserMenu({
           if (onNavigate) onNavigate();
           signOut();
         }}
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-[18px] text-[13px] font-semibold leading-[18px] text-ink transition-colors duration-200 hover:border-primary/40 hover:text-primary"
+        className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-[18px] text-[13px] leading-[18px] font-semibold text-ink transition-colors duration-200 hover:border-primary/40 hover:text-primary"
       >
-        <LogOut className="h-[13px] w-[13px]" strokeWidth={1.75} aria-hidden="true" />
+        <LogOut
+          className="h-[13px] w-[13px]"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
         {t("signOut")}
       </button>
     </div>

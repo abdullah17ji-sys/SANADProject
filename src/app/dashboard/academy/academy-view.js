@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { AcademyForm } from "@/components/academy/academy-form";
 import { cx } from "@/components/courses/ui";
-import { academyLabel, academyUrl } from "@/lib/academies/url";
+import { useAcademyLinks } from "@/components/academy/site-root-provider";
 
 const QUICK_LINKS = [
   { key: "general", icon: Settings2, href: "/dashboard/settings/general" },
@@ -98,6 +98,7 @@ export function AcademyView({ academy, stats, siteHost }) {
 }
 
 function PageHeader({ t, academy }) {
+  const { academyUrl } = useAcademyLinks();
   return (
     <header className="space-y-4">
       <nav
@@ -152,6 +153,7 @@ function PageHeader({ t, academy }) {
 }
 
 function Hero({ t, academy, stats }) {
+  const { academyLabel } = useAcademyLinks();
   return (
     <section className="shadow-lifted relative overflow-hidden rounded-[1.75rem] border border-border bg-paper-raised">
       <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-warm-200 via-warm-100 to-warm-300 sm:h-48">
@@ -236,6 +238,7 @@ function Hero({ t, academy, stats }) {
 }
 
 function CopyField({ t, slug }) {
+  const { academyUrl, academyLabel } = useAcademyLinks();
   const [copied, setCopied] = useState(false);
 
   async function copy() {

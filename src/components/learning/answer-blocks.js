@@ -7,7 +7,9 @@ const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+/;
  */
 export function toBlocks(text) {
   const blocks = [];
-  for (const chunk of String(text ?? "").replace(/^#+\s*/gm, "").split(/\n{2,}/)) {
+  for (const chunk of String(text ?? "")
+    .replace(/^#+\s*/gm, "")
+    .split(/\n{2,}/)) {
     let para = [];
     let list = null;
     const flushPara = () => {

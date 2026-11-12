@@ -16,8 +16,12 @@ export function StudentLiveView({ courseId, state }) {
   const router = useRouter();
   const liveCall = useLiveCall();
   const live = state.sessions.filter((s) => s.phase === "live");
-  const upcoming = state.sessions.filter((s) => ["upcoming", "open", "cancelled"].includes(s.phase));
-  const past = state.sessions.filter((s) => s.phase === "ended" || s.phase === "missed").reverse();
+  const upcoming = state.sessions.filter((s) =>
+    ["upcoming", "open", "cancelled"].includes(s.phase),
+  );
+  const past = state.sessions
+    .filter((s) => s.phase === "ended" || s.phase === "missed")
+    .reverse();
 
   // A session that starts while the page is open shows its Join button without a reload.
   useEffect(() => {
@@ -29,25 +33,41 @@ export function StudentLiveView({ courseId, state }) {
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-10">
       <div>
-        <h2 className="font-display text-3xl leading-tight text-ink sm:text-4xl">{t("student.title")}</h2>
-        <p className="mt-1 text-[15px] text-ink-soft">{t("student.subtitle")}</p>
+        <h2 className="font-display text-3xl leading-tight text-ink sm:text-4xl">
+          {t("student.title")}
+        </h2>
+        <p className="mt-1 text-[15px] text-ink-soft">
+          {t("student.subtitle")}
+        </p>
       </div>
 
       {live.map((s) => (
-        <section key={s.id} className={cx(card, "flex flex-wrap items-center gap-4 ring-2 ring-danger/30")}>
+        <section
+          key={s.id}
+          className={cx(
+            card,
+            "flex flex-wrap items-center gap-4 ring-2 ring-danger/30",
+          )}
+        >
           <span className="relative flex h-3 w-3" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-60 motion-reduce:animate-none" />
             <span className="relative inline-flex h-3 w-3 rounded-full bg-danger" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-semibold text-danger">{t("student.liveNow")}</p>
+            <p className="text-[12px] font-semibold text-danger">
+              {t("student.liveNow")}
+            </p>
             <p className="truncate text-base font-semibold text-ink">
               <span dir="auto">{s.title}</span>
             </p>
           </div>
           {liveCall?.call?.session.id === s.id ? (
             // Already in this call (minimized): bring it back instead of joining again.
-            <button type="button" onClick={liveCall.expand} className={btnPrimary}>
+            <button
+              type="button"
+              onClick={liveCall.expand}
+              className={btnPrimary}
+            >
               {t("call.expand")}
             </button>
           ) : (
@@ -59,7 +79,11 @@ export function StudentLiveView({ courseId, state }) {
         </section>
       ))}
 
-      <List title={t("student.upcoming")} empty={t("student.noneUpcoming")} sessions={upcoming} />
+      <List
+        title={t("student.upcoming")}
+        empty={t("student.noneUpcoming")}
+        sessions={upcoming}
+      />
       {past.length ? <List title={t("student.past")} sessions={past} /> : null}
     </div>
   );
@@ -70,27 +94,47 @@ function List({ title, empty, sessions }) {
   const locale = useLocale();
   return (
     <section className={cx(card, "p-0 sm:p-0")}>
-      <h3 className="border-b border-border px-5 py-3 text-sm font-semibold text-ink">{title}</h3>
+      <h3 className="border-b border-border px-5 py-3 text-sm font-semibold text-ink">
+        {title}
+      </h3>
       {sessions.length === 0 ? (
         <p className="px-5 py-6 text-center text-sm text-ink-muted">{empty}</p>
       ) : (
         <ul className="divide-y divide-border">
           {sessions.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-start gap-3 px-5 py-4">
+            <li
+              key={s.id}
+              className="flex flex-wrap items-start gap-3 px-5 py-4"
+            >
               <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
                 <Video className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className={cx("text-sm font-semibold", s.phase === "cancelled" ? "text-ink-muted line-through" : "text-ink")}>
+                  <p
+                    className={cx(
+                      "text-sm font-semibold",
+                      s.phase === "cancelled"
+                        ? "text-ink-muted line-through"
+                        : "text-ink",
+                    )}
+                  >
                     <span dir="auto">{s.title}</span>
                   </p>
-                  {s.phase !== "upcoming" ? <PhaseBadge phase={s.phase === "open" ? "upcoming" : s.phase} /> : null}
+                  {s.phase !== "upcoming" ? (
+                    <PhaseBadge
+                      phase={s.phase === "open" ? "upcoming" : s.phase}
+                    />
+                  ) : null}
                 </div>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12px] text-ink-muted">
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" aria-hidden="true" />
-                    <SessionTimeRange start={s.scheduledDate} minutes={s.durationMinutes} locale={locale} />
+                    <SessionTimeRange
+                      start={s.scheduledDate}
+                      minutes={s.durationMinutes}
+                      locale={locale}
+                    />
                   </span>
                 </p>
                 {s.description ? (
@@ -99,7 +143,9 @@ function List({ title, empty, sessions }) {
                   </p>
                 ) : null}
                 {s.phase === "open" ? (
-                  <p className="mt-1 text-[12px] text-ink-muted">{t("student.waitingForHost")}</p>
+                  <p className="mt-1 text-[12px] text-ink-muted">
+                    {t("student.waitingForHost")}
+                  </p>
                 ) : null}
               </div>
             </li>

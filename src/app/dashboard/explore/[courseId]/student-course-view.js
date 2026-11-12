@@ -418,7 +418,7 @@ function SurveySection({ courseId, survey }) {
 }
 
 /** Published quizzes with the student's best score; each opens the quiz page. */
-function QuizzesSection({ courseId, quizzes }) {
+export function QuizzesSection({ courseId, quizzes }) {
   const t = useTranslations("StudentQuizzes");
   return (
     <section aria-labelledby="student-quizzes" className={card}>

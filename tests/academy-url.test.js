@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { academyLabel, academyUrl, slugFromHost } from "@/lib/academies/url";
+import {
+  academyLabel,
+  academyUrl,
+  siteRoot,
+  slugFromHost,
+} from "@/lib/academies/url";
 
 describe("academy urls", () => {
   it("builds subdomain labels and links", () => {
@@ -32,5 +37,27 @@ describe("academy urls", () => {
     expect(slugFromHost("a.b.sanad.app", "sanad.app")).toBeNull();
     expect(slugFromHost("demo.other.com", "sanad.app")).toBeNull();
     expect(slugFromHost("demo.sanad.app", "")).toBeNull();
+  });
+});
+
+describe("any port", () => {
+  it("matches academy hosts by name, whatever the port", () => {
+    expect(slugFromHost("almajd.localhost:6060", "localhost:3000")).toBe(
+      "almajd",
+    );
+    expect(slugFromHost("almajd.localhost:6060", "localhost")).toBe("almajd");
+    expect(slugFromHost("localhost:6060", "localhost:3000")).toBeNull();
+  });
+
+  it("builds links on the port the visitor is using", () => {
+    expect(siteRoot("localhost:6060", "localhost:3000")).toBe("localhost:6060");
+    expect(siteRoot("almajd.localhost:6060", "localhost")).toBe(
+      "localhost:6060",
+    );
+    expect(siteRoot("sanad.app", "sanad.app")).toBe("sanad.app");
+    expect(siteRoot("evil.test:6060", "localhost:3000")).toBe("localhost:3000");
+    expect(
+      academyUrl("almajd", siteRoot("localhost:6060", "localhost:3000")),
+    ).toBe("http://almajd.localhost:6060");
   });
 });

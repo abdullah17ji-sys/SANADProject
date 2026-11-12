@@ -15,7 +15,10 @@ export async function verifyRecoveryToken(token) {
   const client = await createClient();
   // A pre-existing login is not proof of recovery. Every reset consumes a real
   // Supabase recovery token before updating this newly authenticated session.
-  const { data, error } = await client.auth.verifyOtp({ token_hash: token, type: "recovery" });
+  const { data, error } = await client.auth.verifyOtp({
+    token_hash: token,
+    type: "recovery",
+  });
   if (error || !data?.session || !data?.user) return null;
   const { data: verified, error: userError } = await client.auth.getUser();
   if (userError || verified?.user?.id !== data.user.id) return null;

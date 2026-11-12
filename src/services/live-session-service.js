@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { getLiveProvider, isLiveConfigured, LiveNotConfiguredError } from "@/lib/live/provider";
+import {
+  getLiveProvider,
+  isLiveConfigured,
+  LiveNotConfiguredError,
+} from "@/lib/live/provider";
 import {
   ATTENDED_PERCENT,
   attendanceByParticipant,
@@ -76,7 +80,11 @@ async function notify(deps, session, kind, courseTitle) {
     await deps.notifyStudents({
       courseId: session.courseId,
       kind,
-      data: { course: courseTitle, title: session.title, startsAt: session.scheduledDate },
+      data: {
+        course: courseTitle,
+        title: session.title,
+        startsAt: session.scheduledDate,
+      },
       actionUrl: studentUrl(session.courseId),
     });
   } catch (error) {
@@ -91,14 +99,17 @@ async function notify(deps, session, kind, courseTitle) {
 export async function listSessions(courseId, deps = defaultDeps) {
   const role = await deps.getCourseRole(courseId);
   if (!role.ok) return role;
-  if (!role.isOwner && !role.isEnrolled) return { ok: false, reason: "forbidden" };
+  if (!role.isOwner && !role.isEnrolled)
+    return { ok: false, reason: "forbidden" };
   const list = await deps.listCourseSessions(courseId);
   if (!list.ok) return list;
   const now = deps.now();
   let sessions = list.sessions.map((s) => withPhase(s, now));
   // Students don't see cancelled sessions that already passed.
   if (!role.isOwner)
-    sessions = sessions.filter((s) => s.phase !== "cancelled" || Date.parse(s.scheduledDate) > now);
+    sessions = sessions.filter(
+      (s) => s.phase !== "cancelled" || Date.parse(s.scheduledDate) > now,
+    );
   return {
     ok: true,
     isOwner: role.isOwner,
@@ -113,8 +124,10 @@ export async function listSessions(courseId, deps = defaultDeps) {
 export async function scheduleSession(courseId, input, deps = defaultDeps) {
   const owner = await ownerOf(courseId, deps);
   if (!owner.ok) return owner;
-  if (owner.course.status === "archived") return { ok: false, reason: "archived" };
-  if (Date.parse(input.startsAt) < deps.now() - 5 * 60_000) return { ok: false, reason: "past_date" };
+  if (owner.course.status === "archived")
+    return { ok: false, reason: "archived" };
+  if (Date.parse(input.startsAt) < deps.now() - 5 * 60_000)
+    return { ok: false, reason: "past_date" };
 
   const id = deps.newId();
   const created = await deps.createSession({
@@ -132,15 +145,24 @@ export async function editSession(sessionId, input, deps = defaultDeps) {
   const access = await sessionAccess(sessionId, deps);
   if (!access.ok) return access;
   if (!access.role.isOwner) return { ok: false, reason: "forbidden" };
-  if (access.session.status !== "scheduled") return { ok: false, reason: "not_editable" };
-  if (Date.parse(input.startsAt) < deps.now() - 5 * 60_000) return { ok: false, reason: "past_date" };
+  if (access.session.status !== "scheduled")
+    return { ok: false, reason: "not_editable" };
+  if (Date.parse(input.startsAt) < deps.now() - 5 * 60_000)
+    return { ok: false, reason: "past_date" };
 
   const updated = await deps.updateSession(sessionId, input);
   if (!updated.ok) return updated;
   const moved =
-    Date.parse(updated.session.scheduledDate) !== Date.parse(access.session.scheduledDate) ||
+    Date.parse(updated.session.scheduledDate) !==
+      Date.parse(access.session.scheduledDate) ||
     updated.session.durationMinutes !== access.session.durationMinutes;
-  if (moved) await notify(deps, updated.session, "live_rescheduled", access.role.course.title);
+  if (moved)
+    await notify(
+      deps,
+      updated.session,
+      "live_rescheduled",
+      access.role.course.title,
+    );
   return { ok: true, session: updated.session };
 }
 
@@ -148,10 +170,16 @@ export async function cancelSession(sessionId, deps = defaultDeps) {
   const access = await sessionAccess(sessionId, deps);
   if (!access.ok) return access;
   if (!access.role.isOwner) return { ok: false, reason: "forbidden" };
-  if (access.session.status !== "scheduled") return { ok: false, reason: "not_editable" };
+  if (access.session.status !== "scheduled")
+    return { ok: false, reason: "not_editable" };
   const updated = await deps.updateSession(sessionId, { status: "cancelled" });
   if (!updated.ok) return updated;
-  await notify(deps, updated.session, "live_cancelled", access.role.course.title);
+  await notify(
+    deps,
+    updated.session,
+    "live_cancelled",
+    access.role.course.title,
+  );
   return { ok: true };
 }
 
@@ -173,11 +201,13 @@ export async function joinSession(sessionId, deps = defaultDeps) {
   if (role.isOwner) {
     host = true;
     if (phase === "upcoming") return { ok: false, reason: "too_early" };
-    if (phase !== "live" && phase !== "open") return { ok: false, reason: phase };
+    if (phase !== "live" && phase !== "open")
+      return { ok: false, reason: phase };
     if (phase === "open") {
       // NFR13: limit concurrent live sessions per academy.
       const capacity = await deps.liveCapacity(role.course.academyId);
-      if (capacity.live >= capacity.limit) return { ok: false, reason: "academy_limit" };
+      if (capacity.live >= capacity.limit)
+        return { ok: false, reason: "academy_limit" };
       await deps.setSessionState(session.id, {
         status: "live",
         started_at: new Date(now).toISOString(),
@@ -185,8 +215,10 @@ export async function joinSession(sessionId, deps = defaultDeps) {
       await notify(deps, session, "live_started", role.course.title);
     }
   } else if (role.isEnrolled) {
-    if (role.course.status === "archived") return { ok: false, reason: "archived" };
-    if (phase !== "live") return { ok: false, reason: phase === "open" ? "not_started" : phase };
+    if (role.course.status === "archived")
+      return { ok: false, reason: "archived" };
+    if (phase !== "live")
+      return { ok: false, reason: phase === "open" ? "not_started" : phase };
   } else {
     return { ok: false, reason: "forbidden" };
   }
@@ -219,7 +251,8 @@ export async function joinSession(sessionId, deps = defaultDeps) {
       courseTitle: role.course.title,
     };
   } catch (error) {
-    if (error instanceof LiveNotConfiguredError) return { ok: false, reason: "not_configured" };
+    if (error instanceof LiveNotConfiguredError)
+      return { ok: false, reason: "not_configured" };
     console.error("[live] join failed:", error?.message);
     return { ok: false, reason: "provider_error" };
   }
@@ -242,7 +275,8 @@ async function hostAccess(sessionId, deps) {
   const access = await sessionAccess(sessionId, deps);
   if (!access.ok) return access;
   if (!access.role.isOwner) return { ok: false, reason: "forbidden" };
-  if (access.session.status !== "live") return { ok: false, reason: "not_live" };
+  if (access.session.status !== "live")
+    return { ok: false, reason: "not_live" };
   return access;
 }
 
@@ -257,7 +291,10 @@ export async function endSession(sessionId, deps = defaultDeps) {
   } catch (error) {
     console.error("[live] end room failed:", error?.message);
   }
-  await deps.setSessionState(session.id, { status: "ended", ended_at: at.toISOString() });
+  await deps.setSessionState(session.id, {
+    status: "ended",
+    ended_at: at.toISOString(),
+  });
   await deps.recordLeave({ sessionId: session.id, at });
   return { ok: true };
 }
@@ -268,7 +305,10 @@ export async function endSession(sessionId, deps = defaultDeps) {
  * Participants can't be turned back ON remotely (LiveKit protects privacy); students turn
  * their own microphone or camera back on, when the room allows it.
  */
-export async function moderate({ sessionId, identity, action }, deps = defaultDeps) {
+export async function moderate(
+  { sessionId, identity, action },
+  deps = defaultDeps,
+) {
   const access = await hostAccess(sessionId, deps);
   if (!access.ok) return access;
   const room = access.session.roomName;
@@ -277,18 +317,38 @@ export async function moderate({ sessionId, identity, action }, deps = defaultDe
     if (action === "mute_all" || action === "cameras_off_all") {
       const kind = action === "mute_all" ? "microphone" : "camera";
       const everyone = await provider.listParticipants(room);
-      const students = everyone.filter((p) => p.identity !== access.role.user.id && p.role !== "host");
-      await Promise.all(students.map((p) => provider.turnOff(room, p.identity, kind).catch(() => false)));
+      const students = everyone.filter(
+        (p) => p.identity !== access.role.user.id && p.role !== "host",
+      );
+      await Promise.all(
+        students.map((p) =>
+          provider.turnOff(room, p.identity, kind).catch(() => false),
+        ),
+      );
       return { ok: true };
     }
-    if (!identity || identity === access.role.user.id) return { ok: false, reason: "invalid" };
+    if (!identity || identity === access.role.user.id)
+      return { ok: false, reason: "invalid" };
     if (action === "remove") {
       await provider.removeParticipant(room, identity);
-      await deps.recordLeave({ sessionId, participantId: identity, at: new Date(deps.now()) });
+      await deps.recordLeave({
+        sessionId,
+        participantId: identity,
+        at: new Date(deps.now()),
+      });
       return { ok: true };
     }
-    const done = await provider.turnOff(room, identity, action === "camera_off" ? "camera" : "microphone");
-    return done ? { ok: true } : { ok: false, reason: action === "camera_off" ? "no_camera" : "no_microphone" };
+    const done = await provider.turnOff(
+      room,
+      identity,
+      action === "camera_off" ? "camera" : "microphone",
+    );
+    return done
+      ? { ok: true }
+      : {
+          ok: false,
+          reason: action === "camera_off" ? "no_camera" : "no_microphone",
+        };
   } catch (error) {
     console.error("[live] moderation failed:", error?.message);
     return { ok: false, reason: "provider_error" };
@@ -300,7 +360,10 @@ export async function moderate({ sessionId, identity, action }, deps = defaultDe
  * Saved on the session (so students who join later get them) and applied to everyone in
  * the room right away.
  */
-export async function setStudentAllow({ sessionId, allow }, deps = defaultDeps) {
+export async function setStudentAllow(
+  { sessionId, allow },
+  deps = defaultDeps,
+) {
   const access = await hostAccess(sessionId, deps);
   if (!access.ok) return access;
   const saved = await deps.setSessionState(sessionId, {
@@ -316,7 +379,9 @@ export async function setStudentAllow({ sessionId, allow }, deps = defaultDeps) 
     await Promise.all(
       everyone
         .filter((p) => p.identity !== access.role.user.id && p.role !== "host")
-        .map((p) => provider.setAllowed(room, p.identity, allow).catch(() => null)),
+        .map((p) =>
+          provider.setAllowed(room, p.identity, allow).catch(() => null),
+        ),
     );
     return { ok: true };
   } catch (error) {
@@ -341,7 +406,9 @@ export async function liveAttendance(sessionId, deps = defaultDeps) {
   const now = deps.now();
   const studentRows = rows.rows.filter((r) => r.role === "student");
   const byStudent = attendanceByParticipant(studentRows, access.session, now);
-  const present = new Set(studentRows.filter((r) => !r.leaveTime).map((r) => r.participantId));
+  const present = new Set(
+    studentRows.filter((r) => !r.leaveTime).map((r) => r.participantId),
+  );
   return {
     ok: true,
     students: students.students
@@ -355,7 +422,12 @@ export async function liveAttendance(sessionId, deps = defaultDeps) {
           firstJoin: a?.firstJoin ?? null,
         };
       })
-      .sort((x, y) => ["present", "left", "absent"].indexOf(x.status) - ["present", "left", "absent"].indexOf(y.status) || x.name.localeCompare(y.name)),
+      .sort(
+        (x, y) =>
+          ["present", "left", "absent"].indexOf(x.status) -
+            ["present", "left", "absent"].indexOf(y.status) ||
+          x.name.localeCompare(y.name),
+      ),
   };
 }
 
@@ -376,15 +448,29 @@ export async function attendanceReport(courseId, deps = defaultDeps) {
 
   const now = deps.now();
   const held = list.sessions.filter((s) => s.startedAt);
-  const attendance = await deps.listAttendance({ sessionIds: held.map((s) => s.id) });
+  const attendance = await deps.listAttendance({
+    sessionIds: held.map((s) => s.id),
+  });
   if (!attendance.ok) return attendance;
 
   const sessions = held.map((s) => {
-    const rows = attendance.rows.filter((r) => r.sessionId === s.id && r.role === "student");
-    const length = s.endedAt && s.startedAt
-      ? Math.max(1, Math.round((Date.parse(s.endedAt) - Date.parse(s.startedAt)) / 60_000))
-      : s.durationMinutes;
-    const byStudent = attendanceByParticipant(rows, { ...s, durationMinutes: length }, now);
+    const rows = attendance.rows.filter(
+      (r) => r.sessionId === s.id && r.role === "student",
+    );
+    const length =
+      s.endedAt && s.startedAt
+        ? Math.max(
+            1,
+            Math.round(
+              (Date.parse(s.endedAt) - Date.parse(s.startedAt)) / 60_000,
+            ),
+          )
+        : s.durationMinutes;
+    const byStudent = attendanceByParticipant(
+      rows,
+      { ...s, durationMinutes: length },
+      now,
+    );
     return {
       id: s.id,
       title: s.title,
@@ -407,7 +493,9 @@ export async function attendanceReport(courseId, deps = defaultDeps) {
   });
 
   const perStudent = students.students.map((st) => {
-    const rows = sessions.map((s) => s.attendees.find((a) => a.studentId === st.id));
+    const rows = sessions.map((s) =>
+      s.attendees.find((a) => a.studentId === st.id),
+    );
     return {
       studentId: st.id,
       name: st.name,
@@ -417,5 +505,10 @@ export async function attendanceReport(courseId, deps = defaultDeps) {
     };
   });
 
-  return { ok: true, course: owner.course, sessions: sessions.reverse(), perStudent };
+  return {
+    ok: true,
+    course: owner.course,
+    sessions: sessions.reverse(),
+    perStudent,
+  };
 }
