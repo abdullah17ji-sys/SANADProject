@@ -1,0 +1,216 @@
+{
+  "hub": {
+    "title": "From an idea to a complete course",
+    "lead": "Describe what you want to teach. The studio drafts the course brief, the syllabus, every lesson and its quiz, then storyboards, narrates and animates each lesson into a video — you review and edit every step before publishing it to your academy.",
+    "pipelineLabel": "How AI Studio builds your course",
+    "pipeline": {
+      "brief": "Brief",
+      "syllabus": "Syllabus",
+      "lessons": "Lessons & quizzes",
+      "storyboard": "Storyboard",
+      "publish": "Publish"
+    },
+    "form": {
+      "title": "New course from an idea",
+      "subtitle": "A few sentences are enough. You can refine everything afterwards.",
+      "next": "Next you'll generate the course brief: audience, outcomes, length and title ideas.",
+      "nextNotConfigured": "AI generation is not configured yet, but you can create the project and write the brief yourself.",
+      "submit": "Create project",
+      "submitting": "Creating…",
+      "languageTitle": "Course language",
+      "languages": {
+        "ar": {
+          "name": "Arabic course",
+          "hint": "Lessons, quizzes and narration in Arabic, with technical terms kept in English."
+        },
+        "en": {
+          "name": "English course",
+          "hint": "Lessons, quizzes and narration in English, with an English narrator."
+        }
+      }
+    },
+    "examples": {
+      "title": "Need inspiration? Try one",
+      "items": [
+        {
+          "label": "Excel for small business owners",
+          "idea": "A practical course that teaches small business owners to track sales, expenses and inventory in Excel, build simple dashboards and make better monthly decisions from their own numbers.",
+          "audience": "Owners and staff of small shops and online stores with basic computer skills",
+          "level": "beginner",
+          "hours": 4
+        },
+        {
+          "label": "Build a REST API with Node.js",
+          "idea": "Teach developers to design and build a production-ready REST API with Node.js and Express: routing, validation, authentication with JWT, a PostgreSQL database, error handling, testing and deployment.",
+          "audience": "Junior web developers who know JavaScript basics",
+          "level": "intermediate",
+          "hours": 8
+        },
+        {
+          "label": "Public speaking with confidence",
+          "idea": "Help university students overcome stage fright and deliver clear, persuasive presentations: structuring a talk, storytelling, body language, designing slides and handling questions.",
+          "audience": "University students and fresh graduates",
+          "level": "beginner",
+          "hours": 3
+        },
+        {
+          "label": "Prompt engineering for teachers",
+          "idea": "Show school teachers how to use AI assistants responsibly to plan lessons, create differentiated worksheets and quizzes, give feedback faster and teach students to use AI ethically.",
+          "audience": "K-12 teachers with no technical background",
+          "level": "beginner",
+          "hours": 2.5
+        }
+      ]
+    },
+    "projects": {
+      "title": "Your projects",
+      "count": "{count, plural, one {# project} other {# projects}}",
+      "empty": "No projects yet",
+      "emptyBody": "Start with an idea on the left — your courses in progress will appear here.",
+      "updated": "Updated {date}",
+      "delete": "Delete project “{name}”",
+      "deleteShort": "Delete project",
+      "deleteWarning": "This permanently deletes the project with its brief, syllabus, lessons and media. Published courses are not affected.",
+      "confirmDelete": "Delete",
+      "cancel": "Cancel"
+    }
+  },
+  "notConfigured": {
+    "title": "AI generation is not configured",
+    "body": "AI generation isn't available right now. You can still create projects and write or edit the brief yourself."
+  },
+  "intake": {
+    "idea": "Your course idea",
+    "ideaPlaceholder": "What do you want to teach, to whom, and what should learners be able to do at the end?",
+    "ideaHint": "Mention the topic, who it's for and the result you want. Any language is fine.",
+    "language": "Course language",
+    "languages": {
+      "ar": "العربية",
+      "en": "English"
+    },
+    "level": "Level",
+    "targetHours": "Target length",
+    "targetHoursPlaceholder": "e.g. 4",
+    "hoursUnit": "hours",
+    "audience": "Target audience",
+    "optional": "(optional)",
+    "audiencePlaceholder": "e.g. Marketing specialists new to data analysis"
+  },
+  "levels": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "fieldErrors": {
+    "required": "This field is required.",
+    "too_long": "This is too long.",
+    "range": "Enter a value between 0.5 and 100.",
+    "invalid": "This value is not valid."
+  },
+  "errors": {
+    "unauthenticated": "Your session has expired. Sign in again and retry.",
+    "not_found": "This project was not found, or it isn't yours.",
+    "invalid": "Some fields need attention. Check the highlighted fields and try again.",
+    "not_configured": "AI generation isn't available right now. You can still write the brief yourself.",
+    "timeout": "The AI took too long to answer. Please try again — a shorter idea or instruction can help.",
+    "unavailable": "The AI service is unavailable right now. Please try again in a moment.",
+    "invalid_output": "The AI returned a brief that didn't pass our quality checks. Please try again.",
+    "forbidden": "You don't have permission to do this. Only academy owners can use AI Studio.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "editor": {
+    "identity": "Title & description",
+    "identityHint": "How the course presents itself to learners.",
+    "title": "Course title",
+    "titleOptions": "Alternative titles",
+    "titleOptionsHint": "Pick an alternative to use it as the title; the current title moves into the list.",
+    "useTitle": "Use this title",
+    "removeOption": "Remove “{option}”",
+    "subtitle": "Subtitle",
+    "description": "Description",
+    "learner": "The learner",
+    "learnerHint": "Who the course is for and what they need before starting.",
+    "audience": "Target audience",
+    "prerequisites": "Prerequisites",
+    "prerequisitesHint": "Skills or tools learners need beforehand. Leave empty if none.",
+    "addPrerequisite": "Add prerequisite",
+    "prerequisiteN": "Prerequisite {n}",
+    "outcomes": "Learning outcomes",
+    "outcomesHint": "“By the end of this course, the learner will be able to …” — start each with a measurable verb (explain, apply, build…), from foundational to advanced. 2 to 12.",
+    "addOutcome": "Add outcome",
+    "outcomeN": "Outcome {n}",
+    "details": "Details",
+    "estimatedHours": "Estimated length",
+    "category": "Category",
+    "tone": "Tone of voice",
+    "tonePlaceholder": "e.g. practical, warm and example-driven",
+    "tags": "Tags",
+    "tagsPlaceholder": "Type a tag and press Enter",
+    "tagsFull": "Up to 12 tags",
+    "removeTag": "Remove tag {tag}",
+    "noneYet": "None yet.",
+    "moveUp": "Move {item} up",
+    "moveDown": "Move {item} down",
+    "remove": "Remove {item}"
+  },
+  "summary": {
+    "outcomes": "Outcomes",
+    "hours": "Hours",
+    "level": "Level"
+  },
+  "tab": {
+    "intakeTitle": "Idea & inputs",
+    "intakeHint": "What the AI starts from. Save changes, then regenerate the brief to apply them.",
+    "saveIntake": "Save inputs",
+    "intakeSaved": "Inputs saved",
+    "intakeSavedRegenerate": "Saved — regenerate the brief to apply",
+    "tipsTitle": "What makes a strong brief",
+    "tips": {
+      "one": "A precise audience: what they already know and why they're here.",
+      "two": "Outcomes learners can demonstrate, not topics you'll cover.",
+      "three": "A realistic length — every later step is sized from it."
+    },
+    "emptyTitle": "Let's design your course",
+    "emptyBody": "Generate a professional course brief from your idea. It becomes the foundation for the syllabus, lessons, quizzes and videos — and you can edit every word.",
+    "includes": {
+      "audience": "A sharp profile of your target learner",
+      "outcomes": "Measurable learning outcomes using Bloom's verbs",
+      "hours": "A realistic length, level and prerequisites",
+      "titles": "A title, subtitle, description and 4–6 title ideas"
+    },
+    "generate": "Generate brief",
+    "writeManually": "Write it myself",
+    "generating": "Designing your course brief…",
+    "regenerating": "Revising your course brief…",
+    "phases": {
+      "audience": "Analysing your target audience",
+      "outcomes": "Writing measurable learning outcomes",
+      "scope": "Sizing the scope and the length",
+      "titles": "Polishing the title and description"
+    },
+    "elapsed": "{seconds}s elapsed — this usually takes under a minute.",
+    "generateTitle": "Generate with AI",
+    "generateHint": "Replace this draft with a brief generated from your idea and inputs.",
+    "refineTitle": "Refine with AI",
+    "refineHint": "Tell the AI what to change, or regenerate from scratch. The result replaces the current brief.",
+    "instructionLabel": "What should change?",
+    "instructionPlaceholder": "e.g. Focus more on hands-on projects and make it fit in 3 hours",
+    "suggestions": {
+      "practical": "Make it more practical and hands-on",
+      "shorter": "Make the course shorter and more focused",
+      "beginners": "Adapt it for complete beginners",
+      "project": "End with a realistic capstone project",
+      "outcomes": "Make the outcomes more specific and measurable"
+    },
+    "regenerateWithInstruction": "Apply instruction",
+    "regenerate": "Regenerate from scratch",
+    "confirmDiscard": "You have unsaved edits to the brief. Generating a new brief will discard them. Continue?",
+    "unsaved": "Unsaved changes",
+    "saved": "Brief saved",
+    "upToDate": "All changes saved",
+    "notSavedYet": "Draft not saved yet",
+    "discard": "Discard changes",
+    "save": "Save brief",
+    "next": "Next: syllabus"
+  }
+}

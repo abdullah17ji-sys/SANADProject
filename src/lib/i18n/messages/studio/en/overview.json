@@ -1,0 +1,84 @@
+{
+  "pipeline": {
+    "title": "Course pipeline",
+    "subtitle": "Every stage from the first idea to a published course. Open a stage to review or edit it.",
+    "completion": "{percent, number}% complete",
+    "open": "Open {stage}"
+  },
+  "stages": {
+    "idea": "Idea",
+    "brief": "Brief",
+    "syllabus": "Syllabus",
+    "content": "Content",
+    "assessments": "Assessments",
+    "storyboard": "Storyboard",
+    "video": "Video",
+    "publish": "Publish"
+  },
+  "state": {
+    "done": "Done",
+    "partial": "In progress",
+    "todo": "Not started",
+    "off": "Unavailable"
+  },
+  "counts": {
+    "ideaDone": "Idea captured",
+    "ideaTodo": "No idea yet",
+    "briefDone": "Brief written",
+    "briefTodo": "Not written yet",
+    "syllabus": "{modules, number} modules · {lessons, number} lessons",
+    "syllabusTodo": "No syllabus yet",
+    "written": "{done, number}/{total, number} lessons written",
+    "quizzes": "{done, number}/{total, number} lesson quizzes",
+    "finalExamReady": "Final exam ready",
+    "finalExamMissing": "No final exam yet",
+    "storyboards": "{done, number}/{total, number} storyboards",
+    "rendered": "{done, number}/{total, number} videos rendered",
+    "published": "Published as a course",
+    "notPublished": "Not published yet",
+    "needsSyllabus": "Waiting for the syllabus",
+    "failed": "{count, number} failed"
+  },
+  "facts": {
+    "title": "Course facts",
+    "language": "Language",
+    "level": "Level",
+    "audience": "Audience",
+    "modules": "Modules",
+    "lessons": "Lessons",
+    "duration": "Total length",
+    "estimated": "Estimated effort",
+    "hours": "{hours, number} h",
+    "durationHM": "{hours, number} h {minutes, number} min",
+    "durationM": "{minutes, number} min",
+    "none": "—",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    }
+  },
+  "nextStep": {
+    "eyebrow": "Step {n} of {total}",
+    "title": "Next: {stage}",
+    "open": "Open {stage}",
+    "progress": "{done} of {total} done so far",
+    "why": "Build your course one step at a time: generate a step, review and edit it, then move on. Each step builds on the one before, so reviewing as you go gives a much better course than generating everything at once.",
+    "doneTitle": "Your course is ready",
+    "doneBody": "Every step is complete and the course is published. You can still open any tab to improve a lesson, a quiz or a video.",
+    "hints": {
+      "idea": "Describe what you want to teach, who it is for and their level.",
+      "brief": "Generate the course brief, then check the title, audience and learning outcomes. Everything else is built from it.",
+      "syllabus": "Generate the syllabus and adjust the modules and lessons until the order feels right.",
+      "content": "Write the lessons. Start with the first module, read each lesson, then continue to the next module.",
+      "assessments": "Create a short quiz for each lesson and the final exam, then review the questions and answers.",
+      "storyboard": "Turn each lesson into video scenes. Check the scene text and the narration script.",
+      "video": "Preview each lesson video, then export it as MP4.",
+      "publish": "Check the readiness list and publish the course to your academy."
+    }
+  }
+}

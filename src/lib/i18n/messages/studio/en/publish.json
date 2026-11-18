@@ -1,0 +1,150 @@
+{
+  "eyebrow": "Final step",
+  "title": "Publish to SANAD",
+  "subtitle": "Turn this project into a real course in your academy, with videos, lesson notes and quizzes in syllabus order.",
+  "draftNote": "The course is created as a draft. Review it in Courses and publish it when you're ready — students can't see or enroll in it before that.",
+  "republishNote": "Re-publishing updates the same course: changed lessons are replaced, unchanged files are kept, nothing is duplicated and student progress is preserved.",
+  "course": {
+    "title": "Your SANAD course",
+    "lastPublished": "Last published {date}",
+    "open": "Open course",
+    "status": {
+      "draft": "Draft",
+      "published": "Live",
+      "archived": "Archived"
+    }
+  },
+  "checklist": {
+    "title": "Readiness",
+    "subtitle": "What goes into the course. Required items are marked; the rest are included when ready.",
+    "required": "Required",
+    "fix": "Fix",
+    "review": "Review",
+    "count": "{done, number} / {total, number}",
+    "items": {
+      "brief": "Course brief",
+      "syllabus": "Syllabus",
+      "lessons": "Lessons written",
+      "quizzes": "Lesson quizzes",
+      "videos": "Videos rendered",
+      "finalExam": "Final exam"
+    },
+    "hints": {
+      "brief": "Title, description and category of the course.",
+      "syllabus": "Modules and lessons, in order.",
+      "lessons": "Published as lesson notes.",
+      "quizzes": "Published as course quizzes.",
+      "videos": "Published as lesson videos.",
+      "finalExam": "Published as a course quiz."
+    },
+    "done": "Ready",
+    "missing": "Missing"
+  },
+  "academy": {
+    "title": "Academy",
+    "missing": "You need an academy before you can publish a course.",
+    "create": "Set up your academy",
+    "into": "The course will be created in {name}.",
+    "choose": "Create the course in",
+    "existing": "Updates go to the existing course in its academy."
+  },
+  "options": {
+    "title": "What to include",
+    "includeVideos": "Lesson videos",
+    "includeVideosHint": "The rendered video of each lesson.",
+    "includeText": "Lesson notes",
+    "includeTextHint": "Each lesson's text as a reading deck in the lesson viewer.",
+    "includeQuizzes": "Lesson quizzes",
+    "includeQuizzesHint": "One quiz per lesson.",
+    "includeFinalExam": "Final exam",
+    "includeFinalExamHint": "A course-wide exam.",
+    "publishQuizzes": "Make new quizzes available to students",
+    "publishQuizzesHint": "Students see them once the course is live. Turn off to review each quiz first.",
+    "keepNote": "Unchecked items are skipped. Anything published before stays in the course."
+  },
+  "action": {
+    "publish": "Publish course",
+    "republish": "Re-publish",
+    "publishing": "Publishing…"
+  },
+  "progress": {
+    "title": "Publishing",
+    "starting": "Getting things ready…",
+    "course": "Creating the course…",
+    "lesson": "Lesson {current, number} of {total, number}…",
+    "finalExam": "Adding the final exam…",
+    "done": "Finishing up…",
+    "keepOpen": "Keep this page open. Large videos can take a few minutes."
+  },
+  "blocking": {
+    "title": "Before you can publish",
+    "brief": "Write the course brief.",
+    "syllabus": "Create the syllabus.",
+    "academy": "Set up your academy.",
+    "content": "Write at least one lesson or render at least one video."
+  },
+  "result": {
+    "createdTitle": "Your course is ready for review",
+    "updatedTitle": "Your course was updated",
+    "body": "It's a draft in Courses. Check the materials and quizzes, then publish it to your students.",
+    "bodyLive": "Changes are already visible to enrolled students.",
+    "materials": "Materials",
+    "quizzes": "Quizzes",
+    "created": "{count, number} new",
+    "updated": "{count, number} updated",
+    "unchanged": "{count, number} unchanged",
+    "removed": "{count, number} removed",
+    "skippedQuestions": "{count, plural, one {# question} other {# questions}} could not be converted to SANAD's format and {count, plural, one {was} other {were}} skipped.",
+    "warningsTitle": "Some items were skipped",
+    "warningLesson": "{item} — lesson {lesson}: {reason}",
+    "warningCourse": "{item}: {reason}",
+    "openCourse": "Open the course",
+    "dismiss": "Dismiss",
+    "item": {
+      "video": "Video",
+      "text": "Lesson notes",
+      "quiz": "Quiz",
+      "finalExam": "Final exam",
+      "cleanup": "Cleanup"
+    },
+    "reason": {
+      "too_large": "the file is larger than the course storage allows",
+      "forbidden": "permission denied",
+      "not_found": "the source file was not found",
+      "invalid": "the data was rejected",
+      "invalid_output": "no question could be converted",
+      "unavailable": "storage is unavailable, try again",
+      "unknown": "unexpected error"
+    }
+  },
+  "errors": {
+    "unauthenticated": "Your session has expired. Sign in again.",
+    "not_found": "This project was not found.",
+    "invalid": "Something in the request was not valid. Reload the page and try again.",
+    "not_ready": "The brief and syllabus must be ready before publishing.",
+    "forbidden": "You don't have permission to publish into this academy.",
+    "no_academy": "Set up your academy first.",
+    "academy": "Choose one of your own academies.",
+    "busy": "A publish is already running for this project. Wait for it to finish.",
+    "unavailable": "The service is unavailable. Try again in a moment.",
+    "unknown": "Publishing failed. Try again.",
+    "partial": "Publishing stopped part-way. Everything created so far is kept — run it again to finish without duplicates."
+  },
+  "lastFailed": "The last publish attempt didn't finish. Run it again — nothing will be duplicated.",
+  "lessons": {
+    "title": "Lessons",
+    "subtitle": "They appear in the course in this order.",
+    "text": "Notes",
+    "quiz": "Quiz",
+    "video": "Video",
+    "ready": "Ready",
+    "missing": "Not ready",
+    "empty": "No lessons yet — create the syllabus first.",
+    "show": "Show all {count, number} lessons",
+    "hide": "Show fewer"
+  },
+  "format": {
+    "title": "How lessons appear to students",
+    "body": "Videos play in the lesson viewer. Lesson notes are published as a slide deck (.pptx) — the format SANAD's lesson viewer shows inline with crisp Arabic and English text. It also opens in PowerPoint or Google Slides, and the course AI assistant can answer from it."
+  }
+}

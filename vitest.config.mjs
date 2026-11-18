@@ -2,6 +2,13 @@ import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  // App components are JSX in .js files (Next compiles them); let tests import them too.
+  oxc: {
+    include: /\.(js|jsx|mjs)$/,
+    exclude: /node_modules/,
+    lang: "jsx",
+    jsx: { runtime: "automatic" },
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

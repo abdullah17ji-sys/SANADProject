@@ -1,0 +1,186 @@
+{
+  "heading": "Lesson content",
+  "intro": "Write the full content of every lesson in the syllabus: explanations, worked examples, key points, glossary and a practice activity. Open a lesson to review, edit or rewrite it.",
+  "progress": "{ready} of {total} lessons written",
+  "progressLabel": "Lessons written",
+  "moduleProgress": "{ready}/{total} written",
+  "lessonNumber": "Lesson {number}",
+  "minutes": "{count, plural, one {# min} other {# min}}",
+  "readingMinutes": "{count, plural, one {# min read} other {# min read}}",
+  "notInSyllabus": "Not in the syllabus",
+  "status": {
+    "empty": "Not written",
+    "generating": "Writing…",
+    "ready": "Ready",
+    "failed": "Failed"
+  },
+  "kind": {
+    "lecture": "Lecture",
+    "demo": "Demo",
+    "practice": "Practice",
+    "case": "Case study"
+  },
+  "counts": {
+    "failed": "{count, plural, one {# failed} other {# failed}}",
+    "generating": "{count, plural, one {# in progress} other {# in progress}}",
+    "empty": "{count, plural, one {# not written} other {# not written}}"
+  },
+  "bulk": {
+    "start": "{count, plural, one {Generate # missing lesson} other {Generate all # missing}}",
+    "allDone": "All lessons written",
+    "cancel": "Stop",
+    "stopping": "Stopping after this lesson…",
+    "running": "Writing lesson {current} of {total}",
+    "keepOpen": "Keep this tab open until it finishes.",
+    "finished": "Finished: {done} written, {failed} failed.",
+    "cancelled": "Stopped: {done} written, {failed} failed.",
+    "dismiss": "Dismiss",
+    "startModule": "Write module {module} lessons ({count})"
+  },
+  "actions": {
+    "generate": "Generate",
+    "retry": "Retry",
+    "open": "Open",
+    "writeWithAi": "Write with AI"
+  },
+  "orphans": {
+    "title": "Lessons no longer in the syllabus",
+    "body": "These lessons were removed from the syllabus. Save the syllabus again to clean them up."
+  },
+  "noSyllabus": {
+    "title": "Start with a syllabus",
+    "body": "Lessons are written from the course syllabus. Create or generate the syllabus first, then come back to write each lesson.",
+    "cta": "Go to Syllabus"
+  },
+  "noLessons": {
+    "title": "No lessons yet",
+    "body": "The syllabus has no lessons synced yet. Open the Syllabus tab and save it to create the lessons."
+  },
+  "notConfigured": {
+    "title": "AI writing is not available",
+    "body": "AI generation isn't available right now. You can still write and edit lessons yourself."
+  },
+  "errors": {
+    "invalid": "This request isn't valid — the lesson may no longer be in the syllabus.",
+    "unauthenticated": "Your session has expired. Sign in again.",
+    "not_found": "This lesson no longer exists.",
+    "not_configured": "AI generation isn't available right now.",
+    "timeout": "The AI took too long to answer. Try again.",
+    "unavailable": "The AI service is unavailable right now. Try again in a moment.",
+    "invalid_output": "The AI returned an incomplete lesson. Try again.",
+    "forbidden": "You don't have permission to change this lesson.",
+    "interrupted": "The last attempt was interrupted before it finished.",
+    "unknown": "Something went wrong. Try again."
+  },
+  "sections": {
+    "summary": "Summary",
+    "keyPoints": "Key points",
+    "objectives": "Objectives",
+    "glossary": "Glossary",
+    "examples": "Worked examples",
+    "activity": "Practice activity"
+  },
+  "rewrite": {
+    "open": "Rewrite with AI",
+    "title": "Rewrite this lesson",
+    "hint": "Tell the AI what to change. Everything else stays as it is.",
+    "label": "Rewrite instruction",
+    "placeholder": "e.g. Make it simpler and add an example about online stores",
+    "submit": "Rewrite lesson",
+    "fromScratch": "Regenerate from scratch",
+    "presets": {
+      "simpler": "Simpler",
+      "practical": "More practical",
+      "example": "Add an example",
+      "shorter": "Shorter",
+      "deeper": "More in-depth"
+    },
+    "presetText": {
+      "simpler": "Make the lesson simpler: shorter sentences, everyday analogies, and define every term.",
+      "practical": "Make the lesson more practical: more real-world scenarios, step-by-step walkthroughs and hands-on tasks.",
+      "example": "Add a fully worked example about ",
+      "shorter": "Make the lesson about 30% shorter while keeping every objective covered.",
+      "deeper": "Go deeper: add edge cases, trade-offs and a more advanced worked example."
+    }
+  },
+  "editor": {
+    "back": "All lessons",
+    "modeLabel": "View mode",
+    "mode": {
+      "preview": "Preview",
+      "edit": "Edit"
+    },
+    "navLabel": "Other lessons",
+    "previous": "Previous lesson",
+    "next": "Next lesson",
+    "dismiss": "Dismiss",
+    "generated": "The lesson is written. Review it, then edit anything you like.",
+    "rewritten": "The lesson was rewritten.",
+    "saved": "Changes saved.",
+    "invalid": "Some fields need attention before saving.",
+    "confirmReplace": "You have unsaved changes. Replace them with AI-written content?",
+    "confirmDiscard": "Discard your unsaved changes?",
+    "invalidStored": "The saved content of this lesson is incomplete. Fix the highlighted fields and save.",
+    "draftPreview": "Previewing unsaved changes.",
+    "lastFailed": "The last attempt to write this lesson failed",
+    "notInSyllabus": {
+      "title": "This lesson is no longer in the syllabus",
+      "body": "It can't be generated until it is back in the syllabus. Save the syllabus again to sync its lessons."
+    },
+    "remoteGenerating": {
+      "title": "This lesson is being written",
+      "body": "It will appear here automatically when it's ready."
+    },
+    "generating": {
+      "title": "Writing the lesson…",
+      "rewriteTitle": "Rewriting the lesson…",
+      "body": "The AI is drafting explanations, worked examples, key points and a glossary. This usually takes one to two minutes."
+    },
+    "empty": {
+      "title": "This lesson hasn't been written yet",
+      "body": "Let the AI write a complete first draft from the syllabus, or write it yourself.",
+      "manual": "Write it myself"
+    },
+    "fields": {
+      "markdown": "Lesson body",
+      "summary": "Summary",
+      "keyPoints": "Key points",
+      "keyPointN": "Key point {number}",
+      "examples": "Worked examples",
+      "exampleTitle": "Example title",
+      "exampleBody": "Example (Markdown)",
+      "glossary": "Glossary",
+      "term": "Term",
+      "definition": "Definition",
+      "activity": "Practice activity",
+      "readingMinutes": "Reading time (minutes)"
+    },
+    "hints": {
+      "markdown": "Markdown: ## headings, - lists, **bold**, `code`, ``` code blocks, | tables |, > tips.",
+      "summary": "Two to four sentences. Shown in course listings and the video outro.",
+      "keyPoints": "One sentence each, up to 12.",
+      "examples": "Self-contained examples that complement the lesson body.",
+      "glossary": "The most important terms introduced in this lesson.",
+      "activity": "A task learners do on their own, with a clear deliverable.",
+      "readingMinutes": "Leave empty to estimate it from the text."
+    },
+    "fieldErrors": {
+      "markdown": "The lesson body is required (up to 60,000 characters).",
+      "summary": "A summary is required (up to 2,000 characters).",
+      "keyPoints": "Add at least one key point (up to 12, 400 characters each).",
+      "examples": "Each example needs a title and a body.",
+      "glossary": "Each glossary entry needs a term and a definition.",
+      "activity": "The activity can be up to 3,000 characters.",
+      "readingMinutes": "Enter a whole number between 1 and 240."
+    },
+    "add": "Add",
+    "remove": "Remove",
+    "none": "None yet.",
+    "auto": "Auto",
+    "unsaved": "Unsaved changes",
+    "upToDate": "All changes saved",
+    "discard": "Discard",
+    "save": "Save",
+    "saving": "Saving…"
+  }
+}

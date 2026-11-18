@@ -1,0 +1,81 @@
+{
+  "title": "Lesson videos",
+  "subtitle": "Preview every lesson as a narrated motion-graphics video, render it to MP4, and download it. Previews play instantly in your browser; MP4 rendering runs in the background.",
+  "stats": {
+    "ready": "{ready} of {total} lessons ready to render",
+    "rendered": "{count, plural, =0 {No videos rendered yet} one {# video rendered} other {# videos rendered}}"
+  },
+  "demo": {
+    "show": "Preview the style",
+    "hide": "Hide sample",
+    "title": "Sample lesson video",
+    "body": "A sample lesson in the studio's motion-graphics style. Your videos use your course content, your brand colors and the narration you generate.",
+    "unavailable": "The sample video is not available yet."
+  },
+  "empty": {
+    "title": "No lessons yet",
+    "body": "Generate a syllabus and lesson storyboards first. Each lesson becomes one video.",
+    "cta": "Go to syllabus"
+  },
+  "lesson": {
+    "number": "Lesson {number}",
+    "untitled": "Untitled lesson"
+  },
+  "status": {
+    "not_ready": "Not ready",
+    "ready": "Ready to render",
+    "queued": "Queued",
+    "running": "Rendering {progress}%",
+    "rendered": "Rendered",
+    "failed": "Render failed"
+  },
+  "check": {
+    "storyboard": "{count, plural, one {Storyboard ready · # scene} other {Storyboard ready · # scenes}}",
+    "storyboardMissing": "Storyboard not ready",
+    "openStoryboard": "Open storyboard",
+    "estimate": "About {duration} (estimate)",
+    "rendered": "MP4 ready · {duration}",
+    "notRendered": "No video yet"
+  },
+  "actions": {
+    "preview": "Preview",
+    "hidePreview": "Hide preview",
+    "render": "Render MP4",
+    "rerender": "Render again",
+    "cancel": "Cancel render",
+    "download": "Download MP4"
+  },
+  "preview": {
+    "loading": "Loading preview…",
+    "error": "This video could not be played."
+  },
+  "job": {
+    "queued": "Queued — your video will start rendering shortly",
+    "queuedLong": "Still waiting to start. This can take a while when many videos are in line; you can leave this page and come back.",
+    "phase": {
+      "preparing": "Preparing the lesson…",
+      "rendering": "Rendering frames…",
+      "uploading": "Uploading the video…"
+    },
+    "progressLabel": "Render progress",
+    "failed": "The render failed. You can try again.",
+    "cancelled": "The last render was cancelled."
+  },
+  "video": {
+    "title": "Rendered video",
+    "meta": "Rendered {date} · {duration}"
+  },
+  "errors": {
+    "unauthenticated": "Your session has expired. Sign in again.",
+    "not_found": "This lesson or render no longer exists.",
+    "invalid": "This lesson needs a ready storyboard first.",
+    "forbidden": "You don't have access to this project.",
+    "not_configured": "Video export isn't available right now.",
+    "timeout": "This took too long. Please try again.",
+    "unavailable": "The service is unavailable right now. Please try again.",
+    "invalid_output": "The video data is invalid. Regenerate the storyboard and try again.",
+    "duplicate": "A render is already in progress.",
+    "unknown": "Something went wrong. Please try again.",
+    "failed": "Something went wrong while creating the video. Try again in a moment."
+  }
+}

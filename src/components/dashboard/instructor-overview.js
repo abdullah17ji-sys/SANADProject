@@ -31,7 +31,7 @@ export function InstructorOverview({ name, overview }) {
 
   if (!overview || overview.totals.academies === 0) {
     return (
-      <div className="mx-auto w-full max-w-6xl p-4 sm:p-8">
+      <div className="w-full p-4 sm:p-8">
         <Header t={t} name={name} academyName="" />
         <div className="mt-6">
           <CreateAcademyCard />
@@ -43,7 +43,7 @@ export function InstructorOverview({ name, overview }) {
   const { academy, totals } = overview;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-8">
+    <div className="w-full space-y-5 p-4 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Header t={t} name={name} academyName={academy?.name ?? ""} />
         <Link href="/dashboard/courses/new" className={btnPrimary}>

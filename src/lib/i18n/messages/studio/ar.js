@@ -1,0 +1,16 @@
+// Generated list: one JSON file per AI Studio feature, merged under the "Studio" namespace.
+// Each feature owns its own file — edit only yours.
+import shell from "./ar/shell.json";
+import brief from "./ar/brief.json";
+import syllabus from "./ar/syllabus.json";
+import lessons from "./ar/lessons.json";
+import assessments from "./ar/assessments.json";
+import storyboard from "./ar/storyboard.json";
+import motion from "./ar/motion.json";
+import video from "./ar/video.json";
+import overview from "./ar/overview.json";
+import publish from "./ar/publish.json";
+
+const messages = { shell, brief, syllabus, lessons, assessments, storyboard, motion, video, overview, publish };
+
+export default messages;

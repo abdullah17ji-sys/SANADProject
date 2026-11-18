@@ -5,8 +5,15 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { defaultLocale, localeDirections } from "@/lib/i18n/config";
 import en from "@/lib/i18n/messages/en.json";
 import ar from "@/lib/i18n/messages/ar.json";
+import studioEn from "@/lib/i18n/messages/studio/en";
+import studioAr from "@/lib/i18n/messages/studio/ar";
 
-const messagesByLocale = { en, ar };
+// AI Studio keeps one message file per feature (src/lib/i18n/messages/studio/<locale>/*.json),
+// exposed as useTranslations("Studio.<feature>").
+const messagesByLocale = {
+  en: { ...en, Studio: studioEn },
+  ar: { ...ar, Studio: studioAr },
+};
 
 const LocaleContext = createContext(null);
 
