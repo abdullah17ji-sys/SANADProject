@@ -1,0 +1,26 @@
+{
+  "title": "AI Studio",
+  "tagline": "Turn an idea into a complete, narrated video course.",
+  "back": "All projects",
+  "tabs": {
+    "overview": "Overview",
+    "brief": "Brief",
+    "syllabus": "Syllabus",
+    "lessons": "Lessons",
+    "assessments": "Assessments",
+    "storyboard": "Storyboard",
+    "video": "Video",
+    "publish": "Publish"
+  },
+  "stage": {
+    "idea": "Idea",
+    "brief": "Brief",
+    "syllabus": "Syllabus",
+    "content": "Content",
+    "media": "Media",
+    "ready": "Ready",
+    "published": "Published",
+    "archived": "Archived"
+  },
+  "notConfigured": "AI generation isn't available right now. You can still create projects and write or edit everything yourself."
+}

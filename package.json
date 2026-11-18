@@ -12,7 +12,9 @@
     "test:integration": "vitest run --config vitest.integration.config.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "rag:ask": "node --no-warnings scripts/rag-ask.mjs"
+    "rag:ask": "node --no-warnings scripts/rag-ask.mjs",
+    "studio:render-worker": "node --no-warnings scripts/studio-render-worker.mjs",
+    "studio:showcase": "node --no-warnings scripts/render-showcase.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -20,6 +22,15 @@
     "@livekit/components-react": "2.9.24",
     "@livekit/components-styles": "1.2.0",
     "@mastra/core": "^1.82.0",
+    "@remotion/bundler": "4.0.545",
+    "@remotion/google-fonts": "4.0.545",
+    "@remotion/media-utils": "4.0.545",
+    "@remotion/noise": "4.0.545",
+    "@remotion/paths": "4.0.545",
+    "@remotion/player": "4.0.545",
+    "@remotion/renderer": "4.0.545",
+    "@remotion/shapes": "4.0.545",
+    "@remotion/transitions": "4.0.545",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.116.0",
     "fast-xml-parser": "^5.11.2",
@@ -33,6 +44,7 @@
     "pptx-preview": "1.0.7",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "remotion": "4.0.545",
     "unpdf": "^1.8.1",
     "zod": "^4.6.5"
   },

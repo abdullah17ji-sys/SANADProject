@@ -1,0 +1,193 @@
+{
+  "optional": "(optional)",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "done": "Done",
+  "remove": "Remove",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "save": "Save syllabus",
+  "saving": "Saving…",
+  "saved": "Syllabus saved. {count, plural, one {# lesson is} other {# lessons are}} ready for content.",
+  "discard": "Discard changes",
+  "unsaved": "Unsaved changes",
+  "allSaved": "All changes saved",
+  "next": "Next: lessons",
+  "addLesson": "Add lesson",
+  "addModule": "Add module",
+  "newModuleTitle": "Module {n}",
+  "newLessonTitle": "New lesson",
+  "untitledModule": "Untitled module",
+  "untitledLesson": "Untitled lesson",
+  "moduleLabel": "Module {n}",
+  "lessonCount": "{count, plural, one {# lesson} other {# lessons}}",
+  "moduleActions": "Actions for module {title}",
+  "lessonActions": "Actions for lesson {title}",
+  "hasContent": "Has content",
+  "lastLesson": "A module needs at least one lesson. Remove the module instead.",
+  "duration": {
+    "hm": "{h, number} h {m, number} min",
+    "h": "{h, number} h",
+    "m": "{m, number} min"
+  },
+  "levels": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "kinds": {
+    "lecture": "Lecture",
+    "demo": "Demo",
+    "practice": "Practice",
+    "case": "Case study"
+  },
+  "kindHints": {
+    "lecture": "explains a concept",
+    "demo": "worked walkthrough",
+    "practice": "learner exercise",
+    "case": "real-world analysis"
+  },
+  "fields": {
+    "moduleTitle": "Module title",
+    "moduleSummary": "Module summary",
+    "lessonTitle": "Lesson title",
+    "lessonSummary": "What this lesson covers",
+    "kind": "Lesson type",
+    "duration": "Duration (minutes)",
+    "objectives": "Learning objectives",
+    "objectivesHint": "One per line, up to {max}. Start with an action verb: explain, apply, build…"
+  },
+  "validation": {
+    "title": "A title is required.",
+    "duration": "Enter a whole number of minutes between {min} and {max}.",
+    "objectives": "Use at most {max} objectives of up to 300 characters each.",
+    "needsAttention": "Needs attention",
+    "summary": "{count, plural, one {# field needs} other {# fields need}} fixing before you can save.",
+    "fixFirst": "Fix the highlighted fields before regenerating a module."
+  },
+  "noBrief": {
+    "title": "Write the brief first",
+    "body": "The syllabus is designed from the course brief: its learning outcomes, level and target length. Create the brief, then come back here.",
+    "cta": "Go to the brief"
+  },
+  "start": {
+    "title": "Design the syllabus",
+    "body": "AI Studio drafts modules and lessons from your brief, has a second model review the draft for outcome coverage, progression and timing, then refines it. You can edit everything afterwards.",
+    "orManual": "Prefer to outline it yourself?",
+    "manual": "Start by hand",
+    "fromBrief": "Designed from your brief",
+    "level": "Level",
+    "target": "Target length",
+    "outcomes": "{count, plural, one {# learning outcome} other {# learning outcomes}}",
+    "howItWorks": "Every outcome is checked for coverage by at least one lesson."
+  },
+  "generate": {
+    "first": "Generate syllabus",
+    "again": "Regenerate syllabus",
+    "feedbackLabelFirst": "Anything the syllabus must include?",
+    "feedbackLabel": "What should change?",
+    "feedbackPlaceholderFirst": "e.g. Start with a hands-on project, include a module on security, keep lessons under 15 minutes…",
+    "feedbackPlaceholder": "e.g. Fewer lectures and more practice, merge modules 2 and 3, add a case study on…",
+    "working": "Designing your syllabus…",
+    "patience": "This usually takes one to three minutes. Keep this tab open.",
+    "manualHint": "You can still build and edit the syllabus by hand.",
+    "confirmTitle": "Regenerate the whole syllabus?",
+    "confirm": "Regenerate anyway",
+    "warnUnsaved": "Your unsaved edits will be replaced.",
+    "warnContent": "{count, plural, one {# lesson already has} other {# lessons already have}} generated content. Lessons whose title stays the same keep it; lessons that change or disappear lose it."
+  },
+  "phases": {
+    "draft": {
+      "title": "Draft",
+      "body": "The planner outlines modules and lessons from your brief."
+    },
+    "critique": {
+      "title": "Review",
+      "body": "A reviewer checks outcome coverage, order, prerequisites and timing."
+    },
+    "refine": {
+      "title": "Refine",
+      "body": "The planner applies the review and finalizes the outline."
+    }
+  },
+  "report": {
+    "title": "New syllabus saved",
+    "dismiss": "Dismiss",
+    "coverage": "Reviewer: {covered} of {total} outcomes fully covered before refinement.",
+    "applied": "{count, plural, one {# review note} other {# review notes}} applied",
+    "noReview": "The review step did not complete, so this is the first draft. Check it carefully or regenerate.",
+    "status": {
+      "done": "done",
+      "skipped": "skipped",
+      "failed": "failed"
+    }
+  },
+  "regenerateModule": {
+    "button": "Regenerate module with AI",
+    "label": "How should this module change?",
+    "placeholder": "e.g. Split the long lesson, add a hands-on exercise, focus more on real examples…",
+    "hint": "Only this module is rewritten; other modules stay as they are. Review the result, then save.",
+    "run": "Regenerate module",
+    "working": "Rewriting…",
+    "done": "“{title}” was rewritten. Review it, then save the syllabus."
+  },
+  "regenerateAll": {
+    "title": "Regenerate the whole syllabus",
+    "body": "Start over from the brief with your feedback. The new outline is saved immediately."
+  },
+  "removal": {
+    "title": "{count, plural, one {Remove a lesson with content?} other {Remove # lessons with content?}}",
+    "body": "Saving deletes the generated content, quiz and storyboard of these lessons:",
+    "confirm": "Remove and save"
+  },
+  "finalProject": {
+    "title": "Final project",
+    "body": "A capstone that has learners apply what the course teaches.",
+    "placeholder": "Describe the final project…"
+  },
+  "totals": {
+    "label": "Syllabus totals",
+    "modules": "Modules",
+    "lessons": "Lessons",
+    "duration": "Total time",
+    "target": "Target from brief: {target}",
+    "progress": "Total time compared with the target",
+    "kinds": "{lecture} lectures · {demo} demos · {practice} practice · {case} case studies",
+    "status": {
+      "on": "On target",
+      "under": "Shorter than planned",
+      "over": "Longer than planned",
+      "unknown": "No target"
+    }
+  },
+  "announce": {
+    "moduleMoved": "Module {title} moved to position {position}.",
+    "moduleRemoved": "Module {title} removed.",
+    "lessonMoved": "Lesson {title} moved.",
+    "lessonRemoved": "Lesson {title} removed."
+  },
+  "a11y": {
+    "moduleUp": "Move module {title} up",
+    "moduleDown": "Move module {title} down",
+    "editModule": "Edit module {title}",
+    "regenerateModule": "Regenerate module {title} with AI",
+    "removeModule": "Remove module {title}",
+    "lessonUp": "Move lesson {title} up",
+    "lessonDown": "Move lesson {title} down",
+    "editLesson": "Edit lesson {title}",
+    "closeLesson": "Close editor for lesson {title}",
+    "removeLesson": "Remove lesson {title}"
+  },
+  "errors": {
+    "brief_missing": "The course brief is missing or incomplete. Finish the brief first.",
+    "unauthenticated": "Your session has expired. Sign in again.",
+    "not_found": "This project was not found.",
+    "invalid": "Some of the syllabus data is invalid. Check the highlighted fields.",
+    "not_configured": "AI generation isn't available right now.",
+    "timeout": "The AI took too long to answer. Try again; shorter feedback can help.",
+    "unavailable": "The AI service is unavailable right now. Try again in a moment.",
+    "invalid_output": "The AI returned an outline that could not be used. Try again.",
+    "forbidden": "You do not have permission to change this project.",
+    "unknown": "Something went wrong. Try again."
+  }
+}

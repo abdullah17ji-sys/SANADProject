@@ -19,6 +19,7 @@ import {
   Settings,
   Sparkles,
   Users,
+  Wand2,
 } from "lucide-react";
 
 const HOME = { key: "home", href: "/dashboard", icon: LayoutGrid };
@@ -33,6 +34,7 @@ const ACADEMY_NAV = [
   { key: "academy", href: "/dashboard/academy", icon: Building2 },
   { key: "courses", href: "/dashboard/courses", icon: BookOpen },
   { key: "students", href: "/dashboard/students", icon: Users },
+  { key: "studio", href: "/dashboard/studio", icon: Wand2 },
 ];
 
 // "/dashboard" matches only itself; section links also match their sub-pages

@@ -1,0 +1,70 @@
+{
+  "video": {
+    "lesson": "Lesson",
+    "keyTakeaways": "Key takeaways",
+    "versus": "vs",
+    "thanksForWatching": "Thanks for watching",
+    "upNext": "Keep learning",
+    "step": "Step",
+    "code": "Code",
+    "definition": "Key idea",
+    "byTheNumbers": "By the numbers",
+    "comparison": "Comparison",
+    "timeline": "Step by step",
+    "howItWorks": "How it works",
+    "untitled": "Untitled lesson"
+  },
+  "sceneTypes": {
+    "title": "Title",
+    "bullets": "Bullet points",
+    "concept": "Concept",
+    "diagram": "Diagram",
+    "code": "Code",
+    "quote": "Quote",
+    "stat": "Statistic",
+    "comparison": "Comparison",
+    "timeline": "Timeline",
+    "summary": "Summary",
+    "outro": "Outro"
+  },
+  "sceneTypeHints": {
+    "title": "Kinetic title card that opens the lesson.",
+    "bullets": "Heading with up to six points revealed as they are spoken.",
+    "concept": "One key idea with an icon, heading and short explanation.",
+    "diagram": "Nodes and arrows that draw themselves to explain a flow.",
+    "code": "A code snippet typed line by line with highlighted lines.",
+    "quote": "A quotation or definition with its source.",
+    "stat": "A big number that counts up, with a label.",
+    "comparison": "Two columns sliding in side by side.",
+    "timeline": "Ordered steps appearing along an animated line.",
+    "summary": "A checklist recap of the key points.",
+    "outro": "Closing card with a call to action."
+  },
+  "enter": {
+    "fade": "Fade",
+    "slide-up": "Slide up",
+    "slide-side": "Slide in",
+    "scale": "Scale",
+    "typewriter": "Typewriter",
+    "draw": "Draw"
+  },
+  "emphasis": {
+    "none": "None",
+    "pulse": "Pulse",
+    "highlight": "Highlight",
+    "zoom": "Slow zoom"
+  },
+  "transition": {
+    "fade": "Fade",
+    "slide": "Slide",
+    "wipe": "Wipe",
+    "none": "Cut"
+  },
+  "preview": {
+    "title": "Motion preview",
+    "sampleNotice": "Sample preview with silent audio and synthetic captions.",
+    "silent": "Narration has not been generated yet, so this preview is silent.",
+    "scenes": "{count, plural, one {# scene} other {# scenes}}",
+    "duration": "Duration {duration}"
+  }
+}

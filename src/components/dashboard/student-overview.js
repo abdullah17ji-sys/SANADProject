@@ -47,7 +47,7 @@ export function StudentOverview({ name, photoUrl, dashboard }) {
 
   if (stats.enrolled === 0) {
     return (
-      <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-8">
+      <div className="w-full space-y-5 p-4 sm:p-8">
         <Header t={t} name={name} photoUrl={photoUrl} academy={academy} />
         <div
           className={cx(card, "flex flex-col items-center py-12 text-center")}
@@ -72,7 +72,7 @@ export function StudentOverview({ name, photoUrl, dashboard }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-8">
+    <div className="w-full space-y-5 p-4 sm:p-8">
       <Header t={t} name={name} photoUrl={photoUrl} academy={academy} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
