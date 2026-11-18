@@ -13,6 +13,7 @@ import {
   Lightbulb,
   ListTree,
   Loader2,
+  Mic,
   Rocket,
   Sparkles,
   Trash2,
@@ -37,6 +38,7 @@ const PIPELINE = [
   { key: "syllabus", icon: ListTree },
   { key: "lessons", icon: BookOpenText },
   { key: "storyboard", icon: Clapperboard },
+  { key: "voice", icon: Mic },
   { key: "publish", icon: Rocket },
 ];
 

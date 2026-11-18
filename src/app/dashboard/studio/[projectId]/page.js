@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getStudioProject, listStudioLessons } from "@/repositories/studio-repository";
-import { hasOpenRouter } from "@/lib/studio/config";
+import { hasElevenLabs, hasOpenRouter } from "@/lib/studio/config";
 import { listProjectMediaSummary } from "@/lib/studio/pipeline/jobs";
 import { computeStageStats, overallCompletion, projectFacts } from "@/lib/studio/pipeline/overview";
 import { OverviewView } from "@/components/studio/overview/overview-view";
@@ -19,7 +19,7 @@ export default async function StudioOverviewPage({ params }) {
   if (!project) notFound();
 
   const [lessons, media] = await Promise.all([listStudioLessons(project.id), listProjectMediaSummary(project.id)]);
-  const capabilities = { ai: hasOpenRouter() };
+  const capabilities = { ai: hasOpenRouter(), voice: hasElevenLabs() };
   const stats = computeStageStats({ project, lessons, media, capabilities });
 
   return (

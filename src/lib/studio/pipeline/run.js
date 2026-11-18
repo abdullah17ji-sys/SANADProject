@@ -3,8 +3,10 @@ import { PIPELINE_CONTEXT_KEY, buildFullCourseWorkflow } from "@/mastra/studio/p
 import { pipelineServices } from "@/lib/studio/pipeline/services";
 import { createPipelineControl } from "@/lib/studio/pipeline/control";
 import { computeFinalStage, finalJobStatus, planPipeline, readPipelineOptions } from "@/lib/studio/pipeline/plan";
-import { getPipelineJob, updatePipelineJob } from "@/lib/studio/pipeline/jobs";
+import { narrationCoverage } from "@/lib/studio/pipeline/overview";
+import { getPipelineJob, listProjectMediaSummary, updatePipelineJob } from "@/lib/studio/pipeline/jobs";
 import { getStudioProject, listStudioLessons, updateStudioProject } from "@/repositories/studio-repository";
+import { hasElevenLabs } from "@/lib/studio/config";
 
 /**
  * Runs the "buildFullCourse" workflow for one pipeline job, inside the request that started it
@@ -81,7 +83,8 @@ function cancelChecker(jobId, getJob, intervalMs = CANCEL_CHECK_INTERVAL_MS) {
  *   signal?: AbortSignal,
  *   emit?: (event: object) => void,
  *   services?: typeof pipelineServices,
- *   repo?: { getProject, listLessons, updateProject, getJob, updateJob },
+ *   capabilities?: { narration: boolean },
+ *   repo?: { getProject, listLessons, updateProject, getJob, updateJob, listMedia },
  * }} input
  * @returns {Promise<{ status: string, progress: number, stage: string | null, counts: object }>}
  */
@@ -92,6 +95,7 @@ export async function runPipelineJob({
   signal,
   emit = () => {},
   services = pipelineServices,
+  capabilities = { narration: hasElevenLabs() },
   repo = {},
 }) {
   const r = {
@@ -100,6 +104,7 @@ export async function runPipelineJob({
     updateProject: repo.updateProject ?? updateStudioProject,
     getJob: repo.getJob ?? getPipelineJob,
     updateJob: repo.updateJob ?? updatePipelineJob,
+    listMedia: repo.listMedia ?? listProjectMediaSummary,
   };
   const options = readPipelineOptions(rawOptions);
   const writer = createJobWriter(jobId, { write: r.updateJob });
@@ -120,7 +125,7 @@ export async function runPipelineJob({
       return { status: "failed", progress: 0, stage: null, counts: {} };
     }
     const lessons = await r.listLessons(projectId);
-    const plan = planPipeline({ project, lessons, options });
+    const plan = planPipeline({ project, lessons, options, capabilities });
 
     control = createPipelineControl({
       tasks: plan.tasks,
@@ -144,6 +149,7 @@ export async function runPipelineJob({
     const requestContext = new RequestContext();
     requestContext.set(PIPELINE_CONTEXT_KEY, {
       services,
+      capabilities,
       control,
       loadProject: r.getProject,
       loadLessons: r.listLessons,
@@ -192,9 +198,13 @@ export async function runPipelineJob({
 /** Move the project stage forward to match what now exists. Returns the stage (or null). */
 async function advanceStage(projectId, r) {
   try {
-    const [project, lessons] = await Promise.all([r.getProject(projectId), r.listLessons(projectId)]);
+    const [project, lessons, media] = await Promise.all([
+      r.getProject(projectId),
+      r.listLessons(projectId),
+      r.listMedia(projectId),
+    ]);
     if (!project) return null;
-    const stage = computeFinalStage(project, lessons);
+    const stage = computeFinalStage(project, lessons, narrationCoverage(lessons, media));
     if (stage !== project.stage) {
       const updated = await r.updateProject(projectId, { stage });
       if (!updated?.ok) return project.stage;

@@ -9,6 +9,7 @@
     "lessons": "Lessons",
     "assessments": "Assessments",
     "storyboard": "Storyboard",
+    "voice": "Voice",
     "video": "Video",
     "publish": "Publish"
   },
@@ -22,5 +23,6 @@
     "published": "Published",
     "archived": "Archived"
   },
-  "notConfigured": "AI generation isn't available right now. You can still create projects and write or edit everything yourself."
+  "notConfigured": "AI generation isn't available right now. You can still create projects and write or edit everything yourself.",
+  "voiceNotConfigured": "Voice narration isn't available right now. You can keep working on everything else."
 }

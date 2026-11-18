@@ -18,13 +18,14 @@ const STAGE_TAB = {
   content: "/lessons",
   assessments: "/assessments",
   storyboard: "/storyboard",
+  voice: "/voice",
   video: "/video",
   publish: "/publish",
 };
 
 /**
  * The first stage that still needs work, or null when everything is done. Stages that are
- * unavailable ("off") are skipped. Pure.
+ * unavailable ("off", e.g. no voice service) are skipped. Pure.
  * @param {Array<{ key: string, state: string }>} stats
  */
 export function nextStage(stats) {

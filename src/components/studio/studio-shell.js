@@ -12,6 +12,7 @@ import {
   Film,
   LayoutDashboard,
   ListTree,
+  Mic,
   Rocket,
   Wand2,
 } from "lucide-react";
@@ -25,6 +26,7 @@ export const STUDIO_TABS = [
   { key: "lessons", path: "/lessons", icon: BookOpenText },
   { key: "assessments", path: "/assessments", icon: CircleHelp },
   { key: "storyboard", path: "/storyboard", icon: Clapperboard },
+  { key: "voice", path: "/voice", icon: Mic },
   { key: "video", path: "/video", icon: Film },
   { key: "publish", path: "/publish", icon: Rocket },
 ];

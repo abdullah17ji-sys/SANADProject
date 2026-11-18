@@ -12,6 +12,7 @@
     "content": "Content",
     "assessments": "Assessments",
     "storyboard": "Storyboard",
+    "voice": "Voice",
     "video": "Video",
     "publish": "Publish"
   },
@@ -33,6 +34,8 @@
     "finalExamReady": "Final exam ready",
     "finalExamMissing": "No final exam yet",
     "storyboards": "{done, number}/{total, number} storyboards",
+    "voiced": "{done, number}/{total, number} lessons narrated",
+    "voiceOff": "Voice not configured",
     "rendered": "{done, number}/{total, number} videos rendered",
     "published": "Published as a course",
     "notPublished": "Not published yet",
@@ -77,6 +80,7 @@
       "content": "Write the lessons. Start with the first module, read each lesson, then continue to the next module.",
       "assessments": "Create a short quiz for each lesson and the final exam, then review the questions and answers.",
       "storyboard": "Turn each lesson into video scenes. Check the scene text and the narration script.",
+      "voice": "Record the narration. Listen to a lesson or two before narrating the rest.",
       "video": "Preview each lesson video, then export it as MP4.",
       "publish": "Check the readiness list and publish the course to your academy."
     }

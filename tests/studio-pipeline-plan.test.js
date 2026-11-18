@@ -44,12 +44,13 @@ describe("readPipelineOptions", () => {
   it("fills every default (zod 4 prefault, not a bare default)", () => {
     expect(defaults).toEqual({
       regenerate: false,
-      include: { content: true, quizzes: true, storyboard: true, finalExam: true },
+      include: { content: true, quizzes: true, storyboard: true, narration: true, finalExam: true },
     });
     expect(readPipelineOptions({ include: { quizzes: false } }).include).toEqual({
       content: true,
       quizzes: false,
       storyboard: true,
+      narration: true,
       finalExam: true,
     });
   });
@@ -82,43 +83,48 @@ describe("planProjectTasks", () => {
 });
 
 describe("planLessonTasks", () => {
-  it("plans content -> quiz -> storyboard per lesson", () => {
-    const [group] = planLessonTasks([lesson("a")], defaults);
+  it("plans content -> quiz -> storyboard -> narration per lesson", () => {
+    const [group] = planLessonTasks([lesson("a")], defaults, { narration: true });
     expect(group.tasks.map((t) => `${t.id}:${t.action}`)).toEqual([
       "content:a:run",
       "quiz:a:run",
       "storyboard:a:run",
+      "narration:a:run",
     ]);
     expect(group.tasks[0]).toMatchObject({ lessonId: "a", lessonTitle: "Lesson a", step: "content" });
   });
 
-  it("skips ready assets", () => {
-    const [group] = planLessonTasks([readyLesson("a")], defaults);
+  it("skips ready assets, but always re-checks narration (the voice service caches)", () => {
+    const [group] = planLessonTasks([readyLesson("a")], defaults, { narration: true });
     expect(group.tasks.map((t) => [t.step, t.action, t.reason])).toEqual([
       ["content", "skip", "exists"],
       ["quiz", "skip", "exists"],
       ["storyboard", "skip", "exists"],
+      ["narration", "run", undefined],
     ]);
   });
 
   it("re-runs derived assets when the content itself is regenerated or missing", () => {
     const stale = lesson("a", { quiz: {}, quizStatus: "ready", contentStatus: "failed" });
-    const [group] = planLessonTasks([stale], defaults);
+    const [group] = planLessonTasks([stale], defaults, { narration: true });
     expect(group.tasks[1]).toMatchObject({ step: "quiz", action: "run" });
   });
 
   it("treats a stuck 'generating' status as not done", () => {
-    const [group] = planLessonTasks([lesson("a", { content: {}, contentStatus: "generating" })], defaults);
+    const [group] = planLessonTasks([lesson("a", { content: {}, contentStatus: "generating" })], defaults, {
+      narration: true,
+    });
     expect(group.tasks[0].action).toBe("run");
   });
 
-  it("honours excluded steps", () => {
+  it("honours excluded steps and a missing ElevenLabs key", () => {
     const options = readPipelineOptions({ include: { quizzes: false, storyboard: false } });
-    const [group] = planLessonTasks([lesson("a")], options);
+    const [group] = planLessonTasks([lesson("a")], options, { narration: false });
     expect(group.tasks.map((t) => [t.step, t.action, t.reason])).toEqual([
       ["content", "run", undefined],
       ["quiz", "skip", "excluded"],
       ["storyboard", "skip", "excluded"],
+      ["narration", "skip", "not_configured"],
     ]);
   });
 });
@@ -131,10 +137,10 @@ describe("planFinalExamTask / planPipeline", () => {
   });
 
   it("estimates lessons before a syllabus exists", () => {
-    const plan = planPipeline({ project: {}, lessons: [], options: {} });
+    const plan = planPipeline({ project: {}, lessons: [], options: {}, capabilities: { narration: true } });
     expect(plan.estimated).toBe(true);
-    // brief + syllabus + 3 per estimated lesson + final exam
-    expect(plan.tasks).toHaveLength(2 + DEFAULT_LESSON_ESTIMATE * 3 + 1);
+    // brief + syllabus + 4 per estimated lesson + final exam
+    expect(plan.tasks).toHaveLength(2 + DEFAULT_LESSON_ESTIMATE * 4 + 1);
     expect(planSummary(plan.tasks)).toEqual({ total: plan.tasks.length, run: plan.tasks.length, skip: 0 });
   });
 
@@ -144,15 +150,16 @@ describe("planFinalExamTask / planPipeline", () => {
       project,
       lessons: [readyLesson("a"), lesson("b")],
       options: {},
+      capabilities: { narration: false },
     });
     expect(plan.estimated).toBe(false);
-    expect(planSummary(plan.tasks)).toEqual({ total: 9, run: 3, skip: 6 });
+    expect(planSummary(plan.tasks)).toEqual({ total: 11, run: 3, skip: 8 });
   });
 });
 
 describe("createProgressTracker", () => {
   it("weights steps, never goes backwards and only reaches 100 when complete", () => {
-    const tasks = planPipeline({ project: {}, lessons: [], options: {} }).tasks;
+    const tasks = planPipeline({ project: {}, lessons: [], options: {}, capabilities: { narration: true } }).tasks;
     const tracker = createProgressTracker(tasks);
     expect(tracker.percent()).toBe(0);
     const afterBrief = tracker.finish("brief");
@@ -161,7 +168,7 @@ describe("createProgressTracker", () => {
     const real = [
       tasks[0],
       tasks[1],
-      ...planLessonTasks([lesson("x")], defaults)[0].tasks,
+      ...planLessonTasks([lesson("x")], defaults, { narration: true })[0].tasks,
       planFinalExamTask({}, defaults),
     ];
     tracker.setTasks(real);
@@ -176,7 +183,7 @@ describe("createProgressTracker", () => {
   it("does not drop when the plan grows", () => {
     const tracker = createProgressTracker([{ id: "a", step: "brief" }, { id: "b", step: "syllabus" }]);
     const p = tracker.finish("a");
-    tracker.setTasks([...tracker.tasks, ...planLessonTasks([lesson("x"), lesson("y")], defaults).flatMap((g) => g.tasks)]);
+    tracker.setTasks([...tracker.tasks, ...planLessonTasks([lesson("x"), lesson("y")], defaults, { narration: true }).flatMap((g) => g.tasks)]);
     expect(tracker.percent()).toBe(p);
   });
 });
@@ -187,9 +194,14 @@ describe("computeFinalStage", () => {
 
   it("moves to content, media, ready from what exists", () => {
     const lessons = all(2, done);
+    const voiced = { l0: { ready: 3, total: 3 }, l1: { ready: 2, total: 2 } };
     expect(computeFinalStage({ stage: "syllabus" }, all(2, { contentStatus: "ready" }))).toBe("content");
-    expect(computeFinalStage({ stage: "syllabus" }, lessons)).toBe("media");
-    expect(computeFinalStage({ stage: "syllabus", finalExam: {} }, lessons)).toBe("ready");
+    expect(computeFinalStage({ stage: "syllabus" }, lessons, voiced)).toBe("media");
+    expect(computeFinalStage({ stage: "syllabus", finalExam: {} }, lessons, voiced)).toBe("ready");
+    // Narration incomplete: never media.
+    expect(computeFinalStage({ stage: "syllabus", finalExam: {} }, lessons, { l0: { ready: 1, total: 3 } })).toBe(
+      "content",
+    );
   });
 
   it("never moves backwards and leaves published projects alone", () => {
