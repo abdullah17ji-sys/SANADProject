@@ -13,7 +13,7 @@ import {
  * "buildFullCourse": idea -> complete course, one click.
  *
  *   brief -> syllabus -> lessons (foreach, LESSON_CONCURRENCY at a time):
- *                          content -> quiz -> storyboard
+ *                          content -> quiz -> storyboard -> narration
  *                     -> final exam
  *
  * The steps only orchestrate: every piece of generation goes through the AI Studio service
@@ -34,10 +34,12 @@ export const PIPELINE_CONTEXT_KEY = "studioPipeline";
  * @typedef {{
  *   services: {
  *     generateBrief: Function, generateSyllabus: Function, generateLessonContent: Function,
- *     generateLessonQuiz: Function, generateStoryboard: Function, generateFinalExam: Function,
+ *     generateLessonQuiz: Function, generateStoryboard: Function,
+ *     generateLessonNarration: Function, generateFinalExam: Function,
  *   },
  *   loadProject: (projectId: string) => Promise<object | null>,
  *   loadLessons: (projectId: string) => Promise<object[]>,
+ *   capabilities: { narration: boolean },
  *   control: ReturnType<typeof import("@/lib/studio/pipeline/control").createPipelineControl>,
  * }} PipelineDeps
  */
@@ -121,7 +123,7 @@ export const syllabusStep = createStep({
   inputSchema: RunInputSchema,
   outputSchema: z.array(LessonGroupSchema),
   execute: async ({ inputData, requestContext }) => {
-    const { services, loadProject, loadLessons, control } = depsOf(requestContext);
+    const { services, loadProject, loadLessons, capabilities, control } = depsOf(requestContext);
     const { projectId, options } = inputData;
     if (await control.shouldStop()) return [];
     let project = await loadProject(projectId);
@@ -141,7 +143,7 @@ export const syllabusStep = createStep({
       lessons = await loadLessons(projectId);
     }
 
-    const groups = planLessonTasks(lessons, options);
+    const groups = planLessonTasks(lessons, options, capabilities);
     control.setPlan(
       flattenPlan({ projectTasks, lessonGroups: groups, finalExam: planFinalExamTask(project, options) }),
     );
@@ -162,13 +164,13 @@ export const syllabusStep = createStep({
 
 export const lessonStep = createStep({
   id: "lesson",
-  description: "One lesson: content -> quiz -> storyboard.",
+  description: "One lesson: content -> quiz -> storyboard -> narration.",
   inputSchema: LessonGroupSchema,
   outputSchema: LessonResultSchema,
   execute: async ({ inputData, requestContext }) => {
     const { services, control } = depsOf(requestContext);
     const { lessonId } = inputData;
-    let { hasContent } = inputData;
+    let { hasContent, hasStoryboard } = inputData;
     const statuses = {};
 
     for (const task of inputData.tasks) {
@@ -176,15 +178,18 @@ export const lessonStep = createStep({
         statuses[task.step] = "cancelled";
         break;
       }
-      const needs = task.step === "content" ? true : hasContent;
+      const needs = task.step === "narration" ? hasStoryboard : task.step === "content" ? true : hasContent;
       let outcome;
       if (task.action === "skip") outcome = control.skip(task);
       else if (!needs) outcome = control.skip(task, "blocked");
-      else outcome = await control.run(task, () => callLessonService(services, task.step, lessonId));
+      else outcome = await control.run(task, () => callLessonService(services, task.step, lessonId), {
+        softReasons: task.step === "narration" ? ["not_configured"] : [],
+      });
       statuses[task.step] = outcome.status;
 
       if (task.action === "run" && needs) {
         if (task.step === "content") hasContent = outcome.status === "done";
+        if (task.step === "storyboard") hasStoryboard = outcome.status === "done";
       }
       if (outcome.status === "cancelled") break;
     }
@@ -200,6 +205,13 @@ function callLessonService(services, step, lessonId) {
       return services.generateLessonQuiz(lessonId);
     case "storyboard":
       return services.generateStoryboard(lessonId);
+    case "narration":
+      // force: false — unchanged scenes are cached by source hash; edited ones are re-voiced.
+      // Some scenes failing still returns ok with a `failed` count: report it as a failure so
+      // the instructor sees it (the voiced scenes are kept and reused on the next run).
+      return Promise.resolve(services.generateLessonNarration(lessonId, { force: false })).then((r) =>
+        r?.ok && r.failed > 0 ? { ok: false, reason: "unavailable" } : r,
+      );
     default:
       return Promise.resolve({ ok: false, reason: "invalid" });
   }
@@ -235,7 +247,7 @@ export const finalExamStep = createStep({
 
 export const buildFullCourseWorkflow = createWorkflow({
   id: "buildFullCourse",
-  description: "AI Studio: brief, syllabus, lessons, quizzes, storyboards and final exam.",
+  description: "AI Studio: brief, syllabus, lessons, quizzes, storyboards, narration and final exam.",
   inputSchema: RunInputSchema,
   outputSchema: RunOutputSchema,
 })

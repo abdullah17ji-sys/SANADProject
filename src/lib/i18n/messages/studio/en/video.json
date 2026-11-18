@@ -33,6 +33,9 @@
     "storyboard": "{count, plural, one {Storyboard ready · # scene} other {Storyboard ready · # scenes}}",
     "storyboardMissing": "Storyboard not ready",
     "openStoryboard": "Open storyboard",
+    "narration": "Narration {done}/{total} scenes",
+    "narrationNone": "No narration yet",
+    "openVoice": "Generate narration",
     "estimate": "About {duration} (estimate)",
     "rendered": "MP4 ready · {duration}",
     "notRendered": "No video yet"
@@ -47,6 +50,8 @@
   },
   "preview": {
     "loading": "Loading preview…",
+    "silent": "{count, plural, one {Silent preview: # of {total} scenes has no narration yet, so it uses the storyboard's estimated timing.} other {Silent preview: # of {total} scenes have no narration yet, so they use the storyboard's estimated timing.}}",
+    "narrated": "Every scene is narrated. This preview matches the final MP4.",
     "error": "This video could not be played."
   },
   "job": {

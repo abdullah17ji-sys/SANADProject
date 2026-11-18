@@ -9,7 +9,7 @@ vi.mock("@/repositories/studio-repository", () => ({
   listStudioLessons: vi.fn(),
   updateStudioProject: vi.fn(),
 }));
-vi.mock("@/lib/studio/config", () => ({ hasOpenRouter: () => true }));
+vi.mock("@/lib/studio/config", () => ({ hasElevenLabs: () => false, hasOpenRouter: () => true }));
 
 import { createJobWriter, jobMessage, runPipelineJob } from "@/lib/studio/pipeline/run";
 import { LESSON_CONCURRENCY } from "@/lib/studio/pipeline/plan";
@@ -77,6 +77,11 @@ function world({ brief = null, syllabus = null, lessons = [], finalExam = null, 
       Object.assign(lesson(id), { storyboard: { scenes: [{ id: "s1" }] }, storyboardStatus: "ready" });
       return { ok: true, lesson: lesson(id) };
     }),
+    generateLessonNarration: vi.fn(async (id, opts) => {
+      log("narration", id, opts);
+      db.media.push({ lessonId: id, kind: "narration", sceneId: "s1", status: "ready" });
+      return { ok: true, media: [] };
+    }),
     generateFinalExam: vi.fn(async (id) => {
       log("finalExam", id);
       db.project.finalExam = { questions: [] };
@@ -95,6 +100,7 @@ function world({ brief = null, syllabus = null, lessons = [], finalExam = null, 
       db.jobWrites.push(patch);
       return { ok: true };
     }),
+    listMedia: vi.fn(async () => db.media),
   };
   return { db, services, repo, calls };
 }
@@ -106,6 +112,7 @@ async function run(w, extra = {}) {
     jobId: "job-1",
     services: w.services,
     repo: w.repo,
+    capabilities: { narration: true },
     emit: (e) => events.push(e),
     ...extra,
   });
@@ -126,16 +133,17 @@ describe("runPipelineJob (buildFullCourse workflow)", () => {
     expect(steps[0]).toBe("brief");
     expect(steps[1]).toBe("syllabus");
     expect(steps.at(-1)).toBe("finalExam");
-    // Every lesson: content before quiz before storyboard.
+    // Every lesson: content before quiz before storyboard before narration.
     for (const id of ["l1", "l2", "l3"]) {
       const order = w.calls.filter((c) => c[1] === id).map((c) => c[0]);
-      expect(order).toEqual(["content", "quiz", "storyboard"]);
+      expect(order).toEqual(["content", "quiz", "storyboard", "narration"]);
     }
+    expect(w.services.generateLessonNarration).toHaveBeenCalledWith("l1", { force: false });
 
     expect(events[0]).toMatchObject({ type: "job", jobId: "job-1" });
     const end = events.at(-1);
     expect(end).toMatchObject({ type: "end", status: "succeeded", progress: 100, stage: "ready" });
-    expect(end.counts).toMatchObject({ done: 12, failed: 0 });
+    expect(end.counts).toMatchObject({ done: 15, failed: 0 });
 
     const progress = events.filter((e) => e.type === "task").map((e) => e.progress);
     expect(progress).toEqual([...progress].sort((a, b) => a - b));
@@ -143,7 +151,7 @@ describe("runPipelineJob (buildFullCourse workflow)", () => {
 
     const last = w.db.jobWrites.at(-1);
     expect(last).toMatchObject({ status: "succeeded", progress: 100 });
-    expect(last.result.counts.done).toBe(12);
+    expect(last.result.counts.done).toBe(15);
   });
 
   it("runs at most LESSON_CONCURRENCY lessons at the same time", async () => {
@@ -162,21 +170,25 @@ describe("runPipelineJob (buildFullCourse workflow)", () => {
     expect(peak).toBe(IN_FLIGHT);
   });
 
-  it("skips what already exists", async () => {
+  it("skips what already exists and narration when ElevenLabs is not configured", async () => {
     const w = world({
       brief: { title: "SQL" },
       syllabus: { modules: [{ id: "m1", lessons: [{ id: "a" }] }] },
       lessons: [{ content: { markdown: "x" }, contentStatus: "ready" }],
       stage: "syllabus",
     });
-    const { result } = await run(w);
+    const { result, events } = await run(w, { capabilities: { narration: false } });
 
     expect(w.services.generateBrief).not.toHaveBeenCalled();
     expect(w.services.generateSyllabus).not.toHaveBeenCalled();
     expect(w.services.generateLessonContent).not.toHaveBeenCalled();
+    expect(w.services.generateLessonNarration).not.toHaveBeenCalled();
     expect(w.services.generateLessonQuiz).toHaveBeenCalledWith("l1");
+    const narration = events.find((e) => e.type === "task" && e.step === "narration");
+    expect(narration).toMatchObject({ status: "skipped", reason: "not_configured" });
     expect(result.status).toBe("succeeded");
-    expect(result.stage).toBe("ready");
+    // No narration -> media never complete -> content stage only.
+    expect(result.stage).toBe("content");
   });
 
   it("keeps going when one lesson fails and blocks what depended on it", async () => {
@@ -194,12 +206,24 @@ describe("runPipelineJob (buildFullCourse workflow)", () => {
       ["content", "failed", "invalid_output"],
       ["quiz", "skipped", "blocked"],
       ["storyboard", "skipped", "blocked"],
+      ["narration", "skipped", "blocked"],
     ]);
     expect(events.at(-1).failures).toEqual([
       expect.objectContaining({ step: "content", lessonId: "l2", reason: "invalid_output" }),
     ]);
     // Not every lesson has content: the stage does not move (the fakes never set it).
     expect(result.stage).toBe("idea");
+    expect(w.services.generateFinalExam).toHaveBeenCalled();
+  });
+
+  it("reports narration with some failed scenes as a failure without stopping", async () => {
+    const w = world();
+    w.services.generateLessonNarration.mockResolvedValue({ ok: true, media: [], failed: 1, generated: 2 });
+    const { result, events } = await run(w);
+    expect(result.status).toBe("succeeded");
+    const narration = events.filter((e) => e.type === "task" && e.step === "narration" && e.status === "failed");
+    expect(narration).toHaveLength(3);
+    expect(narration[0].reason).toBe("unavailable");
     expect(w.services.generateFinalExam).toHaveBeenCalled();
   });
 

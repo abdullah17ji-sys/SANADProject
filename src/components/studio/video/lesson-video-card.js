@@ -13,8 +13,10 @@ import {
   EyeOff,
   Film,
   Loader2,
+  Mic,
   RotateCcw,
   Square,
+  VolumeX,
 } from "lucide-react";
 import { cx, formatDate } from "@/components/courses/ui";
 import { LessonPlayer } from "@/components/studio/video/players";
@@ -30,6 +32,7 @@ import {
   formatDuration,
   isActiveJob,
   lessonVideoState,
+  narrationState,
   renderPhase,
 } from "@/lib/studio/video/status";
 
@@ -140,6 +143,7 @@ export function LessonVideoCard({ lesson, number, base }) {
 
   const state = lessonVideoState({ storyboardReady: lesson.storyboardReady, job, video });
   const active = isActiveJob(job);
+  const narration = narrationState(lesson.narratedCount, lesson.sceneCount);
   const title = lesson.title || t("lesson.untitled");
 
   const togglePreview = () => {
@@ -196,6 +200,8 @@ export function LessonVideoCard({ lesson, number, base }) {
     });
   };
 
+  const silentScenes = preview.stats ? preview.stats.scenes - preview.stats.narrated : 0;
+
   return (
     <article className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-5 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -213,7 +219,7 @@ export function LessonVideoCard({ lesson, number, base }) {
         <StatusPill state={state} progress={job?.progress} />
       </header>
 
-      <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+      <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
         <CheckItem
           state={lesson.storyboardReady ? "ok" : "missing"}
           action={
@@ -227,6 +233,20 @@ export function LessonVideoCard({ lesson, number, base }) {
           {lesson.storyboardReady
             ? t("check.storyboard", { count: lesson.sceneCount })
             : t("check.storyboardMissing")}
+        </CheckItem>
+        <CheckItem
+          state={narration === "complete" ? "ok" : narration === "partial" ? "partial" : "missing"}
+          action={
+            lesson.storyboardReady && narration !== "complete" ? (
+              <Link href={`${base}/voice`} className="text-xs font-semibold text-primary hover:underline">
+                {t("check.openVoice")}
+              </Link>
+            ) : null
+          }
+        >
+          {lesson.sceneCount
+            ? t("check.narration", { done: lesson.narratedCount, total: lesson.sceneCount })
+            : t("check.narrationNone")}
         </CheckItem>
         <CheckItem state={video ? "ok" : "missing"}>
           {video
@@ -345,7 +365,20 @@ export function LessonVideoCard({ lesson, number, base }) {
               {t(`errors.${preview.reason}`)}
             </p>
           ) : preview.status === "ready" ? (
-            <LessonPlayer props={preview.props} label={title} errorLabel={t("preview.error")} />
+            <>
+              <LessonPlayer props={preview.props} label={title} errorLabel={t("preview.error")} />
+              {silentScenes > 0 ? (
+                <p className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
+                  <VolumeX className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {t("preview.silent", { count: silentScenes, total: preview.stats.scenes })}
+                </p>
+              ) : (
+                <p className="flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
+                  <Mic className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {t("preview.narrated")}
+                </p>
+              )}
+            </>
           ) : (
             <div className="flex aspect-video w-full items-center justify-center rounded-[1.5rem] border border-border bg-paper-sunken">
               <Loader2 className="h-6 w-6 animate-spin text-ink-muted" aria-hidden="true" />
