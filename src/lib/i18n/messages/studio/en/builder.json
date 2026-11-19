@@ -1,0 +1,211 @@
+{
+  "hub": {
+    "title": "Build your course, one lesson at a time",
+    "lead": "Pick one of your courses or start a new one, then add lessons one by one. AI helps you write each lesson, its quiz and its video, and you publish it before moving on to the next.",
+    "pipeline": {
+      "course": "Pick a course",
+      "lesson": "Write a lesson",
+      "quiz": "Add a quiz",
+      "video": "Make the video",
+      "publish": "Publish, then the next lesson"
+    }
+  },
+  "start": {
+    "title": "Start building",
+    "subtitle": "Choose the course you want to add lessons to.",
+    "sourceTitle": "Course",
+    "sources": {
+      "existing": {
+        "name": "One of my courses",
+        "hint": "Add new lessons to a course you already have.",
+        "none": "You don't have any courses yet."
+      },
+      "new": {
+        "name": "New course",
+        "hint": "Just give it a name. You can fill in the details later."
+      },
+      "idea": {
+        "name": "From an idea",
+        "hint": "Describe an idea; AI plans the whole course (brief and full syllabus)."
+      }
+    },
+    "course": "Your course",
+    "inStudio": "already in AI Studio",
+    "reopenHint": "This course is already in AI Studio. You'll continue where you left off.",
+    "name": "Course name",
+    "namePlaceholder": "e.g. Data analysis with Excel",
+    "nameHint": "The course is saved as a draft in your academy. Students won't see it until you publish it.",
+    "language": "Lesson language",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "level": "Level",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "next": "Next, you'll add your first lesson.",
+    "submit": "Start",
+    "reopen": "Continue",
+    "submitting": "Opening…",
+    "errors": {
+      "no_academy": "Create your academy first, then come back to start a course.",
+      "unauthenticated": "Your session has ended. Please sign in again.",
+      "not_found": "We couldn't find that course.",
+      "invalid": "Please check the fields and try again.",
+      "forbidden": "Only instructors can use AI Studio.",
+      "not_configured": "AI generation isn't available right now.",
+      "timeout": "This took too long. Please try again.",
+      "unavailable": "AI generation is busy right now. Please try again in a moment.",
+      "invalid_output": "The AI returned something we couldn't use. Please try again.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "course": {
+    "eyebrow": "Course",
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "summary": "{count, plural, =0 {No lessons yet} one {# lesson} other {# lessons}} · {done} complete",
+    "open": "Open course",
+    "publish": "Publish"
+  },
+  "continue": {
+    "eyebrow": "Continue where you left off"
+  },
+  "list": {
+    "title": "Lessons",
+    "emptyTitle": "No lessons yet",
+    "emptyBody": "Add your first lesson. You'll finish it completely, then add the next one.",
+    "progress": "{done} of {total} steps",
+    "complete": "Complete",
+    "published": "In the course",
+    "delete": "Delete lesson {title}",
+    "confirmDelete": "Delete",
+    "cancel": "Cancel",
+    "deleteWarning": "This deletes the lesson's content, quiz, video scenes and video in AI Studio. Anything already published to the course stays until you publish again."
+  },
+  "add": {
+    "titleFirst": "Your first lesson",
+    "titleNext": "Add the next lesson",
+    "subtitle": "Write a title and what it should cover, or let AI suggest one that follows on from your lessons so far.",
+    "lessonTitle": "Lesson title",
+    "lessonTitlePlaceholder": "e.g. Cleaning data with filters",
+    "notes": "What should it cover?",
+    "optional": "(optional)",
+    "notesPlaceholder": "Main points, examples to use, anything the lesson must include…",
+    "kind": "Type",
+    "minutes": "Length (minutes)",
+    "newSection": "Start a new section",
+    "sectionTitle": "Section title",
+    "suggestFirst": "Suggest a first lesson",
+    "suggestNext": "Suggest the next lesson",
+    "suggesting": "Thinking…",
+    "submit": "Add and start",
+    "nameSection": "Put it in a named section"
+  },
+  "kinds": {
+    "lecture": "Explanation",
+    "demo": "Walkthrough",
+    "practice": "Practice",
+    "case": "Case study"
+  },
+  "steps": {
+    "content": {
+      "name": "Lesson content",
+      "hint": "The full lesson: explanation, examples, key points and an activity.",
+      "locked": "",
+      "run": "Write with AI",
+      "redo": "Rewrite",
+      "open": "Edit"
+    },
+    "quiz": {
+      "name": "Quiz",
+      "hint": "A short quiz that checks what this lesson teaches.",
+      "locked": "Write the lesson content first.",
+      "run": "Create quiz",
+      "redo": "Recreate",
+      "open": "Edit"
+    },
+    "video": {
+      "name": "Video",
+      "hint": "Plan the scenes, check them, then make the video.",
+      "hintPlan": "First, AI plans the video: its scenes, on-screen text and script. You can preview and edit them before making the video.",
+      "hintRender": "The scenes are ready. Preview or edit them, then make the video file students will watch.",
+      "hintDone": "The video is ready. If you change the scenes, make it again.",
+      "phasePlan": "Part 1 of 2: plan the scenes",
+      "phaseRender": "Part 2 of 2: make the video",
+      "locked": "Write the lesson content first.",
+      "plan": "Plan the scenes",
+      "run": "Make the video",
+      "redo": "Make again",
+      "previewScenes": "Preview scenes",
+      "editScenes": "Edit scenes",
+      "replan": "Re-plan scenes",
+      "open": "Watch"
+    }
+  },
+  "state": {
+    "done": "Done",
+    "working": "In progress",
+    "failed": "Didn't finish",
+    "todo": "To do",
+    "locked": "Not yet"
+  },
+  "workspace": {
+    "back": "All lessons",
+    "previous": "Previous",
+    "next": "Next",
+    "eyebrow": "Lesson {number}",
+    "step": "Step {n} of {total}",
+    "working": "Working…",
+    "keepOpen": "This can take a minute or two. Keep this page open.",
+    "rendering": "The video is being made. You can leave this page and come back later.",
+    "publishTitle": "Add this lesson to the course",
+    "publishBody": "Publishes everything that's ready (lesson notes, quiz and video) to “{course}”. Lessons already in the course are kept.",
+    "publishBodyNew": "Publishes everything that's ready (lesson notes, quiz and video) to your course.",
+    "publishPartial": "Some steps aren't done yet. You can publish now and publish again later to add the rest.",
+    "publish": "Publish lesson",
+    "republish": "Update in course",
+    "published": "Added to the course: {materials, plural, =0 {no new files} one {# file} other {# files}}, {quizzes, plural, =0 {no new quizzes} one {# quiz} other {# quizzes}}.",
+    "alreadyPublished": "This lesson is in the course.",
+    "nextLesson": "Next lesson",
+    "addNext": "Add the next lesson"
+  },
+  "errors": {
+    "unauthenticated": "Your session has ended. Please sign in again.",
+    "not_found": "We couldn't find this lesson. It may have been deleted.",
+    "invalid": "This step isn't ready yet. Please check the previous steps.",
+    "not_configured": "AI generation isn't available right now. You can still write and edit yourself.",
+    "timeout": "This took too long. Please try again.",
+    "unavailable": "AI generation is busy right now. Please try again in a moment.",
+    "invalid_output": "The AI returned something we couldn't use. Please try again.",
+    "forbidden": "You need an academy before you can publish.",
+    "busy": "The course is already being updated. Please wait a moment.",
+    "section_full": "This section is full. Start a new section for the next lesson.",
+    "too_many_sections": "This course has the maximum number of sections.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "preview": {
+    "open": "Preview as student",
+    "eyebrow": "Student view",
+    "close": "Close preview",
+    "error": "This preview couldn't be loaded. Please try again.",
+    "titles": {
+      "content": "Lesson notes",
+      "quiz": "Quiz",
+      "storyboard": "Video scenes",
+      "video": "Video"
+    },
+    "hints": {
+      "content": "The slide deck students open in the course.",
+      "quiz": "Take it as a student would. Nothing is saved.",
+      "storyboard": "A live preview of the scenes, before the video is made.",
+      "video": "The video exactly as students will watch it."
+    }
+  }
+}

@@ -38,8 +38,8 @@ import { cx, formatDate } from "@/components/courses/ui";
 const card = "rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7";
 
 const CHECKLIST = [
-  { key: "brief", path: "/brief", icon: FileText, required: true },
-  { key: "syllabus", path: "/syllabus", icon: ListTree, required: true },
+  { key: "syllabus", path: "", icon: ListTree, required: true },
+  { key: "brief", path: "/brief", icon: FileText },
   { key: "lessons", path: "/lessons", icon: BookOpenText },
   { key: "quizzes", path: "/assessments", icon: CircleHelp },
   { key: "videos", path: "/video", icon: Film },

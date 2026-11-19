@@ -10,6 +10,7 @@ import {
   Clapperboard,
   FileText,
   Film,
+  Hammer,
   LayoutDashboard,
   ListTree,
   Mic,
@@ -18,9 +19,13 @@ import {
 } from "lucide-react";
 import { cx } from "@/components/courses/ui";
 
-/** Tabs of a studio project, in pipeline order. Each tab page is owned by one feature. */
+/**
+ * Tabs of a studio project. "Lesson by lesson" (the project page) builds one lesson at a time,
+ * each in its own workspace (/build/<lessonId>); the other tabs work on every lesson by stage.
+ */
 export const STUDIO_TABS = [
-  { key: "overview", path: "", icon: LayoutDashboard },
+  { key: "builder", path: "", icon: Hammer, also: ["/build"] },
+  { key: "overview", path: "/overview", icon: LayoutDashboard },
   { key: "brief", path: "/brief", icon: FileText },
   { key: "syllabus", path: "/syllabus", icon: ListTree },
   { key: "lessons", path: "/lessons", icon: BookOpenText },
@@ -71,10 +76,11 @@ export function StudioShell({ project, children }) {
         >
           {STUDIO_TABS.map((tab) => {
             const href = base + tab.path;
+            const within = (p) => pathname === p || pathname?.startsWith(p + "/");
             const active =
               tab.path === ""
-                ? pathname === base
-                : pathname === href || pathname?.startsWith(href + "/");
+                ? pathname === base || (tab.also ?? []).some((p) => within(base + p))
+                : within(href);
             const Icon = tab.icon;
             return (
               <Link

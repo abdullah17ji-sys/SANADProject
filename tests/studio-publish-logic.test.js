@@ -181,7 +181,7 @@ describe("computeReadiness", () => {
 
   it("lists what blocks publishing", () => {
     const r = computeReadiness({ project: { brief: null, syllabus: null }, lessons: [], videoLessonIds: [], academies: [] });
-    expect(r.blocking).toEqual(["brief", "syllabus", "academy"]);
+    expect(r.blocking).toEqual(["syllabus", "academy"]);
     expect(r.canPublish).toBe(false);
 
     const empty = computeReadiness({

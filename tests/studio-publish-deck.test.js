@@ -169,6 +169,41 @@ describe("buildLessonDeck", () => {
     expect(pages[1].text).toContain("المتغير يحفظ قيمة");
   });
 
+  it("pins English paragraphs and code left-to-right, so an Arabic page can't reorder them", async () => {
+    const { buffer } = await buildLessonDeck({
+      language: "en",
+      lessonTitle: "Singleton",
+      content: content({ markdown: ["Keep the stored reference.", "", "```java", "} catch (Exception e) {", "```"].join("\n") }),
+    });
+    const zip = await JSZip.loadAsync(buffer);
+    const slide = await zip.file("ppt/slides/slide2.xml").async("text");
+    expect(slide).toContain("‪Keep the stored reference.‬");
+    expect(slide).toContain("‪} catch (Exception e) {‬");
+    expect(slide).not.toContain("‫");
+  });
+
+  it("keeps code indentation with no-break spaces", async () => {
+    const { buffer } = await buildLessonDeck({
+      language: "en",
+      lessonTitle: "Indent",
+      content: content({ markdown: ["```java", "class A {", "    int x;", "}", "```"].join("\n") }),
+    });
+    const zip = await JSZip.loadAsync(buffer);
+    const slide = await zip.file("ppt/slides/slide2.xml").async("text");
+    expect(slide).toContain("‪    int x;‬");
+  });
+
+  it("uses the app font for text and keeps a monospace face for code", async () => {
+    const { buffer } = await buildLessonDeck({ language: "en", lessonTitle: "Fonts", content: content() });
+    const zip = await JSZip.loadAsync(buffer);
+    const theme = await zip.file("ppt/theme/theme1.xml").async("text");
+    const slide = await zip.file("ppt/slides/slide2.xml").async("text");
+    expect(theme).toContain('typeface="IBM Plex Sans Arabic"');
+    expect(theme).not.toContain("Arial");
+    expect(slide).toContain('<a:latin typeface="IBM Plex Sans Arabic"/>');
+    expect(slide).toContain('<a:latin typeface="Courier New"/>');
+  });
+
   it("escapes XML", () => {
     expect(xmlEscape(`a<b>&"c'\u0001`)).toBe("a&lt;b&gt;&amp;&quot;c&apos;");
   });

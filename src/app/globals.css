@@ -233,6 +233,13 @@
     @apply border-border;
   }
 
+  /* dir="auto" fields pick their direction from what is typed, but an EMPTY field has no text
+     and resolves to LTR, so an Arabic placeholder sat on the left. While empty, follow the page. */
+  input[dir="auto"]:placeholder-shown,
+  textarea[dir="auto"]:placeholder-shown {
+    direction: inherit;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import Link from "next/link";
+import { QuizText, quizPlainText } from "@/components/learning/quiz-text";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -406,17 +407,17 @@ function QuizTaker({ quiz, attempt }) {
         <p className="text-[12px] font-medium text-ink-muted">
           {tq(`types.${question.type}`)}
         </p>
-        <h2
+        <QuizText
+          text={question.text}
+          className="mt-1 text-lg leading-relaxed font-semibold break-words text-ink"
           id="current-question"
-          dir="auto"
-          className="mt-1 text-lg leading-relaxed font-semibold break-words whitespace-pre-line text-ink"
-        >
-          {question.text}
-        </h2>
+          role="heading"
+          aria-level={2}
+        />
 
         {question.type === "mcq" ? (
           <fieldset className="mt-5 space-y-2.5" disabled={pending}>
-            <legend className="sr-only">{question.text}</legend>
+            <legend className="sr-only">{quizPlainText(question.text)}</legend>
             {question.options.map((option, i) => {
               const checked = answers[question.id] === option;
               return (
@@ -437,9 +438,11 @@ function QuizTaker({ quiz, attempt }) {
                     onChange={() => setAnswer(question.id, option)}
                     className="h-4 w-4 shrink-0 accent-primary"
                   />
-                  <span dir="auto" className="min-w-0 break-words">
-                    {option}
-                  </span>
+                  <QuizText
+                    as="span"
+                    text={option}
+                    className="min-w-0 break-words"
+                  />
                 </label>
               );
             })}
@@ -646,12 +649,10 @@ function QuizResult({ quiz, result }) {
                 {item.isCorrect ? t("correct") : t("incorrect")}
               </span>
             </div>
-            <p
-              dir="auto"
-              className="mt-2 text-[15px] font-semibold break-words whitespace-pre-line text-ink"
-            >
-              {item.text}
-            </p>
+            <QuizText
+              text={item.text}
+              className="mt-2 text-[15px] font-semibold break-words text-ink"
+            />
             <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
               <div className="rounded-xl bg-paper-sunken px-3 py-2">
                 <dt className="text-[12px] text-ink-muted">
@@ -664,7 +665,11 @@ function QuizResult({ quiz, result }) {
                     item.answer ? "text-ink" : "text-ink-faint italic",
                   )}
                 >
-                  {item.answer ?? t("noAnswer")}
+                  {item.answer ? (
+                    <QuizText as="span" text={item.answer} />
+                  ) : (
+                    t("noAnswer")
+                  )}
                 </dd>
               </div>
               {!item.isCorrect ? (
@@ -673,7 +678,7 @@ function QuizResult({ quiz, result }) {
                     {t("correctAnswer")}
                   </dt>
                   <dd dir="auto" className="mt-0.5 break-words text-ink">
-                    {item.correctAnswer}
+                    <QuizText as="span" text={item.correctAnswer} />
                   </dd>
                 </div>
               ) : null}
