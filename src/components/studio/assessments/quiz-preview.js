@@ -1,5 +1,6 @@
 "use client";
 
+import { QuizText } from "@/components/learning/quiz-text";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Award, CheckCircle2, Lightbulb, RotateCcw, Send, XCircle } from "lucide-react";
@@ -85,7 +86,7 @@ export function QuizPreview({ quiz }) {
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-paper-sunken text-xs font-semibold text-ink-soft">
                     {i + 1}
                   </span>
-                  <span className="min-w-0 flex-1 text-[15px] font-medium leading-relaxed text-ink">{q.prompt}</span>
+                  <QuizText as="span" text={q.prompt} className="min-w-0 flex-1 text-[15px] font-medium leading-relaxed text-ink" />
                   {submitted ? <DifficultyBadge difficulty={q.difficulty} /> : null}
                 </legend>
                 <div className={cx("mt-3 grid gap-2 ps-10", q.type === "true_false" && "sm:grid-cols-2")}>
@@ -111,7 +112,7 @@ export function QuizPreview({ quiz }) {
                           checked={chosen}
                           onChange={() => setAnswers((a) => ({ ...a, [q.id]: oi }))}
                         />
-                        <span className="min-w-0 flex-1">{option}</span>
+                        <QuizText as="span" text={option} className="min-w-0 flex-1" />
                         {submitted && isAnswer ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-label={t("correctAnswer")} /> : null}
                         {submitted && chosen && !isAnswer ? <XCircle className="h-4 w-4 shrink-0 text-danger" aria-label={t("yourAnswer")} /> : null}
                       </label>
@@ -126,7 +127,7 @@ export function QuizPreview({ quiz }) {
                   </p>
                   <div className="flex items-start gap-2 rounded-2xl bg-warm-50 px-4 py-3 text-sm leading-relaxed text-warm-800">
                     <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    <p>{q.explanation}</p>
+                    <QuizText text={q.explanation} className="min-w-0 flex-1" />
                   </div>
                 </div>
               ) : null}

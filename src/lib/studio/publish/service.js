@@ -89,7 +89,8 @@ export async function publishProject(projectId, options = {}, deps = defaultDeps
 
   const brief = parseBrief(project.brief);
   const syllabus = parseSyllabus(project.syllabus);
-  if (!brief || !syllabus) return { ok: false, reason: "invalid", detail: "not_ready" };
+  // Lesson-by-lesson projects may have no brief: the course fields then come from the project.
+  if (!syllabus) return { ok: false, reason: "invalid", detail: "not_ready" };
   const lessons = orderedLessons(syllabus, await deps.listLessons(projectId));
   if (!lessons.length) return { ok: false, reason: "invalid", detail: "not_ready" };
 
@@ -128,10 +129,15 @@ export async function publishProject(projectId, options = {}, deps = defaultDeps
 
   let courseId;
   let created = false;
+  // A course the instructor picked or quick-created (settings.origin) is theirs to describe:
+  // publishing only adds lessons to it. Older projects keep the course in sync with the brief.
+  const ownsCourseFields = !readSettings(project.settings).origin;
   if (existing) {
     courseId = existing.id;
-    const updated = await repo.updateCourse(courseId, fields);
-    if (!updated.ok) return failJob(repo, job, updated.reason, null);
+    if (ownsCourseFields && brief) {
+      const updated = await repo.updateCourse(courseId, fields);
+      if (!updated.ok) return failJob(repo, job, updated.reason, null);
+    }
   } else {
     await progress(3, "course");
     const inserted = await repo.insertCourse({ academyId, ...fields });
@@ -167,7 +173,15 @@ export async function publishProject(projectId, options = {}, deps = defaultDeps
     const videoByLesson = new Map(videos.map((v) => [v.lessonId, v]));
     const settings = readSettings(project.settings);
     const ingest = [];
+    // Studio materials go after the course's own materials (those not published by the Studio).
+    const studioIds = new Set(
+      Object.values(previous.lessons).flatMap((l) => [l.videoMaterialId, l.textMaterialId].filter(Boolean)),
+    );
     let order = 0;
+    if (repo.courseMaterialOrders) {
+      const own = ((await repo.courseMaterialOrders(courseId)) ?? []).filter((m) => !studioIds.has(m.id));
+      if (own.length) order = Math.max(...own.map((m) => Number(m.order) || 0)) + 1;
+    }
 
     // ---- one material (video or notes deck) -------------------------------------------
     const syncMaterial = async ({ prevId, prevHash, hash, title, type, ext, mimeType, produce, lessonKey, item }) => {

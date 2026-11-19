@@ -1,5 +1,6 @@
 "use client";
 
+import { QuizText } from "@/components/learning/quiz-text";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -358,9 +359,10 @@ function QuestionRow({
             {t(`difficulty.${q.difficulty}`)}
           </span>
         </div>
-        <p className="mt-2 text-[15px] font-medium break-words whitespace-pre-line text-ink">
-          {q.text}
-        </p>
+        <QuizText
+          text={q.text}
+          className="mt-2 text-[15px] font-medium break-words text-ink"
+        />
 
         {q.type === "mcq" ? (
           <ul className="mt-3 space-y-1.5">
@@ -379,7 +381,7 @@ function QuestionRow({
                 ) : (
                   <span className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
-                <span className="break-words">{o}</span>
+                <QuizText as="span" text={o} className="break-words" />
                 {o === q.answer ? (
                   <span className="sr-only">{t("correct")}</span>
                 ) : null}
