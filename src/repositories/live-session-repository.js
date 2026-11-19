@@ -16,7 +16,8 @@ import { onAcademySite } from "@/lib/academies/host-context";
 const SESSION_COLUMNS =
   "id, course_id, instructor_id, title, description, scheduled_date, duration_minutes, status, " +
   "room_name, started_at, ended_at, cancelled_at, students_can_talk, students_can_video, " +
-  "students_can_share, updated_at";
+  "students_can_share, updated_at, recording_status, recording_egress_id, recording_path, " +
+  "published_material_id";
 
 async function session() {
   const supabase = await createServerSupabase();
@@ -46,8 +47,66 @@ export function toSession(r) {
       video: r.students_can_video ?? true,
       share: r.students_can_share ?? false,
     },
+    // FR35 / FR66
+    recording: {
+      status: r.recording_status ?? "none",
+      egressId: r.recording_egress_id ?? null,
+      path: r.recording_path ?? null,
+      materialId: r.published_material_id ?? null,
+    },
     updatedAt: r.updated_at,
   };
+}
+
+/* ------------------------------------------------ FR35 / FR66 recordings */
+
+/**
+ * Changes the recording state, only while it is one of `from` (when given), so concurrent
+ * calls can't undo each other. `updated` says whether this call made the change.
+ * The service checked the caller is the host.
+ */
+export async function setRecording(
+  sessionId,
+  { status, egressId, path },
+  { from } = {},
+) {
+  const admin = createAdminClient();
+  const patch = {};
+  if (status !== undefined) patch.recording_status = status;
+  if (egressId !== undefined) patch.recording_egress_id = egressId;
+  if (path !== undefined) patch.recording_path = path;
+  let query = admin.from("live_sessions").update(patch).eq("id", sessionId);
+  if (from) query = query.in("recording_status", from);
+  const { data, error } = await query.select("id");
+  if (error) return { ok: false, reason: "unknown" };
+  return { ok: true, updated: Boolean(data?.length) };
+}
+
+/** The session a recording belongs to (webhooks know only the recording id). */
+export async function getSessionByRecording(egressId) {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("live_sessions")
+    .select(SESSION_COLUMNS)
+    .eq("recording_egress_id", egressId)
+    .maybeSingle();
+  if (error) return { ok: false, reason: "unknown" };
+  if (!data) return { ok: false, reason: "not_found" };
+  return { ok: true, session: toSession(data) };
+}
+
+/**
+ * FR66: adds the finished recording to the course as a video material, once, in one
+ * transaction (publish_live_recording). materialId is null when it was already published.
+ */
+export async function publishRecording({ sessionId, sizeBytes }) {
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("publish_live_recording", {
+    p_session_id: sessionId,
+    p_size_bytes: sizeBytes ?? null,
+  });
+  if (error) return { ok: false, reason: "unknown" };
+  return { ok: true, materialId: data ?? null };
 }
 
 /** The caller, and their relation to a course (owner / enrolled), under RLS. */
@@ -289,16 +348,14 @@ export async function notifyStudents({ courseId, kind, data, actionUrl }) {
     .eq("course_id", courseId);
   if (error) return { ok: false, reason: "unknown" };
   if (!enrolled?.length) return { ok: true, sent: 0 };
-  const { error: insertError } = await admin
-    .from("notifications")
-    .insert(
-      enrolled.map((e) => ({
-        user_id: e.student_id,
-        kind,
-        data,
-        action_url: actionUrl,
-      })),
-    );
+  const { error: insertError } = await admin.from("notifications").insert(
+    enrolled.map((e) => ({
+      user_id: e.student_id,
+      kind,
+      data,
+      action_url: actionUrl,
+    })),
+  );
   return insertError
     ? { ok: false, reason: "unknown" }
     : { ok: true, sent: enrolled.length };

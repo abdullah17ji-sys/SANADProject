@@ -1,4 +1,4 @@
-import { getLiveConfig } from "@/lib/live/config";
+import { getLiveConfig, getRecordingConfig } from "@/lib/live/config";
 import { createLiveKitProvider } from "@/lib/live/livekit-provider";
 
 /**
@@ -17,6 +17,11 @@ import { createLiveKitProvider } from "@/lib/live/livekit-provider";
  * @property {(room: string, identity: string, allow: StudentAllow) => Promise<void>} setAllowed
  *   changes what a participant may publish, right away
  * @property {(room: string) => Promise<{ identity: string, role: string }[]>} listParticipants
+ * @property {(room: string, filepath: string) => Promise<string>} startRecording
+ *   FR35: records the room to `filepath` in the materials bucket; returns the recording id
+ * @property {(recordingId: string) => Promise<void>} stopRecording
+ * @property {(recordingId: string) => Promise<{ status: "active" | "complete" | "failed",
+ *   sizeBytes?: number | null }>} getRecording
  *
  * @typedef {{ talk: boolean, video: boolean, share: boolean }} StudentAllow
  */
@@ -37,10 +42,15 @@ export function getLiveProvider() {
   if (provider) return provider;
   const config = getLiveConfig();
   if (!config) throw new LiveNotConfiguredError();
-  provider = createLiveKitProvider(config);
+  provider = createLiveKitProvider(config, getRecordingConfig());
   return provider;
 }
 
 export function isLiveConfigured() {
   return getLiveConfig() !== null;
+}
+
+/** FR35: recording needs live sessions and somewhere to upload the file. */
+export function isRecordingConfigured() {
+  return isLiveConfigured() && getRecordingConfig() !== null;
 }

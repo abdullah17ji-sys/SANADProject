@@ -10,6 +10,11 @@ import {
   moderate,
   setStudentAllow,
 } from "@/services/live-session-service";
+import {
+  startRecording,
+  stopRecording,
+} from "@/services/live-recording-service";
+import { isRecordingConfigured } from "@/lib/live/provider";
 
 /** Room Server Actions. Each validates its input; the service authorizes the caller. */
 
@@ -22,7 +27,22 @@ export async function joinSessionAction(sessionId) {
     serverUrl: result.serverUrl,
     host: result.host,
     allow: result.allow,
+    // FR35: only the host records, and only when recording storage is set up.
+    canRecord: result.host && isRecordingConfigured(),
+    recording: result.session.recording?.status === "recording",
   };
+}
+
+export async function startRecordingAction(sessionId) {
+  if (!idSchema.safeParse(sessionId).success) return { error: "invalid" };
+  const result = await startRecording(sessionId);
+  return result.ok ? { ok: true } : { error: result.reason };
+}
+
+export async function stopRecordingAction(sessionId) {
+  if (!idSchema.safeParse(sessionId).success) return { error: "invalid" };
+  const result = await stopRecording(sessionId);
+  return result.ok ? { ok: true } : { error: result.reason };
 }
 
 export async function endSessionAction(sessionId) {

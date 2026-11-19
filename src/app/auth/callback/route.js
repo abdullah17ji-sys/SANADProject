@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { siteKeyFromHeaders } from "@/lib/auth/active-session";
+import { claimActiveSession } from "@/services/active-session-service";
 import {
   ensureProfile,
   needsOnboarding,
@@ -51,6 +53,13 @@ export async function GET(request) {
   if (error || !data?.user) {
     return NextResponse.redirect(`${origin}/login?error=oauth_failed`);
   }
+
+  // NFR04: this session replaces any other on the same site (never throws).
+  await claimActiveSession({
+    userId: data.user.id,
+    site: siteKeyFromHeaders(request.headers),
+    accessToken: data.session?.access_token,
+  });
 
   // The on_auth_user_created trigger normally fills these from provider
   // metadata. This is the repair path for when it does not fire or fails.

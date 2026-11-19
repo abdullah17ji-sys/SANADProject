@@ -9,6 +9,7 @@ import {
 } from "@/lib/academies/url";
 import { safeRedirectPath } from "@/lib/auth/redirect";
 import { isAcademyStudentJoin } from "@/lib/academies/public-page";
+import { sessionIsCurrent } from "@/lib/auth/active-session";
 
 /**
  * Next.js 16 renamed `middleware.js` to `proxy.js`. The runtime is Node.js and
@@ -90,6 +91,31 @@ export async function proxy(request) {
   // <slug>.<root domain> serves that academy's public page.
   const root = rootDomain();
   const academySlug = slugFromHost(requestHost(request.headers), root);
+
+  // NFR04: a newer sign-in (another device) replaced this session. API routes skip this
+  // extra lookup: the replaced session was deleted, so their own getUser() refuses it.
+  if (user && !pathname.startsWith("/api/")) {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const current = await sessionIsCurrent(supabase, session?.access_token);
+    if (!current) {
+      // Clears the cookies on both the request and `response` (see setAll above).
+      await supabase.auth.signOut({ scope: "local" });
+      // The auth callback continues signed out; pages go to sign-in with a notice.
+      if (pathname.startsWith("/auth/")) return response;
+      const url = new URL(
+        academySlug ? "/join/student" : "/login",
+        request.url,
+      );
+      url.searchParams.set("error", "session_replaced");
+      url.searchParams.set("next", pathname + search);
+      const redirect = NextResponse.redirect(url);
+      for (const cookie of response.cookies.getAll())
+        redirect.cookies.set(cookie);
+      return redirect;
+    }
+  }
   const academyPath =
     pathname === "/" ? "" : pathname.match(/^\/courses\/[^/]+\/?$/)?.[0];
   if (academySlug && academyPath !== undefined) {

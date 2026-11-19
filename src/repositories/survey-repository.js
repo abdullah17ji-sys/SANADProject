@@ -70,27 +70,39 @@ function toNumber(value) {
   return Number.isFinite(n) ? n : 0;
 }
 
+function mapStats(q) {
+  return {
+    id: q.id,
+    type: q.type,
+    options: Array.isArray(q.options) ? q.options : [],
+    answered: toNumber(q.answered),
+    average: q.average == null ? null : toNumber(q.average),
+    distribution: Array.isArray(q.distribution)
+      ? q.distribution.map(toNumber)
+      : [],
+    counts: Array.isArray(q.counts) ? q.counts.map(toNumber) : [],
+    texts: Array.isArray(q.texts) ? q.texts.map(String) : [],
+  };
+}
+
 /** get_survey_results() payload -> UI shape. */
 export function mapResults(data) {
   const questions = Array.isArray(data?.questions)
-    ? data.questions.map((q) => ({
-        id: q.id,
-        type: q.type,
-        text: q.text,
-        options: Array.isArray(q.options) ? q.options : [],
-        answered: toNumber(q.answered),
-        average: q.average == null ? null : toNumber(q.average),
-        distribution: Array.isArray(q.distribution)
-          ? q.distribution.map(toNumber)
-          : [],
-        counts: Array.isArray(q.counts) ? q.counts.map(toNumber) : [],
-        texts: Array.isArray(q.texts) ? q.texts.map(String) : [],
+    ? data.questions.map((q) => ({ ...mapStats(q), text: q.text }))
+    : null;
+  // The fixed platform section (UC23), worded by Sanad in both languages.
+  const platformQuestions = Array.isArray(data?.platform_questions)
+    ? data.platform_questions.map((q) => ({
+        ...mapStats(q),
+        textEn: q.text_en,
+        textAr: q.text_ar,
       }))
     : null;
   return {
     responseCount: toNumber(data?.response_count),
     minResponses: toNumber(data?.min_responses) || 5,
     questions,
+    platformQuestions,
   };
 }
 
@@ -267,5 +279,53 @@ export async function reorderQuestions(courseId, orderedIds) {
       .eq("survey_id", row.id);
     if (upError) return surveyFailure(upError);
   }
+  return { ok: true };
+}
+
+/* ------------------------------------------- FR88 open-answer summaries */
+
+/** The stored AI summary of one question's open answers in one language, or null. */
+export async function getAnswerSummary({ surveyId, questionId, language }) {
+  const s = await session();
+  if (!s) return null;
+  const { data, error } = await s.supabase
+    .from("survey_answer_summaries")
+    .select("response_count, summary, themes")
+    .eq("survey_id", surveyId)
+    .eq("question_id", questionId)
+    .eq("language", language)
+    .maybeSingle();
+  if (error || !data) return null;
+  return {
+    responseCount: toNumber(data.response_count),
+    summary: data.summary,
+    themes: Array.isArray(data.themes) ? data.themes : [],
+  };
+}
+
+/** Stores (or replaces) that summary. RLS: only the course owner may write it. */
+export async function saveAnswerSummary({
+  surveyId,
+  questionId,
+  language,
+  responseCount,
+  summary,
+  themes,
+}) {
+  const s = await session();
+  if (!s) return { ok: false, reason: "unauthenticated" };
+  const { error } = await s.supabase.from("survey_answer_summaries").upsert(
+    {
+      survey_id: surveyId,
+      question_id: questionId,
+      language,
+      response_count: responseCount,
+      summary,
+      themes,
+      created_at: new Date().toISOString(),
+    },
+    { onConflict: "survey_id,question_id,language" },
+  );
+  if (error) return surveyFailure(error);
   return { ok: true };
 }

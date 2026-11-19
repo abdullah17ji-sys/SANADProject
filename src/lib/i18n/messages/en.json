@@ -188,7 +188,8 @@
       "not_configured": "Sign-in is not fully configured yet. Please contact support.",
       "oauth_failed": "That sign-in did not complete. Please try again.",
       "oauth_cancelled": "Sign-in was cancelled.",
-      "network": "Network problem. Check your connection and try again.",
+      "session_replaced": "You were signed out because your account signed in on another device.",
+      "network":"Network problem. Check your connection and try again.",
       "forbidden": "That request could not be processed."
     },
     "onboarding": {
@@ -1374,6 +1375,20 @@
     "responses": "{count, plural, =0 {No responses yet} one {# response} other {# responses}}",
     "resultsHidden": "{count} of {min} responses so far",
     "privacyNote": "To keep answers anonymous, results appear once at least {min} students have responded.",
+    "platformTitle": "About Sanad",
+    "platformNote": "These fixed questions appear at the end of every course survey and ask students about the platform itself.",
+    "summarize": "Summarize with AI",
+    "summarizing": "Summarizing…",
+    "summaryTitle": "AI summary",
+    "themesTitle": "Recurring themes",
+    "themeCount": "{count, plural, one {# answer} other {# answers}}",
+    "summaryNote": "Written by AI from the answers below. Check it against them.",
+    "summaryErrors": {
+      "too_few": "There aren't enough answers to summarize yet.",
+      "hidden": "Results are still hidden to keep answers anonymous.",
+      "ai_unavailable": "The AI summary isn't available right now. Please try again.",
+      "unknown": "Something went wrong. Please try again."
+    },
     "answered": "{count, plural, one {# answer} other {# answers}}",
     "noTexts": "No written answers.",
     "questionsTitle": "Questions ({count})",
@@ -1426,6 +1441,8 @@
     "anonymous": "Your answers are anonymous. The instructor only sees combined results, and only after at least {min} students respond.",
     "questionN": "Question {n}",
     "optional": "Optional",
+    "platformTitle": "About Sanad",
+    "platformNote": "A few questions about the platform itself. They're the same in every course and help us improve Sanad.",
     "stars": "{n, plural, one {# star} other {# stars}}",
     "ratingLow": "Poor",
     "ratingHigh": "Excellent",
@@ -1839,6 +1856,13 @@
   "Live": {
     "notConfigured": "Live sessions aren't available for this academy yet. You can schedule sessions now and start them once live sessions are turned on.",
     "minutes": "{count} min",
+    "recording": {
+      "recording": "Recording now",
+      "processing": "Recording is being saved. It will appear in Materials shortly.",
+      "ready": "Recording added to the course materials.",
+      "openMaterials": "Open materials",
+      "failed": "The recording could not be saved."
+    },
     "phase": {
       "live": "Live",
       "open": "Starting soon",
@@ -1979,6 +2003,9 @@
       "fullscreen": "Full screen",
       "exitFullscreen": "Exit full screen",
       "minimize": "Minimize and keep browsing",
+      "startRecording": "Record",
+      "stopRecording": "Stop recording",
+      "recordFailed": "Recording didn't change. Try again.",
       "expand": "Back to the session",
       "miniLabel": "Live session (minimized)",
       "reconnecting": "Connection lost. Reconnecting…",

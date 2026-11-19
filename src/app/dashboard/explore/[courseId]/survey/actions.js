@@ -32,7 +32,11 @@ export async function submitSurveyAction(_prev, formData) {
 
   const survey = await getCourseSurvey(courseId.data);
   if (!survey) return { error: "not_found" };
-  const { answers, errors } = checkSurveyAnswers(survey.questions, parsed);
+  // The instructor's questions plus the fixed platform section (UC23).
+  const { answers, errors } = checkSurveyAnswers(
+    [...survey.questions, ...survey.platformQuestions],
+    parsed,
+  );
   if (Object.keys(errors).length) return { error: "invalid_answers", errors };
 
   const result = await submitSurvey(courseId.data, answers);

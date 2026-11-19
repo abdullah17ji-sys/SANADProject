@@ -1,6 +1,11 @@
 import {
   AccessToken,
+  EgressClient,
+  EgressStatus,
+  EncodedFileOutput,
+  EncodedFileType,
   RoomServiceClient,
+  S3Upload,
   TrackSource,
 } from "livekit-server-sdk";
 
@@ -24,8 +29,12 @@ export function allowedSources(allow) {
   return sources;
 }
 
-/** @param {ReturnType<typeof import("@/lib/live/config").getLiveConfig>} config */
-export function createLiveKitProvider(config) {
+/**
+ * @param {ReturnType<typeof import("@/lib/live/config").getLiveConfig>} config
+ * @param {ReturnType<typeof import("@/lib/live/config").getRecordingConfig>} [recording]
+ *   S3 upload target for recordings; null = recording off
+ */
+export function createLiveKitProvider(config, recording = null) {
   // The REST APIs live on https:// at the same host as the wss:// signalling URL.
   const host = config.LIVEKIT_URL.replace(/^ws/, "http");
   const rooms = new RoomServiceClient(
@@ -33,6 +42,13 @@ export function createLiveKitProvider(config) {
     config.LIVEKIT_API_KEY,
     config.LIVEKIT_API_SECRET,
   );
+  let egressClient;
+  const egress = () =>
+    (egressClient ??= new EgressClient(
+      host,
+      config.LIVEKIT_API_KEY,
+      config.LIVEKIT_API_SECRET,
+    ));
 
   return {
     serverUrl: config.LIVEKIT_URL,
@@ -117,6 +133,63 @@ export function createLiveKitProvider(config) {
         } catch {}
         return { identity: p.identity, role };
       });
+    },
+
+    /* FR35: room-composite recording uploaded to S3-compatible storage. */
+
+    async startRecording(room, filepath) {
+      if (!recording) throw new Error("recording is not configured");
+      const output = new EncodedFileOutput({
+        fileType: EncodedFileType.MP4,
+        filepath,
+        output: {
+          case: "s3",
+          value: new S3Upload({
+            accessKey: recording.LIVE_RECORDING_S3_ACCESS_KEY,
+            secret: recording.LIVE_RECORDING_S3_SECRET,
+            region: recording.LIVE_RECORDING_S3_REGION,
+            endpoint: recording.LIVE_RECORDING_S3_ENDPOINT,
+            bucket: recording.LIVE_RECORDING_S3_BUCKET,
+            forcePathStyle: true,
+          }),
+        },
+      });
+      const info = await egress().startRoomCompositeEgress(room, output, {
+        layout: "speaker",
+      });
+      return info.egressId;
+    },
+
+    async stopRecording(egressId) {
+      try {
+        await egress().stopEgress(egressId);
+      } catch (error) {
+        // Already stopped (the room ended first) is fine.
+        if (
+          !/not.?found|cannot be stopped|already/i.test(String(error?.message))
+        )
+          throw error;
+      }
+    },
+
+    /** "active" | "complete" | "failed", with the file size once complete. */
+    async getRecording(egressId) {
+      const [info] = await egress().listEgress({ egressId });
+      if (!info) return { status: "failed" };
+      if (info.status === EgressStatus.EGRESS_COMPLETE) {
+        const file = info.fileResults?.[0];
+        return {
+          status: "complete",
+          sizeBytes: file?.size != null ? Number(file.size) : null,
+        };
+      }
+      if (
+        info.status === EgressStatus.EGRESS_FAILED ||
+        info.status === EgressStatus.EGRESS_ABORTED ||
+        info.status === EgressStatus.EGRESS_LIMIT_REACHED
+      )
+        return { status: "failed" };
+      return { status: "active" };
     },
   };
 }

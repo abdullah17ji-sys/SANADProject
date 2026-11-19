@@ -1,5 +1,6 @@
 import { verifyOtpAndSignIn, AuthResult } from "@/services/auth-service";
 import { clientIp, isSameOrigin, jsonError, jsonOk } from "@/lib/auth/http";
+import { siteKeyFromHeaders } from "@/lib/auth/active-session";
 import {
   HOME_DESTINATION,
   onboardingPath,
@@ -29,6 +30,7 @@ export async function POST(request) {
     otp: body?.otp,
     ip: clientIp(request),
     role: body?.role,
+    site: siteKeyFromHeaders(request.headers),
   });
 
   switch (outcome.result) {

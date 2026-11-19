@@ -105,11 +105,20 @@ export async function listSessions(courseId, deps = defaultDeps) {
   if (!list.ok) return list;
   const now = deps.now();
   let sessions = list.sessions.map((s) => withPhase(s, now));
-  // Students don't see cancelled sessions that already passed.
+  // Students don't see cancelled sessions that already passed, nor where an unpublished
+  // recording is stored.
   if (!role.isOwner)
-    sessions = sessions.filter(
-      (s) => s.phase !== "cancelled" || Date.parse(s.scheduledDate) > now,
-    );
+    sessions = sessions
+      .filter(
+        (s) => s.phase !== "cancelled" || Date.parse(s.scheduledDate) > now,
+      )
+      .map((s) => ({
+        ...s,
+        recording: {
+          status: s.recording?.status ?? "none",
+          materialId: s.recording?.materialId ?? null,
+        },
+      }));
   return {
     ok: true,
     isOwner: role.isOwner,

@@ -55,6 +55,7 @@ export async function getCourseSurvey(courseId) {
 
   const [
     { data: questions },
+    { data: platform },
     { data: response },
     { data: progress },
     { count },
@@ -63,6 +64,12 @@ export async function getCourseSurvey(courseId) {
       .from("survey_questions")
       .select("id, type, text, options, order")
       .eq("survey_id", survey.id)
+      .order("order", { ascending: true }),
+    // UC23: the fixed platform section every course survey ends with.
+    s.supabase
+      .from("platform_survey_questions")
+      .select("id, type, text_en, text_ar, options")
+      .eq("active", true)
       .order("order", { ascending: true }),
     s.supabase
       .from("survey_responses")
@@ -94,6 +101,13 @@ export async function getCourseSurvey(courseId) {
     courseId,
     isRequired: Boolean(survey.is_required),
     questions: list,
+    platformQuestions: (platform ?? []).map((q) => ({
+      id: q.id,
+      type: q.type,
+      textEn: q.text_en,
+      textAr: q.text_ar,
+      options: Array.isArray(q.options) ? q.options : [],
+    })),
     submittedAt: response?.submitted_at ?? null,
     completed: !count || Number(progress?.progress_percent) >= 100,
   };

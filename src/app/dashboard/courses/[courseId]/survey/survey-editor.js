@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   BarChart3,
   ChevronDown,
@@ -14,6 +14,7 @@ import {
   MessageSquareText,
   Pencil,
   Plus,
+  Sparkles,
   Star,
   Trash2,
   X,
@@ -25,6 +26,7 @@ import {
   reorderSurveyQuestionsAction,
   setSurveyRequiredAction,
   setSurveyStatusAction,
+  summarizeAnswersAction,
   updateSurveyQuestionAction,
 } from "@/app/dashboard/courses/[courseId]/survey/actions";
 import { SectionCard } from "@/components/courses/section-card";
@@ -36,6 +38,7 @@ import {
   label,
 } from "@/components/courses/ui";
 import { SURVEY_LIMITS, SURVEY_QUESTION_TYPES } from "@/lib/surveys/validation";
+import { SUMMARY_LIMITS } from "@/lib/surveys/summary";
 
 const primaryBtn =
   "inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 text-sm font-medium text-primary-foreground shadow-soft transition-opacity hover:opacity-90 disabled:opacity-60";
@@ -231,6 +234,7 @@ function Bar({ value, max }) {
 
 function ResultsCard({ survey }) {
   const t = useTranslations("Surveys");
+  const locale = useLocale();
   const { results } = survey;
   const ready = Array.isArray(results.questions);
 
@@ -253,94 +257,217 @@ function ResultsCard({ survey }) {
           </p>
         </div>
       ) : (
-        <ol className="space-y-5">
-          {results.questions.map((q, i) => (
-            <li
-              key={q.id}
-              className="rounded-2xl border border-border bg-paper-sunken/50 p-4"
-            >
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                <span className="text-ink-muted">#{i + 1}</span>
-                <span className="rounded-full bg-paper-raised px-2 py-0.5 text-ink-soft ring-1 ring-border">
-                  {t(`types.${q.type}`)}
-                </span>
-                <span className="text-ink-muted">
-                  {t("answered", { count: q.answered })}
-                </span>
-              </div>
-              <p className="mt-2 text-[15px] font-medium break-words text-ink">
-                {q.text}
+        <>
+          <ol className="space-y-5">
+            {results.questions.map((q, i) => (
+              <ResultItem
+                key={q.id}
+                q={q}
+                n={i + 1}
+                text={q.text}
+                courseId={survey.courseId}
+              />
+            ))}
+          </ol>
+          {results.platformQuestions?.length ? (
+            <section className="mt-8" aria-labelledby="platform-results">
+              <h3
+                id="platform-results"
+                className="text-[15px] font-semibold text-ink"
+              >
+                {t("platformTitle")}
+              </h3>
+              <p className="mt-1 mb-4 text-[13px] text-ink-muted">
+                {t("platformNote")}
               </p>
-
-              {q.type === "rating" ? (
-                <div className="mt-3 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
-                  <p className="flex items-baseline gap-1">
-                    <span className="text-3xl font-semibold text-ink tabular-nums">
-                      {q.average ?? "–"}
-                    </span>
-                    <span className="text-sm text-ink-muted">/ 5</span>
-                  </p>
-                  <ul className="space-y-1.5">
-                    {[5, 4, 3, 2, 1].map((n) => (
-                      <li
-                        key={n}
-                        className="flex items-center gap-2 text-[12px] text-ink-soft"
-                      >
-                        <span className="inline-flex w-8 items-center gap-0.5 tabular-nums">
-                          {n}
-                          <Star className="h-3 w-3" aria-hidden="true" />
-                        </span>
-                        <Bar
-                          value={q.distribution[n - 1] ?? 0}
-                          max={q.answered}
-                        />
-                        <span className="w-6 text-end tabular-nums">
-                          {q.distribution[n - 1] ?? 0}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : q.type === "multiple_choice" ? (
-                <ul className="mt-3 space-y-2">
-                  {q.options.map((o, j) => (
-                    <li key={o} className="text-[13px]">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="break-words text-ink">{o}</span>
-                        <span className="shrink-0 text-ink-muted tabular-nums">
-                          {q.counts[j] ?? 0}
-                        </span>
-                      </div>
-                      <div className="mt-1 flex">
-                        <Bar value={q.counts[j] ?? 0} max={q.answered} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : q.texts.length === 0 ? (
-                <p className="mt-3 text-sm text-ink-muted">{t("noTexts")}</p>
-              ) : (
-                <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
-                  {q.texts.map((text, j) => (
-                    <li
-                      key={j}
-                      dir="auto"
-                      className="flex gap-2 rounded-xl bg-paper-raised px-3 py-2 text-sm break-words whitespace-pre-line text-ink ring-1 ring-border"
-                    >
-                      <MessageSquareText
-                        className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint"
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0">{text}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
+              <ol className="space-y-5">
+                {results.platformQuestions.map((q, i) => (
+                  <ResultItem
+                    key={q.id}
+                    q={q}
+                    n={results.questions.length + i + 1}
+                    text={locale === "ar" ? q.textAr : q.textEn}
+                    courseId={survey.courseId}
+                  />
+                ))}
+              </ol>
+            </section>
+          ) : null}
+        </>
       )}
     </SectionCard>
+  );
+}
+
+/** FR88: on request, an AI summary and the recurring themes of the open answers. */
+function AnswerSummary({ courseId, questionId }) {
+  const t = useTranslations("Surveys");
+  const locale = useLocale();
+  const [pending, startTransition] = useTransition();
+  const [result, setResult] = useState(null);
+
+  function summarize() {
+    startTransition(async () => {
+      try {
+        setResult(await summarizeAnswersAction(courseId, questionId, locale));
+      } catch {
+        setResult({ ok: false, reason: "ai_unavailable" });
+      }
+    });
+  }
+
+  if (result?.ok) {
+    return (
+      <div className="mt-3 rounded-xl bg-primary-soft/60 p-3 ring-1 ring-primary/20">
+        <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-soft">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          {t("summaryTitle")}
+        </p>
+        <p dir="auto" className="mt-1.5 text-sm text-ink">
+          {result.summary}
+        </p>
+        {result.themes.length ? (
+          <ul
+            className="mt-2.5 flex flex-wrap gap-1.5"
+            aria-label={t("themesTitle")}
+          >
+            {result.themes.map((theme, i) => (
+              <li
+                key={`${theme.label}-${i}`}
+                dir="auto"
+                className="rounded-full bg-paper-raised px-2.5 py-1 text-[12px] text-ink-soft ring-1 ring-border"
+              >
+                {theme.label} ·{" "}
+                <span className="tabular-nums">
+                  {t("themeCount", { count: theme.count })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className="mt-2 text-[11px] text-ink-muted">{t("summaryNote")}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        onClick={summarize}
+        disabled={pending}
+        className={btnSecondary}
+      >
+        {pending ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+        )}
+        {pending ? t("summarizing") : t("summarize")}
+      </button>
+      {result && !result.ok ? (
+        <p role="alert" className="text-[13px] text-danger">
+          {t(
+            `summaryErrors.${
+              ["too_few", "hidden", "ai_unavailable"].includes(result.reason)
+                ? result.reason
+                : "unknown"
+            }`,
+          )}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** One question's totals: rating spread, choice counts, or the open answers. */
+function ResultItem({ q, n, text, courseId }) {
+  const t = useTranslations("Surveys");
+  return (
+    <li className="rounded-2xl border border-border bg-paper-sunken/50 p-4">
+      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+        <span className="text-ink-muted">#{n}</span>
+        <span className="rounded-full bg-paper-raised px-2 py-0.5 text-ink-soft ring-1 ring-border">
+          {t(`types.${q.type}`)}
+        </span>
+        <span className="text-ink-muted">
+          {t("answered", { count: q.answered })}
+        </span>
+      </div>
+      <p
+        dir="auto"
+        className="mt-2 text-[15px] font-medium break-words text-ink"
+      >
+        {text}
+      </p>
+
+      {q.type === "rating" ? (
+        <div className="mt-3 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
+          <p className="flex items-baseline gap-1">
+            <span className="text-3xl font-semibold text-ink tabular-nums">
+              {q.average ?? "–"}
+            </span>
+            <span className="text-sm text-ink-muted">/ 5</span>
+          </p>
+          <ul className="space-y-1.5">
+            {[5, 4, 3, 2, 1].map((star) => (
+              <li
+                key={star}
+                className="flex items-center gap-2 text-[12px] text-ink-soft"
+              >
+                <span className="inline-flex w-8 items-center gap-0.5 tabular-nums">
+                  {star}
+                  <Star className="h-3 w-3" aria-hidden="true" />
+                </span>
+                <Bar value={q.distribution[star - 1] ?? 0} max={q.answered} />
+                <span className="w-6 text-end tabular-nums">
+                  {q.distribution[star - 1] ?? 0}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : q.type === "multiple_choice" ? (
+        <ul className="mt-3 space-y-2">
+          {q.options.map((o, j) => (
+            <li key={o} className="text-[13px]">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="break-words text-ink">{o}</span>
+                <span className="shrink-0 text-ink-muted tabular-nums">
+                  {q.counts[j] ?? 0}
+                </span>
+              </div>
+              <div className="mt-1 flex">
+                <Bar value={q.counts[j] ?? 0} max={q.answered} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : q.texts.length === 0 ? (
+        <p className="mt-3 text-sm text-ink-muted">{t("noTexts")}</p>
+      ) : (
+        <>
+          {q.texts.length >= SUMMARY_LIMITS.minTexts ? (
+            <AnswerSummary courseId={courseId} questionId={q.id} />
+          ) : null}
+          <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+            {q.texts.map((answer, j) => (
+              <li
+                key={j}
+                dir="auto"
+                className="flex gap-2 rounded-xl bg-paper-raised px-3 py-2 text-sm break-words whitespace-pre-line text-ink ring-1 ring-border"
+              >
+                <MessageSquareText
+                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0">{answer}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </li>
   );
 }
 

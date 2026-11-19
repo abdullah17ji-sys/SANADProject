@@ -18,6 +18,7 @@ import {
   setSurveyStatus,
   updateQuestion,
 } from "@/repositories/survey-repository";
+import { summarizeOpenAnswers } from "@/services/survey-summary-service";
 
 /**
  * Server Actions for the course survey (instructor). Reachable by direct POST,
@@ -139,4 +140,17 @@ export async function reorderSurveyQuestionsAction(courseId, orderedIds) {
   if (!result.ok) return { error: result.reason };
   refresh();
   return { ok: true };
+}
+
+/** FR88: AI summary of one open-text question's answers (course owner only). */
+export async function summarizeAnswersAction(courseId, questionId, locale) {
+  const course = idSchema.safeParse(courseId);
+  const question = idSchema.safeParse(questionId);
+  if (!course.success || !question.success)
+    return { ok: false, reason: "invalid" };
+  return summarizeOpenAnswers({
+    courseId: course.data,
+    questionId: question.data,
+    locale: locale === "ar" ? "ar" : "en",
+  });
 }

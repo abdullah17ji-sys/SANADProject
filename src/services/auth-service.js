@@ -19,6 +19,7 @@ import {
   normalizeIntent,
 } from "@/repositories/profile-repository";
 import { isAdminConfigured } from "@/lib/supabase/admin";
+import { claimActiveSession } from "@/services/active-session-service";
 
 /**
  * Orchestration for passwordless OTP sign-in.
@@ -86,7 +87,14 @@ export async function requestOtp({ contact, channel, ip }) {
   return { result: AuthResult.OK };
 }
 
-export async function verifyOtpAndSignIn({ contact, channel, otp, ip, role }) {
+export async function verifyOtpAndSignIn({
+  contact,
+  channel,
+  otp,
+  ip,
+  role,
+  site = "platform",
+}) {
   const identity = normalizeContact(contact, channel);
   if (!identity) return { result: AuthResult.INVALID_CONTACT };
 
@@ -151,11 +159,25 @@ export async function verifyOtpAndSignIn({ contact, channel, otp, ip, role }) {
     };
   }
 
+  let minted;
   try {
-    await mintSession(identity, userId);
+    minted = await mintSession(identity, userId);
   } catch (err) {
     logAuthEvent("session_mint_failed", identity, { code: err?.code });
     return { result: AuthResult.PROVIDER_DOWN, mintCode: err?.code };
+  }
+
+  // NFR04: this session replaces any other on the same site. Best-effort by design: it
+  // never throws, and a failed claim must not undo a sign-in that already succeeded.
+  const claim = await claimActiveSession({
+    userId,
+    site,
+    accessToken: minted?.accessToken,
+  });
+  if (!claim.ok) {
+    logAuthEvent("active_session_claim_failed", identity, {
+      reason: claim.reason,
+    });
   }
 
   // Best-effort: a missing display name must not block a sign-in that has

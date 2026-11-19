@@ -22,6 +22,9 @@ vi.mock("@/repositories/profile-repository", () => ({
 vi.mock("@/lib/supabase/admin", () => ({
   isAdminConfigured: vi.fn(() => true),
 }));
+vi.mock("@/services/active-session-service", () => ({
+  claimActiveSession: vi.fn(async () => ({ ok: true, replaced: null })),
+}));
 
 import * as authentica from "@/lib/authentica/client";
 import {
@@ -35,6 +38,7 @@ import {
   needsOnboarding,
 } from "@/repositories/profile-repository";
 import { isAdminConfigured } from "@/lib/supabase/admin";
+import { claimActiveSession } from "@/services/active-session-service";
 import {
   requestOtp,
   verifyOtpAndSignIn,
@@ -51,7 +55,8 @@ beforeEach(() => {
   authentica.sendOtp.mockResolvedValue(true);
   authentica.verifyOtp.mockResolvedValue(true);
   ensureUserForContact.mockResolvedValue({ userId: "user-1", created: false });
-  mintSession.mockResolvedValue(true);
+  mintSession.mockResolvedValue({ accessToken: "new-access-token" });
+  claimActiveSession.mockResolvedValue({ ok: true, replaced: null });
   ensureProfile.mockResolvedValue({
     ok: true,
     created: false,
@@ -154,6 +159,51 @@ describe("verifyOtpAndSignIn", () => {
   async function primed(contact = "a@b.com", channel = "email") {
     await requestOtp({ contact, channel, ip: IP });
   }
+
+  it("makes the new session the only active one on its site (NFR04)", async () => {
+    await primed();
+    const res = await verifyOtpAndSignIn({
+      contact: "a@b.com",
+      channel: "email",
+      otp: "123456",
+      ip: IP,
+      site: "academy:math",
+    });
+    expect(res.result).toBe(AuthResult.OK);
+    expect(claimActiveSession).toHaveBeenCalledWith({
+      userId: "user-1",
+      site: "academy:math",
+      accessToken: "new-access-token",
+    });
+  });
+
+  it("claims the SANAD site when no site is given", async () => {
+    await primed();
+    await verifyOtpAndSignIn({
+      contact: "a@b.com",
+      channel: "email",
+      otp: "123456",
+      ip: IP,
+    });
+    expect(claimActiveSession).toHaveBeenCalledWith(
+      expect.objectContaining({ site: "platform" }),
+    );
+  });
+
+  it("does not fail a sign-in when the session claim fails", async () => {
+    await primed();
+    claimActiveSession.mockResolvedValueOnce({
+      ok: false,
+      reason: "claim_failed",
+    });
+    const res = await verifyOtpAndSignIn({
+      contact: "a@b.com",
+      channel: "email",
+      otp: "123456",
+      ip: IP,
+    });
+    expect(res.result).toBe(AuthResult.OK);
+  });
 
   it("rejects malformed codes without calling the provider", async () => {
     await primed();

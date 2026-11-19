@@ -22,7 +22,11 @@ export async function verifyRecoveryToken(token) {
   if (error || !data?.session || !data?.user) return null;
   const { data: verified, error: userError } = await client.auth.getUser();
   if (userError || verified?.user?.id !== data.user.id) return null;
-  return { client, user: verified.user };
+  return {
+    client,
+    user: verified.user,
+    accessToken: data.session.access_token,
+  };
 }
 
 export async function updateSessionPassword(session, password) {

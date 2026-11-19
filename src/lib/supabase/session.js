@@ -51,14 +51,14 @@ async function mintForEmail(email) {
   }
 
   const supabase = await createServerSupabase();
-  const { error: verifyError } = await supabase.auth.verifyOtp({
+  const { data: verified, error: verifyError } = await supabase.auth.verifyOtp({
     token_hash: tokenHash,
     type: "email",
   });
   if (verifyError) {
     throw new SessionMintError("mint_failed", verifyError.message);
   }
-  return true;
+  return { accessToken: verified?.session?.access_token ?? null };
 }
 
 async function mintForPhone(userId, phone) {
@@ -74,10 +74,11 @@ async function mintForPhone(userId, phone) {
   }
 
   const supabase = await createServerSupabase();
-  const { error: signInError } = await supabase.auth.signInWithPassword({
-    phone,
-    password: ephemeral,
-  });
+  const { data: signedIn, error: signInError } =
+    await supabase.auth.signInWithPassword({
+      phone,
+      password: ephemeral,
+    });
 
   if (signInError) {
     const disabled = /phone.*(disabled|not enabled|unsupported)/i.test(
@@ -88,9 +89,10 @@ async function mintForPhone(userId, phone) {
       signInError.message,
     );
   }
-  return true;
+  return { accessToken: signedIn?.session?.access_token ?? null };
 }
 
+/** Signs the user in on this request's site. Returns the new session's access token. */
 export async function mintSession(identity, userId) {
   if (identity.channel === "email") return mintForEmail(identity.email);
   return mintForPhone(userId, identity.phone);

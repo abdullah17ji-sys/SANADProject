@@ -386,6 +386,24 @@ describe("scheduling", () => {
     const r = await listSessions(COURSE, d);
     expect(r.sessions).toEqual([]);
   });
+
+  it("doesn't show students where an unpublished recording is stored", async () => {
+    const d = deps({ getCourseRole: student() });
+    d.state.session = {
+      ...base,
+      recording: {
+        status: "processing",
+        egressId: "EG_1",
+        path: `${COURSE}/recordings/x.mp4`,
+        materialId: null,
+      },
+    };
+    const r = await listSessions(COURSE, d);
+    expect(r.sessions[0].recording).toEqual({
+      status: "processing",
+      materialId: null,
+    });
+  });
 });
 
 describe("joining", () => {

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { siteKeyFromHeaders } from "@/lib/auth/active-session";
 import {
   changeAccountPassword,
   completePasswordRecovery,
@@ -28,5 +30,6 @@ export async function resetPasswordAction(_previous, formData) {
   return completePasswordRecovery(
     passwordInput(formData),
     formData.get("token_hash"),
+    { site: siteKeyFromHeaders(await headers()) },
   );
 }

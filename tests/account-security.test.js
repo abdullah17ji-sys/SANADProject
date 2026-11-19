@@ -9,12 +9,16 @@ import { mergeNotificationPreferences } from "@/lib/auth/notification-preference
 import en from "@/lib/i18n/messages/en.json";
 import ar from "@/lib/i18n/messages/ar.json";
 import * as repository from "@/repositories/account-security-repository";
+import { claimActiveSession } from "@/services/active-session-service";
 import {
   changeAccountPassword,
   completePasswordRecovery,
   sendPasswordRecovery,
 } from "@/services/account-security-service";
 
+vi.mock("@/services/active-session-service", () => ({
+  claimActiveSession: vi.fn(async () => ({ ok: true, replaced: null })),
+}));
 vi.mock("@/repositories/account-security-repository", () => ({
   getAccountSecuritySession: vi.fn(),
   requestRecoveryEmail: vi.fn(),
@@ -179,6 +183,18 @@ describe("recovery", () => {
     });
     expect(repository.updateSessionPassword).not.toHaveBeenCalled();
     expect(repository.getAccountSecuritySession).not.toHaveBeenCalled();
+  });
+  it("makes the recovery session the only active one on its site (NFR04)", async () => {
+    repository.verifyRecoveryToken.mockResolvedValue({
+      user,
+      accessToken: "recovery-access-token",
+    });
+    await completePasswordRecovery(input, token, { site: "academy:math" });
+    expect(claimActiveSession).toHaveBeenCalledWith({
+      userId: "session-user",
+      site: "academy:math",
+      accessToken: "recovery-access-token",
+    });
   });
   it("uses the verified recovery session", async () => {
     expect(await completePasswordRecovery(input, token)).toEqual({ ok: true });

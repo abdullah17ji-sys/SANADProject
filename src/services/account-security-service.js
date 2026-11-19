@@ -11,6 +11,7 @@ import {
   verifyRecoveryToken,
   updateSessionPassword,
 } from "@/repositories/account-security-repository";
+import { claimActiveSession } from "@/services/active-session-service";
 
 async function savePassword(session, input) {
   const capability = passwordCapability(session?.user);
@@ -52,7 +53,11 @@ export async function sendPasswordRecovery(email) {
   return { ok: true };
 }
 
-export async function completePasswordRecovery(input, token) {
+export async function completePasswordRecovery(
+  input,
+  token,
+  { site = "platform" } = {},
+) {
   const error = passwordError(input);
   if (error) return { error };
   if (!recoveryTokenSchema.safeParse(token).success)
@@ -60,6 +65,12 @@ export async function completePasswordRecovery(input, token) {
   try {
     const session = await verifyRecoveryToken(token);
     if (!session) return { error: "invalidRecovery" };
+    // NFR04: redeeming the token signs this browser in, replacing any other session here.
+    await claimActiveSession({
+      userId: session.user.id,
+      site,
+      accessToken: session.accessToken,
+    });
     const result = await savePassword(session, input);
     // A redeemed token cannot be reused if the subsequent update failed.
     return result.error === "updateFailed" || result.error === "reauthenticate"

@@ -6,6 +6,9 @@ import {
 } from "@/app/account-security-actions";
 import * as service from "@/services/account-security-service";
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({
+  headers: vi.fn(async () => new Headers({ host: "localhost:6060" })),
+}));
 vi.mock("@/services/account-security-service", () => ({
   changeAccountPassword: vi.fn().mockResolvedValue({ ok: true }),
   completePasswordRecovery: vi.fn().mockResolvedValue({ ok: true }),
@@ -34,6 +37,7 @@ it("passes only password fields and recovery proof", async () => {
   expect(service.completePasswordRecovery).toHaveBeenCalledWith(
     { password: "password", confirmation: "password" },
     "proof",
+    { site: "platform" },
   );
 });
 it("does not accept a browser-controlled recovery destination", async () => {

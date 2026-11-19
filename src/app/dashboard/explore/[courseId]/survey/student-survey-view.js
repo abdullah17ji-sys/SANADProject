@@ -111,7 +111,8 @@ function Submitted({ survey, coursePath }) {
 
 function SurveyForm({ course, survey }) {
   const t = useTranslations("StudentSurvey");
-  const tq = useTranslations("Surveys");
+  const locale = useLocale();
+  const platformQuestions = survey.platformQuestions ?? [];
   const [state, formAction, pending] = useActionState(submitSurveyAction, {});
   const [answers, setAnswers] = useState({});
   const [shownErrors, setShownErrors] = useState({});
@@ -135,7 +136,10 @@ function SurveyForm({ course, survey }) {
 
   function onSubmit(event) {
     // Same check as the server, so missing answers are pointed out right away.
-    const { errors: found } = checkSurveyAnswers(survey.questions, answers);
+    const { errors: found } = checkSurveyAnswers(
+      [...survey.questions, ...platformQuestions],
+      answers,
+    );
     if (Object.keys(found).length) {
       event.preventDefault();
       setShownErrors(found);
@@ -156,130 +160,49 @@ function SurveyForm({ course, survey }) {
       <input type="hidden" name="answers" value={JSON.stringify(answers)} />
 
       <ol className="space-y-4">
-        {survey.questions.map((q, i) => {
-          const err = errors[q.id];
-          const required = q.type !== "open_text";
-          return (
-            <li
-              key={q.id}
-              id={`sq-${q.id}`}
-              className={cx(card, err ? "ring-2 ring-danger/40" : "")}
-            >
-              <fieldset disabled={pending}>
-                <legend className="w-full">
-                  <span className="block text-[12px] font-medium text-ink-muted">
-                    {t("questionN", { n: i + 1 })} · {tq(`types.${q.type}`)}
-                    {required ? "" : ` · ${t("optional")}`}
-                  </span>
-                  <span
-                    dir="auto"
-                    className="mt-1 block text-[15px] font-semibold break-words whitespace-pre-line text-ink"
-                  >
-                    {q.text}
-                    {required ? (
-                      <span className="text-danger" aria-hidden="true">
-                        {" "}
-                        *
-                      </span>
-                    ) : null}
-                  </span>
-                </legend>
-
-                {q.type === "rating" ? (
-                  <div className="mt-4">
-                    <div
-                      className="flex gap-2"
-                      role="radiogroup"
-                      aria-label={q.text}
-                    >
-                      {RATING_VALUES.map((n) => {
-                        const on = Number(answers[q.id]) >= n;
-                        return (
-                          <label
-                            key={n}
-                            className={cx(
-                              "flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border transition-colors",
-                              on
-                                ? "border-warm bg-warm/15 text-warm"
-                                : "border-border text-ink-faint hover:bg-paper-sunken",
-                            )}
-                          >
-                            <input
-                              type="radio"
-                              name={`r-${q.id}`}
-                              value={n}
-                              checked={Number(answers[q.id]) === n}
-                              onChange={() => set(q.id, n)}
-                              className="sr-only"
-                            />
-                            <Star
-                              className={cx("h-5 w-5", on && "fill-current")}
-                              aria-hidden="true"
-                            />
-                            <span className="sr-only">{t("stars", { n })}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                    <div className="mt-1.5 flex w-[15rem] justify-between text-[11px] text-ink-muted">
-                      <span>{t("ratingLow")}</span>
-                      <span>{t("ratingHigh")}</span>
-                    </div>
-                  </div>
-                ) : q.type === "multiple_choice" ? (
-                  <div className="mt-4 space-y-2.5">
-                    {q.options.map((option, j) => {
-                      const checked = answers[q.id] === option;
-                      return (
-                        <label
-                          key={`${q.id}-${j}`}
-                          className={cx(
-                            "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[15px] transition-colors",
-                            checked
-                              ? "border-primary bg-primary-soft text-ink"
-                              : "border-border text-ink hover:bg-paper-sunken",
-                          )}
-                        >
-                          <input
-                            type="radio"
-                            name={`m-${q.id}`}
-                            value={option}
-                            checked={checked}
-                            onChange={() => set(q.id, option)}
-                            className="h-4 w-4 shrink-0 accent-primary"
-                          />
-                          <span dir="auto" className="min-w-0 break-words">
-                            {option}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <textarea
-                    dir="auto"
-                    rows={4}
-                    maxLength={SURVEY_LIMITS.openTextMax}
-                    value={answers[q.id] ?? ""}
-                    onChange={(e) => set(q.id, e.target.value)}
-                    placeholder={t("openPlaceholder")}
-                    aria-label={q.text}
-                    className={cx(input, "mt-4 py-3")}
-                  />
-                )}
-
-                {err ? (
-                  <p role="alert" className="mt-2 text-[13px] text-danger">
-                    {t(
-                      `fieldErrors.${err === "too_long" ? "too_long" : "required"}`,
-                    )}
-                  </p>
-                ) : null}
-              </fieldset>
-            </li>
-          );
-        })}
+        {survey.questions.map((q, i) => (
+          <QuestionCard
+            key={q.id}
+            q={q}
+            n={i + 1}
+            text={q.text}
+            value={answers[q.id]}
+            error={errors[q.id]}
+            pending={pending}
+            onChange={(value) => set(q.id, value)}
+          />
+        ))}
       </ol>
+
+      {platformQuestions.length ? (
+        <section aria-labelledby="platform-section" className="space-y-4 pt-4">
+          <div>
+            <h2
+              id="platform-section"
+              className="text-[17px] font-semibold text-ink"
+            >
+              {t("platformTitle")}
+            </h2>
+            <p className="mt-1 text-[13px] text-ink-muted">
+              {t("platformNote")}
+            </p>
+          </div>
+          <ol className="space-y-4">
+            {platformQuestions.map((q, i) => (
+              <QuestionCard
+                key={q.id}
+                q={q}
+                n={survey.questions.length + i + 1}
+                text={locale === "ar" ? q.textAr : q.textEn}
+                value={answers[q.id]}
+                error={errors[q.id]}
+                pending={pending}
+                onChange={(value) => set(q.id, value)}
+              />
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
       {state?.error && state.error !== "invalid_answers" ? (
         <p
@@ -303,5 +226,124 @@ function SurveyForm({ course, survey }) {
         <p className="text-[12px] text-ink-muted">{t("onceNote")}</p>
       </div>
     </form>
+  );
+}
+
+/** One survey question: stars, choices or free text, with its error. */
+function QuestionCard({ q, n, text, value, error, pending, onChange }) {
+  const t = useTranslations("StudentSurvey");
+  const tq = useTranslations("Surveys");
+  const required = q.type !== "open_text";
+  return (
+    <li
+      id={`sq-${q.id}`}
+      className={cx(card, error ? "ring-2 ring-danger/40" : "")}
+    >
+      <fieldset disabled={pending}>
+        <legend className="w-full">
+          <span className="block text-[12px] font-medium text-ink-muted">
+            {t("questionN", { n })} · {tq(`types.${q.type}`)}
+            {required ? "" : ` · ${t("optional")}`}
+          </span>
+          <span
+            dir="auto"
+            className="mt-1 block text-[15px] font-semibold break-words whitespace-pre-line text-ink"
+          >
+            {text}
+            {required ? (
+              <span className="text-danger" aria-hidden="true">
+                {" "}
+                *
+              </span>
+            ) : null}
+          </span>
+        </legend>
+
+        {q.type === "rating" ? (
+          <div className="mt-4">
+            <div className="flex gap-2" role="radiogroup" aria-label={text}>
+              {RATING_VALUES.map((star) => {
+                const on = Number(value) >= star;
+                return (
+                  <label
+                    key={star}
+                    className={cx(
+                      "flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border transition-colors",
+                      on
+                        ? "border-warm bg-warm/15 text-warm"
+                        : "border-border text-ink-faint hover:bg-paper-sunken",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={`r-${q.id}`}
+                      value={star}
+                      checked={Number(value) === star}
+                      onChange={() => onChange(star)}
+                      className="sr-only"
+                    />
+                    <Star
+                      className={cx("h-5 w-5", on && "fill-current")}
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">{t("stars", { n: star })}</span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="mt-1.5 flex w-[15rem] justify-between text-[11px] text-ink-muted">
+              <span>{t("ratingLow")}</span>
+              <span>{t("ratingHigh")}</span>
+            </div>
+          </div>
+        ) : q.type === "multiple_choice" ? (
+          <div className="mt-4 space-y-2.5">
+            {q.options.map((option, j) => {
+              const checked = value === option;
+              return (
+                <label
+                  key={`${q.id}-${j}`}
+                  className={cx(
+                    "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[15px] transition-colors",
+                    checked
+                      ? "border-primary bg-primary-soft text-ink"
+                      : "border-border text-ink hover:bg-paper-sunken",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={`m-${q.id}`}
+                    value={option}
+                    checked={checked}
+                    onChange={() => onChange(option)}
+                    className="h-4 w-4 shrink-0 accent-primary"
+                  />
+                  <span dir="auto" className="min-w-0 break-words">
+                    {option}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        ) : (
+          <textarea
+            dir="auto"
+            rows={4}
+            maxLength={SURVEY_LIMITS.openTextMax}
+            value={value ?? ""}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={t("openPlaceholder")}
+            aria-label={text}
+            className={cx(input, "mt-4 py-3")}
+          />
+        )}
+
+        {error ? (
+          <p role="alert" className="mt-2 text-[13px] text-danger">
+            {t(`fieldErrors.${error === "too_long" ? "too_long" : "required"}`)}
+          </p>
+        ) : null}
+      </fieldset>
+    </li>
   );
 }

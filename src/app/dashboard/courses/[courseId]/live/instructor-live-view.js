@@ -152,6 +152,41 @@ function Group({ title, children }) {
   );
 }
 
+/** FR35 / FR66: where this session's recording is (nothing when it wasn't recorded). */
+function RecordingStatus({ courseId, session }) {
+  const t = useTranslations("Live");
+  const status = session.recording?.status ?? "none";
+  if (status === "none") return null;
+  if (status === "recording" && session.phase === "live")
+    return (
+      <p className="mt-1 text-[12px] font-medium text-danger">
+        {t("recording.recording")}
+      </p>
+    );
+  if (status === "ready")
+    return (
+      <p className="mt-1 text-[12px] text-ink-soft">
+        {t("recording.ready")}{" "}
+        <Link
+          href={`/dashboard/courses/${courseId}/materials`}
+          className="font-medium text-primary underline-offset-2 hover:underline"
+        >
+          {t("recording.openMaterials")}
+        </Link>
+      </p>
+    );
+  return (
+    <p
+      className={cx(
+        "mt-1 text-[12px]",
+        status === "failed" ? "text-danger" : "text-ink-muted",
+      )}
+    >
+      {t(status === "failed" ? "recording.failed" : "recording.processing")}
+    </p>
+  );
+}
+
 function SessionRow({ courseId, session, onEdit }) {
   const t = useTranslations("Live");
   const locale = useLocale();
@@ -195,6 +230,7 @@ function SessionRow({ courseId, session, onEdit }) {
               <span dir="auto">{session.description}</span>
             </p>
           ) : null}
+          <RecordingStatus courseId={courseId} session={session} />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

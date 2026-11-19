@@ -35,7 +35,37 @@ export function getLiveConfig() {
   return cached;
 }
 
+/**
+ * FR35 / FR66: recordings go straight from LiveKit into the course-materials bucket through
+ * Supabase Storage's S3-compatible endpoint (Project Settings → Storage → S3 access keys).
+ * Without these keys recording is simply not offered.
+ */
+const recordingSchema = z.object({
+  LIVE_RECORDING_S3_ENDPOINT: z.string().url(),
+  LIVE_RECORDING_S3_REGION: z.string().min(1),
+  LIVE_RECORDING_S3_ACCESS_KEY: z.string().min(1),
+  LIVE_RECORDING_S3_SECRET: z.string().min(1),
+  LIVE_RECORDING_S3_BUCKET: z.string().min(1).default("course-materials"),
+});
+
+let cachedRecording;
+
+/** @returns {z.infer<typeof recordingSchema> | null} null when recording isn't configured */
+export function getRecordingConfig() {
+  if (cachedRecording !== undefined) return cachedRecording;
+  const parsed = recordingSchema.safeParse(process.env);
+  if (!parsed.success && process.env.LIVE_RECORDING_S3_ENDPOINT) {
+    console.error(
+      "[live] recording configuration is invalid:",
+      parsed.error.issues.map((i) => i.path.join(".")).join(", "),
+    );
+  }
+  cachedRecording = parsed.success ? parsed.data : null;
+  return cachedRecording;
+}
+
 /** Test hook. */
 export function resetLiveConfig() {
   cached = undefined;
+  cachedRecording = undefined;
 }

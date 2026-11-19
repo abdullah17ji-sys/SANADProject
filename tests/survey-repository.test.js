@@ -159,6 +159,44 @@ describe("instructor survey", () => {
     expect(r.questions[2].texts).toEqual(["hi"]);
   });
 
+  it("maps the fixed platform section of the results, in both languages", () => {
+    const r = mapResults({
+      response_count: 5,
+      min_responses: 5,
+      questions: [],
+      platform_questions: [
+        {
+          id: "p1",
+          type: "rating",
+          text_en: "How easy was Sanad to use?",
+          text_ar: "ما مدى سهولة استخدام سند؟",
+          options: [],
+          answered: 5,
+          average: "4.20",
+          distribution: [0, 0, 1, 2, 2],
+        },
+      ],
+    });
+    expect(r.platformQuestions).toHaveLength(1);
+    expect(r.platformQuestions[0]).toMatchObject({
+      id: "p1",
+      type: "rating",
+      textEn: "How easy was Sanad to use?",
+      textAr: "ما مدى سهولة استخدام سند؟",
+      average: 4.2,
+      distribution: [0, 0, 1, 2, 2],
+    });
+  });
+
+  it("keeps the platform section hidden below the minimum responses", () => {
+    const r = mapResults({
+      response_count: 2,
+      min_responses: 5,
+      questions: null,
+    });
+    expect(r.platformQuestions).toBe(null);
+  });
+
   it("creating twice is fine (one survey per course)", async () => {
     state.results["courses.select"] = ownCourse;
     state.results["surveys.insert"] = { data: null, error: { code: "23505" } };
@@ -235,6 +273,55 @@ describe("student survey", () => {
     state.results["course_materials.select"] = { count: 3, error: null };
     const s = await getCourseSurvey(COURSE);
     expect(s).toMatchObject({ id: "s1", completed: true, submittedAt: null });
+  });
+
+  it("adds the fixed platform section after the instructor's questions (UC23)", async () => {
+    state.results["surveys.select"] = {
+      data: { id: "s1", is_required: false, status: "published" },
+      error: null,
+    };
+    state.results["survey_questions.select"] = {
+      data: [{ id: "q1", type: "rating", text: "Rate", options: [] }],
+      error: null,
+    };
+    state.results["platform_survey_questions.select"] = {
+      data: [
+        {
+          id: "p1",
+          type: "rating",
+          text_en: "How easy was Sanad to use?",
+          text_ar: "ما مدى سهولة استخدام سند؟",
+          options: [],
+        },
+        {
+          id: "p5",
+          type: "open_text",
+          text_en: "What should we improve in Sanad?",
+          text_ar: "ما الذي يجب أن نحسّنه في سند؟",
+          options: null,
+        },
+      ],
+      error: null,
+    };
+    state.results["course_materials.select"] = { count: 0, error: null };
+    const s = await getCourseSurvey(COURSE);
+    expect(s.questions.map((q) => q.id)).toEqual(["q1"]);
+    expect(s.platformQuestions).toEqual([
+      {
+        id: "p1",
+        type: "rating",
+        textEn: "How easy was Sanad to use?",
+        textAr: "ما مدى سهولة استخدام سند؟",
+        options: [],
+      },
+      {
+        id: "p5",
+        type: "open_text",
+        textEn: "What should we improve in Sanad?",
+        textAr: "ما الذي يجب أن نحسّنه في سند؟",
+        options: [],
+      },
+    ]);
   });
 
   it("stays locked until the materials are done", async () => {

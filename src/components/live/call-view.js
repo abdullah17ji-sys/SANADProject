@@ -49,6 +49,8 @@ import {
   endSessionAction,
   liveAttendanceAction,
   moderateAction,
+  startRecordingAction,
+  stopRecordingAction,
   studentAllowAction,
 } from "@/app/dashboard/live/actions";
 
@@ -106,6 +108,68 @@ function useFullscreen() {
     supported:
       typeof document !== "undefined" && Boolean(document.fullscreenEnabled),
   };
+}
+
+/** FR35: the host starts and stops recording; everyone sees the REC badge via LiveKit. */
+function RecordButton({ sessionId, initial }) {
+  const t = useTranslations("Live");
+  const [recording, setRecording] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function toggle() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const r = recording
+        ? await stopRecordingAction(sessionId)
+        : await startRecordingAction(sessionId);
+      if (r?.ok) setRecording(!recording);
+      else setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const label = recording ? t("call.stopRecording") : t("call.startRecording");
+  return (
+    <>
+      <span role="status" className="sr-only">
+        {failed ? t("call.recordFailed") : ""}
+      </span>
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={busy}
+        title={failed ? t("call.recordFailed") : label}
+        className={cx(
+          "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60",
+          recording
+            ? "bg-red-600/90 text-white hover:bg-red-600"
+            : "text-white/80 hover:bg-white/10 hover:text-white",
+          failed && "ring-1 ring-red-400",
+        )}
+      >
+        {busy ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <span
+            className={cx(
+              "h-2.5 w-2.5 rounded-full",
+              recording
+                ? "animate-pulse bg-white motion-reduce:animate-none"
+                : "bg-red-500",
+            )}
+            aria-hidden="true"
+          />
+        )}
+        <span className="hidden sm:inline">{label}</span>
+        <span className="sr-only sm:hidden">{label}</span>
+      </button>
+    </>
+  );
 }
 
 function IconButton({
@@ -416,6 +480,12 @@ function FullCall() {
               <Maximize className="h-4 w-4" aria-hidden="true" />
             )}
           </IconButton>
+        ) : null}
+        {call.conn.host && call.conn.canRecord ? (
+          <RecordButton
+            sessionId={call.session.id}
+            initial={Boolean(call.conn.recording)}
+          />
         ) : null}
         <IconButton label={t("call.minimize")} onClick={minimize}>
           <Minus className="h-4 w-4" aria-hidden="true" />
