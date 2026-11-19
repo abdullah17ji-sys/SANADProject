@@ -383,8 +383,38 @@ describe("publishProject", () => {
       ok: false,
       reason: "not_found",
     });
-    const noBrief = setup({ project: { brief: null } });
-    expect(await publishProject(PROJECT, {}, noBrief.deps)).toEqual({ ok: false, reason: "invalid", detail: "not_ready" });
+    const noSyllabus = setup({ project: { syllabus: null } });
+    expect(await publishProject(PROJECT, {}, noSyllabus.deps)).toEqual({ ok: false, reason: "invalid", detail: "not_ready" });
+  });
+
+  it("publishes without a brief (lesson-by-lesson course)", async () => {
+    const { db, deps } = setup({ project: { brief: null, title: "Quick course" } });
+    const result = await publishProject(PROJECT, {}, deps);
+    expect(result).toMatchObject({ ok: true, created: true });
+    expect(db.courses.get(result.courseId).title).toBe("Quick course");
+  });
+
+  it("adds lessons to a linked course without renaming it, after its own materials", async () => {
+    const COURSE = "7c1f0e2a-5b7d-4c4e-9f3a-1a2b3c4d5e6f";
+    const { db, deps } = setup({ project: { courseId: COURSE, settings: { origin: { kind: "existing" } } } });
+    db.courses.set(COURSE, { id: COURSE, academyId: ACADEMY, title: "My own course", description: "Mine", status: "published" });
+    db.materials.set("own-1", { id: "own-1", courseId: COURSE, path: `${COURSE}/own.pdf`, title: "Syllabus PDF", type: "pdf", order: 5 });
+    const repository = (s) => {
+      const repo = deps.repository(s);
+      return {
+        ...repo,
+        courseMaterialOrders: async (courseId) =>
+          [...db.materials.values()].filter((m) => m.courseId === courseId).map((m) => ({ id: m.id, order: m.order })),
+      };
+    };
+
+    const result = await publishProject(PROJECT, {}, { ...deps, repository });
+    expect(result).toMatchObject({ ok: true, created: false, courseId: COURSE });
+    expect(db.courses.get(COURSE)).toMatchObject({ title: "My own course", description: "Mine" });
+    expect(db.materials.get("own-1")).toMatchObject({ title: "Syllabus PDF", order: 5 });
+    const studio = [...db.materials.values()].filter((m) => m.id !== "own-1");
+    expect(studio.length).toBeGreaterThan(0);
+    expect(Math.min(...studio.map((m) => m.order))).toBe(6);
   });
 
   it("refuses while another publish of the project is running", async () => {

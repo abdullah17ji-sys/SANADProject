@@ -1,42 +1,34 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
   BookOpenText,
   CalendarDays,
+  CircleHelp,
   Clapperboard,
-  FileText,
+  FolderOpen,
   Languages,
   Lightbulb,
-  ListTree,
   Loader2,
   Rocket,
-  Sparkles,
   Trash2,
   Wand2,
 } from "lucide-react";
-import {
-  createStudioProjectAction,
-  deleteStudioProjectAction,
-} from "@/app/dashboard/studio/actions";
-import {
-  IntakeFields,
-  NotConfiguredNotice,
-  ReasonAlert,
-} from "@/components/studio/brief/intake-fields";
-import arBrief from "@/lib/i18n/messages/studio/ar/brief.json";
-import enBrief from "@/lib/i18n/messages/studio/en/brief.json";
+import { deleteStudioProjectAction } from "@/app/dashboard/studio/actions";
+import { NotConfiguredNotice, ReasonAlert } from "@/components/studio/brief/intake-fields";
+import { StartForm } from "@/components/studio/hub/start-form";
 import { btnIcon, cx, formatDate } from "@/components/courses/ui";
-import { LANGUAGES, LEVELS } from "@/lib/studio/schemas";
+import { LEVELS } from "@/lib/studio/schemas";
 
+/** Lesson by lesson: pick a course, then build each lesson end to end and publish it. */
 const PIPELINE = [
-  { key: "brief", icon: FileText },
-  { key: "syllabus", icon: ListTree },
-  { key: "lessons", icon: BookOpenText },
-  { key: "storyboard", icon: Clapperboard },
+  { key: "course", icon: FolderOpen },
+  { key: "lesson", icon: BookOpenText },
+  { key: "quiz", icon: CircleHelp },
+  { key: "video", icon: Clapperboard },
   { key: "publish", icon: Rocket },
 ];
 
@@ -57,8 +49,9 @@ const STAGE_TONE = {
  * @param {{ configured: boolean, projects: Array<{ id: string, title: string, idea: string,
  *   stage: string, language: string, level: string, updatedAt: string, hasBrief: boolean }> }} props
  */
-export function StudioHubView({ configured, projects }) {
+export function StudioHubView({ configured, projects, courses }) {
   const t = useTranslations("Studio.brief");
+  const b = useTranslations("Studio.builder");
   const shell = useTranslations("Studio.shell");
 
   return (
@@ -78,10 +71,10 @@ export function StudioHubView({ configured, projects }) {
             {shell("title")}
           </span>
           <h1 className="mt-4 font-display text-3xl leading-tight tracking-tight text-ink sm:text-5xl">
-            {t("hub.title")}
+            {b("hub.title")}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            {t("hub.lead")}
+            {b("hub.lead")}
           </p>
         </div>
         <ol
@@ -97,7 +90,7 @@ export function StudioHubView({ configured, projects }) {
                     className="h-3.5 w-3.5 text-primary"
                     aria-hidden="true"
                   />
-                  {t(`hub.pipeline.${step.key}`)}
+                  {b(`hub.pipeline.${step.key}`)}
                 </span>
                 {i < PIPELINE.length - 1 ? (
                   <ArrowRight
@@ -114,186 +107,11 @@ export function StudioHubView({ configured, projects }) {
       {!configured ? <NotConfiguredNotice /> : null}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <NewProjectForm configured={configured} />
+        <StartForm courses={courses} configured={configured} />
         <ProjectList projects={projects} />
       </div>
     </div>
   );
-}
-
-function NewProjectForm({ configured }) {
-  const t = useTranslations("Studio.brief");
-  const locale = useLocale();
-  const [state, formAction, pending] = useActionState(
-    createStudioProjectAction,
-    {},
-  );
-  // null = follow the interface language until the instructor picks one.
-  const [values, setValues] = useState(() => ({
-    idea: "",
-    language: null,
-    audience: "",
-    level: "beginner",
-    targetHours: "",
-  }));
-  const shown = {
-    ...values,
-    language: values.language ?? (locale === "en" ? "en" : "ar"),
-  };
-  // Example ideas in the COURSE language (not the interface language).
-  const examples = readExamples(shown.language);
-  const pickLanguage = (language) =>
-    setValues((v) =>
-      v.language === language ? v : { ...v, language, idea: "", audience: "" },
-    );
-  const errors = state.fields ?? {};
-
-  return (
-    <section
-      aria-labelledby="studio-new-title"
-      className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6 sm:p-8"
-    >
-      <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-paper">
-          <Sparkles className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div>
-          <h2
-            id="studio-new-title"
-            className="font-display text-2xl tracking-tight text-ink"
-          >
-            {t("hub.form.title")}
-          </h2>
-          <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-            {t("hub.form.subtitle")}
-          </p>
-        </div>
-      </div>
-
-      <fieldset className="mt-6">
-        <legend className="text-sm font-semibold text-ink">
-          {t("hub.form.languageTitle")}
-        </legend>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
-          {LANGUAGES.map((lang) => {
-            const active = shown.language === lang;
-            return (
-              <label
-                key={lang}
-                className={cx(
-                  "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                  active
-                    ? "border-ink bg-ink text-paper"
-                    : "border-border bg-paper hover:border-ink/40",
-                  pending && "cursor-not-allowed opacity-60",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="course-language"
-                  value={lang}
-                  checked={active}
-                  onChange={() => pickLanguage(lang)}
-                  disabled={pending}
-                  className="sr-only"
-                />
-                <Languages
-                  className="mt-0.5 h-4 w-4 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  <span className="block text-sm font-semibold">
-                    {t(`hub.form.languages.${lang}.name`)}
-                  </span>
-                  <span
-                    className={cx(
-                      "mt-0.5 block text-xs leading-relaxed",
-                      active ? "text-paper/80" : "text-ink-muted",
-                    )}
-                  >
-                    {t(`hub.form.languages.${lang}.hint`)}
-                  </span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <div className="mt-6">
-        <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
-          <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("hub.examples.title")}
-        </p>
-        <ul className="mt-2 flex flex-wrap gap-2">
-          {examples.map((ex) => (
-            <li key={ex.label}>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() =>
-                  setValues((v) => ({
-                    ...v,
-                    idea: ex.idea,
-                    audience: ex.audience,
-                    level: LEVELS.includes(ex.level) ? ex.level : v.level,
-                    targetHours: ex.hours ? String(ex.hours) : v.targetHours,
-                  }))
-                }
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-paper px-3 py-1.5 text-start text-xs font-medium text-ink-soft transition-colors hover:border-primary/40 hover:bg-primary-soft/50 hover:text-ink disabled:opacity-50"
-              >
-                {ex.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <form action={formAction} className="mt-6 space-y-6">
-        <IntakeFields
-          values={shown}
-          onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
-          errors={errors}
-          disabled={pending}
-          hideLanguage
-        />
-        <ReasonAlert
-          // Field problems are shown next to the fields; anything else gets the banner.
-          reason={
-            state.error === "invalid" && Object.keys(errors).length
-              ? null
-              : (state.error ?? null)
-          }
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          <p className="max-w-sm text-xs leading-relaxed text-ink-muted">
-            {configured ? t("hub.form.next") : t("hub.form.nextNotConfigured")}
-          </p>
-          <button
-            type="submit"
-            disabled={pending || !values.idea.trim()}
-            className="shadow-soft inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {pending ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Wand2 className="h-4 w-4" aria-hidden="true" />
-            )}
-            {pending ? t("hub.form.submitting") : t("hub.form.submit")}
-          </button>
-        </div>
-      </form>
-    </section>
-  );
-}
-
-/** Example ideas from the message file (an array), tolerating a missing/odd value. */
-/** Example ideas written in the course language. */
-function readExamples(language) {
-  const raw = (language === "en" ? enBrief : arBrief)?.hub?.examples?.items;
-  return Array.isArray(raw)
-    ? raw.filter((e) => e && typeof e.idea === "string")
-    : [];
 }
 
 function ProjectList({ projects }) {
@@ -346,7 +164,7 @@ function ProjectCard({ project }) {
   const [error, setError] = useState(null);
   const [pending, startTransition] = useTransition();
   const name = project.title?.trim() || project.idea;
-  const href = `/dashboard/studio/${project.id}${project.hasBrief ? "" : "/brief"}`;
+  const href = `/dashboard/studio/${project.id}`;
 
   const remove = () =>
     startTransition(async () => {

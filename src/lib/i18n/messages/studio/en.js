@@ -10,7 +10,8 @@ import motion from "./en/motion.json";
 import video from "./en/video.json";
 import overview from "./en/overview.json";
 import publish from "./en/publish.json";
+import builder from "./en/builder.json";
 
-const messages = { shell, brief, syllabus, lessons, assessments, storyboard, motion, video, overview, publish };
+const messages = { shell, brief, syllabus, lessons, assessments, storyboard, motion, video, overview, publish, builder };
 
 export default messages;

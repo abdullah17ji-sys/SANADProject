@@ -1,5 +1,6 @@
 "use client";
 
+import { quizPlainText } from "@/components/learning/quiz-text";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -317,7 +318,7 @@ function QuestionCard({ index, count, question: q, language, open, errors, onTog
           className="min-w-0 flex-1 text-start"
         >
           <span className={cx("block text-sm font-medium text-ink", !open && "line-clamp-2")}>
-            {q.prompt || <span className="text-ink-faint">{t("untitled")}</span>}
+            {q.prompt ? quizPlainText(q.prompt).split("\n")[0] : <span className="text-ink-faint">{t("untitled")}</span>}
           </span>
           <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
             <span className="inline-flex items-center gap-1">

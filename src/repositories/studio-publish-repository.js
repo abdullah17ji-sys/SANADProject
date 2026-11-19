@@ -203,6 +203,13 @@ export function createPublishRepository(s) {
       return new Map((data ?? []).map((m) => [m.id, m.file_url]));
     },
 
+    /** [{ id, order }] of every material of the course. */
+    async courseMaterialOrders(courseId) {
+      const { data, error } = await db.from("course_materials").select("id, order").eq("course_id", courseId);
+      if (error) return null;
+      return (data ?? []).map((m) => ({ id: m.id, order: m.order }));
+    },
+
     /** Uploads a generated file into the course folder. */
     async uploadCourseFile(path, body, contentType) {
       const { error } = await db.storage
