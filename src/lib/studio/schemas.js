@@ -234,6 +234,13 @@ export const ProjectSettingsSchema = z.object({
   intake: z
     .object({ targetHours: z.number().min(0.5).max(100).optional() })
     .prefault({}),
+  /**
+   * Where the linked course came from: "existing" = the instructor picked one of their courses,
+   * "new" = quick-created from the Studio hub. Either way the course is the instructor's own:
+   * publishing adds lessons to it and never rewrites its title or description.
+   * Absent on older projects (their course is created from the brief on first publish).
+   */
+  origin: z.object({ kind: z.enum(["existing", "new"]) }).optional(),
 });
 
 // --- Remotion input -------------------------------------------------------------------------

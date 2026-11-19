@@ -14,13 +14,15 @@ import { courseLabels } from "./labels.js";
  *
  * The deck: a cover, one or more slides per section of the lesson (split on # / ## headings and
  * paginated so text never overflows), then key points, examples, glossary, activity and summary.
- * Right-to-left decks set rtl="1" (PowerPoint) and wrap each paragraph in an RLE..PDF embedding so
- * pptx-preview (which ignores rtl) still orders mixed Arabic / Latin text correctly.
+ * Right-to-left decks set rtl="1" (PowerPoint). Every paragraph is also wrapped in an explicit
+ * embedding — RLE..PDF for Arabic, LRE..PDF for English and code — because pptx-preview ignores
+ * rtl and lays text out in the page direction: without it an English deck viewed in the Arabic
+ * interface showed "} public class" and ".Reference".
  *
  * Pure: input in, Buffer out. No I/O.
  */
 
-export const DECK_VERSION = 1;
+export const DECK_VERSION = 3; // 2: IBM Plex Sans Arabic + LTR embedding; 3: code indentation kept
 
 const EMU = 914400; // per inch
 const SLIDE_W = 12192000; // 13.333in, 16:9
@@ -43,13 +45,17 @@ export const LAYOUT = {
   maxParagraphLines: 5,
 };
 
-const FONT = "Arial";
+// The app's own UI font (loaded on every SANAD page, so the in-app viewer draws it exactly).
+// Its Arabic family also covers Latin, so one face serves Arabic and English decks. Where it is
+// not installed (a downloaded deck opened in PowerPoint) the viewer's default sans is used.
+const FONT = "IBM Plex Sans Arabic";
 const MONO = "Courier New";
 
 // --- helpers ------------------------------------------------------------------------------
 
 const RLE = "‫";
 const PDF = "‬";
+const LRE = "‪";
 
 export function xmlEscape(text) {
   return String(text ?? "")
@@ -337,16 +343,17 @@ function runXml(run, { size, color, lang, bold, font }) {
   );
 }
 
-/** One paragraph. `rtl` wraps the text in an RLE..PDF embedding (see the file comment). */
+/** One paragraph, wrapped in an RLE..PDF (rtl) or LRE..PDF (ltr) embedding (see the file comment). */
 function paragraphXml(runs, { rtl, size, color, lang, bold = false, font = FONT, spaceBefore = 0, indent = 0, align }) {
   const algn = align ?? (rtl ? "r" : "l");
   const margin = indent ? (rtl ? ` marR="${indent}"` : ` marL="${indent}"`) : "";
   const list = runs.filter((r) => r.text).map((r) => ({ ...r }));
   if (!list.length) list.push({ text: " " });
-  if (rtl) {
-    list[0].text = RLE + list[0].text;
-    list[list.length - 1].text += PDF;
-  }
+  // Explicit embedding both ways: viewers that ignore rtl="0"/"1" (pptx-preview) lay text out in
+  // the PAGE direction, so an English line in an Arabic page would put "}" / ";" / "." on the
+  // wrong side without its own LRE..PDF.
+  list[0].text = (rtl ? RLE : LRE) + list[0].text;
+  list[list.length - 1].text += PDF;
   return (
     `<a:p><a:pPr algn="${algn}"${rtl ? ' rtl="1"' : ' rtl="0"'}${margin}>` +
     `<a:lnSpc><a:spcPct val="112000"/></a:lnSpc>` +
@@ -438,7 +445,10 @@ function contentXml(slide, colors, { rtl, lang }) {
     const indent = Math.round((p.depth ?? 0) * 0.35 * EMU);
     const runs = p.prefix ? [{ text: p.prefix, bold: true }, ...p.runs] : p.runs;
     if (p.style === "code") {
-      return paragraphXml(runs, { rtl: false, lang: "en-US", size: 1400, color: mix(colors.text, colors.primary, 0.35), font: MONO, spaceBefore, align: "l" });
+      // Leading spaces become no-break spaces: HTML viewers (pptx-preview) collapse a run of
+      // normal spaces, which flattened the indentation of nested code.
+      const kept = runs.map((r, j) => (j === 0 ? { ...r, text: r.text.replace(/^ +/, (m) => " ".repeat(m.length)) } : r));
+      return paragraphXml(kept, { rtl: false, lang: "en-US", size: 1400, color: mix(colors.text, colors.primary, 0.35), font: MONO, spaceBefore, align: "l" });
     }
     const common = { rtl: rtl && !p.ltr, lang, spaceBefore, indent };
     if (p.style === "subheading") return paragraphXml(runs, { ...common, size: 2000, color: colors.primary, bold: true });

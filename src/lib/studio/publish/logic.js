@@ -265,7 +265,7 @@ export function computeReadiness({ project, lessons, videoLessonIds, academies }
   const academy = { ok: (academies ?? []).length > 0, count: (academies ?? []).length };
 
   const blocking = [];
-  if (!items.brief.done) blocking.push("brief");
+  // The brief is optional: lesson-by-lesson courses take their title from the course itself.
   if (!items.syllabus.done) blocking.push("syllabus");
   if (!academy.ok) blocking.push("academy");
   if (items.syllabus.done && items.lessons.done + items.videos.done === 0) blocking.push("content");
