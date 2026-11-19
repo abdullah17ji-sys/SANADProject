@@ -74,6 +74,7 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
             const voice = await generateNarrationAction(projectId, lesson.id);
             setNarrating(false);
             if (!voice.ok && voice.detail === "no_voice") res = { ok: false, reason: "no_voice" };
+            else if (!voice.ok && voice.detail === "quota_exceeded") res = { ok: false, reason: "voice_quota" };
             else if (!voice.ok && voice.reason !== "not_configured") res = voice;
             else if (voice.ok && voice.failed > 0) res = { ok: false, reason: "voice_partial" };
           }

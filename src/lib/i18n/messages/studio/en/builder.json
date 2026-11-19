@@ -193,7 +193,8 @@
     "too_many_sections": "This course has the maximum number of sections.",
     "unknown": "Something went wrong. Please try again.",
     "voice_partial": "Some scenes couldn't be voiced. Please try again; scenes that are already done are kept.",
-    "no_voice": "Choose a voice for this course first (Voice), then make the video."
+    "no_voice": "Choose a voice for this course first (Voice), then make the video.",
+    "voice_quota": "The voice service is out of credit, so the voice-over can't be recorded right now. Add voice credit, then make the video again."
   },
   "preview": {
     "open": "Preview as student",
