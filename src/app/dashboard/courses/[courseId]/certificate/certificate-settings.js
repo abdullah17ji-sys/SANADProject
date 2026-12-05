@@ -38,9 +38,9 @@ import {
 } from "@/lib/academies/validation";
 import { CERTIFICATE_LIMITS } from "@/lib/certificates/validation";
 import { createClient } from "@/lib/supabase/client";
+import { FormAlert } from "@/components/courses/form-alert";
 
-const primaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 text-sm font-medium text-primary-foreground shadow-soft transition-opacity hover:opacity-90 disabled:opacity-60";
+const primaryBtn = "btn-primary";
 
 const KNOWN_ERRORS = [
   "invalid",
@@ -51,20 +51,6 @@ const KNOWN_ERRORS = [
   "logo_type",
   "logo_size",
 ];
-
-function CertificateAlert({ error }) {
-  const t = useTranslations("Certificates");
-  if (!error) return null;
-  return (
-    <div
-      role="alert"
-      aria-live="assertive"
-      className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
-    >
-      {t("errors." + (KNOWN_ERRORS.includes(error) ? error : "unknown"))}
-    </div>
-  );
-}
 
 export function CertificateSettings({ data }) {
   return (
@@ -215,7 +201,9 @@ function SettingsCard({ data }) {
           </p>
         </div>
 
-        <CertificateAlert
+        <FormAlert
+          namespace="Certificates"
+          known={KNOWN_ERRORS}
           error={state?.error && !state?.fields ? state.error : null}
         />
         {state?.ok ? (
@@ -240,7 +228,11 @@ function SettingsCard({ data }) {
           className="mt-5 border-t border-border/60 pt-4"
         >
           <input type="hidden" name="courseId" value={data.courseId} />
-          <CertificateAlert error={offState?.error} />
+          <FormAlert
+            namespace="Certificates"
+            known={KNOWN_ERRORS}
+            error={offState?.error}
+          />
           <button
             type="submit"
             disabled={turningOff}
@@ -365,7 +357,11 @@ function SignatureCard({ data }) {
       <p className="mt-3 text-[12px] text-ink-muted">{t("signatureHint")}</p>
       {error ? (
         <div className="mt-3">
-          <CertificateAlert error={error} />
+          <FormAlert
+            namespace="Certificates"
+            known={KNOWN_ERRORS}
+            error={error}
+          />
         </div>
       ) : null}
     </SectionCard>
@@ -397,7 +393,7 @@ function IssuedCard({ data }) {
       title={t("issuedTitle", { count: data.issued.length })}
       subtitle={t("issuedSubtitle")}
     >
-      <CertificateAlert error={error} />
+      <FormAlert namespace="Certificates" known={KNOWN_ERRORS} error={error} />
       {data.issued.length === 0 ? (
         <p className="rounded-2xl bg-paper-sunken px-4 py-8 text-center text-sm text-ink-muted">
           {t("noneIssued")}

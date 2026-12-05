@@ -27,6 +27,7 @@ import {
   filterCourses,
   learningSummary,
 } from "@/lib/dashboard/student-home";
+import { StatTile } from "@/components/dashboard/stat-tile";
 
 export function LearningView({ profile, dashboard }) {
   const t = useTranslations("Learning");
@@ -205,25 +206,6 @@ function ProfileCard({ t, locale, profile, academy }) {
         <Pencil className="h-4 w-4" aria-hidden="true" />
         {t("learning.editProfile")}
       </Link>
-    </div>
-  );
-}
-
-function StatTile({ icon: Icon, value, label, hint }) {
-  return (
-    <div className={card}>
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-          <Icon className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-2xl font-semibold text-ink tabular-nums">
-            {value}
-          </p>
-          <p className="text-[13px] leading-snug text-ink-soft">{label}</p>
-        </div>
-      </div>
-      {hint ? <p className="mt-2 text-[12px] text-ink-muted">{hint}</p> : null}
     </div>
   );
 }

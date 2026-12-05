@@ -9,8 +9,7 @@ import { cx, input, label } from "@/components/courses/ui";
 import { DIFFICULTIES, QUESTION_TYPES } from "@/lib/quizzes/validation";
 import { GENERATION_LIMITS } from "@/lib/quizzes/generate";
 
-const primaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 text-sm font-medium text-primary-foreground shadow-soft transition-opacity hover:opacity-90 disabled:opacity-60";
+const primaryBtn = "btn-primary";
 
 const KNOWN_ERRORS = new Set([
   "invalid",

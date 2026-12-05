@@ -1,6 +1,6 @@
 import { cache } from "react";
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { canTransition, isPathInCourse } from "@/lib/courses/validation";
+import { failure, isSameIdSet, session } from "@/repositories/shared";
 
 /**
  * Data access for the instructor side of Courses.
@@ -17,25 +17,6 @@ import { canTransition, isPathInCourse } from "@/lib/courses/validation";
 
 const BUCKET = "course-materials";
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
-
-function failure(error) {
-  if (!error) return { ok: false, reason: "unknown" };
-  // 42501 = RLS rejected the row; 23514 = CHECK constraint; 23505 = unique
-  if (error.code === "42501") return { ok: false, reason: "forbidden" };
-  if (error.code === "23514" || error.code === "22P02")
-    return { ok: false, reason: "invalid" };
-  return { ok: false, reason: "unknown" };
-}
 
 /* ------------------------------------------------------------------ academies */
 
@@ -372,12 +353,7 @@ export async function discardUpload(courseId, path) {
 export async function deleteMaterial(materialId) {
   const s = await session();
   if (!s) return { ok: false, reason: "unauthenticated" };
-  const { data: row, error: readError } = await s.supabase
-    .from("course_materials")
-    .select("id, file_url, course_id, courses!inner(instructor_id)")
-    .eq("id", materialId)
-    .eq("courses.instructor_id", s.user.id)
-    .maybeSingle();
+  const { row, error: readError } = await ownMaterial(s, materialId);
   if (readError) return failure(readError);
   if (!row) return { ok: false, reason: "not_found" };
 
@@ -408,12 +384,7 @@ export async function replaceMaterial({
   const s = await session();
   if (!s) return { ok: false, reason: "unauthenticated" };
 
-  const { data: row, error: readError } = await s.supabase
-    .from("course_materials")
-    .select("id, file_url, course_id, courses!inner(instructor_id)")
-    .eq("id", materialId)
-    .eq("courses.instructor_id", s.user.id)
-    .maybeSingle();
+  const { row, error: readError } = await ownMaterial(s, materialId);
   if (readError) return failure(readError);
   if (!row) return { ok: false, reason: "not_found" };
   if (!isPathInCourse(path, row.course_id))
@@ -445,7 +416,7 @@ export async function replaceMaterial({
 async function ownMaterial(s, materialId) {
   const { data, error } = await s.supabase
     .from("course_materials")
-    .select("id, course_id, courses!inner(instructor_id)")
+    .select("id, file_url, course_id, courses!inner(instructor_id)")
     .eq("id", materialId)
     .eq("courses.instructor_id", s.user.id)
     .maybeSingle();
@@ -505,15 +476,7 @@ export async function reorderMaterials(courseId, orderedIds) {
     .eq("course_id", courseId);
   if (error) return failure(error);
 
-  const current = new Set((rows ?? []).map((r) => r.id));
-  const wanted = new Set(orderedIds);
-  if (
-    current.size !== wanted.size ||
-    orderedIds.length !== wanted.size ||
-    [...current].some((id) => !wanted.has(id))
-  ) {
-    return { ok: false, reason: "stale" };
-  }
+  if (!isSameIdSet(rows, orderedIds)) return { ok: false, reason: "stale" };
 
   for (let i = 0; i < orderedIds.length; i++) {
     const { error: upError } = await s.supabase

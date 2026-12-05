@@ -210,7 +210,7 @@ export function PublishView({ overview }) {
                 type="button"
                 onClick={publish}
                 disabled={!canPublish}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full btn-dark px-5 text-sm font-semibold shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {pending ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -374,7 +374,7 @@ function AcademyPanel({ t, academies, course, academyId, onChange, disabled }) {
           <p className="text-sm text-ink">{t("academy.missing")}</p>
           <Link
             href="/dashboard/academy"
-            className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-xs font-semibold text-paper hover:opacity-90"
+            className="mt-3 inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-xs font-semibold hover:opacity-90"
           >
             {t("academy.create")}
             <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
@@ -675,7 +675,7 @@ function Outcome({ t, outcome, lessons, course, onDismiss }) {
 
           <Link
             href={`/dashboard/courses/${outcome.courseId}`}
-            className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper shadow-soft hover:opacity-90"
+            className="mt-5 inline-flex h-10 items-center gap-2 rounded-full btn-dark px-5 text-sm font-semibold shadow-soft hover:opacity-90"
           >
             {t("result.openCourse")}
             <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />

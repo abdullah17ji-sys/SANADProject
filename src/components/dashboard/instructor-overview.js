@@ -24,6 +24,7 @@ import {
   cx,
   formatDate,
 } from "@/components/courses/ui";
+import { StatTile } from "@/components/dashboard/stat-tile";
 
 export function InstructorOverview({ name, overview }) {
   const t = useTranslations("Overview");
@@ -274,25 +275,6 @@ function ChecklistCard({ t, checklist }) {
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function StatTile({ icon: Icon, value, label, hint }) {
-  return (
-    <div className={card}>
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-          <Icon className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-2xl font-semibold text-ink tabular-nums">
-            {value}
-          </p>
-          <p className="truncate text-[13px] text-ink-soft">{label}</p>
-        </div>
-      </div>
-      {hint ? <p className="mt-2 text-[12px] text-ink-muted">{hint}</p> : null}
     </div>
   );
 }

@@ -14,8 +14,7 @@ import {
   useDurationFormat,
 } from "@/components/studio/storyboard/storyboard-ui";
 
-const primary =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+const primary = "btn-dark";
 const small = cx(btnSecondary, "h-9 rounded-full px-3.5 text-[13px]");
 
 /** Display status of a row: no content yet, an interrupted run, or the stored status. */

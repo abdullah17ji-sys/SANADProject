@@ -1,20 +1,10 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { session } from "@/repositories/shared";
 
 /**
  * Header features: notifications (bell) and search. Everything runs under the
  * CALLER'S session, so RLS is the real boundary; the explicit filters keep the
  * results scoped to the caller's own data.
  */
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 /* -------------------------------------------------------------- notifications */
 

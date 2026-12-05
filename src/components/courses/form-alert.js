@@ -2,20 +2,28 @@
 
 import { useTranslations } from "next-intl";
 
-/** Announced to screen readers; one place that maps error codes to text. */
-export function FormAlert({ error }) {
-  const t = useTranslations("Courses");
+const COURSE_ERRORS = [
+  "invalid",
+  "unauthenticated",
+  "forbidden",
+  "not_found",
+  "has_students",
+  "invalid_transition",
+  "stale",
+  "no_questions",
+];
+
+/**
+ * Red error box, announced to screen readers. Shows `<namespace>.errors.<code>`
+ * when the code is in `known`, otherwise `<namespace>.errors.unknown`.
+ */
+export function FormAlert({
+  error,
+  namespace = "Courses",
+  known = COURSE_ERRORS,
+}) {
+  const t = useTranslations(namespace);
   if (!error) return null;
-  const known = [
-    "invalid",
-    "unauthenticated",
-    "forbidden",
-    "not_found",
-    "has_students",
-    "invalid_transition",
-    "stale",
-    "no_questions",
-  ];
   return (
     <div
       role="alert"

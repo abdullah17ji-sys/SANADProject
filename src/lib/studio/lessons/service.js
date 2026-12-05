@@ -3,9 +3,7 @@ import { LessonContentSchema, STAGES } from "@/lib/studio/schemas";
 import { hasOpenRouter } from "@/lib/studio/config";
 import { generateStructured } from "@/mastra/studio/generate-structured";
 import {
-  getStudioLesson,
   getStudioProject,
-  studioSession,
   syllabusEntry,
   updateStudioLesson,
   updateStudioProject,
@@ -17,6 +15,7 @@ import {
   lessonPrompt,
 } from "@/lib/studio/lessons/prompt";
 import { estimateReadingMinutes } from "@/lib/studio/lessons/status";
+import { loadStudioLesson } from "@/lib/studio/access";
 
 /**
  * Lesson content writer (AI Studio). Server-only: runs under the caller's Supabase session, so
@@ -26,8 +25,6 @@ import { estimateReadingMinutes } from "@/lib/studio/lessons/status";
  * 'unauthenticated' | 'not_found' | 'invalid' | 'not_configured' | 'timeout' | 'unavailable' |
  * 'invalid_output' | 'forbidden' | 'unknown'.
  */
-
-const IdSchema = z.string().uuid();
 
 /** Two attempts of generateStructured must fit in the page's maxDuration (300s). */
 export const LESSON_TIMEOUT_MS = 140_000;
@@ -45,15 +42,9 @@ const errorText = (value) => String(value ?? "").slice(0, 500);
  * @returns {Promise<{ ok: true, lesson: object, project: object, entry: { module: object, lesson: object } } | { ok: false, reason: string }>}
  */
 async function loadLesson(lessonId) {
-  if (!IdSchema.safeParse(lessonId).success) return { ok: false, reason: "invalid" };
-  const session = await studioSession();
-  if (!session) return { ok: false, reason: "unauthenticated" };
-  const lesson = await getStudioLesson(lessonId);
-  if (!lesson) return { ok: false, reason: "not_found" };
-  const project = await getStudioProject(lesson.projectId);
-  if (!project) return { ok: false, reason: "not_found" };
-  const entry = syllabusEntry(project, lesson);
-  return { ok: true, lesson, project, entry };
+  const loaded = await loadStudioLesson(lessonId);
+  if (!loaded.ok) return loaded;
+  return { ...loaded, entry: syllabusEntry(loaded.project, loaded.lesson) };
 }
 
 /** Drops the model's guess and computes reading time from the text; trims stray whitespace. */

@@ -4,9 +4,6 @@ import { LessonContentSchema } from "@/lib/studio/schemas";
 import { hasOpenRouter } from "@/lib/studio/config";
 import { generateStructured, StudioAIError } from "@/mastra/studio/generate-structured";
 import {
-  getStudioLesson,
-  getStudioProject,
-  studioSession,
   syllabusEntry,
   updateStudioLesson,
 } from "@/repositories/studio-repository";
@@ -29,6 +26,7 @@ import {
   plannerPrompt,
   targetSceneCount,
 } from "@/lib/studio/storyboard/prompts";
+import { loadStudioLesson } from "@/lib/studio/access";
 
 /**
  * Video storyboard of a lesson (server-only). Runs under the caller's Supabase session, so RLS
@@ -40,7 +38,6 @@ import {
  * Every function returns { ok: true, ... } or { ok: false, reason }.
  */
 
-const idSchema = z.string().uuid();
 const isIcon = (name) => Object.hasOwn(icons, name);
 
 /** Total budget of one generation (the page sets maxDuration = 300). */
@@ -52,18 +49,6 @@ const WRITER_MIN_TIMEOUT_MS = 25_000;
 export { ERROR_PREFIX };
 
 const instructionSchema = z.string().trim().max(2000).optional().default("");
-
-/** Load lesson + project for the current user, or a failure reason. */
-async function loadLesson(lessonId) {
-  if (!idSchema.safeParse(lessonId).success) return { ok: false, reason: "invalid" };
-  const session = await studioSession();
-  if (!session) return { ok: false, reason: "unauthenticated" };
-  const lesson = await getStudioLesson(lessonId);
-  if (!lesson) return { ok: false, reason: "not_found" };
-  const project = await getStudioProject(lesson.projectId);
-  if (!project) return { ok: false, reason: "not_found" };
-  return { ok: true, lesson, project };
-}
 
 function errorText(error) {
   const kind = error instanceof StudioAIError ? error.kind : "unknown";
@@ -115,7 +100,7 @@ async function polishNarration({ project, lesson, storyboard, timeoutMs }) {
  *   | { ok: false, reason: string, missing?: "content", busy?: true }>}
  */
 export async function generateStoryboard(lessonId, { instruction } = {}) {
-  const loaded = await loadLesson(lessonId);
+  const loaded = await loadStudioLesson(lessonId);
   if (!loaded.ok) return loaded;
   const { lesson, project } = loaded;
 
@@ -214,7 +199,7 @@ export async function generateStoryboard(lessonId, { instruction } = {}) {
  * @returns {Promise<{ ok: true, lesson: object } | { ok: false, reason: string, issues?: object[] }>}
  */
 export async function saveStoryboard(lessonId, storyboard) {
-  const loaded = await loadLesson(lessonId);
+  const loaded = await loadStudioLesson(lessonId);
   if (!loaded.ok) return loaded;
   const { lesson, project } = loaded;
   if (isGenerating(lesson)) return { ok: false, reason: "invalid", busy: true };

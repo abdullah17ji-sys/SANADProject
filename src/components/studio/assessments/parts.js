@@ -4,17 +4,13 @@ import { useTranslations } from "next-intl";
 import { AlertTriangle, CheckCircle2, CircleDashed, FileWarning, Loader2, XCircle } from "lucide-react";
 import { cx } from "@/components/courses/ui";
 
-export const primaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+export const primaryBtn = "btn-dark";
 
-export const secondaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-paper-raised px-4 text-sm font-medium text-ink transition-colors hover:bg-paper-sunken disabled:cursor-not-allowed disabled:opacity-50";
+export const secondaryBtn = "btn-secondary rounded-full";
 
-export const ghostBtn =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-sunken hover:text-ink disabled:cursor-not-allowed disabled:opacity-50";
+export const ghostBtn = "btn-ghost";
 
-export const iconBtn =
-  "inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-paper-sunken hover:text-ink disabled:cursor-not-allowed disabled:opacity-30";
+export const iconBtn = "btn-icon h-8 w-8 rounded-full";
 
 export const fieldInput =
   "w-full rounded-xl border border-border bg-paper px-3.5 py-2 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-primary/60 aria-[invalid=true]:border-danger";

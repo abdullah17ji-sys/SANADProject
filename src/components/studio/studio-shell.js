@@ -88,7 +88,7 @@ export function StudioShell({ project, children }) {
                 className={cx(
                   "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
                   active
-                    ? "bg-ink text-paper"
+                    ? "nav-active"
                     : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
                 )}
               >

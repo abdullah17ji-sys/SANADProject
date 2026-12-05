@@ -1,4 +1,4 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for study plans (FR56 / FR83), under the CALLER'S session. RLS
@@ -7,16 +7,6 @@ import { createClient as createServerSupabase } from "@/lib/supabase/server";
  *
  * Every function returns { ok: true, ... } or { ok: false, reason }.
  */
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 const toTask = (t) => ({
   id: t.id,

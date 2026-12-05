@@ -34,7 +34,7 @@ import {
 } from "@/lib/studio/video/status";
 
 const btnPrimary =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full btn-dark px-5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40";
 const btnSecondary =
   "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-paper px-5 text-sm font-semibold text-ink transition-colors hover:bg-paper-sunken disabled:cursor-not-allowed disabled:opacity-40";
 

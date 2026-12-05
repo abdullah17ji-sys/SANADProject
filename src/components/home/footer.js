@@ -45,10 +45,7 @@ function NewsletterForm({ copy }) {
           className="w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
         />
       </label>
-      <button
-        type="submit"
-        className="h-9 shrink-0 rounded-full bg-[#141f1b] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-      >
+      <button type="submit" className="btn-cta h-9 shrink-0 px-5 text-sm">
         {copy.submit}
       </button>
     </form>
@@ -62,7 +59,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative isolate overflow-hidden bg-paper-sunken">
+    <footer className="site-footer relative isolate overflow-hidden">
       <div className="absolute end-[-144px] -top-[72px] -z-10 h-[260px] w-[260px] rounded-full bg-warm-200/40 blur-[58px]" />
       <div className="absolute start-[-144px] top-[340px] -z-10 h-72 w-72 rounded-full bg-primary-soft/40 blur-[58px]" />
 

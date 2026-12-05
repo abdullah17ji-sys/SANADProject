@@ -1,4 +1,4 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for the course survey, STUDENT side (FR58, use case UC23).
@@ -8,16 +8,6 @@ import { createClient as createServerSupabase } from "@/lib/supabase/server";
  * through submit_course_survey(), which checks the enrollment, full material
  * completion, the answers, and that it's the first submission.
  */
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 export function studentSurveyFailure(error) {
   switch (error?.code) {

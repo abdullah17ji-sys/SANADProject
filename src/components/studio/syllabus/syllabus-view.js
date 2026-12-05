@@ -39,7 +39,7 @@ export function SyllabusView({ projectId, brief, initialSyllabus, contentLessonI
         action={
           <Link
             href={`/dashboard/studio/${projectId}/brief`}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+            className="inline-flex h-10 items-center gap-2 rounded-full btn-dark px-5 text-sm font-semibold transition-opacity hover:opacity-90"
           >
             {t("noBrief.cta")}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />

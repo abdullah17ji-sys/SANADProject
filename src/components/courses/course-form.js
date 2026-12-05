@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Loader2, Check } from "lucide-react";
@@ -17,6 +17,7 @@ import {
   label,
   cx,
 } from "@/components/courses/ui";
+import { useSavedFlash } from "@/hooks/use-saved-flash";
 
 function FieldMessage({ name, error, hint }) {
   if (error) {
@@ -49,14 +50,7 @@ export function CourseForm({ mode, course = null, academies = [] }) {
 
   // "Saved" shows for the latest save until its timer hides it (derived, not
   // set inside the effect, so no extra render pass).
-  const [hiddenSaveAt, setHiddenSaveAt] = useState(null);
-  const showSaved = Boolean(state?.savedAt) && hiddenSaveAt !== state.savedAt;
-  useEffect(() => {
-    if (!state?.savedAt) return;
-    const savedAt = state.savedAt;
-    const id = setTimeout(() => setHiddenSaveAt(savedAt), 2500);
-    return () => clearTimeout(id);
-  }, [state?.savedAt]);
+  const showSaved = useSavedFlash(state?.savedAt);
 
   const values = state?.values ?? {
     academyId: academies[0]?.id ?? "",

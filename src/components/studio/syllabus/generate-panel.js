@@ -98,7 +98,7 @@ export function GeneratePanel({ projectId, aiConfigured, mode, warnings = [], on
             <button
               type="button"
               onClick={run}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90"
+              className="inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               {t("generate.confirm")}
@@ -126,7 +126,7 @@ export function GeneratePanel({ projectId, aiConfigured, mode, warnings = [], on
         <button
           type="button"
           onClick={run}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-paper shadow-soft transition-opacity hover:opacity-90"
+          className="inline-flex h-11 items-center gap-2 rounded-full btn-dark px-6 text-sm font-semibold shadow-soft transition-opacity hover:opacity-90"
         >
           {mode === "first" ? (
             <Sparkles className="h-4 w-4" aria-hidden="true" />

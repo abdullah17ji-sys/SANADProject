@@ -3,6 +3,7 @@ import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { slugFromHost, requestHost } from "@/lib/academies/url";
 import { isLogoPathInAcademy } from "@/lib/academies/validation";
 import { isPublicSlug, publicPageMode } from "@/lib/academies/public-page";
+import { failure as dbFailure, session } from "@/repositories/shared";
 
 /**
  * Academy / enrollment access checks.
@@ -162,30 +163,16 @@ const SETTINGS_COLUMNS =
   "tagline, contact_email, contact_phone, support_url, " +
   "social_twitter, social_linkedin, social_instagram, social_youtube, privacy_policy, terms_of_service";
 
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
-
+/** Like the shared failure(), plus academy-specific unique-violation reasons. */
 function failure(error) {
-  if (!error) return { ok: false, reason: "unknown" };
   // 23505 = unique violation: tell a taken URL apart from a second academy.
-  if (error.code === "23505") {
+  if (error?.code === "23505") {
     const text = `${error.message ?? ""} ${error.details ?? ""}`;
     if (text.includes("url_slug")) return { ok: false, reason: "slug_taken" };
     if (text.includes("instructor_id"))
       return { ok: false, reason: "already_exists" };
   }
-  // 42501 = RLS rejected the row; 23514 = CHECK constraint; 22P02 = bad input
-  if (error.code === "42501") return { ok: false, reason: "forbidden" };
-  if (error.code === "23514" || error.code === "22P02")
-    return { ok: false, reason: "invalid" };
-  return { ok: false, reason: "unknown" };
+  return dbFailure(error);
 }
 
 /** Drops null keys; an empty branding object is stored as null. */

@@ -1,21 +1,19 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
-  Circle,
   File,
   FileText,
   Image as ImageIcon,
-  Loader2,
   Presentation,
   Video,
 } from "lucide-react";
-import { materialCompletionAction } from "./actions";
+import { CompletionToggle } from "@/components/learning/completion-toggle";
 import {
   btnPrimary,
   btnSecondary,
@@ -318,56 +316,5 @@ function MaterialViewer({ material, page = null }) {
         {t("player.download")}
       </a>
     </div>
-  );
-}
-
-/** "Mark as done" toggle for the currently-viewed material. Mirrors StudentCourseView. */
-function CompletionToggle({ courseId, material }) {
-  const t = useTranslations("Learning");
-  const [state, formAction, pending] = useActionState(
-    materialCompletionAction,
-    {},
-  );
-  const done = material.completed;
-  const Icon = pending ? Loader2 : done ? CheckCircle2 : Circle;
-
-  return (
-    <form action={formAction} className="contents">
-      <input type="hidden" name="courseId" value={courseId} />
-      <input type="hidden" name="materialId" value={material.id} />
-      <input type="hidden" name="completed" value={done ? "false" : "true"} />
-      <button
-        type="submit"
-        disabled={pending}
-        aria-pressed={done}
-        aria-label={t(done ? "course.markNotDoneAria" : "course.markDoneAria", {
-          title: material.title,
-        })}
-        className={cx(
-          "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors disabled:opacity-60",
-          done
-            ? "text-success hover:bg-success/10"
-            : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
-        )}
-      >
-        <Icon
-          className={cx("h-4 w-4", pending && "animate-spin")}
-          aria-hidden="true"
-        />
-        {t(done ? "course.done" : "course.markDone")}
-      </button>
-      {state?.error ? (
-        <p role="alert" className="basis-full text-[12px] text-danger">
-          {t(
-            "errors." +
-              (["not_enrolled", "not_found", "unauthenticated"].includes(
-                state.error,
-              )
-                ? state.error
-                : "unknown"),
-          )}
-        </p>
-      ) : null}
-    </form>
   );
 }

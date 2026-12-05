@@ -1,4 +1,4 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { isSameIdSet, session } from "@/repositories/shared";
 
 /**
  * Data access for the course survey, INSTRUCTOR side (FR37–FR40).
@@ -13,16 +13,6 @@ import { createClient as createServerSupabase } from "@/lib/supabase/server";
  *
  * Every mutator returns { ok: true, ... } or { ok: false, reason }.
  */
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 export function surveyFailure(error) {
   if (!error) return { ok: false, reason: "unknown" };
@@ -261,15 +251,7 @@ export async function reorderQuestions(courseId, orderedIds) {
     .eq("survey_id", row.id);
   if (error) return surveyFailure(error);
 
-  const current = new Set((rows ?? []).map((r) => r.id));
-  const wanted = new Set(orderedIds);
-  if (
-    current.size !== wanted.size ||
-    orderedIds.length !== wanted.size ||
-    [...current].some((id) => !wanted.has(id))
-  ) {
-    return { ok: false, reason: "stale" };
-  }
+  if (!isSameIdSet(rows, orderedIds)) return { ok: false, reason: "stale" };
 
   for (let i = 0; i < orderedIds.length; i++) {
     const { error: upError } = await s.supabase

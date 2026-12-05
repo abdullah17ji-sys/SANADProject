@@ -141,7 +141,7 @@ function PageHeader({ t, academy }) {
             href={academyUrl(academy.slug)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+            className="btn-dark inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-opacity hover:opacity-90"
           >
             {t("page.visit")}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

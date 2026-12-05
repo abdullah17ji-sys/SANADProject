@@ -48,7 +48,7 @@ export function IdeaForm({ configured }) {
                 key={lang}
                 className={cx(
                   "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                  active ? "border-ink bg-ink text-paper" : "border-border bg-paper hover:border-ink/40",
+                  active ? "nav-active border-ink" : "border-border bg-paper hover:border-ink/40",
                   pending && "cursor-not-allowed opacity-60",
                 )}
               >
@@ -122,7 +122,7 @@ export function IdeaForm({ configured }) {
           <button
             type="submit"
             disabled={pending || !values.idea.trim()}
-            className="shadow-soft inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="shadow-soft inline-flex h-11 items-center justify-center gap-2 rounded-full btn-dark px-6 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wand2 className="h-4 w-4" aria-hidden="true" />}
             {pending ? t("hub.form.submitting") : t("hub.form.submit")}

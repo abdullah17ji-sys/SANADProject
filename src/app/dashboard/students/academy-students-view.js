@@ -15,15 +15,10 @@ import {
   Users,
 } from "lucide-react";
 import { cx, formatDate } from "@/components/courses/ui";
+import { StatCard } from "@/components/dashboard/stat-tile";
+import { initials } from "@/lib/profiles/photo";
 
 const SORTS = ["recent", "name", "course", "progress"];
-
-function initials(name) {
-  const words = (name || "?").trim().split(/\s+/);
-  return (
-    words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)
-  ).toUpperCase();
-}
 
 export function AcademyStudentsView({ data, academyName }) {
   const t = useTranslations("AcademyStudents");
@@ -107,26 +102,26 @@ export function AcademyStudentsView({ data, academyName }) {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
+        <StatCard
           icon={Users}
           tone="warm"
           label={t("stats.enrollments")}
           value={total}
         />
-        <Stat
+        <StatCard
           icon={GraduationCap}
           tone="soft"
           label={t("stats.students")}
           value={uniqueStudents}
           hint={t("stats.coursesWithStudents", { count: coursesWithStudents })}
         />
-        <Stat
+        <StatCard
           icon={Target}
           tone="green"
           label={t("stats.avgProgress")}
           value={`${avgProgress}%`}
         />
-        <Stat
+        <StatCard
           icon={Trophy}
           tone="warm"
           label={t("stats.quizzes")}
@@ -278,38 +273,6 @@ export function AcademyStudentsView({ data, academyName }) {
   );
 }
 
-const TONES = {
-  warm: "bg-warm-100 text-warm-800",
-  soft: "bg-warm-50 text-warm-800",
-  green: "bg-primary-soft text-primary",
-};
-
-function Stat({ icon: Icon, tone, label, value, hint }) {
-  return (
-    <div className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-5">
-      <div className="flex items-start justify-between gap-3">
-        <span
-          className={cx(
-            "flex h-10 w-10 items-center justify-center rounded-full",
-            TONES[tone],
-          )}
-        >
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 text-end">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-muted uppercase">
-            {label}
-          </p>
-          <p className="mt-1 font-display text-3xl text-ink tabular-nums">
-            {value}
-          </p>
-        </div>
-      </div>
-      {hint ? <p className="mt-2 text-[11px] text-ink-muted">{hint}</p> : null}
-    </div>
-  );
-}
-
 function Chip({ active, count, onClick, children }) {
   return (
     <button
@@ -319,7 +282,7 @@ function Chip({ active, count, onClick, children }) {
       className={cx(
         "inline-flex h-8 items-center gap-2 rounded-full px-3 text-xs font-semibold transition-colors",
         active
-          ? "shadow-soft bg-ink text-paper"
+          ? "shadow-soft nav-active"
           : "text-ink-soft hover:bg-paper-sunken",
       )}
     >

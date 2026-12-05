@@ -50,7 +50,7 @@ export function VideoTab({ projectId, language, lessons }) {
               "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors",
               demoOpen
                 ? "border border-border bg-paper text-ink hover:bg-paper-sunken"
-                : "bg-ink text-paper hover:opacity-90",
+                : "nav-active hover:opacity-90",
             )}
           >
             {demoOpen ? (
@@ -84,7 +84,7 @@ export function VideoTab({ projectId, language, lessons }) {
           <p className="mt-1 max-w-sm text-sm text-ink-muted">{t("empty.body")}</p>
           <Link
             href={`${base}/syllabus`}
-            className="mt-5 inline-flex h-10 items-center rounded-full bg-ink px-5 text-sm font-semibold text-paper hover:opacity-90"
+            className="mt-5 inline-flex h-10 items-center rounded-full btn-dark px-5 text-sm font-semibold hover:opacity-90"
           >
             {t("empty.cta")}
           </Link>

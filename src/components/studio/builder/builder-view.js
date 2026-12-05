@@ -69,7 +69,7 @@ export function BuilderView({ data, aiConfigured }) {
           ) : null}
           <Link
             href={`${base}/publish`}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90"
+            className="inline-flex h-10 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90"
           >
             <Rocket className="h-4 w-4" aria-hidden="true" />
             {t("course.publish")}
@@ -396,7 +396,7 @@ function AddLesson({ projectId, base, hasLessons, aiConfigured }) {
           <button
             type="submit"
             disabled={busy || !values.title.trim()}
-            className="shadow-soft inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="shadow-soft inline-flex h-10 items-center gap-2 rounded-full btn-dark px-5 text-sm font-semibold hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {adding ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />}
             {t("add.submit")}

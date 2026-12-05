@@ -251,7 +251,7 @@ export function LessonEditor({ projectId, language, aiConfigured, lesson: initia
                   disabled={generating}
                   className={cx(
                     "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors disabled:opacity-40",
-                    mode === key ? "bg-ink text-paper" : "text-ink-soft hover:text-ink",
+                    mode === key ? "nav-active" : "text-ink-soft hover:text-ink",
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />

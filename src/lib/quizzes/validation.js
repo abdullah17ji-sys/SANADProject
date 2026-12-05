@@ -107,15 +107,4 @@ export const updateQuestionSchema = z.object({
 });
 
 /** { field: code } for a zod error, one entry per field. */
-export function quizFieldErrors(zodError) {
-  const out = {};
-  for (const issue of zodError.issues) {
-    const field = issue.path.find((p) => p !== "question") ?? "form";
-    if (out[field]) continue;
-    if (issue.code === "custom") out[field] = issue.message;
-    else if (issue.code === "too_small") out[field] = "required";
-    else if (issue.code === "too_big") out[field] = "too_long";
-    else out[field] = "invalid";
-  }
-  return out;
-}
+export { questionFieldErrors as quizFieldErrors } from "@/lib/courses/validation";

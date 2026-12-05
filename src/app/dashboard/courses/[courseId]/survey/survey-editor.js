@@ -4,19 +4,15 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   BarChart3,
-  ChevronDown,
-  ChevronUp,
   ClipboardList,
   Eye,
   EyeOff,
   Loader2,
   Lock,
   MessageSquareText,
-  Pencil,
   Plus,
   Sparkles,
   Star,
-  Trash2,
   X,
 } from "lucide-react";
 import {
@@ -39,9 +35,10 @@ import {
 } from "@/components/courses/ui";
 import { SURVEY_LIMITS, SURVEY_QUESTION_TYPES } from "@/lib/surveys/validation";
 import { SUMMARY_LIMITS } from "@/lib/surveys/summary";
+import { FormAlert } from "@/components/courses/form-alert";
+import { RowActions } from "@/components/courses/row-actions";
 
-const primaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 text-sm font-medium text-primary-foreground shadow-soft transition-opacity hover:opacity-90 disabled:opacity-60";
+const primaryBtn = "btn-primary";
 
 const KNOWN_ERRORS = [
   "invalid",
@@ -52,20 +49,6 @@ const KNOWN_ERRORS = [
   "no_questions",
   "stale",
 ];
-
-function SurveyAlert({ error }) {
-  const t = useTranslations("Surveys");
-  if (!error) return null;
-  return (
-    <div
-      role="alert"
-      aria-live="assertive"
-      className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
-    >
-      {t("errors." + (KNOWN_ERRORS.includes(error) ? error : "unknown"))}
-    </div>
-  );
-}
 
 export function SurveyStatusPill({ status }) {
   const t = useTranslations("Surveys");
@@ -109,7 +92,11 @@ function CreateSurveyCard({ courseId }) {
       <p className="mt-1 max-w-md text-sm text-ink-muted">{t("emptyBody")}</p>
       <form action={formAction} className="mt-5 space-y-3">
         <input type="hidden" name="courseId" value={courseId} />
-        <SurveyAlert error={state?.error} />
+        <FormAlert
+          namespace="Surveys"
+          known={KNOWN_ERRORS}
+          error={state?.error}
+        />
         <button type="submit" disabled={pending} className={primaryBtn}>
           {pending ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -152,7 +139,11 @@ function SettingsCard({ courseId, survey }) {
           </p>
         ) : null}
 
-        <SurveyAlert error={statusState?.error ?? reqState?.error} />
+        <FormAlert
+          namespace="Surveys"
+          known={KNOWN_ERRORS}
+          error={statusState?.error ?? reqState?.error}
+        />
 
         <div className="flex flex-wrap items-center gap-3">
           <form action={statusAction}>
@@ -504,7 +495,7 @@ function QuestionsCard({ courseId, survey }) {
     >
       {error ? (
         <div className="mb-4">
-          <SurveyAlert error={error} />
+          <FormAlert namespace="Surveys" known={KNOWN_ERRORS} error={error} />
         </div>
       ) : null}
 
@@ -605,65 +596,18 @@ function QuestionRow({
 
       {locked ? null : (
         <div className="flex shrink-0 items-center gap-0.5">
-          {confirming ? (
-            <>
-              <button
-                type="button"
-                onClick={onDelete}
-                disabled={busy}
-                className="inline-flex h-8 items-center rounded-lg bg-danger px-2.5 text-xs font-semibold text-danger-foreground disabled:opacity-60"
-              >
-                {t("confirmDelete")}
-              </button>
-              <button
-                type="button"
-                onClick={onCancelDelete}
-                aria-label={t("cancel")}
-                className={btnIcon}
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => onMove(-1)}
-                disabled={busy || index === 0}
-                aria-label={t("moveUp")}
-                className={btnIcon}
-              >
-                <ChevronUp className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onMove(1)}
-                disabled={busy || last}
-                aria-label={t("moveDown")}
-                className={btnIcon}
-              >
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={onEdit}
-                disabled={busy}
-                aria-label={t("edit")}
-                className={btnIcon}
-              >
-                <Pencil className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={onAskDelete}
-                disabled={busy}
-                aria-label={t("delete")}
-                className={cx(btnIcon, "hover:text-danger")}
-              >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </>
-          )}
+          <RowActions
+            namespace="Surveys"
+            busy={busy}
+            confirming={confirming}
+            first={index === 0}
+            last={last}
+            onMove={onMove}
+            onEdit={onEdit}
+            onAskDelete={onAskDelete}
+            onDelete={onDelete}
+            onCancelDelete={onCancelDelete}
+          />
         </div>
       )}
     </div>
@@ -731,7 +675,11 @@ function QuestionForm({ courseId, question = null, onDone }) {
         idPrefix={isEdit ? question.id : "new"}
       />
       {state?.error && !state?.fields ? (
-        <SurveyAlert error={state.error} />
+        <FormAlert
+          namespace="Surveys"
+          known={KNOWN_ERRORS}
+          error={state.error}
+        />
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" disabled={pending} className={primaryBtn}>

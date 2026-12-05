@@ -311,7 +311,7 @@ export function SyllabusEditor({
         {!dirty && saved ? (
           <Link
             href={`/dashboard/studio/${projectId}/lessons`}
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90"
+            className="inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90"
           >
             {t("next")}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -321,7 +321,7 @@ export function SyllabusEditor({
             type="button"
             onClick={save}
             disabled={busy}
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
             {saving ? t("saving") : t("save")}

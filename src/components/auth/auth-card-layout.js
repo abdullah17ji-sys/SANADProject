@@ -18,7 +18,7 @@ export function AuthCardLayout({ children }) {
   const { locale, setLocale } = useLocaleSwitcher();
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-paper-sunken">
+    <div className="auth-bg flex min-h-screen w-full flex-col">
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5">
           <Image
@@ -36,7 +36,7 @@ export function AuthCardLayout({ children }) {
       </header>
 
       <main className="flex flex-1 items-center justify-center px-5 pt-6 pb-16 sm:px-8">
-        <div className="shadow-soft w-full max-w-[440px] rounded-2xl border border-border bg-paper-raised p-6 sm:p-10">
+        <div className="shadow-soft auth-card w-full max-w-[440px] rounded-2xl border border-border p-6 sm:p-10">
           {children}
         </div>
       </main>

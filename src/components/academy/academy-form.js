@@ -29,6 +29,7 @@ import {
   label,
 } from "@/components/courses/ui";
 import { LogoEditor } from "@/components/academy/logo-editor";
+import { useSavedFlash } from "@/hooks/use-saved-flash";
 
 /** The app's own primary color, used until the instructor picks one. */
 const DEFAULT_COLOR = "#12543e";
@@ -368,14 +369,7 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
   const isEdit = Boolean(academy);
   const [state, formAction, pending] = useActionState(submitAcademy, {});
 
-  const [hiddenSaveAt, setHiddenSaveAt] = useState(null);
-  const showSaved = Boolean(state?.savedAt) && hiddenSaveAt !== state.savedAt;
-  useEffect(() => {
-    if (!state?.savedAt) return;
-    const savedAt = state.savedAt;
-    const id = setTimeout(() => setHiddenSaveAt(savedAt), 2500);
-    return () => clearTimeout(id);
-  }, [state?.savedAt]);
+  const showSaved = useSavedFlash(state?.savedAt);
 
   const values = state?.values ?? {
     name: academy?.name ?? "",

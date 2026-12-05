@@ -144,14 +144,14 @@ function CourseCard({ course, theme, tilt, buyLabel, ArrowIcon }) {
           <span className="inline-flex items-center gap-1">
             <Price
               value={course.price}
-              className="h-[22px] rounded-[9px] bg-[#141f1b] px-1.5 text-[10.5px] font-bold text-white"
+              className="h-[22px] rounded-[9px] bg-brand-dark px-1.5 text-[10.5px] font-bold text-white"
             />
             <Price
               value={course.oldPrice}
               className="text-[10px] font-semibold text-ink-muted line-through"
             />
           </span>
-          <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#141f1b] px-2.5 text-[10.5px] font-semibold text-white">
+          <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-brand-dark px-2.5 text-[10.5px] font-semibold text-white">
             <ArrowIcon className="h-3 w-3" />
             {buyLabel}
           </span>
@@ -163,7 +163,7 @@ function CourseCard({ course, theme, tilt, buyLabel, ArrowIcon }) {
 
 function LessonCard({ lesson }) {
   return (
-    <aside className="shadow-lifted w-[270px] rounded-[28px] border border-[#141f1b]/10 bg-pink-100 p-3.5">
+    <aside className="shadow-lifted w-[270px] rounded-[28px] border border-brand-dark/10 bg-pink-100 p-3.5">
       <div className="flex items-center justify-between gap-2">
         <span className="rounded-full bg-sky-500 px-2 py-0.5 text-[9px] font-bold text-white">
           {lesson.badge}
@@ -172,7 +172,7 @@ function LessonCard({ lesson }) {
           {lesson.caption}
         </span>
       </div>
-      <h4 className="mt-2 text-[16px] font-medium tracking-tight text-[#141f1b]">
+      <h4 className="mt-2 text-[16px] font-medium tracking-tight text-brand-dark">
         {lesson.title}
       </h4>
       <ul className="mt-3 flex flex-col gap-2">
@@ -185,16 +185,16 @@ function LessonCard({ lesson }) {
               className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${
                 i === 0
                   ? "bg-sky-500 text-white"
-                  : "bg-[#141f1b]/10 text-[#141f1b]"
+                  : "bg-brand-dark/10 text-brand-dark"
               }`}
             >
               <Play className="h-2 w-2 fill-current" />
             </span>
-            <span className="truncate text-[11px] text-[#141f1b]">{item}</span>
+            <span className="truncate text-[11px] text-brand-dark">{item}</span>
           </li>
         ))}
       </ul>
-      <span className="mt-3 flex h-7 items-center justify-center rounded-full bg-[#141f1b] text-[11px] font-semibold text-white">
+      <span className="mt-3 flex h-7 items-center justify-center rounded-full bg-brand-dark text-[11px] font-semibold text-white">
         {lesson.cta}
       </span>
     </aside>
@@ -256,7 +256,7 @@ function AcademyMockup({ mockup, buyLabel, ArrowIcon }) {
               key={tab}
               className={`flex h-7 flex-1 items-center justify-center rounded-full text-[10px] font-medium ${
                 i === mockup.activeTab
-                  ? "bg-[#141f1b] text-white"
+                  ? "bg-brand-dark text-white"
                   : "text-ink-muted"
               }`}
             >
@@ -283,7 +283,7 @@ export function Hero() {
   return (
     <section className="relative isolate overflow-hidden">
       {/* Backdrop */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-warm-50 via-paper to-paper dark:from-paper dark:via-paper dark:to-paper" />
+      <div className="hero-bg absolute inset-0 -z-10" />
       <div className="absolute start-[44%] -top-36 -z-10 h-[450px] w-[450px] rounded-full bg-warm-200/40 blur-[58px]" />
       <div className="absolute start-0 top-[300px] -z-10 h-[378px] w-[378px] rounded-full bg-primary-soft/60 blur-[58px]" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-b from-transparent to-paper-sunken/50" />
@@ -311,7 +311,7 @@ export function Hero() {
           <div className="mt-9 flex flex-wrap items-center gap-6">
             <Link
               href="/join/instructor"
-              className="shadow-lifted hover:shadow-brand-glow inline-flex h-14 items-center gap-2.5 rounded-full bg-[#141f1b] px-7 text-base font-semibold text-white transition-all duration-200 hover:opacity-90"
+              className="btn-cta shadow-lifted hover:shadow-brand-glow h-14 px-7 text-base"
             >
               <ArrowIcon className="h-4 w-4" strokeWidth={1.75} />
               {t("primaryCta")}

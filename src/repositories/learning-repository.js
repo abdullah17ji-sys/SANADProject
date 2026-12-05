@@ -1,6 +1,6 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { currentAcademySlug } from "@/repositories/academy-repository";
 import { onAcademySite } from "@/lib/academies/host-context";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for the STUDENT side of courses: browse, enroll, leave, learn.
@@ -20,16 +20,6 @@ import { onAcademySite } from "@/lib/academies/host-context";
 const BUCKET = "course-materials";
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
 const CATALOG_LIMIT = 60;
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 /** A stored progress_percent (numeric, may come back as a string) as a whole 0–100 number. */
 export function toPercent(value) {

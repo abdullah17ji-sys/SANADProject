@@ -1,12 +1,9 @@
-import { z } from "zod";
 import { hasOpenRouter } from "@/lib/studio/config";
 import { BriefSchema, LessonContentSchema, SyllabusSchema } from "@/lib/studio/schemas";
 import { StudioAIError, generateStructured } from "@/mastra/studio/generate-structured";
 import {
-  getStudioLesson,
   getStudioProject,
   listStudioLessons,
-  studioSession,
   syllabusEntry,
   updateStudioLesson,
   updateStudioProject,
@@ -18,14 +15,13 @@ import {
   lessonQuizRequest,
 } from "@/lib/studio/assessments/generation";
 import { finalizeQuestions, validateQuiz } from "@/lib/studio/assessments/quiz-utils";
+import { loadStudioLesson, loadStudioProject } from "@/lib/studio/access";
 
 /**
  * AI Studio assessments: one quiz per lesson (writer model) and a course final exam (planner
  * model). Server-only; every function runs under the caller's Supabase session (RLS + explicit
  * ownership through getStudioProject) and returns { ok: true, ... } | { ok: false, reason }.
  */
-
-const idSchema = z.string().uuid();
 
 /** Prefix on studio_lessons.error so we only ever clear our own error (the column is shared). */
 const ERROR_PREFIX = "quiz: ";
@@ -47,25 +43,6 @@ function ownError(lesson) {
   return typeof lesson.error === "string" && lesson.error.startsWith(ERROR_PREFIX);
 }
 
-/** The lesson and its project, both owned by the caller. */
-async function loadLesson(lessonId) {
-  if (!idSchema.safeParse(lessonId).success) return { ok: false, reason: "invalid" };
-  if (!(await studioSession())) return { ok: false, reason: "unauthenticated" };
-  const lesson = await getStudioLesson(lessonId);
-  if (!lesson) return { ok: false, reason: "not_found" };
-  const project = await getStudioProject(lesson.projectId);
-  if (!project) return { ok: false, reason: "not_found" };
-  return { ok: true, lesson, project };
-}
-
-async function loadProject(projectId) {
-  if (!idSchema.safeParse(projectId).success) return { ok: false, reason: "invalid" };
-  if (!(await studioSession())) return { ok: false, reason: "unauthenticated" };
-  const project = await getStudioProject(projectId);
-  if (!project) return { ok: false, reason: "not_found" };
-  return { ok: true, project };
-}
-
 function courseTitle(project) {
   return project.title || project.brief?.title || project.idea?.slice(0, 120) || "";
 }
@@ -84,7 +61,7 @@ function courseLevel(project) {
  * @returns {Promise<{ ok: true, lesson: object } | { ok: false, reason: string }>}
  */
 export async function generateLessonQuiz(lessonId) {
-  const loaded = await loadLesson(lessonId);
+  const loaded = await loadStudioLesson(lessonId);
   if (!loaded.ok) return loaded;
   const { lesson, project } = loaded;
 
@@ -160,7 +137,7 @@ export function buildQuiz(draft, { language, objectives, idPrefix, seed, passing
 
 /** Save an instructor-edited lesson quiz (validated with QuizSchema). */
 export async function saveLessonQuiz(lessonId, quiz) {
-  const loaded = await loadLesson(lessonId);
+  const loaded = await loadStudioLesson(lessonId);
   if (!loaded.ok) return loaded;
   const valid = validateQuiz(quiz);
   if (!valid.ok) return { ok: false, reason: "invalid" };
@@ -175,7 +152,7 @@ export async function saveLessonQuiz(lessonId, quiz) {
 
 /** Remove a lesson's quiz. */
 export async function deleteLessonQuiz(lessonId) {
-  const loaded = await loadLesson(lessonId);
+  const loaded = await loadStudioLesson(lessonId);
   if (!loaded.ok) return loaded;
   const saved = await updateStudioLesson(loaded.lesson.id, {
     quiz: null,
@@ -196,7 +173,7 @@ export async function deleteLessonQuiz(lessonId) {
  * @returns {Promise<{ ok: true, finalExam: object } | { ok: false, reason: string }>}
  */
 export async function generateFinalExam(projectId) {
-  const loaded = await loadProject(projectId);
+  const loaded = await loadStudioProject(projectId);
   if (!loaded.ok) return loaded;
   const { project } = loaded;
 
@@ -284,7 +261,7 @@ export function examModules(syllabus, lessons) {
 
 /** Save an instructor-edited final exam (validated with QuizSchema). */
 export async function saveFinalExam(projectId, quiz) {
-  const loaded = await loadProject(projectId);
+  const loaded = await loadStudioProject(projectId);
   if (!loaded.ok) return loaded;
   const valid = validateQuiz(quiz);
   if (!valid.ok) return { ok: false, reason: "invalid" };
@@ -295,7 +272,7 @@ export async function saveFinalExam(projectId, quiz) {
 
 /** Remove the final exam. */
 export async function deleteFinalExam(projectId) {
-  const loaded = await loadProject(projectId);
+  const loaded = await loadStudioProject(projectId);
   if (!loaded.ok) return loaded;
   // updateStudioProject skips undefined, so null clears the column.
   const saved = await updateStudioProject(loaded.project.id, { finalExam: null });

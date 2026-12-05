@@ -1,4 +1,4 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { failure, isSameIdSet, session } from "@/repositories/shared";
 
 /**
  * Data access for quiz authoring and the course students list.
@@ -10,24 +10,6 @@ import { createClient as createServerSupabase } from "@/lib/supabase/server";
  *
  * Every mutator returns { ok: true, ... } or { ok: false, reason }.
  */
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
-
-function failure(error) {
-  if (!error) return { ok: false, reason: "unknown" };
-  if (error.code === "42501") return { ok: false, reason: "forbidden" };
-  if (error.code === "23514" || error.code === "22P02")
-    return { ok: false, reason: "invalid" };
-  return { ok: false, reason: "unknown" };
-}
 
 /** True when the course exists and belongs to the caller. */
 async function ownsCourse(s, courseId) {
@@ -299,15 +281,7 @@ export async function reorderQuestions(quizId, orderedIds) {
     .eq("quiz_id", quizId);
   if (error) return failure(error);
 
-  const current = new Set((rows ?? []).map((r) => r.id));
-  const wanted = new Set(orderedIds);
-  if (
-    current.size !== wanted.size ||
-    orderedIds.length !== wanted.size ||
-    [...current].some((id) => !wanted.has(id))
-  ) {
-    return { ok: false, reason: "stale" };
-  }
+  if (!isSameIdSet(rows, orderedIds)) return { ok: false, reason: "stale" };
 
   for (let i = 0; i < orderedIds.length; i++) {
     const { error: upError } = await s.supabase

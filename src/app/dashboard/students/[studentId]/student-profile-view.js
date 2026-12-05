@@ -11,13 +11,8 @@ import {
   Trophy,
 } from "lucide-react";
 import { cx, formatDate } from "@/components/courses/ui";
-
-function initials(name) {
-  const words = (name || "?").trim().split(/\s+/);
-  return (
-    words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)
-  ).toUpperCase();
-}
+import { StatCard } from "@/components/dashboard/stat-tile";
+import { initials } from "@/lib/profiles/photo";
 
 export function StudentProfileView({ student }) {
   const t = useTranslations("StudentProfile");
@@ -56,23 +51,23 @@ export function StudentProfileView({ student }) {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
+        <StatCard
           icon={BookOpen}
           label={t("stats.courses")}
           value={student.courses.length}
         />
-        <Stat
+        <StatCard
           icon={Gauge}
           label={t("stats.avgProgress")}
           value={`${avgProgress}%`}
         />
-        <Stat
+        <StatCard
           icon={Trophy}
           label={t("stats.avgScore")}
           value={student.avgScore == null ? "—" : `${student.avgScore}%`}
           hint={t("stats.attempts", { count: student.quizzes.length })}
         />
-        <Stat
+        <StatCard
           icon={Award}
           label={t("stats.certificates")}
           value={activeCerts.length}
@@ -213,26 +208,5 @@ function Section({ title, children }) {
         {children}
       </div>
     </section>
-  );
-}
-
-function Stat({ icon: Icon, label, value, hint }) {
-  return (
-    <div className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-5">
-      <div className="flex items-start justify-between gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-warm-50 text-warm-800">
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 text-end">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-muted uppercase">
-            {label}
-          </p>
-          <p className="mt-1 font-display text-3xl text-ink tabular-nums">
-            {value}
-          </p>
-        </div>
-      </div>
-      {hint ? <p className="mt-2 text-[11px] text-ink-muted">{hint}</p> : null}
-    </div>
   );
 }

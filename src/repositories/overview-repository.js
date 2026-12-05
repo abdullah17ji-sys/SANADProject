@@ -1,18 +1,8 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { session } from "@/repositories/shared";
 
 // Same RLS-scoped session pattern as course-repository.js.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 function buildChecklist(totals) {
   const items = [

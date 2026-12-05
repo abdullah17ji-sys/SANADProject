@@ -7,10 +7,7 @@ import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   Check,
-  ChevronDown,
-  ChevronUp,
   Loader2,
-  Pencil,
   Plus,
   Settings2,
   Trash2,
@@ -41,9 +38,10 @@ import {
   QUESTION_TYPES,
   QUIZ_LIMITS,
 } from "@/lib/quizzes/validation";
+import { useSavedFlash } from "@/hooks/use-saved-flash";
+import { RowActions } from "@/components/courses/row-actions";
 
-const primaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 text-sm font-medium text-primary-foreground shadow-soft transition-opacity hover:opacity-90 disabled:opacity-60";
+const primaryBtn = "btn-primary";
 
 const DIFFICULTY_TONE = {
   easy: "bg-success/15 text-success",
@@ -108,7 +106,7 @@ function QuizActions({ quiz }) {
           className={cx(
             "inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors disabled:opacity-60",
             next === "published"
-              ? "bg-ink text-paper hover:opacity-90"
+              ? "btn-dark"
               : "bg-paper-sunken text-ink-soft hover:text-ink",
           )}
         >
@@ -169,15 +167,7 @@ function QuizActions({ quiz }) {
 function SettingsCard({ quiz }) {
   const t = useTranslations("Quizzes");
   const [state, formAction, pending] = useActionState(updateQuizAction, {});
-  const [hiddenSaveAt, setHiddenSaveAt] = useState(null);
-  const showSaved = Boolean(state?.savedAt) && hiddenSaveAt !== state.savedAt;
-
-  useEffect(() => {
-    if (!state?.savedAt) return;
-    const savedAt = state.savedAt;
-    const id = setTimeout(() => setHiddenSaveAt(savedAt), 2500);
-    return () => clearTimeout(id);
-  }, [state?.savedAt]);
+  const showSaved = useSavedFlash(state?.savedAt);
 
   const values = state?.values ?? {
     title: quiz.title,
@@ -399,65 +389,18 @@ function QuestionRow({
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5">
-        {confirming ? (
-          <>
-            <button
-              type="button"
-              onClick={onDelete}
-              disabled={busy}
-              className="inline-flex h-8 items-center rounded-lg bg-danger px-2.5 text-xs font-semibold text-danger-foreground disabled:opacity-60"
-            >
-              {t("confirmDelete")}
-            </button>
-            <button
-              type="button"
-              onClick={onCancelDelete}
-              aria-label={t("cancel")}
-              className={btnIcon}
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => onMove(-1)}
-              disabled={busy || index === 0}
-              aria-label={t("moveUp")}
-              className={btnIcon}
-            >
-              <ChevronUp className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onMove(1)}
-              disabled={busy || last}
-              aria-label={t("moveDown")}
-              className={btnIcon}
-            >
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={onEdit}
-              disabled={busy}
-              aria-label={t("edit")}
-              className={btnIcon}
-            >
-              <Pencil className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={onAskDelete}
-              disabled={busy}
-              aria-label={t("delete")}
-              className={cx(btnIcon, "hover:text-danger")}
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </>
-        )}
+        <RowActions
+          namespace="Quizzes"
+          busy={busy}
+          confirming={confirming}
+          first={index === 0}
+          last={last}
+          onMove={onMove}
+          onEdit={onEdit}
+          onAskDelete={onAskDelete}
+          onDelete={onDelete}
+          onCancelDelete={onCancelDelete}
+        />
       </div>
     </div>
   );

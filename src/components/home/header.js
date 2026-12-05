@@ -166,7 +166,7 @@ export function Header({ studentLoginHref = null }) {
   );
 
   return (
-    <header className="sticky top-0 z-50 bg-paper/90 backdrop-blur-md">
+    <header className="site-header sticky top-0 z-50 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-9 sm:py-[21.6px]">
         <Link href="/" className="flex h-9 shrink-0 items-center gap-2.5">
           <Image

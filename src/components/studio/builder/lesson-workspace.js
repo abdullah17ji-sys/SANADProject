@@ -229,7 +229,7 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
                       disabled={!canRun(action)}
                       className={cx(
                         "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50",
-                        done ? "border border-border text-ink hover:bg-paper-sunken" : "bg-ink text-paper hover:opacity-90",
+                        done ? "border border-border text-ink hover:bg-paper-sunken" : "btn-dark hover:opacity-90",
                       )}
                     >
                       {done ? (
@@ -316,7 +316,7 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
             type="button"
             onClick={() => run("publish")}
             disabled={!canPublish || running !== null}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-2 rounded-full btn-dark px-5 text-sm font-semibold hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {running === "publish" ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

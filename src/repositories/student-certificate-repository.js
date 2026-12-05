@@ -1,5 +1,6 @@
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { CODE_PATTERN } from "@/lib/certificates/validation";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for certificates, STUDENT + PUBLIC side (FR59 view, FR60
@@ -13,16 +14,6 @@ import { CODE_PATTERN } from "@/lib/certificates/validation";
  */
 
 const BRANDING_BUCKET = "academy-branding";
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 function toScore(value) {
   if (value == null || value === "") return null;

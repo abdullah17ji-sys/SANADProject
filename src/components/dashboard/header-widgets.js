@@ -52,7 +52,7 @@ export function CreateMenu() {
 
   return (
     <Menu.Root>
-      <Menu.Trigger className="hidden h-9 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-paper transition-opacity outline-none hover:opacity-90 data-[popup-open]:opacity-90 sm:inline-flex">
+      <Menu.Trigger className="btn-dark hidden h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-opacity outline-none hover:opacity-90 data-[popup-open]:opacity-90 sm:inline-flex">
         <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
         {tc("create")}
       </Menu.Trigger>

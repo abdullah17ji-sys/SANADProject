@@ -90,7 +90,7 @@ function NavRow({ item, active, t, collapsed = false, accent = null }) {
       className={
         base +
         (active
-          ? " shadow-soft bg-ink text-paper"
+          ? " shadow-soft nav-active"
           : " text-ink-soft hover:bg-paper-sunken hover:text-ink")
       }
     >
@@ -155,7 +155,7 @@ export function DashboardSidebar({
     <aside
       data-collapsed={collapsed || undefined}
       className={
-        "sticky top-0 h-screen shrink-0 flex-col border-e border-border bg-paper-raised transition-[width] duration-200 ease-out motion-reduce:transition-none " +
+        "app-sidebar sticky top-0 h-screen shrink-0 flex-col border-e border-border transition-[width] duration-200 ease-out motion-reduce:transition-none " +
         (collapsed ? "w-[4.5rem] " : "w-64 ") +
         (mobile ? "flex" : "hidden md:flex")
       }
@@ -313,7 +313,7 @@ export function DashboardSidebar({
             href="/dashboard/courses/new"
             title={collapsed ? t("sidebar.newCourse") : undefined}
             className={
-              "shadow-soft flex h-10 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-paper transition-opacity hover:opacity-90 " +
+              "shadow-soft btn-dark flex h-10 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 " +
               (collapsed ? "mx-auto w-10" : "")
             }
           >
@@ -413,7 +413,7 @@ export function DashboardSidebar({
             "relative flex h-10 items-center gap-3 rounded-full text-sm font-medium transition-colors duration-200 " +
             (collapsed ? "mx-auto w-10 justify-center " : "px-3 ") +
             (isActive(pathname, "/dashboard/settings")
-              ? "shadow-soft bg-ink text-paper"
+              ? "shadow-soft nav-active"
               : "text-ink-soft hover:bg-paper-sunken hover:text-ink")
           }
         >

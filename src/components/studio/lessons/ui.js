@@ -9,14 +9,11 @@ import { FAILURE_REASONS } from "@/lib/studio/lessons/status";
 /** Class strings shared by the Lessons screens (AI Studio look: big rounded cards, ink buttons). */
 export const panel = "rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7";
 
-export const btnInk =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40";
+export const btnInk = "btn-dark";
 
-export const btnGhost =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-paper-raised px-4 text-sm font-semibold text-ink transition-colors hover:bg-paper-sunken disabled:cursor-not-allowed disabled:opacity-40";
+export const btnGhost = "btn-secondary rounded-full font-semibold";
 
-export const btnSmall =
-  "inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-border bg-paper-raised px-3 text-xs font-semibold text-ink transition-colors hover:bg-paper-sunken disabled:cursor-not-allowed disabled:opacity-40";
+export const btnSmall = "btn-secondary h-8 gap-1.5 rounded-full px-3 text-xs font-semibold";
 
 export const field =
   "w-full rounded-2xl border border-border bg-paper px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-primary/60 aria-[invalid=true]:border-danger disabled:opacity-60";

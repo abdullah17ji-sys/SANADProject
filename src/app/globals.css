@@ -3,6 +3,168 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   QUICK EDIT GUIDE: where to change what
+   --------------------------------------------------------------------------
+   1. BUTTONS            .btn-primary, .btn-dark, .btn-secondary, .btn-danger,
+                         .btn-ghost, .btn-icon, .btn-cta      (section A below)
+   2. PAGE SURFACES      .app-bg, .app-sidebar, .app-header, .site-header,
+                         .hero-bg, .site-footer, .auth-bg, .auth-card (B)
+   3. ACTIVE TAB / NAV   .nav-active                                  (C)
+   4. CARDS AND FIELDS   .card, .input, .field-label                  (D)
+   5. BRAND COLORS       :root (light) and .dark (dark), right after this.
+                         Changing --primary recolors everything green.
+   Each class below has its colors on separate `background-color:` and
+   `color:` lines. Change those lines, save, and the app updates.
+   ========================================================================== */
+@layer components {
+  /* ---- A. BUTTONS -------------------------------------------------------- */
+
+  /* Main green action button: Save, Create course, Join course, Submit quiz… */
+  .btn-primary {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  /* Dark pill button: sidebar "New course", Upload material, all AI Studio
+     Generate / Publish buttons, header "Create" menu, landing "Dashboard". */
+  .btn-dark {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: hsl(var(--ink));
+    color: hsl(var(--paper));
+  }
+
+  /* Outlined white button: Cancel, Preview, Leave course, secondary actions. */
+  .btn-secondary {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: hsl(var(--paper-raised));
+    color: hsl(var(--ink));
+    border-color: hsl(var(--border));
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: hsl(var(--paper-sunken));
+  }
+
+  /* Red destructive button: Delete. */
+  .btn-danger {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: hsl(var(--danger));
+    color: hsl(var(--danger-foreground));
+  }
+
+  /* Text-only button with a hover background. */
+  .btn-ghost {
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: transparent;
+    color: hsl(var(--ink-soft));
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: hsl(var(--paper-sunken));
+    color: hsl(var(--ink));
+  }
+
+  /* Square icon-only button (edit, delete, move up/down). */
+  .btn-icon {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+    background-color: transparent;
+    color: hsl(var(--ink-soft));
+  }
+  .btn-icon:hover:not(:disabled) {
+    background-color: hsl(var(--paper-sunken));
+    color: hsl(var(--ink));
+  }
+
+  /* Landing page dark buttons: hero "Create your academy for free!" and the
+     footer "Subscribe" button. */
+  .btn-cta {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full font-semibold transition-all duration-200 hover:opacity-90;
+    background-color: hsl(var(--brand-dark));
+    color: #fff;
+  }
+
+  /* ---- B. PAGE SURFACES (backgrounds) ------------------------------------ */
+
+  /* Background behind every dashboard page. */
+  .app-bg {
+    background-color: hsl(var(--paper));
+  }
+  /* Dashboard sidebar. */
+  .app-sidebar {
+    background-color: hsl(var(--paper-raised));
+  }
+  /* Dashboard top bar (the /90 means 90% opaque, so content blurs behind it). */
+  .app-header {
+    background-color: hsl(var(--paper) / 0.9);
+  }
+  /* Landing page top bar. */
+  .site-header {
+    background-color: hsl(var(--paper) / 0.9);
+  }
+  /* Landing page hero background (soft warm glow in the corner). */
+  .hero-bg {
+    background-image: linear-gradient(
+      to bottom right,
+      hsl(var(--warm-50)),
+      hsl(var(--paper)),
+      hsl(var(--paper))
+    );
+  }
+  .dark .hero-bg {
+    background-image: none;
+    background-color: hsl(var(--paper));
+  }
+  /* Landing page footer. */
+  .site-footer {
+    background-color: hsl(var(--paper-sunken));
+  }
+  /* Login / onboarding / password pages: page background and the card. */
+  .auth-bg {
+    background-color: hsl(var(--paper-sunken));
+  }
+  .auth-card {
+    background-color: hsl(var(--paper-raised));
+  }
+
+  /* ---- C. ACTIVE TAB / NAV ITEM ------------------------------------------ */
+
+  /* Selected item in the sidebar, settings menu, course tabs, AI Studio tabs
+     and filter pills. */
+  .nav-active {
+    background-color: hsl(var(--ink));
+    color: hsl(var(--paper));
+  }
+
+  /* ---- D. CARDS AND FORM FIELDS ------------------------------------------ */
+
+  .card {
+    @apply rounded-2xl border p-5 sm:p-6;
+    background-color: hsl(var(--paper-raised));
+    border-color: hsl(var(--border));
+    box-shadow:
+      0 1px 2px hsl(160 40% 8% / 0.04),
+      0 4px 12px hsl(160 40% 8% / 0.04);
+  }
+
+  .input {
+    @apply w-full rounded-xl border px-3.5 text-[15px] outline-none transition-colors placeholder:text-ink-faint disabled:opacity-60;
+    background-color: hsl(var(--paper));
+    color: hsl(var(--ink));
+    border-color: hsl(var(--border));
+  }
+  .input:focus {
+    border-color: hsl(var(--primary) / 0.6);
+  }
+  .input[aria-invalid="true"] {
+    border-color: hsl(var(--danger));
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-medium;
+    color: hsl(var(--ink));
+  }
+}
+
 :root {
   --background: 40 33% 98%;
   --foreground: 160 20% 10%;
@@ -59,6 +221,10 @@
   --border-strong: 150 12% 82%;
   --input: 150 15% 90%;
   --ring: 160 64% 20%;
+
+  /* Near-black green used by the landing page buttons (.btn-cta) and the
+     sign-up side panel. Same value in light and dark mode. */
+  --brand-dark: 158 22% 10%;
 
   --radius: 0.625rem;
   --radius-xs: 0.25rem;
@@ -143,6 +309,8 @@
   --border-strong: 160 12% 26%;
   --input: 160 14% 17%;
   --ring: 152 55% 52%;
+
+  --brand-dark: 158 22% 10%;
 }
 
 @theme inline {
@@ -207,6 +375,7 @@
   --color-border-strong: hsl(var(--border-strong));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  --color-brand-dark: hsl(var(--brand-dark));
 
   --color-green-50: hsl(var(--green-50));
   --color-green-100: hsl(var(--green-100));

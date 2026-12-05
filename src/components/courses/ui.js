@@ -5,25 +5,19 @@
 
 export const cx = (...parts) => parts.filter(Boolean).join(" ");
 
-export const card =
-  "rounded-2xl border border-border bg-paper-raised p-5 shadow-soft sm:p-6";
+export const card = "card";
 
-export const btnPrimary =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+export const btnPrimary = "btn-primary";
 
-export const btnSecondary =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-paper-raised px-4 text-sm font-medium text-ink transition-colors hover:bg-paper-sunken disabled:cursor-not-allowed disabled:opacity-50";
+export const btnSecondary = "btn-secondary";
 
-export const btnDanger =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-danger px-4 text-sm font-semibold text-danger-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+export const btnDanger = "btn-danger";
 
-export const btnIcon =
-  "inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-paper-sunken hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
+export const btnIcon = "btn-icon";
 
-export const input =
-  "w-full rounded-xl border border-border bg-paper px-3.5 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-primary/60 aria-[invalid=true]:border-danger disabled:opacity-60";
+export const input = "input";
 
-export const label = "mb-1.5 block text-[13px] font-medium text-ink";
+export const label = "field-label";
 
 export function formatPrice(price, locale) {
   return new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-SA", {

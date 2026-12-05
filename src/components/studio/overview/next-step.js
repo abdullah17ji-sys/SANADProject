@@ -95,7 +95,7 @@ export function NextStep({ projectId, stats }) {
         </div>
         <Link
           href={base + (STAGE_TAB[next.key] ?? "")}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-paper hover:opacity-90"
+          className="btn-dark inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-6 text-sm font-semibold hover:opacity-90"
         >
           {t("nextStep.open", { stage: stageName })}
           <Arrow className="h-4 w-4" aria-hidden="true" />

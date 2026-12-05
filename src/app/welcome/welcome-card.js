@@ -56,7 +56,7 @@ export function WelcomeCard({ audience, name }) {
 
           <Link
             href="/"
-            className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+            className="btn-dark mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition-opacity hover:opacity-90"
           >
             {t("welcome.backHome")}
             <HomeArrow className="h-4 w-4" aria-hidden="true" />

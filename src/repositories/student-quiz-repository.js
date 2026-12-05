@@ -1,4 +1,4 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for STUDENTS taking quizzes (FR54 access quizzes, FR55 submit quiz).
@@ -13,16 +13,6 @@ import { createClient as createServerSupabase } from "@/lib/supabase/server";
  *
  * Every mutator returns { ok: true, ... } or { ok: false, reason }.
  */
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 /** Database error code -> reason the UI can explain. */
 export function quizFailure(error) {

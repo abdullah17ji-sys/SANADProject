@@ -26,7 +26,7 @@ export function UserMenu({
         onClick={onNavigate}
         aria-hidden={loading ? "true" : undefined}
         className={
-          "inline-flex h-9 items-center gap-2 rounded-full bg-ink px-[18px] text-[13px] leading-[18px] font-semibold text-paper transition-opacity duration-200 hover:opacity-90 " +
+          "btn-dark inline-flex h-9 items-center gap-2 rounded-full px-[18px] text-[13px] leading-[18px] font-semibold transition-opacity duration-200 hover:opacity-90 " +
           (loading ? "pointer-events-none opacity-0" : "opacity-100")
         }
       >
@@ -43,7 +43,7 @@ export function UserMenu({
       <Link
         href="/dashboard"
         onClick={onNavigate}
-        className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-[18px] text-[13px] leading-[18px] font-semibold text-paper transition-opacity duration-200 hover:opacity-90"
+        className="btn-dark inline-flex h-9 items-center gap-2 rounded-full px-[18px] text-[13px] leading-[18px] font-semibold transition-opacity duration-200 hover:opacity-90"
       >
         {t("dashboard")}
       </Link>

@@ -312,7 +312,7 @@ function GenerateHero({ configured, disabled, onGenerate, onManual, error }) {
             type="button"
             onClick={onGenerate}
             disabled={!configured || disabled}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-paper shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-2 rounded-full btn-dark px-6 text-sm font-semibold shadow-soft transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             {t("tab.generate")}
@@ -419,7 +419,7 @@ function RefineCard({ configured, hasBrief, instruction, setInstruction, disable
             type="button"
             onClick={() => onGenerate(note)}
             disabled={!configured || disabled || !note}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-full btn-dark px-5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Wand2 className="h-4 w-4" aria-hidden="true" />
             {t("tab.regenerateWithInstruction")}
@@ -431,7 +431,7 @@ function RefineCard({ configured, hasBrief, instruction, setInstruction, disable
           disabled={!configured || disabled}
           className={cx(
             "inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-            hasBrief ? "border border-border bg-paper text-ink hover:bg-paper-sunken" : "bg-ink text-paper hover:opacity-90",
+            hasBrief ? "border border-border bg-paper text-ink hover:bg-paper-sunken" : "btn-dark hover:opacity-90",
           )}
         >
           {hasBrief ? <RefreshCw className="h-4 w-4" aria-hidden="true" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
@@ -503,7 +503,7 @@ function SaveBar({ projectId, dirty, saving, disabled, hasSaved, savedAt, error,
             type="button"
             onClick={onSave}
             disabled={disabled || (!dirty && hasSaved)}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-full btn-dark px-5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

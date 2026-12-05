@@ -125,7 +125,7 @@ export function CourseShell({ course, children }) {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`${base}/materials`}
-              className="shadow-soft inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-paper transition-opacity hover:opacity-90"
+              className="shadow-soft btn-dark inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-opacity hover:opacity-90"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               {t("uploadMaterial")}
@@ -167,7 +167,7 @@ function CourseTabs({ base, course }) {
             className={cx(
               "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
               active
-                ? "bg-ink text-paper"
+                ? "nav-active"
                 : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
             )}
           >

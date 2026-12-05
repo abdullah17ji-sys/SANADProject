@@ -21,7 +21,6 @@ import {
   Wrench,
   Archive,
   CheckCircle2,
-  Circle,
   ChevronRight,
   Clock,
   HelpCircle,
@@ -32,10 +31,7 @@ import {
   ShieldAlert,
   XCircle,
 } from "lucide-react";
-import {
-  leaveAction,
-  materialCompletionAction,
-} from "@/app/dashboard/explore/actions";
+import { leaveAction } from "@/app/dashboard/explore/actions";
 import {
   btnPrimary,
   btnSecondary,
@@ -45,6 +41,7 @@ import {
   formatDate,
 } from "@/components/courses/ui";
 import { Price } from "@/components/courses/price";
+import { CompletionToggle } from "@/components/learning/completion-toggle";
 import { ProgressBar } from "@/components/courses/progress-bar";
 
 const ICONS = {
@@ -179,7 +176,11 @@ export function StudentCourseView({
                           </Link>
                         ) : null}
                         {course.progress ? (
-                          <CompletionToggle courseId={course.id} material={m} />
+                          <CompletionToggle
+                            compact
+                            courseId={course.id}
+                            material={m}
+                          />
                         ) : null}
                       </li>
                     );
@@ -483,59 +484,6 @@ export function QuizzesSection({ courseId, quizzes }) {
         </ul>
       )}
     </section>
-  );
-}
-
-/** "Mark as done" for one material. The server recomputes the course percentage. */
-function CompletionToggle({ courseId, material }) {
-  const t = useTranslations("Learning");
-  const [state, formAction, pending] = useActionState(
-    materialCompletionAction,
-    {},
-  );
-  const done = material.completed;
-  const Icon = pending ? Loader2 : done ? CheckCircle2 : Circle;
-
-  return (
-    <form action={formAction} className="contents">
-      <input type="hidden" name="courseId" value={courseId} />
-      <input type="hidden" name="materialId" value={material.id} />
-      <input type="hidden" name="completed" value={done ? "false" : "true"} />
-      <button
-        type="submit"
-        disabled={pending}
-        aria-pressed={done}
-        aria-label={t(done ? "course.markNotDoneAria" : "course.markDoneAria", {
-          title: material.title,
-        })}
-        className={cx(
-          "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors disabled:opacity-60 sm:w-36",
-          done
-            ? "text-success hover:bg-success/10"
-            : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
-        )}
-      >
-        <Icon
-          className={cx("h-4 w-4", pending && "animate-spin")}
-          aria-hidden="true"
-        />
-        <span className="hidden sm:inline">
-          {t(done ? "course.done" : "course.markDone")}
-        </span>
-      </button>
-      {state?.error ? (
-        <p role="alert" className="basis-full text-[12px] text-danger">
-          {t(
-            "errors." +
-              (["not_enrolled", "not_found", "unauthenticated"].includes(
-                state.error,
-              )
-                ? state.error
-                : "unknown"),
-          )}
-        </p>
-      ) : null}
-    </form>
   );
 }
 

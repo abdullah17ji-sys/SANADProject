@@ -93,7 +93,7 @@ export function IntakeFields({
                   className={cx(
                     "flex h-8 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                     values.language === lang
-                      ? "bg-ink text-paper"
+                      ? "nav-active"
                       : "text-ink-soft hover:text-ink",
                     disabled && "cursor-not-allowed opacity-60",
                   )}

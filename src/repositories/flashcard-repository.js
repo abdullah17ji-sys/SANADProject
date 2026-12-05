@@ -1,5 +1,5 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for key concepts / flashcards (FR73, FR76).
@@ -14,16 +14,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // A "generating" claim older than this is considered dead (its request timed out).
 const STALE_CLAIM_MS = 3 * 60 * 1000;
 export const MAX_CONCEPT_ATTEMPTS = 3;
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 /**
  * The course's flashcard deck as the caller sees it: AI-readable materials, the state of

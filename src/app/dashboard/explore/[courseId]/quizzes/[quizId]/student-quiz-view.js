@@ -36,6 +36,7 @@ import {
   formatDate,
   input,
 } from "@/components/courses/ui";
+import { FormAlert } from "@/components/courses/form-alert";
 
 const STORAGE_PREFIX = "sanad:quiz-attempt:";
 const KNOWN_ERRORS = [
@@ -93,19 +94,6 @@ function useIsClient() {
     noopSubscribe,
     () => true,
     () => false,
-  );
-}
-
-function ErrorAlert({ error }) {
-  const t = useTranslations("StudentQuizzes");
-  if (!error) return null;
-  return (
-    <p
-      role="alert"
-      className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
-    >
-      {t("errors." + (KNOWN_ERRORS.includes(error) ? error : "unknown"))}
-    </p>
   );
 }
 
@@ -167,7 +155,11 @@ function StartButton({ quiz, retake = false, className }) {
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="courseId" value={quiz.courseId} />
       <input type="hidden" name="quizId" value={quiz.id} />
-      <ErrorAlert error={state?.error} />
+      <FormAlert
+        namespace="StudentQuizzes"
+        known={KNOWN_ERRORS}
+        error={state?.error}
+      />
       <button
         type="submit"
         disabled={pending}
@@ -392,7 +384,11 @@ function QuizTaker({ quiz, attempt }) {
         </p>
       ) : null}
 
-      <ErrorAlert error={state?.error} />
+      <FormAlert
+        namespace="StudentQuizzes"
+        known={KNOWN_ERRORS}
+        error={state?.error}
+      />
       {state?.error === "time_up" || state?.error === "already_submitted" ? (
         <Link href={quizPath(quiz)} className={btnSecondary}>
           {t("backToQuiz")}

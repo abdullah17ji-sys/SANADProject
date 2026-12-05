@@ -153,10 +153,7 @@ export function LoginForm({ role = null, variant = "default" }) {
   const inputBase =
     "h-12 w-full rounded-xl border border-border bg-paper px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-primary/50 disabled:opacity-60";
   const primaryBtn =
-    "mt-5 inline-flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 " +
-    (isCard
-      ? "rounded-xl bg-primary text-primary-foreground"
-      : "rounded-full bg-ink text-paper");
+    "mt-5 h-12 w-full " + (isCard ? "btn-primary" : "btn-dark");
   const socialBtn =
     "inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-paper-raised text-sm font-medium text-ink shadow-soft transition-colors hover:border-primary/40 disabled:opacity-60";
 

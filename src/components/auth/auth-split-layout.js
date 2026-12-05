@@ -23,7 +23,7 @@ import { useLocaleSwitcher } from "@/components/locale-provider";
  */
 const VARIANTS = {
   default: {
-    bg: "bg-[#141f1b]",
+    bg: "bg-brand-dark",
     accent: "text-warm",
     check: "text-warm",
     washOne: "from-warm-400/25 to-orange-500/10",
@@ -31,7 +31,7 @@ const VARIANTS = {
   },
   // Deep green, matching the "create your academy" hero button.
   instructor: {
-    bg: "bg-[#141f1b]",
+    bg: "bg-brand-dark",
     accent: "text-warm",
     check: "text-warm",
     washOne: "from-warm-400/30 to-orange-500/10",

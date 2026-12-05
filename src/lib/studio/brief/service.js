@@ -2,10 +2,11 @@ import { z } from "zod";
 import { hasOpenRouter } from "@/lib/studio/config";
 import { BriefSchema } from "@/lib/studio/schemas";
 import { generateStructured } from "@/mastra/studio/generate-structured";
-import { getStudioProject, studioSession, updateStudioProject } from "@/repositories/studio-repository";
+import { updateStudioProject } from "@/repositories/studio-repository";
 import { getProjectIntake } from "@/lib/studio/brief/projects";
 import { advanceStage, INSTRUCTION_MAX, knownReason, parseBrief } from "@/lib/studio/brief/logic";
 import { briefInstructions, briefPrompt } from "@/lib/studio/brief/prompt";
+import { loadStudioProject } from "@/lib/studio/access";
 
 /**
  * Brief feature service (server-only). Contract shared with the other Studio features and the
@@ -13,19 +14,8 @@ import { briefInstructions, briefPrompt } from "@/lib/studio/brief/prompt";
  * Runs under the caller's Supabase session.
  */
 
-const idSchema = z.string().uuid();
 const AI_KINDS = new Set(["not_configured", "timeout", "unavailable", "invalid_output"]);
 const BRIEF_TIMEOUT_MS = 150_000;
-
-/** Load the caller's project, telling "signed out" apart from "missing / not yours". */
-async function loadProject(projectId) {
-  if (!idSchema.safeParse(projectId).success) return { ok: false, reason: "invalid" };
-  const s = await studioSession();
-  if (!s) return { ok: false, reason: "unauthenticated" };
-  const project = await getStudioProject(projectId);
-  if (!project) return { ok: false, reason: "not_found" };
-  return { ok: true, project };
-}
 
 /**
  * Generate (or regenerate) the course brief of a project with the planner model.
@@ -42,7 +32,7 @@ export async function generateBrief(projectId, { instruction } = {}) {
   const note = typeof instruction === "string" ? instruction.trim() : "";
   if (note.length > INSTRUCTION_MAX) return { ok: false, reason: "invalid" };
 
-  const loaded = await loadProject(projectId);
+  const loaded = await loadStudioProject(projectId);
   if (!loaded.ok) return loaded;
   const { project } = loaded;
   if (!project.idea?.trim()) return { ok: false, reason: "invalid" };
@@ -96,7 +86,7 @@ export async function saveBrief(projectId, input) {
   const checked = parseBrief(input);
   if (!checked.success) return { ok: false, reason: "invalid", error: checked.error };
 
-  const loaded = await loadProject(projectId);
+  const loaded = await loadStudioProject(projectId);
   if (!loaded.ok) return loaded;
   const brief = checked.data;
 

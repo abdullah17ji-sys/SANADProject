@@ -1,5 +1,5 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for the course chatbot (FR52 / FR75).
@@ -11,16 +11,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
  *
  * Every function returns { ok: true, ... } or { ok: false, reason }.
  */
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 const toMessage = (m) => ({
   id: m.id,

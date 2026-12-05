@@ -128,7 +128,7 @@ export function SettingsShell({ instructor = false, children }) {
                           className={cx(
                             base,
                             active
-                              ? "shadow-soft bg-ink text-paper"
+                              ? "shadow-soft nav-active"
                               : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
                           )}
                         >

@@ -1,5 +1,5 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { isLogoPathInAcademy } from "@/lib/academies/validation";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for certificates, INSTRUCTOR side (FR41 criteria, FR42
@@ -14,16 +14,6 @@ import { isLogoPathInAcademy } from "@/lib/academies/validation";
  */
 
 const BRANDING_BUCKET = "academy-branding";
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 export function certificateFailure(error) {
   if (!error) return { ok: false, reason: "unknown" };

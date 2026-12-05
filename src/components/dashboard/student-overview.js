@@ -31,6 +31,7 @@ import {
   courseHref,
   todoHref,
 } from "@/lib/dashboard/student-home";
+import { StatTile } from "@/components/dashboard/stat-tile";
 
 const TODO_ICONS = {
   certificate_ready: Award,
@@ -140,25 +141,6 @@ function Header({ t, name, photoUrl, academy }) {
             : t("subtitle")}
         </p>
       </div>
-    </div>
-  );
-}
-
-function StatTile({ icon: Icon, value, label, hint }) {
-  return (
-    <div className={card}>
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-          <Icon className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-2xl font-semibold text-ink tabular-nums">
-            {value}
-          </p>
-          <p className="text-[13px] leading-snug text-ink-soft">{label}</p>
-        </div>
-      </div>
-      {hint ? <p className="mt-2 text-[12px] text-ink-muted">{hint}</p> : null}
     </div>
   );
 }

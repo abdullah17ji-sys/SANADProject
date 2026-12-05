@@ -1,6 +1,6 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { onAcademySite } from "@/lib/academies/host-context";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for live sessions (FR29 – FR36, FR57, FR64 – FR66).
@@ -18,16 +18,6 @@ const SESSION_COLUMNS =
   "room_name, started_at, ended_at, cancelled_at, students_can_talk, students_can_video, " +
   "students_can_share, updated_at, recording_status, recording_egress_id, recording_path, " +
   "published_material_id";
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 export function toSession(r) {
   return {

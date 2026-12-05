@@ -51,7 +51,7 @@ export function DashboardShell({
 
   return (
     <LiveCallProvider>
-      <div className="flex min-h-screen w-full bg-paper">
+      <div className="app-bg flex min-h-screen w-full">
         {instructor ? <LiveRefresh userId={userId} /> : null}
         <DashboardSidebar
           name={name}

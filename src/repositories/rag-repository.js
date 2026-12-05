@@ -1,5 +1,5 @@
-import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { onAcademySite } from "@/lib/academies/host-context";
+import { session } from "@/repositories/shared";
 
 /**
  * Data access for the RAG layer, under the CALLER'S session (publishable key + cookies).
@@ -12,16 +12,6 @@ import { onAcademySite } from "@/lib/academies/host-context";
  *
  * Every function returns { ok: true, ... } or { ok: false, reason }.
  */
-
-async function session() {
-  const supabase = await createServerSupabase();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-  return { supabase, user };
-}
 
 /**
  * Who the caller is for this course. Owners and enrolled students get through;

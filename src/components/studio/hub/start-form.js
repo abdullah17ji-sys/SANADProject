@@ -95,7 +95,7 @@ export function StartForm({ courses, configured }) {
                   className={cx(
                     "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                     active
-                      ? "border-ink bg-ink text-paper"
+                      ? "nav-active border-ink"
                       : "border-border bg-paper hover:border-ink/40",
                     (disabled || pending) && "cursor-not-allowed opacity-50",
                   )}
@@ -201,7 +201,7 @@ export function StartForm({ courses, configured }) {
                       className={cx(
                         "flex h-8 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                         language === lang
-                          ? "bg-ink text-paper"
+                          ? "nav-active"
                           : "text-ink-soft hover:text-ink",
                       )}
                     >
@@ -263,7 +263,7 @@ export function StartForm({ courses, configured }) {
             <button
               type="submit"
               disabled={pending || !ready}
-              className="shadow-soft inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="shadow-soft btn-dark inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pending ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -81,7 +81,7 @@ export function StudentsView({ data, materialCount }) {
               className={cx(
                 "inline-flex h-8 items-center rounded-full px-3 text-xs font-semibold transition-colors",
                 sort === key
-                  ? "bg-ink text-paper"
+                  ? "nav-active"
                   : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
               )}
             >
