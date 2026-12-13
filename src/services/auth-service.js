@@ -76,7 +76,12 @@ export async function requestOtp({ contact, channel, ip }) {
       logAuthEvent("otp_send_misconfigured", identity);
       return { result: AuthResult.NOT_CONFIGURED };
     }
-    logAuthEvent("otp_send_failed", identity, { kind: err?.kind });
+    // status + provider message (never the key/OTP) so upstream refusals are diagnosable.
+    logAuthEvent("otp_send_failed", identity, {
+      kind: err?.kind,
+      status: err?.status ?? null,
+      message: err?.message ?? null,
+    });
     return { result: AuthResult.PROVIDER_DOWN };
   }
 

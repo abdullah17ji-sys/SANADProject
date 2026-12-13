@@ -102,7 +102,13 @@ export async function sendOtp({ channel, email, phone, templateId }) {
   if (channel === "email") body.email = email;
   else body.phone = phone;
 
-  const configuredTemplate = templateId ?? process.env.AUTHENTICA_TEMPLATE_ID;
+  // Templates are per-channel at Authentica: sending a WhatsApp template with
+  // method "email" fails with 422 "Not valid template for email method".
+  const configuredTemplate =
+    templateId ??
+    (channel === "email"
+      ? process.env.AUTHENTICA_EMAIL_TEMPLATE_ID
+      : process.env.AUTHENTICA_TEMPLATE_ID);
   if (configuredTemplate) body.template_id = Number(configuredTemplate);
 
   const { res, payload } = await request("/send-otp", body);
