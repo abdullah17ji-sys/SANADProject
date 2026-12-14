@@ -63,6 +63,7 @@ beforeEach(() => {
     profile: { name: "Ahmed" },
   });
   needsOnboarding.mockReturnValue(false);
+  getUserMetadata.mockResolvedValue({});
 });
 
 describe("requestOtp — validation", () => {
@@ -405,6 +406,8 @@ describe("sign-up intent from the entry point", () => {
       otp: "123456",
       ip: IP,
       role,
+      // An academy site, where no door means no label is written.
+      site: "academy:math",
     });
   }
 
@@ -456,5 +459,38 @@ describe("sign-up intent from the entry point", () => {
     mergeUserMetadata.mockResolvedValueOnce(false);
     const res = await signIn("instructor");
     expect(res.result).toBe(AuthResult.OK);
+  });
+});
+
+describe("verifyOtpAndSignIn — sign-up intent", () => {
+  async function signIn(extra) {
+    await requestOtp({ contact: "a@b.com", channel: "email", ip: IP });
+    return verifyOtpAndSignIn({
+      contact: "a@b.com",
+      channel: "email",
+      otp: "123456",
+      ip: IP,
+      ...extra,
+    });
+  }
+
+  it("makes an account registered directly on SANAD an instructor", async () => {
+    await signIn({ role: null, site: "platform" });
+    expect(mergeUserMetadata).toHaveBeenCalledWith(
+      "user-1",
+      { signup_intent: "instructor" },
+      expect.anything(),
+    );
+  });
+
+  it("keeps an existing student a student when they sign in on SANAD", async () => {
+    getUserMetadata.mockResolvedValue({ signup_intent: "student" });
+    await signIn({ role: null, site: "platform" });
+    expect(mergeUserMetadata).not.toHaveBeenCalled();
+  });
+
+  it("does not make an academy-site sign-in an instructor", async () => {
+    await signIn({ role: null, site: "academy:math" });
+    expect(mergeUserMetadata).not.toHaveBeenCalled();
   });
 });

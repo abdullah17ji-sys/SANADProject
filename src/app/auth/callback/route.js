@@ -12,6 +12,7 @@ import {
   onboardingPath,
   safeRedirectPath,
 } from "@/lib/auth/redirect";
+import { signupIntentFor } from "@/lib/auth/signup-intent";
 
 /**
  * GET /auth/callback — where Google returns.
@@ -44,9 +45,6 @@ export async function GET(request) {
   // Validated before use — an attacker controls this query parameter.
   const next = safeRedirectPath(searchParams.get("next"), HOME_DESTINATION);
 
-  // Which door they left from. A label only — see login-form.js.
-  const intent = normalizeIntent(searchParams.get("as"));
-
   const supabase = await createClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
@@ -55,9 +53,10 @@ export async function GET(request) {
   }
 
   // NFR04: this session replaces any other on the same site (never throws).
+  const site = siteKeyFromHeaders(request.headers);
   await claimActiveSession({
     userId: data.user.id,
-    site: siteKeyFromHeaders(request.headers),
+    site,
     accessToken: data.session?.access_token,
   });
 
@@ -77,6 +76,12 @@ export async function GET(request) {
       })
     : true;
 
+  // Which door they left from. A label only — see login-form.js.
+  const intent = signupIntentFor({
+    door: normalizeIntent(searchParams.get("as")),
+    current: meta.signup_intent,
+    site,
+  });
   if (intent && meta.signup_intent !== intent) {
     // Best effort: losing a cosmetic label must not fail a completed sign-in.
     await supabase.auth.updateUser({ data: { signup_intent: intent } });

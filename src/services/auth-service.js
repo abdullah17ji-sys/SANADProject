@@ -19,6 +19,7 @@ import {
   normalizeIntent,
 } from "@/repositories/profile-repository";
 import { isAdminConfigured } from "@/lib/supabase/admin";
+import { signupIntentFor } from "@/lib/auth/signup-intent";
 import { claimActiveSession } from "@/services/active-session-service";
 
 /**
@@ -193,7 +194,11 @@ export async function verifyOtpAndSignIn({
   // Which door they came through. A cosmetic label — it selects a greeting and
   // a landing page, never a permission — so a failed write is not worth
   // failing the sign-in over.
-  const intent = normalizeIntent(role);
+  const intent = signupIntentFor({
+    door: normalizeIntent(role),
+    current: metadata.signup_intent,
+    site,
+  });
   if (intent && metadata.signup_intent !== intent) {
     await mergeUserMetadata(userId, { signup_intent: intent }, metadata);
     metadata.signup_intent = intent;
