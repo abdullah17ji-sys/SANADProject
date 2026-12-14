@@ -1,65 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+<p align="center">
+  <img src="public/logo.png" alt="SANAD logo" width="120">
+</p>
 
-## Getting Started
+<h1 align="center">SANAD</h1>
 
-First, run the development server:
+A platform where instructors create their own online academy, and students learn from it. Arabic and English.
+
+- **Instructors** sign up on the main site, create an academy and courses, run quizzes, surveys and live sessions, and build lessons with AI Studio.
+- **Students** sign up on an academy's own address (`<academy>.<root domain>`).
+
+## Built with
+
+Next.js 16, React 19, Tailwind CSS 4, Supabase, Mastra with OpenRouter (AI), LiveKit (live sessions), Remotion (lesson videos).
+
+## Run it locally
+
+You need Node.js 20.9 or later and a Supabase project.
 
 ```bash
+npm install
+cp .env.example .env    # then fill in your keys
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:6060>.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+For local development set `NEXT_PUBLIC_ROOT_DOMAIN=localhost`. An academy is then at `http://<academy>.localhost:6060`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`.env.example` explains every setting. The database schema is in `supabase/migrations`.
 
-## Project Structure
+To render lesson videos, run the worker in a second terminal:
+
+```bash
+npm run studio:render-worker
+```
+
+## Commands
+
+| Command                    | What it does                                |
+| -------------------------- | ------------------------------------------- |
+| `npm run dev`              | Start the development server                |
+| `npm run build`            | Build for production                        |
+| `npm start`                | Run the production build                    |
+| `npm test`                 | Unit tests                                  |
+| `npm run test:integration` | Database tests (needs `npx supabase start`) |
+| `npm run lint`             | Check the code                              |
+| `npm run format`           | Format the code                             |
+
+## Project layout
 
 ```text
 src/
-├── app/
-├── components/
-├── lib/
-├── repositories/
-└── services/
+├── app/            pages and API routes
+├── components/     UI components
+├── services/       business logic
+├── repositories/   data access
+├── lib/            shared helpers
+├── mastra/         AI agents
+└── studio-video/   lesson video templates
+supabase/           database migrations
+tests/              unit and integration tests
 ```
 
-- `app`: Contains application pages, layouts, routes, and Next.js App Router related files.
-- `components`: Contains reusable UI components.
-- `services`: Contains business logic and service-layer code.
-- `repositories`: Contains data access logic and repository-layer code.
-- `lib`: Contains shared configuration, utilities, and external service integrations such as Supabase or OpenRouter.
-
-The project follows a simple layered separation of responsibilities:
-
-```text
-Presentation / UI
-        ↓
-Services (Business Logic)
-        ↓
-Repositories (Data Access)
-        ↓
-Database / External Services
-```
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Colors and button styles are in `src/app/globals.css`. The course search layer is described in [docs/rag.md](docs/rag.md).
