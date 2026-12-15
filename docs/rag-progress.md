@@ -3,6 +3,25 @@
 Living status of the RAG work (FR72, FR52, FR74, FR75). **Read this first when resuming.**
 `docs/rag.md` is the stable interface guide for teammates; this file tracks the build itself.
 
+> **Current status (2026-12-15).** Phases 0, 1 and 2 are built; Phase 3 is not started.
+> This file is mostly a **historical build log**: the sections below describe how things were built
+> and decided at the time. For how the system works **now**, read
+> the code (`src/mastra/`, `src/lib/ai/rag/`, `src/services/chatbot-service.js`) and `docs/rag.md`. Corrections since this log was
+> written:
+>
+> | Topic | Now |
+> | --- | --- |
+> | Course chatbot (Phase 2) | **Built.** `POST /api/courses/[courseId]/chat`, student UI at `/dashboard/learning/[courseId]/assistant` (not `/dashboard/explore/...`). |
+> | RAG demo (sprint demo) | **Removed 2026-12-15** (page, action, `demo-answer.js`, tests, proxy entry, strings). Use the real assistant to demo retrieval. |
+> | `npm run rag:ask` | **Dead script.** `package.json` still defines it but `scripts/rag-ask.mjs` no longer exists. Remove the entry or restore the script. |
+> | `npm run rag:reindex` | Mentioned in `.env.example` and migrations as the way to re-embed, but **not defined** in `package.json`. |
+> | `rag-eval/` (Phase 3) | Does not exist yet. |
+> | Ingested formats | **PDF and PPTX** only (`src/lib/ai/rag/extract/`: `pdf` via `index.js`, `pptx.js`); no plain text, no OCR. |
+> | Limits | Daily cap only (`CHAT_DAILY_CAP`, default 50) plus `CHAT_MAX_CHARS` (2000); no per-minute limit. |
+> | `/api/rag/worker` scheduler | Still **none configured**; stale/orphan recovery only runs when something calls the route. |
+> | Mastra | Agents `course-assistant` and `study-content` in `src/mastra/agents/`; AI Studio agents live under `src/mastra/studio/`. |
+> | Local environment | The Docker/local-Supabase notes below are historical; see `README.md` for the current setup. |
+
 Branch: `feature/rag-fr72-fr75` (never push to `main`; one PR per phase, confirm before pushing).
 Spec: "Build the SANAD RAG System (Course Knowledge Base + Retrieval + Course Chatbot)", in four phases,
 each ending with a stop for the user's review.
@@ -139,7 +158,12 @@ Samples are untracked; never commit them.
 Tests at the end of Phase 1: `npm test` 462 passed + 1 known pre-existing failure (onboarding);
 `npm run test:integration` 40 passed (27 Phase 0 + 13 ingestion); `next build` passes.
 
-### Sprint demo (temporary) ✅ working, 2026-10-07
+### Sprint demo (temporary) ✅ was working, 2026-10-07 — **REMOVED 2026-12-15**
+
+> The demo described below no longer exists. It was deleted together with `src/lib/ai/rag/demo-answer.js`,
+> `tests/rag-demo-*.test.js`, the `/dashboard/rag-demo` proxy entry and the `RagDemo` / `nav.ragDemo`
+> strings. `scripts/rag-ask.mjs` had already gone earlier. Kept here as a record of the model comparison and
+> the 11-question check, which are still useful evidence for how well retrieval works.
 
 A small demo for the sprint review, **not** Phase 2 (no student page, sessions, history, caps or course
 button). Delete these files when the real chatbot lands:
@@ -215,7 +239,7 @@ says "timed out after 35 s"); other failures log the error name; `model_unavaila
 free model or daily limit. `.env.development.local` now puts `google/gemini-3.1-flash-lite` first
 (fast) with nemotron as the fallback.
 
-**Live demo steps**
+**Live demo steps** _(obsolete: the demo page is gone; to demo RAG, upload a PDF/PPTX to a course, wait for **AI ready**, then ask the assistant as an enrolled student)_
 
 1. Start Docker Desktop.
 2. `supabase start -x realtime,logflare,vector,imgproxy,edge-runtime,supavisor,studio --ignore-health-check`,
@@ -266,7 +290,11 @@ title-length check) and **replaces the SELECT policies on `quizzes` and `quiz_qu
 published quizzes only). `20261007120000` is data-only (re-queues pdf/pptx marked `no_extractor`; they
 get a job from the orphan sweep in `/api/rag/worker`, or when the instructor presses Retry).
 
-### Phase 2 — chatbot ⏳ not started
+### Phase 2 — chatbot ✅ built (status updated 2026-12-15)
+
+The plan below was implemented; the notes on Mastra (2026-11-12) record the final architecture. Two
+differences from the plan: the student UI is at `/dashboard/learning/[courseId]/assistant`, and the daily
+cap is the only rate limit. Details: `src/services/chatbot-service.js`, `src/mastra/`, `src/app/api/courses/[courseId]/chat/route.js`.
 
 - `POST /api/courses/[courseId]/chat`: auth → zod → enrolled + published + ≥1 ready material
   (else `not_ready`) → daily cap (`CHAT_DAILY_CAP`) → rewrite follow-up into a standalone query →
@@ -290,10 +318,12 @@ get a job from the orphan sweep in `/api/rag/worker`, or when the instructor pre
     Embeddings still call OpenRouter directly. Tests fake OpenRouter with `tests/fixtures/openrouter.js`.
 - Prompt: answer only from context; otherwise refuse and point to the instructor; reply in the
   student's language; cite `[n]`; material fenced as data.
-- Student UI at `/dashboard/explore/[courseId]/assistant` + a button on the course page: sessions,
+- Student UI at `/dashboard/learning/[courseId]/assistant` (planned as `/dashboard/explore/...`) + a button on the course page: sessions,
   streaming, citation chips → signed URL `#page=N`, all states, RTL.
 
-### Phase 3 — eval + ops ⏳ not started
+### Phase 3 — eval + ops ⏳ not started (checked 2026-12-15)
+
+Nothing from this phase exists yet: no `rag-eval/`, no `rag:reindex` script, no `ragTestCases.md`.
 
 `rag-eval/` (2 courses, ≥30 questions incl. cross-language and ≥5 out-of-scope) → recall@8,
 faithfulness, refusal accuracy, p50/p95 latency → `rag-eval/reports/<date>.md`. `npm run rag:reindex`.

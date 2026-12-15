@@ -53,7 +53,6 @@ const INSTRUCTOR_PREFIXES = [
   "/dashboard/academy",
   "/dashboard/courses",
   "/dashboard/students",
-  "/dashboard/rag-demo",
 ];
 
 export async function proxy(request) {
