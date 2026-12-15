@@ -237,6 +237,9 @@ export async function generateLessonNarration(lessonId, { force = false } = {}) 
         // Same text + voice + settings -> same seed, so a re-generation sounds consistent.
         seed: Number.parseInt(item.hash.slice(0, 8), 16),
       });
+      console.info(
+        `[studio-voice] narrated lesson=${lesson.id} scene=${item.scene.id} model=${voice.modelId} voice=${voice.voiceId} chars=${text.length} ms=${Math.round(tts.durationMs)}`,
+      );
       const words = NarrationAlignmentSchema.parse({
         words: alignmentToWords(tts.alignment ?? tts.normalizedAlignment),
       }).words;
