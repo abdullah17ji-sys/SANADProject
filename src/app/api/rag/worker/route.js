@@ -27,8 +27,9 @@ async function handle(request) {
   try {
     const repo = createIngestionRepository();
     const requeued = await repo.enqueueOrphans();
+    const retried = await repo.enqueueRetryableFailures();
     const { processed } = await runWorker({ repo });
-    return Response.json({ requeued, processed });
+    return Response.json({ requeued, retried, processed });
   } catch (error) {
     console.error("[rag] worker route failed", error);
     return Response.json({ error: "worker_failed" }, { status: 500 });

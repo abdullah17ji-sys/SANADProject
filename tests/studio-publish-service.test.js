@@ -430,3 +430,21 @@ describe("publishProject", () => {
     expect(db.courses.size).toBe(1);
   });
 });
+
+describe("publishProject RAG ingestion", () => {
+  it("still publishes when queueing a material for the course assistant fails", async () => {
+    const { db, state, deps } = setup();
+    const attempted = [];
+    deps.scheduleIngestion = async (id) => {
+      attempted.push(id);
+      throw new Error("queue down");
+    };
+
+    const result = await publishProject(PROJECT, {}, deps);
+
+    expect(result).toMatchObject({ ok: true, created: true });
+    expect(attempted).toHaveLength(4);
+    expect(db.materials.size).toBe(4);
+    expect(state.project.stage).toBe("published");
+  });
+});

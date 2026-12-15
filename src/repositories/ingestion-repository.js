@@ -304,6 +304,62 @@ export function createIngestionRepository(
       }
       return count;
     },
+
+    /**
+     * Gives materials that failed only because the embedding provider failed (quota, outage,
+     * a bad key since fixed) another go, so nobody has to press Retry. Bounded: a material
+     * waits `cooldownMinutes` after its last failure and is left alone after
+     * `maxFailedJobs` failed jobs, so a permanent fault can't loop forever. Other failures
+     * (unreadable file, no text) are never retried here. Returns how many were queued.
+     */
+    async enqueueRetryableFailures({
+      cooldownMinutes = 15,
+      maxFailedJobs = 6,
+      limit = 50,
+    } = {}) {
+      const { data: failed, error } = await admin
+        .from("course_materials")
+        .select("id")
+        .eq("ai_enabled", true)
+        .eq("ai_status", "failed")
+        .eq("ai_error", "embedding_failed")
+        .limit(limit);
+      check(error, "course_materials");
+      if (!failed?.length) return 0;
+
+      const ids = failed.map((m) => m.id);
+      const { data: jobs, error: jobsError } = await admin
+        .from("material_ingestion_jobs")
+        .select("material_id, status, finished_at")
+        .in("material_id", ids)
+        .in("status", ["queued", "processing", "failed"]);
+      check(jobsError, "material_ingestion_jobs");
+
+      const cutoff = Date.now() - cooldownMinutes * 60_000;
+      const stats = new Map();
+      for (const job of jobs ?? []) {
+        const s = stats.get(job.material_id) ?? {
+          failed: 0,
+          last: 0,
+          busy: false,
+        };
+        if (job.status === "failed") {
+          s.failed++;
+          s.last = Math.max(s.last, Date.parse(job.finished_at) || 0);
+        } else {
+          s.busy = true;
+        }
+        stats.set(job.material_id, s);
+      }
+
+      let count = 0;
+      for (const id of ids) {
+        const s = stats.get(id) ?? { failed: 0, last: 0, busy: false };
+        if (s.busy || s.failed >= maxFailedJobs || s.last > cutoff) continue;
+        if ((await repo.enqueue(id)).queued) count++;
+      }
+      return count;
+    },
   };
   return repo;
 
