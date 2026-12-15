@@ -4,7 +4,7 @@ vi.mock("@/repositories/studio-repository", () => ({
   studioSession: vi.fn(),
   getStudioProject: vi.fn(),
 }));
-vi.mock("@/lib/studio/config", () => ({ hasOpenRouter: vi.fn() }));
+vi.mock("@/lib/studio/config", () => ({ hasOpenRouter: vi.fn(), hasElevenLabs: () => false }));
 vi.mock("@/lib/studio/pipeline/jobs", () => ({
   createPipelineJob: vi.fn(),
   expireStalePipelineJobs: vi.fn(async () => ({ ok: true })),
@@ -75,6 +75,7 @@ describe("POST /api/studio/pipeline", () => {
       content: true,
       quizzes: true,
       storyboard: true,
+      narration: true,
       finalExam: true,
     });
     expect(call.signal).toBeInstanceOf(AbortSignal);

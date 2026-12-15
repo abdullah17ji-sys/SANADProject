@@ -1,10 +1,10 @@
-import { syllabusLessonCount } from "@/lib/studio/pipeline/plan";
+import { isNarrated, syllabusLessonCount } from "@/lib/studio/pipeline/plan";
 
 /**
  * Numbers behind the overview page's pipeline cards. Pure; safe in the browser.
  *
  * Card state: "done" (complete), "partial" (started), "todo" (nothing yet), "off" (cannot run
- * on this server).
+ * on this server, e.g. no ElevenLabs key).
  */
 
 export const OVERVIEW_STAGES = [
@@ -14,11 +14,38 @@ export const OVERVIEW_STAGES = [
   { key: "content", tab: "lessons" },
   { key: "assessments", tab: "assessments" },
   { key: "storyboard", tab: "storyboard" },
+  { key: "voice", tab: "voice" },
   { key: "video", tab: "video" },
   { key: "publish", tab: "publish" },
 ];
 
 const fraction = (done, total) => (total > 0 ? (done >= total ? "done" : done > 0 ? "partial" : "todo") : "todo");
+
+/**
+ * Narration coverage per lesson from studio_media rows: a lesson is narrated when every scene
+ * of its storyboard has a ready narration.
+ * @param {Array<{ id: string, storyboard?: { scenes?: Array<{ id: string }> } | null }>} lessons
+ * @param {Array<{ lessonId: string | null, kind: string, sceneId: string | null, status: string }>} media
+ * @returns {Record<string, { ready: number, total: number }>}
+ */
+export function narrationCoverage(lessons, media) {
+  const readyScenes = new Map();
+  for (const m of media ?? []) {
+    if (m.kind !== "narration" || m.status !== "ready" || !m.lessonId || !m.sceneId) continue;
+    if (!readyScenes.has(m.lessonId)) readyScenes.set(m.lessonId, new Set());
+    readyScenes.get(m.lessonId).add(m.sceneId);
+  }
+  const out = {};
+  for (const lesson of lessons ?? []) {
+    const scenes = lesson.storyboard?.scenes ?? [];
+    const ready = readyScenes.get(lesson.id);
+    out[lesson.id] = {
+      total: scenes.length,
+      ready: scenes.filter((s) => ready?.has(s.id)).length,
+    };
+  }
+  return out;
+}
 
 /** Lesson ids with a ready rendered video. */
 export function renderedLessons(media) {
@@ -47,16 +74,18 @@ export function projectFacts(project, lessons) {
 
 /**
  * One entry per OVERVIEW_STAGES item: { key, tab, state, done?, total?, extra? }.
- * @param {{ project: object, lessons: object[], media: object[], capabilities: { ai: boolean } }} input
+ * @param {{ project: object, lessons: object[], media: object[], capabilities: { ai: boolean, voice: boolean } }} input
  */
-export function computeStageStats({ project, lessons = [], media = [], capabilities = { ai: true } }) {
+export function computeStageStats({ project, lessons = [], media = [], capabilities = { ai: true, voice: true } }) {
   const total = lessons.length;
   const count = (pred) => lessons.filter(pred).length;
+  const narration = narrationCoverage(lessons, media);
   const videos = renderedLessons(media);
 
   const content = count((l) => l.contentStatus === "ready");
   const quizzes = count((l) => l.quizStatus === "ready");
   const storyboards = count((l) => l.storyboardStatus === "ready");
+  const voiced = count((l) => isNarrated(narration[l.id]));
   const rendered = count((l) => videos.has(l.id));
   const hasExam = Boolean(project?.finalExam);
   const failed = {
@@ -83,6 +112,7 @@ export function computeStageStats({ project, lessons = [], media = [], capabilit
       extra: { finalExam: hasExam },
     },
     storyboard: { state: fraction(storyboards, total), done: storyboards, total, failed: failed.storyboard },
+    voice: { state: !capabilities.voice ? "off" : fraction(voiced, total), done: voiced, total },
     video: { state: fraction(rendered, total), done: rendered, total },
     publish: { state: published ? "done" : "todo" },
   };
@@ -92,7 +122,7 @@ export function computeStageStats({ project, lessons = [], media = [], capabilit
 
 /** Overall completion (0-100) across the generation stages, for the header ring. */
 export function overallCompletion(stats) {
-  const weights = { idea: 1, brief: 1, syllabus: 1, content: 3, assessments: 2, storyboard: 2, video: 2, publish: 1 };
+  const weights = { idea: 1, brief: 1, syllabus: 1, content: 3, assessments: 2, storyboard: 2, voice: 2, video: 2, publish: 1 };
   let sum = 0;
   let max = 0;
   for (const s of stats) {

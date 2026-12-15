@@ -3,6 +3,7 @@ import { generateSyllabus } from "@/lib/studio/syllabus/service";
 import { generateLessonContent } from "@/lib/studio/lessons/service";
 import { generateLessonQuiz, generateFinalExam } from "@/lib/studio/assessments/service";
 import { generateStoryboard } from "@/lib/studio/storyboard/service";
+import { generateLessonNarration } from "@/lib/studio/voice/service";
 
 /**
  * The AI Studio service contract functions the full-course pipeline orchestrates. Server-only
@@ -15,5 +16,6 @@ export const pipelineServices = {
   generateLessonContent,
   generateLessonQuiz,
   generateStoryboard,
+  generateLessonNarration,
   generateFinalExam,
 };

@@ -14,6 +14,7 @@ import {
   Film,
   Loader2,
   Lock,
+  Mic,
   Pencil,
   Plus,
   RefreshCw,
@@ -24,6 +25,7 @@ import { generateLessonContentAction } from "@/app/dashboard/studio/[projectId]/
 import { generateLessonQuizAction } from "@/app/dashboard/studio/[projectId]/assessments/actions";
 import { generateStoryboardAction } from "@/app/dashboard/studio/[projectId]/storyboard/actions";
 import { requestRenderAction } from "@/app/dashboard/studio/[projectId]/video/actions";
+import { generateNarrationAction } from "@/app/dashboard/studio/[projectId]/voice/actions";
 import { publishProjectAction } from "@/app/dashboard/studio/[projectId]/publish/actions";
 import { NotConfiguredNotice } from "@/components/studio/brief/intake-fields";
 import { cx } from "@/components/courses/ui";
@@ -37,7 +39,7 @@ const ICONS = { content: BookOpenText, quiz: CircleHelp, video: Film };
  * opened in its full editor. When the lesson is ready it is published to the course on its own,
  * and the instructor moves on to the next lesson.
  */
-export function LessonWorkspace({ projectId, course, lesson, previous, next, aiConfigured }) {
+export function LessonWorkspace({ projectId, course, lesson, previous, next, aiConfigured, voiceConfigured }) {
   const t = useTranslations("Studio.builder");
   const router = useRouter();
   const base = `/dashboard/studio/${projectId}`;
@@ -45,6 +47,7 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
   const [errors, setErrors] = useState({});
   const [published, setPublished] = useState(null);
   const [previewing, setPreviewing] = useState(null); // step key shown as a student sees it
+  const [narrating, setNarrating] = useState(false); // recording the voice-over before a render
   const [, startTransition] = useTransition();
 
   const editors = {
@@ -63,7 +66,20 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
         if (step === "content") res = await generateLessonContentAction(lesson.id, "");
         else if (step === "quiz") res = await generateLessonQuizAction(lesson.id);
         else if (step === "storyboard") res = await generateStoryboardAction(lesson.id);
-        else if (step === "video") res = await requestRenderAction(lesson.id);
+        else if (step === "video") {
+          // Voice-over first (scenes whose script did not change are skipped), then the video
+          // with sound and captions. Without the voice service the video is made silent.
+          if (voiceConfigured) {
+            setNarrating(true);
+            const voice = await generateNarrationAction(projectId, lesson.id);
+            setNarrating(false);
+            if (!voice.ok && voice.detail === "no_voice") res = { ok: false, reason: "no_voice" };
+            else if (!voice.ok && voice.detail === "quota_exceeded") res = { ok: false, reason: "voice_quota" };
+            else if (!voice.ok && voice.reason !== "not_configured") res = voice;
+            else if (voice.ok && voice.failed > 0) res = { ok: false, reason: "voice_partial" };
+          }
+          if (!res) res = await requestRenderAction(lesson.id);
+        }
         else if (step === "publish") {
           res = await publishProjectAction({
             projectId,
@@ -155,7 +171,15 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
           const hint = locked
             ? t(`steps.${step}.locked`)
             : isVideo
-              ? t(done ? "steps.video.hintDone" : planning ? "steps.video.hintPlan" : "steps.video.hintRender")
+              ? t(
+                  done
+                    ? "steps.video.hintDone"
+                    : planning
+                      ? "steps.video.hintPlan"
+                      : voiceConfigured
+                        ? "steps.video.hintRenderVoice"
+                        : "steps.video.hintRender",
+                )
               : t(`steps.${step}.hint`);
           const primaryLabel = isVideo
             ? planning
@@ -206,7 +230,9 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
                   {busy ? (
                     <p className="mt-2 text-xs text-ink-muted">
                       {isVideo && !planning && running !== "storyboard"
-                        ? t("workspace.rendering")
+                        ? narrating
+                          ? t("workspace.narrating")
+                          : t("workspace.rendering")
                         : t("workspace.keepOpen")}
                     </p>
                   ) : null}
@@ -259,6 +285,10 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
                       <Link href={`${base}/storyboard/${lesson.id}`} className={ghost}>
                         <Pencil className="h-4 w-4" aria-hidden="true" />
                         {t("steps.video.editScenes")}
+                      </Link>
+                      <Link href={`${base}/voice`} className={ghost}>
+                        <Mic className="h-4 w-4" aria-hidden="true" />
+                        {t("steps.video.voiceSettings")}
                       </Link>
                       <button
                         type="button"
