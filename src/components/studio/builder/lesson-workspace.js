@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -48,56 +48,57 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
   const [published, setPublished] = useState(null);
   const [previewing, setPreviewing] = useState(null); // step key shown as a student sees it
   const [narrating, setNarrating] = useState(false); // recording the voice-over before a render
-  const [, startTransition] = useTransition();
 
   const editors = {
     content: `${base}/lessons/${lesson.id}`,
     quiz: `${base}/assessments`,
   };
 
-  const run = (step) =>
-    startTransition(async () => {
-      // Planning the scenes belongs to the video step: report its errors there.
-      const slot = step === "storyboard" ? "video" : step;
-      setRunning(step);
-      setErrors((e) => ({ ...e, [slot]: null }));
-      let res;
-      try {
-        if (step === "content") res = await generateLessonContentAction(lesson.id, "");
-        else if (step === "quiz") res = await generateLessonQuizAction(lesson.id);
-        else if (step === "storyboard") res = await generateStoryboardAction(lesson.id);
-        else if (step === "video") {
-          // Voice-over first (scenes whose script did not change are skipped), then the video
-          // with sound and captions. Without the voice service the video is made silent.
-          if (voiceConfigured) {
-            setNarrating(true);
-            const voice = await generateNarrationAction(projectId, lesson.id);
-            setNarrating(false);
-            if (!voice.ok && voice.detail === "no_voice") res = { ok: false, reason: "no_voice" };
-            else if (!voice.ok && voice.detail === "quota_exceeded") res = { ok: false, reason: "voice_quota" };
-            else if (!voice.ok && voice.reason !== "not_configured") res = voice;
-            else if (voice.ok && voice.failed > 0) res = { ok: false, reason: "voice_partial" };
-          }
-          if (!res) res = await requestRenderAction(lesson.id);
+  // Not wrapped in startTransition: React 19 holds state updates made inside an async transition
+  // until the whole action settles, so the spinner and "recording the voice-over" text would only
+  // appear after the (long) voice + render request finished, and the button stayed clickable.
+  const run = async (step) => {
+    // Planning the scenes belongs to the video step: report its errors there.
+    const slot = step === "storyboard" ? "video" : step;
+    setRunning(step);
+    setErrors((e) => ({ ...e, [slot]: null }));
+    let res;
+    try {
+      if (step === "content") res = await generateLessonContentAction(lesson.id, "");
+      else if (step === "quiz") res = await generateLessonQuizAction(lesson.id);
+      else if (step === "storyboard") res = await generateStoryboardAction(lesson.id);
+      else if (step === "video") {
+        // Voice-over first (scenes whose script did not change are skipped), then the video
+        // with sound and captions. Without the voice service the video is made silent.
+        if (voiceConfigured) {
+          setNarrating(true);
+          const voice = await generateNarrationAction(projectId, lesson.id);
+          setNarrating(false);
+          if (!voice.ok && voice.detail === "no_voice") res = { ok: false, reason: "no_voice" };
+          else if (!voice.ok && voice.detail === "quota_exceeded") res = { ok: false, reason: "voice_quota" };
+          else if (!voice.ok && voice.reason !== "not_configured") res = voice;
+          else if (voice.ok && voice.failed > 0) res = { ok: false, reason: "voice_partial" };
         }
-        else if (step === "publish") {
-          res = await publishProjectAction({
-            projectId,
-            includeVideos: true,
-            includeText: true,
-            includeQuizzes: true,
-            includeFinalExam: true,
-            publishQuizzes: true,
-          });
-          if (res.ok) setPublished(res.summary);
-        }
-      } catch {
-        res = { ok: false, reason: "unknown" };
+        if (!res) res = await requestRenderAction(lesson.id);
       }
-      if (!res?.ok) setErrors((e) => ({ ...e, [slot]: res?.detail === "busy" ? "busy" : (res?.reason ?? "unknown") }));
-      setRunning(null);
-      router.refresh();
-    });
+      else if (step === "publish") {
+        res = await publishProjectAction({
+          projectId,
+          includeVideos: true,
+          includeText: true,
+          includeQuizzes: true,
+          includeFinalExam: true,
+          publishQuizzes: true,
+        });
+        if (res.ok) setPublished(res.summary);
+      }
+    } catch {
+      res = { ok: false, reason: "unknown" };
+    }
+    if (!res?.ok) setErrors((e) => ({ ...e, [slot]: res?.detail === "busy" ? "busy" : (res?.reason ?? "unknown") }));
+    setRunning(null);
+    router.refresh();
+  };
 
   const complete = lesson.next === null;
   const canPublish = lesson.steps.content === "done";
