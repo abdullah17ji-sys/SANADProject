@@ -168,22 +168,3 @@ export async function verifyOtp({ channel, email, phone, otp }) {
   if (isExplicitlyNegative(payload)) return false;
   return isExplicitlyPositive(payload);
 }
-
-export async function getBalance() {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
-  try {
-    const res = await fetch(`${BASE_URL}/balance`, {
-      headers: { "X-Authorization": apiKey(), Accept: "application/json" },
-      signal: controller.signal,
-      cache: "no-store",
-    });
-    const payload = await res.json().catch(() => null);
-    if (!res.ok || !isExplicitlyPositive(payload)) return null;
-    return payload?.data?.balance ?? null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}

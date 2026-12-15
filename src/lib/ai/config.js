@@ -58,8 +58,3 @@ export function getAiConfig() {
   cached = parsed.data;
   return cached;
 }
-
-/** Test hook: forget the parsed config so a test can change process.env. */
-export function resetAiConfig() {
-  cached = null;
-}

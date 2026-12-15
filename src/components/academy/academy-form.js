@@ -29,7 +29,7 @@ import {
   label,
 } from "@/components/courses/ui";
 import { LogoEditor } from "@/components/academy/logo-editor";
-import { useSavedFlash } from "@/hooks/use-saved-flash";
+import { useSavedFlash } from "@/components/use-saved-flash";
 
 /** The app's own primary color, used until the instructor picks one. */
 const DEFAULT_COLOR = "#12543e";

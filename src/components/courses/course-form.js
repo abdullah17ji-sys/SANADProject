@@ -17,7 +17,7 @@ import {
   label,
   cx,
 } from "@/components/courses/ui";
-import { useSavedFlash } from "@/hooks/use-saved-flash";
+import { useSavedFlash } from "@/components/use-saved-flash";
 
 function FieldMessage({ name, error, hint }) {
   if (error) {

@@ -63,9 +63,3 @@ export function getRecordingConfig() {
   cachedRecording = parsed.success ? parsed.data : null;
   return cachedRecording;
 }
-
-/** Test hook. */
-export function resetLiveConfig() {
-  cached = undefined;
-  cachedRecording = undefined;
-}

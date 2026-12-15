@@ -25,7 +25,6 @@ import {
   getPipelineJob,
 } from "@/lib/studio/pipeline/jobs";
 import { runPipelineJob } from "@/lib/studio/pipeline/run";
-import { createNdjsonParser } from "@/lib/studio/pipeline/stream";
 
 const PROJECT = "11111111-1111-4111-8111-111111111111";
 const JOB = "22222222-2222-4222-8222-222222222222";
@@ -38,11 +37,17 @@ const post = (body, headers = {}) =>
   });
 
 async function events(response) {
-  const out = [];
-  const parser = createNdjsonParser((e) => out.push(e));
-  parser.push(await response.text());
-  parser.flush();
-  return out;
+  const text = await response.text();
+  return text
+    .split("\n")
+    .filter((line) => line.trim())
+    .flatMap((line) => {
+      try {
+        return [JSON.parse(line)];
+      } catch {
+        return [];
+      }
+    });
 }
 
 beforeEach(() => {

@@ -16,7 +16,6 @@ import {
   tallyResults,
 } from "@/lib/studio/pipeline/plan";
 import { createPipelineControl, reasonOf } from "@/lib/studio/pipeline/control";
-import { createNdjsonParser, initialRunState, runReducer } from "@/lib/studio/pipeline/stream";
 
 const defaults = readPipelineOptions();
 const lesson = (id, extra = {}) => ({
@@ -302,41 +301,3 @@ function vi_fn() {
   f.calls = 0;
   return f;
 }
-
-describe("stream helpers", () => {
-  it("parses NDJSON split across chunks and ignores junk", () => {
-    const events = [];
-    const parser = createNdjsonParser((e) => events.push(e));
-    parser.push('{"type":"job","jobId":"j"}\n{"type":"ta');
-    parser.push('sk","id":"brief"}\nnot json\n');
-    parser.push('{"type":"end"}');
-    parser.flush();
-    expect(events.map((e) => e.type)).toEqual(["job", "task", "end"]);
-  });
-
-  it("reduces a run into progress, current task and a deduplicated log", () => {
-    let s = runReducer(initialRunState, { type: "start" });
-    expect(s.phase).toBe("starting");
-    s = runReducer(s, { type: "job", jobId: "j" });
-    s = runReducer(s, { type: "plan", total: 3, run: 3, lessons: 1, progress: 0 });
-    s = runReducer(s, { type: "task", id: "brief", step: "brief", status: "running", progress: 0 });
-    expect(s.current).toMatchObject({ id: "brief" });
-    s = runReducer(s, { type: "task", id: "brief", step: "brief", status: "done", progress: 20 });
-    expect(s.log).toHaveLength(1);
-    expect(s.log[0].status).toBe("done");
-    expect(s.current).toBeNull();
-    s = runReducer(s, { type: "task", id: "x", step: "quiz", status: "done", progress: 10 });
-    expect(s.progress).toBe(20);
-    s = runReducer(s, { type: "cancel" });
-    expect(s.phase).toBe("cancelling");
-    s = runReducer(s, { type: "ping" });
-    s = runReducer(s, { type: "end", status: "cancelled", progress: 40, counts: { done: 2 } });
-    expect(s).toMatchObject({ phase: "finished", progress: 40, end: { status: "cancelled" } });
-    expect(runReducer(s, { type: "end", status: "succeeded" }).progress).toBe(100);
-  });
-
-  it("returns to idle on an error before the job exists", () => {
-    const s = runReducer(runReducer(initialRunState, { type: "start" }), { type: "error", code: "busy" });
-    expect(s).toMatchObject({ phase: "idle", error: "busy" });
-  });
-});

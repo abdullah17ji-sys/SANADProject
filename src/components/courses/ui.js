@@ -11,8 +11,6 @@ export const btnPrimary = "btn-primary";
 
 export const btnSecondary = "btn-secondary";
 
-export const btnDanger = "btn-danger";
-
 export const btnIcon = "btn-icon";
 
 export const input = "input";

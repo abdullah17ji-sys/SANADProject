@@ -226,9 +226,3 @@ export async function toggleStudyTask(
   if (!access.ok) return access;
   return deps.setTaskDone(taskId, done);
 }
-
-export async function removeStudyPlan(courseId, deps = defaultDeps) {
-  const access = await studentAccess(courseId, deps);
-  if (!access.ok) return access;
-  return deps.deleteStudyPlan(courseId);
-}

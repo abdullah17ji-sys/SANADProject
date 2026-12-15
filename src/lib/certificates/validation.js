@@ -14,7 +14,6 @@ export const idSchema = uuid;
 
 /** Certificate codes are 12 URL-safe characters; accept 8–64 to stay lenient. */
 export const CODE_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
-export const codeSchema = z.string().trim().regex(CODE_PATTERN);
 
 const checkbox = z
   .union([

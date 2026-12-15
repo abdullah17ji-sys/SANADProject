@@ -28,16 +28,6 @@ if (typeof window !== "undefined") {
 
 export { alignmentToWords, audioDurationMs };
 
-export const ELEVENLABS_ERROR_KINDS = [
-  "not_configured",
-  "unauthorized",
-  "quota_exceeded",
-  "rate_limited",
-  "invalid",
-  "unavailable",
-  "timeout",
-];
-
 export class ElevenLabsError extends Error {
   /**
    * @param {"not_configured"|"unauthorized"|"quota_exceeded"|"rate_limited"|"invalid"|"unavailable"|"timeout"} kind

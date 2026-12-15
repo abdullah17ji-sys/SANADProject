@@ -38,7 +38,7 @@ import {
   QUESTION_TYPES,
   QUIZ_LIMITS,
 } from "@/lib/quizzes/validation";
-import { useSavedFlash } from "@/hooks/use-saved-flash";
+import { useSavedFlash } from "@/components/use-saved-flash";
 import { RowActions } from "@/components/courses/row-actions";
 
 const primaryBtn = "btn-primary";

@@ -41,11 +41,6 @@ export function getStudioConfig() {
   return cached;
 }
 
-/** Test hook. */
-export function resetStudioConfig() {
-  cached = null;
-}
-
 export function hasOpenRouter(config = getStudioConfig()) {
   return Boolean(config.OPENROUTER_API_KEY);
 }

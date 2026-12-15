@@ -20,7 +20,6 @@ import { courseLabels } from "./labels.js";
  * fields (quizzes have nowhere to keep it, and instructors can rename titles).
  */
 
-export const PUBLISH_JOB_KIND = "publish";
 export const PUBLISH_MAPPING_VERSION = 1;
 
 /** Limits of the SANAD course tables / instructor forms (src/lib/courses|quizzes/validation.js). */

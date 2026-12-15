@@ -13,8 +13,6 @@ import { z } from "zod";
 
 export const PIPELINE_JOB_KIND = "pipeline";
 
-/** Every step, in execution order. */
-export const PIPELINE_STEPS = ["brief", "syllabus", "content", "quiz", "storyboard", "narration", "finalExam"];
 export const LESSON_STEPS = ["content", "quiz", "storyboard", "narration"];
 
 /** Lessons processed at the same time (each one runs its own steps in order). */
@@ -39,9 +37,6 @@ export const DEFAULT_LESSON_ESTIMATE = 8;
  * (the route's maxDuration is 800 s). It no longer blocks a new run.
  */
 export const STALE_JOB_MS = 15 * 60 * 1000;
-
-/** Task statuses streamed to the client. */
-export const TASK_STATUSES = ["running", "done", "skipped", "failed", "cancelled"];
 
 /** Service failures that make every later step pointless: stop the whole run. */
 export const FATAL_REASONS = new Set(["not_configured", "unauthenticated", "forbidden"]);

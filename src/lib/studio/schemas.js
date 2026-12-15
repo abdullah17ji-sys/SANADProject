@@ -16,7 +16,6 @@ import { z } from "zod";
 export const LANGUAGES = ["ar", "en"];
 export const LEVELS = ["beginner", "intermediate", "advanced"];
 export const STAGES = ["idea", "brief", "syllabus", "content", "media", "ready", "published", "archived"];
-export const ASSET_STATUSES = ["empty", "generating", "ready", "failed"];
 
 /** Stable short ids for syllabus items: "m1", "m1-l2", "s3"... */
 export const KeySchema = z
