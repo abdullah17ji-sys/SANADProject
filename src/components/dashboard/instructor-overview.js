@@ -53,7 +53,14 @@ export function InstructorOverview({ name, overview }) {
         </Link>
       </div>
 
-      {academy ? <AcademyCard t={t} academy={academy} totals={totals} /> : null}
+      {academy ? (
+        <AcademyCard
+          t={t}
+          academy={academy}
+          totals={totals}
+          students={overview.uniqueStudents}
+        />
+      ) : null}
 
       <ChecklistCard t={t} checklist={overview.checklist} />
 
@@ -78,7 +85,7 @@ export function InstructorOverview({ name, overview }) {
         />
         <StatTile
           icon={Users}
-          value={totals.enrollments}
+          value={overview.uniqueStudents}
           label={t("stats.enrolled")}
           hint={t("stats.enrolledHint")}
         />
@@ -152,7 +159,7 @@ function Header({ t, name, academyName }) {
   );
 }
 
-function AcademyCard({ t, academy, totals }) {
+function AcademyCard({ t, academy, totals, students }) {
   const status = academy.maintenance
     ? "maintenance"
     : academy.visible
@@ -197,7 +204,7 @@ function AcademyCard({ t, academy, totals }) {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("academy.students", { count: totals.enrollments })}
+                {t("academy.students", { count: students })}
               </span>
             </div>
           </div>
