@@ -13,15 +13,14 @@ const SLIDERS = [
 ];
 
 /**
- * Narrator card: the chosen voice, its sliders and model, "Test voice" and "Save".
- * @param {{ draft: object, onChange: (patch: object) => void, models: { id: string }[],
+ * Narrator card: the chosen voice, its sliders, "Test voice" and "Save".
+ * @param {{ draft: object, onChange: (patch: object) => void,
  *   configured: boolean, dirty: boolean, saving: boolean, savedFlash: boolean, onSave: () => void,
  *   testing: boolean, testPlaying: boolean, onTest: () => void, error: string | null }} props
  */
 export function VoiceSettingsPanel({
   draft,
   onChange,
-  models,
   configured,
   dirty,
   saving,
@@ -96,36 +95,7 @@ export function VoiceSettingsPanel({
         </p>
       ) : null}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <fieldset className="space-y-2">
-          <legend className="mb-2 text-[13px] font-semibold text-ink">{t("settings.model")}</legend>
-          {models.map((model) => {
-            const active = draft.modelId === model.id;
-            return (
-              <label
-                key={model.id}
-                className={cx(
-                  "flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors",
-                  active ? "border-ink bg-paper" : "border-border hover:bg-paper-sunken",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="voice-model"
-                  value={model.id}
-                  checked={active}
-                  onChange={() => onChange({ modelId: model.id })}
-                  className="mt-1 accent-ink"
-                />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-ink">{t(`models.${model.id}.name`)}</span>
-                  <span className="block text-xs leading-relaxed text-ink-muted">{t(`models.${model.id}.hint`)}</span>
-                </span>
-              </label>
-            );
-          })}
-        </fieldset>
-
+      <div className="mt-6">
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-[13px] font-semibold text-ink">{t("settings.title")}</h3>

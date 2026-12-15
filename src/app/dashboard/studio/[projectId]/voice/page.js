@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { getVoiceOverview } from "@/lib/studio/voice/service";
-import { TTS_MODELS } from "@/lib/elevenlabs/models";
 import { VoiceView } from "@/components/studio/voice/voice-view";
 
 export const metadata = { title: "Voice | AI Studio | SANAD" };
@@ -20,7 +19,6 @@ export default async function StudioVoicePage({ params }) {
       language={overview.language}
       voice={overview.voice}
       lessons={overview.lessons}
-      models={TTS_MODELS}
     />
   );
 }

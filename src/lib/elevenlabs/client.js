@@ -361,9 +361,11 @@ const clamp = (v, min, max, fallback) => {
 
 /**
  * eleven_v3 only accepts three stability presets: 0 (Creative), 0.5 (Natural), 1 (Robust).
- * Map a free 0..1 slider value to the nearest preset.
+ * Map a free 0..1 slider value to the nearest preset. eleven_v4 and eleven_v4_turbo get the same mapping because
+ * the three presets are valid on any model and v4's own rules are not documented.
  */
 const v3Stability = (v) => (v < 0.25 ? 0 : v > 0.75 ? 1 : 0.5);
+const PRESET_STABILITY_MODELS = new Set(["eleven_v3", "eleven_v4", "eleven_v4_turbo"]);
 
 const MAX_SEED = 4294967295;
 
@@ -371,7 +373,7 @@ const MAX_SEED = 4294967295;
  * Builds the JSON body shared by the TTS endpoints. Exported for tests.
  *
  * Per model (see models.js): previous_text/next_text only for models that support request
- * stitching (never eleven_v3); language_code only where honoured (not eleven_multilingual_v2).
+ * stitching (never eleven_v3 / eleven_v4); language_code only where honoured (not eleven_multilingual_v2).
  * apply_text_normalization is left to the API default ("auto"): forcing "on" is Enterprise-only
  * on the flash models. An optional integer `seed` makes re-generations of the same text sound
  * consistent (best-effort determinism).
@@ -393,7 +395,7 @@ export function ttsBody({
     text,
     model_id: id,
     voice_settings: {
-      stability: id === "eleven_v3" ? v3Stability(stability) : stability,
+      stability: PRESET_STABILITY_MODELS.has(id) ? v3Stability(stability) : stability,
       similarity_boost: clamp(
         vs.similarity_boost ?? vs.similarityBoost,
         0,

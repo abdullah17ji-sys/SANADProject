@@ -84,6 +84,12 @@ const isFatal = (err) =>
 const errorText = (err) =>
   String(err instanceof ElevenLabsError ? `${err.kind}: ${err.message}` : err?.message || "unknown error").slice(0, 500);
 
+/** The TTS model for every narration: ELEVENLABS_MODEL_ID, else the default. */
+export function serverModelId() {
+  const id = getStudioConfig().ELEVENLABS_MODEL_ID;
+  return TTS_MODEL_IDS.includes(id) ? id : DEFAULT_TTS_MODEL;
+}
+
 /**
  * The project's voice with the server default voice/model filled in. English courses use
  * ELEVENLABS_DEFAULT_VOICE_ID_EN when set (the main default is usually an Arabic voice).
@@ -96,7 +102,8 @@ export function resolveVoice(settings, language = "ar") {
   return {
     ...voice,
     voiceId: voice.voiceId || fallback,
-    modelId: TTS_MODEL_IDS.includes(voice.modelId) ? voice.modelId : config.ELEVENLABS_MODEL_ID || DEFAULT_TTS_MODEL,
+    // The model is a server decision (ELEVENLABS_MODEL_ID), never an instructor's pick.
+    modelId: serverModelId(),
   };
 }
 
@@ -154,7 +161,7 @@ export async function generateLessonNarration(lessonId, { force = false } = {}) 
   const model = ttsModel(voice.modelId);
   // What is actually sent to ElevenLabs (cleaned for the ear; see voice/speakable.js). Captions
   // come from the returned alignment, so they show this text too.
-  const spokenScenes = scenes.map((sc) => ({ ...sc, narration: spokenNarration(sc.narration, project.language) }));
+  const spokenScenes = scenes.map((sc) => ({ ...sc, narration: spokenNarration(sc.narration, project.language, { audioTags: model.audioTags }) }));
   const tooLong = spokenScenes.find((sc) => sc.narration.length > model.maxChars);
   if (tooLong) return fail("invalid", "narration_too_long");
 
@@ -491,8 +498,10 @@ export async function previewVoice(input, { signal } = {}) {
   try {
     const { body, contentType } = await textToSpeechStream({
       voiceId: v.voiceId,
-      text: spokenNarration(v.text || sampleSentence(project.language, project.title), project.language),
-      modelId: v.modelId,
+      text: spokenNarration(v.text || sampleSentence(project.language, project.title), project.language, {
+        audioTags: ttsModel(serverModelId()).audioTags,
+      }),
+      modelId: serverModelId(),
       voiceSettings: { stability: v.stability, similarity_boost: v.similarityBoost, style: v.style, speed: v.speed },
       outputFormat: "mp3_44100_128",
       languageCode: project.language,

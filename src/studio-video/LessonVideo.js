@@ -17,6 +17,7 @@ import { Stage } from "./components/Stage.js";
 import { lessonVideoDuration } from "./duration.js";
 import { ensureFonts } from "./fonts.js";
 import { videoLabels } from "./labels.js";
+import { stripAudioTags } from "../lib/elevenlabs/audio-tags.js";
 import { groupCaptionPhrases, synthesizeWordTimings } from "./lib/captions.js";
 import { normalizeVideoProps } from "./lib/props.js";
 import { effectiveSceneType } from "./lib/scene-utils.js";
@@ -103,7 +104,7 @@ export function LessonVideo(rawProps) {
           const spokenMs =
             ((t.durationInFrames - t.audioFrom - t.overlapOut) / fps) * 1000 -
             400;
-          words = synthesizeWordTimings(scene.narration, Math.max(0, spokenMs));
+          words = synthesizeWordTimings(stripAudioTags(scene.narration), Math.max(0, spokenMs));
         }
         return {
           from: t.from,

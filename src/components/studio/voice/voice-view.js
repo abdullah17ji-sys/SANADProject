@@ -18,9 +18,9 @@ const same = (a, b) => VOICE_FIELDS.every((k) => a[k] === b[k]);
 /**
  * AI Studio "Voice" tab: narrator + settings, ElevenLabs voice library, narration per lesson.
  * @param {{ projectId: string, configured: boolean, language: "ar"|"en", voice: object,
- *   lessons: object[], models: { id: string }[] }} props
+ *   lessons: object[] }} props
  */
-export function VoiceView({ projectId, configured, language, voice, lessons, models }) {
+export function VoiceView({ projectId, configured, language, voice, lessons }) {
   const t = useTranslations("Studio.voice");
   const tShell = useTranslations("Studio.shell");
   const locale = useLocale();
@@ -102,7 +102,6 @@ export function VoiceView({ projectId, configured, language, voice, lessons, mod
         body: JSON.stringify({
           projectId,
           voiceId: draft.voiceId,
-          modelId: draft.modelId,
           stability: draft.stability,
           similarityBoost: draft.similarityBoost,
           style: draft.style,
@@ -208,7 +207,6 @@ export function VoiceView({ projectId, configured, language, voice, lessons, mod
       <VoiceSettingsPanel
         draft={draft}
         onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))}
-        models={models}
         configured={configured}
         dirty={dirty}
         saving={saving}

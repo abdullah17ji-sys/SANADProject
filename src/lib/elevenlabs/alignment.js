@@ -8,6 +8,8 @@
  * No server code here, so captions can be computed anywhere (tests, worker, browser).
  */
 
+import { isTagText } from "./audio-tags.js";
+
 // Any Unicode whitespace (incl. NBSP, Arabic text often carries it) separates words. Zero-width
 // joiners/non-joiners are part of a word in Arabic/Persian script, so they are NOT separators.
 const SEPARATOR = /^[\s\p{Z}]+$/u;
@@ -37,10 +39,28 @@ export function alignmentToWords(alignment) {
     : [];
   const n = Math.min(chars.length, starts.length, ends.length);
 
+  // Audio tags ("[warm]") are in the alignment because they are in the text we send, but they
+  // are never spoken: leave them out so captions and word timings only hold real words.
+  const hidden = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (chars[i] !== "[") continue;
+    for (let j = i + 1; j < Math.min(n, i + 42); j++) {
+      if (chars[j] === "[") break;
+      if (chars[j] !== "]") continue;
+      if (isTagText(chars.slice(i, j + 1).join(""))) hidden.fill(1, i, j + 1);
+      break;
+    }
+  }
+
   /** @type {{ text: string, startMs: number, endMs: number }[]} */
   const tokens = [];
   let current = null;
   for (let i = 0; i < n; i++) {
+    if (hidden[i]) {
+      if (current) tokens.push(current);
+      current = null;
+      continue;
+    }
     const ch = typeof chars[i] === "string" ? chars[i] : "";
     if (ch === "" || SEPARATOR.test(ch)) {
       if (current) tokens.push(current);

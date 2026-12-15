@@ -128,6 +128,23 @@ describe("ttsBody", () => {
     expect(body.language_code).toBe("ar");
   });
 
+  it("eleven_v4: no stitching, language_code sent, stability snapped to a preset, 100k limit", () => {
+    const body = ttsBody({
+      text: "x",
+      modelId: "eleven_v4",
+      voiceSettings: { stability: 0.6 },
+      previousText: "a",
+      nextText: "b",
+      languageCode: "ar",
+    });
+    expect(body.model_id).toBe("eleven_v4");
+    expect(body.previous_text).toBeUndefined();
+    expect(body.next_text).toBeUndefined();
+    expect(body.language_code).toBe("ar");
+    expect(body.voice_settings.stability).toBe(0.5);
+    expect(ttsModel("eleven_v4").maxChars).toBe(100000);
+  });
+
   it("unknown model ids fall back to the default model's capabilities", () => {
     expect(ttsModel("nope").id).toBe("eleven_multilingual_v2");
   });

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cx } from "@/components/courses/ui";
 import { formatDuration } from "@/components/studio/voice/format";
+import { stripAudioTags } from "@/lib/elevenlabs/audio-tags";
 import { generateNarrationAction, lessonNarrationAction } from "@/app/dashboard/studio/[projectId]/voice/actions";
 
 /**
@@ -224,10 +225,10 @@ function SceneRow({ scene, number, media, language }) {
         </span>
       </div>
       {media?.status === "ready" && media.url ? (
-        <CaptionedAudio src={media.url} words={media.words} fallback={scene.narration} language={language} />
+        <CaptionedAudio src={media.url} words={media.words} fallback={stripAudioTags(scene.narration)} language={language} />
       ) : (
         <p className="mt-2 text-sm leading-relaxed text-ink-soft" dir={language === "ar" ? "rtl" : "ltr"}>
-          {scene.narration}
+          {stripAudioTags(scene.narration)}
         </p>
       )}
       {/* The technical reason stays in studio_media.error; the user gets a plain message. */}

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { DEFAULT_TTS_MODEL } from "@/lib/elevenlabs/models";
+import { DEFAULT_TTS_MODEL, ttsModel } from "@/lib/elevenlabs/models";
+import { stripAudioTags } from "@/lib/elevenlabs/audio-tags";
 import { speakableText } from "@/lib/studio/voice/speakable";
 
 /**
@@ -16,10 +17,11 @@ export const NARRATION_HASH_VERSION = "n1";
  * would leave nothing to say. Deterministic, so hashes stay stable between runs.
  * @param {string} narration
  * @param {string} [language]
+ * @param {{ audioTags?: boolean }} [options] keep [audio tags] (Eleven v3/v4 only)
  */
-export function spokenNarration(narration, language = "") {
+export function spokenNarration(narration, language = "", options = {}) {
   const raw = String(narration ?? "").trim();
-  return speakableText(raw, language) || raw;
+  return speakableText(raw, language, options) || (options.audioTags ? raw : stripAudioTags(raw)) || raw;
 }
 
 /**
@@ -34,7 +36,7 @@ export function spokenNarration(narration, language = "") {
 export function narrationHash(narration, voice, language = "") {
   const payload = JSON.stringify([
     NARRATION_HASH_VERSION,
-    spokenNarration(narration, language),
+    spokenNarration(narration, language, { audioTags: ttsModel(voice?.modelId).audioTags }),
     voice?.voiceId ?? "",
     voice?.modelId || DEFAULT_TTS_MODEL,
     round(voice?.stability),

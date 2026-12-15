@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { audioTagPattern, stripAudioTags } from "../../elevenlabs/audio-tags.js";
 import { KeySchema, SCENE_TYPES, SceneSchema, StoryboardSchema } from "../schemas.js";
 
 /**
@@ -82,7 +83,7 @@ function clipBlock(value, max) {
 
 /** Words as a speaker would count them (Latin, Arabic, digits). */
 export function countWords(text) {
-  const matches = str(text).match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’.-]*/gu);
+  const matches = stripAudioTags(str(text)).match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’.-]*/gu);
   return matches ? matches.length : 0;
 }
 
@@ -118,6 +119,10 @@ export function cleanNarration(value) {
   s = s.replace(/```[\s\S]*?```/g, " "); // fenced code is never read aloud
   s = s.replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1"); // images
   s = s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1"); // links -> their text
+  // Audio tags ("[warm]") survive the bracket clean-up below; they are removed again before
+  // synthesis for models that cannot read them (see voice/speakable.js).
+  const tags = [];
+  s = s.replace(audioTagPattern(), (tag) => `\u0001${tags.push(tag) - 1}\u0002`);
   s = s.replace(/<[^>]+>/g, " "); // stray HTML / SSML tags
   s = s.replace(/`([^`]*)`/g, "$1");
   s = s.replace(/^\s{0,3}(#{1,6}|>|[-*+•]|\d+[.)])\s+/gm, ""); // headings, quotes, list markers
@@ -126,6 +131,7 @@ export function cleanNarration(value) {
   s = s.replace(/[*#_~^|<>{}[\]\\]/g, " ");
   s = s.replace(/\s+/g, " ").trim();
   s = s.replace(/\s+([,.;:!?،؛؟])/g, "$1");
+  s = s.replace(/\u0001(\d+)\u0002/g, (_, i) => tags[Number(i)] ?? "");
   return s.slice(0, 2500).trim();
 }
 

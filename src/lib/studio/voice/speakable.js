@@ -14,6 +14,8 @@
  * because the narration hash (voice/plan.js) is computed over it.
  */
 
+import { audioTagPattern, stripAudioTags } from "../../elevenlabs/audio-tags.js";
+
 const ARABIC_LETTER = "\\u0621-\\u064A\\u066E-\\u06D3\\u06FA-\\u06FF";
 const ARABIC_MARK = "\\u064B-\\u065F\\u0670";
 const TATWEEL = "\\u0640";
@@ -116,6 +118,8 @@ const CLAUSE_END = /[,،;؛:]+$/u;
 function endSentence(line) {
   const s = line.trim();
   if (!s) return "";
+  // A line that ends in an audio tag is left alone: "[pause]." would be noise.
+  if (/\]$/.test(s) && audioTagPattern().test(s.slice(s.lastIndexOf("[")))) return s;
   if (SENTENCE_END.test(s)) return s;
   if (!/[\p{L}\p{N}]/u.test(s)) return s;
   return `${s.replace(CLAUSE_END, "")}.`;
@@ -125,10 +129,15 @@ function endSentence(line) {
  * Narration -> the text actually spoken.
  * @param {string} text
  * @param {"ar" | "en" | string} [language]
+ * @param {{ audioTags?: boolean }} [options] audioTags: the voice model understands [tags]
+ *   (Eleven v3/v4); otherwise they are removed so they are never read aloud.
  * @returns {string}
  */
-export function speakableText(text, language = "ar") {
+export function speakableText(text, language = "ar", { audioTags = false } = {}) {
   let t = String(text ?? "");
+  if (!t.trim()) return "";
+  if (!audioTags) t = stripAudioTags(t);
+  else t = t.replace(audioTagPattern(), (tag) => ` ${tag} `);
   if (!t.trim()) return "";
 
   t = t.normalize("NFC").replace(/\r\n?/g, "\n");

@@ -172,12 +172,12 @@ export function plannerPrompt({ project, lesson, entry, content, instruction = "
 
 // --- Pass B: narration writer ---------------------------------------------------------------
 
-export function narrationInstructions({ language, level }) {
+export function narrationInstructions({ language, level, audioTags = false }) {
   const wpm = WORDS_PER_MINUTE[language] ?? 150;
   const common = `You are a script writer for educational voice-overs. You receive the storyboard of a
 lesson video (what is on screen in each scene) with a draft narration, and you rewrite EVERY
 scene's narration into natural spoken ${LANGUAGE_NAME[language] ?? "English"} for a professional voice
-actor (it is synthesized by ElevenLabs exactly as written, so every character you write is spoken).
+actor (it is synthesized by ElevenLabs exactly as written, so every character you write is spoken${audioTags ? ", except the audio tags described below" : ""}).
 Learner level: ${level}.
 
 SPEECH STYLE
@@ -201,7 +201,7 @@ RULES
   code, symbols, quotes, brackets, dots or operators aloud. Name at most one or two identifiers,
   written as plain words without punctuation (say "the get function on the users route", not
   "app.get('/users')").
-- Plain text only: NO Markdown, asterisks, hashes, bullets, emoji, URLs, brackets, slashes,
+- Plain text only: NO Markdown, asterisks, hashes, bullets, emoji, URLs, ${audioTags ? "other brackets" : "brackets"}, slashes,
   arrows, equals signs or other symbols. Normal sentence punctuation only; commas and full stops
   are the voice's pauses, so use them to pace the speech.
 - Write numbers, dates, units, symbols and abbreviations the way they must be SPOKEN (see language
@@ -242,8 +242,31 @@ ENGLISH RULES
   "ten thousand"; symbols as words ("percent", "dollars", "equals", "greater than").
 - Acronyms: write them so the voice reads them correctly ("API" is read letter by letter, "NASA"
   as a word); expand them the first time if needed.`;
-  return `${common}\n${languageRules}\n\nOUTPUT: { "scenes": [ { "id": string, "narration": string } ] }`;
+  return `${common}\n${languageRules}${audioTags ? `\n${AUDIO_TAG_RULES}` : ""}\n\nOUTPUT: { "scenes": [ { "id": string, "narration": string } ] }`;
 }
+
+// ElevenLabs prompting guidance for Eleven v3/v4 (best-practices > "Prompting Eleven v4"): audio
+// tags in square brackets direct the delivery; no SSML <break>; ellipses, capitals and
+// punctuation shape pacing. Tags must describe how the voice sounds, never a sound effect.
+const AUDIO_TAG_RULES = `
+AUDIO TAGS (the voice is Eleven v4: tags direct HOW a sentence is spoken and are never read aloud)
+- A tag is one or two English words in square brackets placed BEFORE the sentence it colours:
+  "[warm] Welcome back." Keep tags in English even in Arabic narration; never translate them.
+- Use them sparingly, like a good presenter: about one tag per two or three sentences, at most 3
+  per scene, and some scenes have none. Do not tag every sentence and never stack delivery tags.
+- Delivery tags (allowed): [warm], [calm], [curious], [thoughtful], [encouraging], [confident],
+  [serious], [softly], and [excited] only for a real win or payoff. Pacing tags: [pause] or
+  [long pause] for a beat before a key idea or after a question, at most one per scene.
+- Match the tag to the teaching moment: [warm] in the opening and outro, [curious] before a
+  question, [calm] for a careful explanation, [thoughtful] before a "why", [encouraging] before a
+  hard step, [serious] before a warning or common mistake.
+- Never use sound-effect, character or accent tags ([applause], [laughs], [whispers], [sighs],
+  [sings], [gunshot], music, "strong X accent"). A tag describes the voice, not an action or noise.
+- Never put a tag at the end of a sentence or scene, inside a word, or around code or terms. Tags
+  do not count toward the word budget. Do not change the words to suit a tag.
+- Other pacing tools: an ellipsis ("...") for a short thinking pause (rare), and CAPITALS on at
+  most one English word per scene for emphasis. Question and exclamation marks carry tone. Never
+  write SSML or <break> tags.`;
 
 /** Compact, screen-first description of a scene for the narration writer. */
 export function describeScene(scene) {

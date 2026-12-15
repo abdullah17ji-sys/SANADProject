@@ -14,7 +14,10 @@ vi.mock("@/mastra/studio/generate-structured", () => ({
   StudioAIError: ai.StudioAIError,
   generateStructured: ai.generateStructured,
 }));
-vi.mock("@/lib/studio/config", () => ({ hasOpenRouter: () => ai.configured.value }));
+vi.mock("@/lib/studio/config", () => ({
+  hasOpenRouter: () => ai.configured.value,
+  getStudioConfig: () => ({ ELEVENLABS_MODEL_ID: "eleven_multilingual_v2" }),
+}));
 vi.mock("@/repositories/studio-repository", async () => {
   const actual = await vi.importActual("@/repositories/studio-repository");
   return {

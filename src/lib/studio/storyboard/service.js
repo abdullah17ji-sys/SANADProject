@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { icons } from "lucide-react";
 import { LessonContentSchema } from "@/lib/studio/schemas";
-import { hasOpenRouter } from "@/lib/studio/config";
+import { getStudioConfig, hasOpenRouter } from "@/lib/studio/config";
 import { generateStructured, StudioAIError } from "@/mastra/studio/generate-structured";
 import {
   syllabusEntry,
@@ -27,6 +27,7 @@ import {
   targetSceneCount,
 } from "@/lib/studio/storyboard/prompts";
 import { loadStudioLesson } from "@/lib/studio/access";
+import { DEFAULT_TTS_MODEL, TTS_MODEL_IDS, ttsModel } from "@/lib/elevenlabs/models";
 
 /**
  * Video storyboard of a lesson (server-only). Runs under the caller's Supabase session, so RLS
@@ -61,6 +62,12 @@ function clearedError(lesson) {
   return lesson.error?.startsWith(ERROR_PREFIX) ? null : undefined;
 }
 
+/** Does the server's narration model (ELEVENLABS_MODEL_ID) read [audio tags]? */
+function voiceUsesAudioTags() {
+  const id = getStudioConfig().ELEVENLABS_MODEL_ID;
+  return ttsModel(TTS_MODEL_IDS.includes(id) ? id : DEFAULT_TTS_MODEL).audioTags;
+}
+
 /**
  * Pass B: rewrite every narration as spoken text. Returns the storyboard with polished narration
  * and re-estimated timing, or null if the writer failed (the caller keeps the planner's draft).
@@ -69,7 +76,12 @@ async function polishNarration({ project, lesson, storyboard, timeoutMs }) {
   const ids = new Set(storyboard.scenes.map((s) => s.id));
   const { data } = await generateStructured({
     role: "writer",
-    instructions: narrationInstructions({ language: project.language, level: project.level }),
+    instructions: narrationInstructions({
+      language: project.language,
+      level: project.level,
+      // Eleven v3/v4 direct delivery with [audio tags]; other models would read them aloud.
+      audioTags: voiceUsesAudioTags(),
+    }),
     prompt: narrationPrompt({ project, lesson, storyboard }),
     schema: NarrationPassSchema.refine(
       (d) => storyboard.scenes.every((s) => d.scenes.some((x) => x.id === s.id)),
