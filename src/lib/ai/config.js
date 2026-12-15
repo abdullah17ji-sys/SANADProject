@@ -22,7 +22,7 @@ const schema = z.object({
   AI_EMBEDDING_MODEL: z
     .string()
     .min(1)
-    .default("nvidia/nemotron-3-embed-1b:free"),
+    .default("nvidia/nemotron-3.5-embed-1b:free"),
   // Must equal the halfvec(N) dimension in the course_chunks migration.
   AI_EMBEDDING_DIMENSIONS: int(2048),
   // Asymmetric embedding models (Nemotron, E5, ...) need different prefixes for questions

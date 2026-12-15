@@ -23,7 +23,7 @@ each ending with a stop for the user's review.
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `document_embeddings`    | Dropped (guarded: refuses if non-empty), replaced by `course_chunks`                                                                          |
 | `chat_messages`          | Dropped and recreated with `chat_sessions`                                                                                                    |
-| Embeddings               | `nvidia/nemotron-3-embed-1b:free` on OpenRouter, 2048 dims → `halfvec(2048)`, prefixes `query: ` / `passage: `                                |
+| Embeddings               | `nvidia/nemotron-3.5-embed-1b:free` on OpenRouter, 2048 dims → `halfvec(2048)`, prefixes `query: ` / `passage: `                                |
 | Free tier                | ~20 req/min, 50 req/day without credits; free endpoints may retain/train on inputs. Fine for dev/demo; switching model = env change + reindex |
 | Chat model               | `AI_CHAT_MODEL=nvidia/nemotron-3-super-120b-a12b:free` (user's choice, 2026-10-07, after testing free models — see Sprint demo)               |
 | Chat writes              | Server-only (students read their history, cannot write/delete — protects the daily cap). Deviation from spec, made for security               |
