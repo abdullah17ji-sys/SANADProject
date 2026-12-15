@@ -33,6 +33,8 @@ import { createClient } from "@supabase/supabase-js";
 import { loadEnvFiles } from "./studio-render/env.mjs";
 import { claimNextJob, failJob, failStaleJobs, requeueJob } from "./studio-render/jobs.mjs";
 import { RenderCancelledError, renderJob } from "./studio-render/render.mjs";
+import { formatDuration } from "./studio-render/log.mjs";
+import os from "node:os";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvFiles([path.join(rootDir, ".env.local"), path.join(rootDir, ".env")]);
@@ -73,7 +75,11 @@ process.on("SIGTERM", () => process.emit("SIGINT"));
 async function runOne() {
   const job = await claimNextJob(supabase);
   if (!job) return false;
-  log(`[render] claimed job ${job.id} (lesson ${job.lesson_id})`);
+  const waited = job.created_at ? Date.now() - Date.parse(job.created_at) : null;
+  log(
+    `[render] claimed job ${job.id} (lesson ${job.lesson_id})` +
+      (waited != null ? `; it waited ${formatDuration(waited)} in the queue` : ""),
+  );
   current = { jobId: job.id, stop: null };
   const started = Date.now();
   try {
@@ -110,6 +116,11 @@ async function runOne() {
 
 async function main() {
   log(`[render] worker started (poll every ${pollMs} ms${once ? ", single job" : ""})`);
+  log(
+    `[render] machine: ${os.availableParallelism?.() ?? os.cpus().length} CPUs, ` +
+      `${(os.totalmem() / 1024 ** 3).toFixed(1)} GB RAM; node ${process.version}; ` +
+      `STUDIO_RENDER_CONCURRENCY=${process.env.STUDIO_RENDER_CONCURRENCY ?? "(default 4)"}`,
+  );
   const stale = await failStaleJobs(supabase).catch(() => 0);
   if (stale) log(`[render] marked ${stale} stale running job(s) as failed`);
 

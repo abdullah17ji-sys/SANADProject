@@ -1,5 +1,5 @@
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import os, { tmpdir } from "node:os";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { makeCancelSignal, renderMedia, selectComposition } from "@remotion/renderer";
@@ -12,6 +12,7 @@ import {
   reportProgress,
   signNarration,
 } from "./jobs.mjs";
+import { createJobLogger } from "./log.mjs";
 
 export const COMPOSITION_ID = "LessonVideo";
 
@@ -58,7 +59,19 @@ export class RenderCancelledError extends Error {
  * @param {{ supabase: any, job: any, rootDir: string, log?: (msg: string) => void,
  *   registerCancel?: (stop: () => void) => void }} ctx
  */
-export async function renderJob({ supabase, job, rootDir, log = console.log, registerCancel }) {
+export async function renderJob(ctx) {
+  const logger = createJobLogger({ log: ctx.log ?? console.log, jobId: ctx.job.id });
+  try {
+    return await renderJobWith(logger, ctx);
+  } catch (err) {
+    // A cancel is a normal outcome the worker already logs; everything else names its phase.
+    if (!(err instanceof RenderCancelledError)) logger.fail(err);
+    throw err;
+  }
+}
+
+async function renderJobWith(logger, { supabase, job, rootDir, log = console.log, registerCancel }) {
+  logger.phase("preparing", "loading the lesson and signing narration audio");
   await reportProgress(supabase, job.id, { progress: 1, message: "Preparing lesson" });
   const { project, lesson, narrationRows } = await loadRenderInputs(supabase, job);
 
@@ -71,10 +84,22 @@ export async function renderJob({ supabase, job, rootDir, log = console.log, reg
       `${built.stats.narrated} narrated`,
   );
 
+  logger.phase("bundling", "webpack bundle (built once per worker start, reused after)");
   await reportProgress(supabase, job.id, { progress: 3, message: "Bundling video components" });
   const serveUrl = await getBundle(rootDir, log);
 
+  logger.phase("selecting composition", "opens headless Chrome; the first run downloads it (~100 MB)");
   const composition = await selectComposition({ serveUrl, id: COMPOSITION_ID, inputProps });
+  const concurrency = renderConcurrency();
+  logger.info(
+    `video ${composition.width}x${composition.height} @ ${composition.fps} fps, ` +
+      `${composition.durationInFrames} frames (${(composition.durationInFrames / composition.fps).toFixed(0)}s)`,
+  );
+  logger.info(
+    `machine: ${os.availableParallelism?.() ?? os.cpus().length} CPUs, ` +
+      `${(os.totalmem() / 1024 ** 3).toFixed(1)} GB RAM, ${(os.freemem() / 1024 ** 3).toFixed(1)} GB free; ` +
+      `render concurrency ${concurrency}`,
+  );
 
   const { cancelSignal, cancel } = makeCancelSignal();
   let cancelled = false;
@@ -95,6 +120,7 @@ export async function renderJob({ supabase, job, rootDir, log = console.log, reg
   const workDir = await mkdtemp(path.join(tmpdir(), "sanad-render-"));
   const outputLocation = path.join(workDir, "lesson.mp4");
   try {
+    logger.phase("rendering frames", `${composition.durationInFrames} frames, ${concurrency} browser tabs`);
     report(5, "Rendering frames");
     try {
       await renderMedia({
@@ -106,8 +132,15 @@ export async function renderJob({ supabase, job, rootDir, log = console.log, reg
         cancelSignal,
         // Remotion's default (half the CPU threads) opens one browser tab per thread; on large
         // machines that runs out of memory mid-render ("browser crashed"). Cap it.
-        concurrency: renderConcurrency(),
-        onProgress: ({ progress, stitchStage }) => {
+        concurrency,
+        onProgress: ({ progress, stitchStage, renderedFrames, encodedFrames }) => {
+          logger.progress({
+            progress,
+            renderedFrames,
+            encodedFrames,
+            totalFrames: composition.durationInFrames,
+            stitchStage,
+          });
           report(
             5 + progress * 88,
             stitchStage === "muxing" ? "Mixing audio" : "Rendering frames",
@@ -120,6 +153,7 @@ export async function renderJob({ supabase, job, rootDir, log = console.log, reg
     }
     if (cancelled) throw new RenderCancelledError();
 
+    logger.phase("uploading", "reading the MP4 and sending it to storage");
     const running = await reportProgress(supabase, job.id, { progress: 95, message: "Uploading video" });
     if (!running) throw new RenderCancelledError();
 
@@ -129,6 +163,8 @@ export async function renderJob({ supabase, job, rootDir, log = console.log, reg
       .from(STUDIO_BUCKET)
       .upload(storagePath, file, { contentType: "video/mp4", upsert: true });
     if (uploadError) throw new Error(`Upload failed: ${uploadError.message}`);
+    logger.info(`uploaded ${(info.size / 1024 ** 2).toFixed(1)} MB to ${storagePath}`);
+    logger.phase("saving record");
 
     const durationMs = Math.round((composition.durationInFrames / composition.fps) * 1000);
     const { data: media, error: mediaError } = await supabase
@@ -167,6 +203,7 @@ export async function renderJob({ supabase, job, rootDir, log = console.log, reg
       durationMs,
     });
     if (!done) log(`[render] job ${job.id} finished but was cancelled meanwhile; video kept`);
+    logger.done(`${built.stats.scenes} scenes, ${built.stats.narrated} narrated`);
     return { storagePath, durationMs, mediaId: media.id };
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
