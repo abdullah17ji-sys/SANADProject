@@ -5,7 +5,7 @@ import { z } from "zod";
  * shared by the Mastra workflow (src/mastra/studio/pipeline), the route handler and the UI.
  * Safe to import in the browser.
  *
- *   brief -> syllabus -> for each lesson: content -> quiz -> storyboard -> final exam
+ *   brief -> syllabus -> for each lesson: content -> quiz -> storyboard -> narration -> final exam
  *
  * A task is { id, step, lessonId?, lessonTitle?, action: "run" | "skip", reason? }. Skipped
  * tasks still count toward progress (they finish instantly) so the bar moves evenly.
@@ -14,8 +14,8 @@ import { z } from "zod";
 export const PIPELINE_JOB_KIND = "pipeline";
 
 /** Every step, in execution order. */
-export const PIPELINE_STEPS = ["brief", "syllabus", "content", "quiz", "storyboard", "finalExam"];
-export const LESSON_STEPS = ["content", "quiz", "storyboard"];
+export const PIPELINE_STEPS = ["brief", "syllabus", "content", "quiz", "storyboard", "narration", "finalExam"];
+export const LESSON_STEPS = ["content", "quiz", "storyboard", "narration"];
 
 /** Lessons processed at the same time (each one runs its own steps in order). */
 export const LESSON_CONCURRENCY = 4;
@@ -27,6 +27,7 @@ export const STEP_WEIGHTS = {
   content: 4,
   quiz: 2,
   storyboard: 3,
+  narration: 2,
   finalExam: 3,
 };
 
@@ -54,6 +55,7 @@ export const PipelineOptionsSchema = z
         content: z.boolean().default(true),
         quizzes: z.boolean().default(true),
         storyboard: z.boolean().default(true),
+        narration: z.boolean().default(true),
         finalExam: z.boolean().default(true),
       })
       // prefault: zod 4's .default() returns the value as-is, without the inner defaults.
@@ -105,9 +107,10 @@ const isReady = (status, value) => status === "ready" && value != null;
  * @param {Array<{ id: string, title?: string, content?: object | null, contentStatus?: string,
  *   quiz?: object | null, quizStatus?: string, storyboard?: object | null, storyboardStatus?: string }>} lessons
  * @param {ReturnType<typeof readPipelineOptions>} options
+ * @param {{ narration: boolean }} capabilities narration = ElevenLabs configured
  * @returns {Array<{ lessonId: string, lessonTitle: string, tasks: object[] }>}
  */
-export function planLessonTasks(lessons, options) {
+export function planLessonTasks(lessons, options, { narration }) {
   const { regenerate, include } = options;
   return (lessons ?? []).map((lesson) => {
     const decide = (step, included, exists) => {
@@ -125,6 +128,13 @@ export function planLessonTasks(lessons, options) {
         include.storyboard,
         isReady(lesson.storyboardStatus, lesson.storyboard) && !contentRuns,
       ),
+      !include.narration
+        ? task("narration", "skip", "excluded", lesson)
+        : !narration
+          ? task("narration", "skip", "not_configured", lesson)
+          : // Always "run": the voice service caches per scene by source hash, so unchanged
+            // scenes cost nothing and edited ones are re-voiced.
+            task("narration", "run", undefined, lesson),
     ];
     return { lessonId: lesson.id, lessonTitle: lesson.title ?? "", tasks };
   });
@@ -138,9 +148,9 @@ export function planFinalExamTask(project, options) {
 }
 
 /** Placeholder lesson tasks used for the progress estimate before the syllabus exists. */
-export function estimateLessonTasks(count, options) {
+export function estimateLessonTasks(count, options, capabilities) {
   const fake = Array.from({ length: Math.max(0, count) }, (_, i) => ({ id: `estimate-${i}`, title: "" }));
-  return planLessonTasks(fake, options);
+  return planLessonTasks(fake, options, capabilities);
 }
 
 /** Lessons in a syllabus (0 without one). */
@@ -154,7 +164,7 @@ export function flattenPlan({ projectTasks = [], lessonGroups = [], finalExam = 
 }
 
 /** Whole plan for a project as it is now (what the UI previews before a run). */
-export function planPipeline({ project, lessons, options: rawOptions }) {
+export function planPipeline({ project, lessons, options: rawOptions, capabilities }) {
   const options = readPipelineOptions(rawOptions);
   const projectTasks = planProjectTasks(project, options, { lessonCount: lessons?.length ?? 0 });
   const resyllabus = projectTasks[1].action === "run";
@@ -163,8 +173,9 @@ export function planPipeline({ project, lessons, options: rawOptions }) {
         syllabusLessonCount(project?.syllabus) || DEFAULT_LESSON_ESTIMATE,
         // A new syllabus means new lessons: everything included will run.
         { ...options, regenerate: true },
+        capabilities,
       )
-    : planLessonTasks(lessons, options);
+    : planLessonTasks(lessons, options, capabilities);
   return {
     options,
     estimated: resyllabus,
@@ -231,13 +242,14 @@ const STAGE_RANK = { idea: 0, brief: 1, syllabus: 2, content: 3, media: 4, ready
  * Stage after a run, from what actually exists. Only ever moves forward, and never touches a
  * published/archived project.
  *   content: every lesson has content
- *   media:   + every lesson has a storyboard
+ *   media:   + every lesson has a storyboard and full narration
  *   ready:   + every lesson has a quiz and the course has a final exam
  * @param {{ stage: string, finalExam?: object | null }} project
  * @param {Array<{ id: string, contentStatus: string, quizStatus: string, storyboardStatus: string }>} lessons
+ * @param {Record<string, { ready: number, total: number }>} narration per lesson id
  * @returns {string} the stage to store (may equal the current one)
  */
-export function computeFinalStage(project, lessons) {
+export function computeFinalStage(project, lessons, narration = {}) {
   const current = project?.stage ?? "idea";
   if (current === "published" || current === "archived") return current;
   const list = lessons ?? [];
@@ -245,13 +257,19 @@ export function computeFinalStage(project, lessons) {
   if (list.length) {
     const all = (pred) => list.every(pred);
     const contentDone = all((l) => l.contentStatus === "ready");
-    const mediaDone = contentDone && all((l) => l.storyboardStatus === "ready");
+    const mediaDone =
+      contentDone &&
+      all((l) => l.storyboardStatus === "ready" && isNarrated(narration[l.id]));
     const assessDone = all((l) => l.quizStatus === "ready") && Boolean(project?.finalExam);
     if (mediaDone && assessDone) target = "ready";
     else if (mediaDone) target = "media";
     else if (contentDone) target = "content";
   }
   return (STAGE_RANK[target] ?? 0) > (STAGE_RANK[current] ?? 0) ? target : current;
+}
+
+export function isNarrated(entry) {
+  return Boolean(entry && entry.total > 0 && entry.ready >= entry.total);
 }
 
 /** Tally of finished task statuses. */

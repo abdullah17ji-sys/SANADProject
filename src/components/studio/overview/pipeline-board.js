@@ -11,6 +11,8 @@ import {
   Film,
   Lightbulb,
   ListTree,
+  Mic,
+  MicOff,
   Rocket,
   TriangleAlert,
 } from "lucide-react";
@@ -23,6 +25,7 @@ const ICONS = {
   content: BookOpenText,
   assessments: CircleHelp,
   storyboard: Clapperboard,
+  voice: Mic,
   video: Film,
   publish: Rocket,
 };
@@ -34,6 +37,7 @@ const TAB_PATH = {
   lessons: "/lessons",
   assessments: "/assessments",
   storyboard: "/storyboard",
+  voice: "/voice",
   video: "/video",
   publish: "/publish",
 };
@@ -116,7 +120,7 @@ export function PipelineBoard({ projectId, stats, completion }) {
 function StageCard({ stage, index, href }) {
   const t = useTranslations("Studio.overview");
   const style = STATE_STYLE[stage.state] ?? STATE_STYLE.todo;
-  const Icon = ICONS[stage.key];
+  const Icon = stage.key === "voice" && stage.state === "off" ? MicOff : ICONS[stage.key];
   const hasFraction = typeof stage.total === "number" && stage.total > 0 && stage.key !== "syllabus";
   const percent = hasFraction ? Math.round((Math.min(stage.done, stage.total) / stage.total) * 100) : null;
   const name = t(`stages.${stage.key}`);
@@ -189,6 +193,9 @@ function describe(stage, t) {
       )}`;
     case "storyboard":
       return needsLessons ? t("counts.needsSyllabus") : t("counts.storyboards", fraction);
+    case "voice":
+      if (stage.state === "off") return t("counts.voiceOff");
+      return needsLessons ? t("counts.needsSyllabus") : t("counts.voiced", fraction);
     case "video":
       return needsLessons ? t("counts.needsSyllabus") : t("counts.rendered", fraction);
     case "publish":

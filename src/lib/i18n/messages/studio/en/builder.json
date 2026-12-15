@@ -136,7 +136,7 @@
       "hint": "Plan the scenes, check them, then make the video.",
       "hintPlan": "First, AI plans the video: its scenes, on-screen text and script. You can preview and edit them before making the video.",
       "hintRender": "The scenes are ready. Preview or edit them, then make the video file students will watch.",
-      "hintDone": "The video is ready. If you change the scenes, make it again.",
+      "hintDone": "The video is ready. If you change the scenes or the voice, make it again.",
       "phasePlan": "Part 1 of 2: plan the scenes",
       "phaseRender": "Part 2 of 2: make the video",
       "locked": "Write the lesson content first.",
@@ -146,7 +146,9 @@
       "previewScenes": "Preview scenes",
       "editScenes": "Edit scenes",
       "replan": "Re-plan scenes",
-      "open": "Watch"
+      "open": "Watch",
+      "hintRenderVoice": "The scenes are ready. Making the video first records the voice-over for each scene's script, then produces the video with sound and captions.",
+      "voiceSettings": "Voice"
     }
   },
   "state": {
@@ -174,7 +176,8 @@
     "published": "Added to the course: {materials, plural, =0 {no new files} one {# file} other {# files}}, {quizzes, plural, =0 {no new quizzes} one {# quiz} other {# quizzes}}.",
     "alreadyPublished": "This lesson is in the course.",
     "nextLesson": "Next lesson",
-    "addNext": "Add the next lesson"
+    "addNext": "Add the next lesson",
+    "narrating": "Recording the voice-over… Keep this page open."
   },
   "errors": {
     "unauthenticated": "Your session has ended. Please sign in again.",
@@ -188,7 +191,10 @@
     "busy": "The course is already being updated. Please wait a moment.",
     "section_full": "This section is full. Start a new section for the next lesson.",
     "too_many_sections": "This course has the maximum number of sections.",
-    "unknown": "Something went wrong. Please try again."
+    "unknown": "Something went wrong. Please try again.",
+    "voice_partial": "Some scenes couldn't be voiced. Please try again; scenes that are already done are kept.",
+    "no_voice": "Choose a voice for this course first (Voice), then make the video.",
+    "voice_quota": "The voice service is out of credit, so the voice-over can't be recorded right now. Add voice credit, then make the video again."
   },
   "preview": {
     "open": "Preview as student",

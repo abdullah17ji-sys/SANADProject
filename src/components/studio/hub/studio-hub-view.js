@@ -13,6 +13,7 @@ import {
   Languages,
   Lightbulb,
   Loader2,
+  Mic,
   Rocket,
   Trash2,
   Wand2,
