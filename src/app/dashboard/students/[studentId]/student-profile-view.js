@@ -64,7 +64,7 @@ export function StudentProfileView({ student }) {
         <StatCard
           icon={Trophy}
           label={t("stats.avgScore")}
-          value={student.avgScore == null ? "—" : `${student.avgScore}%`}
+          value={student.avgScore == null ? "-" : `${student.avgScore}%`}
           hint={t("stats.attempts", { count: student.quizzes.length })}
         />
         <StatCard

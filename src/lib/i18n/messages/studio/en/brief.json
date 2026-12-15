@@ -1,7 +1,7 @@
 {
   "hub": {
     "title": "From an idea to a complete course",
-    "lead": "Describe what you want to teach. The studio drafts the course brief, the syllabus, every lesson and its quiz, then storyboards, narrates and animates each lesson into a video — you review and edit every step before publishing it to your academy.",
+    "lead": "Describe what you want to teach. The studio drafts the course brief, the syllabus, every lesson and its quiz, then storyboards, narrates and animates each lesson into a video - you review and edit every step before publishing it to your academy.",
     "pipelineLabel": "How AI Studio builds your course",
     "pipeline": {
       "brief": "Brief",
@@ -67,7 +67,7 @@
       "title": "Your projects",
       "count": "{count, plural, one {# project} other {# projects}}",
       "empty": "No projects yet",
-      "emptyBody": "Start with an idea on the left — your courses in progress will appear here.",
+      "emptyBody": "Start with an idea on the left - your courses in progress will appear here.",
       "updated": "Updated {date}",
       "delete": "Delete project “{name}”",
       "deleteShort": "Delete project",
@@ -113,7 +113,7 @@
     "not_found": "This project was not found, or it isn't yours.",
     "invalid": "Some fields need attention. Check the highlighted fields and try again.",
     "not_configured": "AI generation isn't available right now. You can still write the brief yourself.",
-    "timeout": "The AI took too long to answer. Please try again — a shorter idea or instruction can help.",
+    "timeout": "The AI took too long to answer. Please try again - a shorter idea or instruction can help.",
     "unavailable": "The AI service is unavailable right now. Please try again in a moment.",
     "invalid_output": "The AI returned a brief that didn't pass our quality checks. Please try again.",
     "forbidden": "You don't have permission to do this. Only academy owners can use AI Studio.",
@@ -137,7 +137,7 @@
     "addPrerequisite": "Add prerequisite",
     "prerequisiteN": "Prerequisite {n}",
     "outcomes": "Learning outcomes",
-    "outcomesHint": "“By the end of this course, the learner will be able to …” — start each with a measurable verb (explain, apply, build…), from foundational to advanced. 2 to 12.",
+    "outcomesHint": "“By the end of this course, the learner will be able to …” - start each with a measurable verb (explain, apply, build…), from foundational to advanced. 2 to 12.",
     "addOutcome": "Add outcome",
     "outcomeN": "Outcome {n}",
     "details": "Details",
@@ -164,15 +164,15 @@
     "intakeHint": "What the AI starts from. Save changes, then regenerate the brief to apply them.",
     "saveIntake": "Save inputs",
     "intakeSaved": "Inputs saved",
-    "intakeSavedRegenerate": "Saved — regenerate the brief to apply",
+    "intakeSavedRegenerate": "Saved - regenerate the brief to apply",
     "tipsTitle": "What makes a strong brief",
     "tips": {
       "one": "A precise audience: what they already know and why they're here.",
       "two": "Outcomes learners can demonstrate, not topics you'll cover.",
-      "three": "A realistic length — every later step is sized from it."
+      "three": "A realistic length - every later step is sized from it."
     },
     "emptyTitle": "Let's design your course",
-    "emptyBody": "Generate a professional course brief from your idea. It becomes the foundation for the syllabus, lessons, quizzes and videos — and you can edit every word.",
+    "emptyBody": "Generate a professional course brief from your idea. It becomes the foundation for the syllabus, lessons, quizzes and videos - and you can edit every word.",
     "includes": {
       "audience": "A sharp profile of your target learner",
       "outcomes": "Measurable learning outcomes using Bloom's verbs",
@@ -189,7 +189,7 @@
       "scope": "Sizing the scope and the length",
       "titles": "Polishing the title and description"
     },
-    "elapsed": "{seconds}s elapsed — this usually takes under a minute.",
+    "elapsed": "{seconds}s elapsed - this usually takes under a minute.",
     "generateTitle": "Generate with AI",
     "generateHint": "Replace this draft with a brief generated from your idea and inputs.",
     "refineTitle": "Refine with AI",

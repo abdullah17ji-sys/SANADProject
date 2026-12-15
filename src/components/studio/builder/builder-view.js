@@ -85,7 +85,7 @@ export function BuilderView({ data, aiConfigured }) {
           <span className="min-w-0">
             <span className="block text-xs font-semibold tracking-wide uppercase">{t("continue.eyebrow")}</span>
             <span className="mt-0.5 block truncate text-sm font-semibold" dir="auto">
-              {current.number} · {current.title} — {t(`steps.${current.next}.name`)}
+              {current.number} · {current.title} - {t(`steps.${current.next}.name`)}
             </span>
           </span>
           <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />

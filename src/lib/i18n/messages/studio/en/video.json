@@ -55,7 +55,7 @@
     "error": "This video could not be played."
   },
   "job": {
-    "queued": "Queued — your video will start rendering shortly",
+    "queued": "Queued - your video will start rendering shortly",
     "queuedLong": "Still waiting to start. This can take a while when many videos are in line; you can leave this page and come back.",
     "phase": {
       "preparing": "Preparing the lesson…",

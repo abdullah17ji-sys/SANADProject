@@ -29,7 +29,7 @@
     "progressLabel": "Quiz generation progress",
     "current": "Now: {title}",
     "done": "{ok, plural, =0 {No quizzes generated} one {# quiz generated} other {# quizzes generated}}",
-    "doneWithFailures": "{ok} generated, {failed} failed — you can retry them individually.",
+    "doneWithFailures": "{ok} generated, {failed} failed - you can retry them individually.",
     "stopped": "Stopped before the end. Run it again to continue with the remaining lessons.",
     "needsContent": "{count, plural, one {# lesson needs its content before it can get a quiz.} other {# lessons need their content before they can get a quiz.}}"
   },
@@ -52,7 +52,7 @@
   "errors": {
     "unauthenticated": "Your session has expired. Sign in again.",
     "not_found": "This lesson or project no longer exists.",
-    "invalid": "This can't be done yet — make sure the lesson content (or the syllabus) is ready and the quiz is valid.",
+    "invalid": "This can't be done yet - make sure the lesson content (or the syllabus) is ready and the quiz is valid.",
     "not_configured": "AI generation isn't available right now.",
     "timeout": "The AI took too long to answer. Try again.",
     "unavailable": "The AI service is unavailable right now. Try again in a moment.",
@@ -80,7 +80,7 @@
     "generating": "Writing the final exam across all modules… this can take a couple of minutes.",
     "empty": "No final exam yet. Generate one once most lessons have their content.",
     "typeMix": "{mcq} multiple choice · {tf} true/false",
-    "contentHint": "{ready} of {total} lessons have content. The exam draws on their key points and summaries — more content makes a better exam.",
+    "contentHint": "{ready} of {total} lessons have content. The exam draws on their key points and summaries - more content makes a better exam.",
     "delete": "Delete exam",
     "confirmDelete": "Delete the final exam?"
   },

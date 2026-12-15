@@ -108,7 +108,7 @@ export function InstructorOverview({ name, overview }) {
         <MetricTile
           icon={Award}
           value={
-            overview.avgQuizScore == null ? "—" : `${overview.avgQuizScore}%`
+            overview.avgQuizScore == null ? "-" : `${overview.avgQuizScore}%`
           }
           label={t("metrics.avgQuizScore")}
           hint={

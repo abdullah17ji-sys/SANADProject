@@ -97,7 +97,7 @@ export function StudentOverview({ name, photoUrl, dashboard }) {
         />
         <StatTile
           icon={Target}
-          value={stats.avgQuizScore == null ? "—" : `${stats.avgQuizScore}%`}
+          value={stats.avgQuizScore == null ? "-" : `${stats.avgQuizScore}%`}
           label={t("stats.avgQuizScore")}
           hint={
             stats.avgQuizScore == null

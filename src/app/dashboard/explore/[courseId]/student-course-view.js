@@ -351,7 +351,7 @@ function CertificateSection({ certificate }) {
                     </span>
                     <span className="sr-only">
                       {" "}
-                      — {r.met ? t("criteria.done") : t("criteria.notDone")}
+                      - {r.met ? t("criteria.done") : t("criteria.notDone")}
                     </span>
                     {r.detail ? (
                       <span className="block text-[12px] text-ink-muted">

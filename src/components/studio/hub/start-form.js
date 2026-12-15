@@ -159,7 +159,7 @@ export function StartForm({ courses, configured }) {
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.title}
-                    {c.projectId ? ` — ${t("inStudio")}` : ""}
+                    {c.projectId ? ` - ${t("inStudio")}` : ""}
                   </option>
                 ))}
               </select>

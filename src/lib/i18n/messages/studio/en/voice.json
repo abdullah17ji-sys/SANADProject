@@ -113,7 +113,7 @@
     "scene": "Scene {n}",
     "result": "{generated} narrated, {skipped} unchanged, {failed} failed.",
     "selectVoiceFirst": "Select and save a narrator voice before generating narration.",
-    "unsavedHint": "You have unsaved voice changes. Narration uses the saved voice — save first to apply them."
+    "unsavedHint": "You have unsaved voice changes. Narration uses the saved voice - save first to apply them."
   },
   "status": {
     "none": "Not narrated",

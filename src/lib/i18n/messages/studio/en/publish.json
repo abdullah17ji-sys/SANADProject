@@ -2,7 +2,7 @@
   "eyebrow": "Final step",
   "title": "Publish to SANAD",
   "subtitle": "Turn this project into a real course in your academy, with videos, lesson notes and quizzes in syllabus order.",
-  "draftNote": "The course is created as a draft. Review it in Courses and publish it when you're ready — students can't see or enroll in it before that.",
+  "draftNote": "The course is created as a draft. Review it in Courses and publish it when you're ready - students can't see or enroll in it before that.",
   "republishNote": "Re-publishing updates the same course: changed lessons are replaced, unchanged files are kept, nothing is duplicated and student progress is preserved.",
   "course": {
     "title": "Your SANAD course",
@@ -96,7 +96,7 @@
     "removed": "{count, number} removed",
     "skippedQuestions": "{count, plural, one {# question} other {# questions}} could not be converted to SANAD's format and {count, plural, one {was} other {were}} skipped.",
     "warningsTitle": "Some items were skipped",
-    "warningLesson": "{item} — lesson {lesson}: {reason}",
+    "warningLesson": "{item} - lesson {lesson}: {reason}",
     "warningCourse": "{item}: {reason}",
     "openCourse": "Open the course",
     "dismiss": "Dismiss",
@@ -128,9 +128,9 @@
     "busy": "A publish is already running for this project. Wait for it to finish.",
     "unavailable": "The service is unavailable. Try again in a moment.",
     "unknown": "Publishing failed. Try again.",
-    "partial": "Publishing stopped part-way. Everything created so far is kept — run it again to finish without duplicates."
+    "partial": "Publishing stopped part-way. Everything created so far is kept - run it again to finish without duplicates."
   },
-  "lastFailed": "The last publish attempt didn't finish. Run it again — nothing will be duplicated.",
+  "lastFailed": "The last publish attempt didn't finish. Run it again - nothing will be duplicated.",
   "lessons": {
     "title": "Lessons",
     "subtitle": "They appear in the course in this order.",
@@ -139,12 +139,12 @@
     "video": "Video",
     "ready": "Ready",
     "missing": "Not ready",
-    "empty": "No lessons yet — create the syllabus first.",
+    "empty": "No lessons yet - create the syllabus first.",
     "show": "Show all {count, number} lessons",
     "hide": "Show fewer"
   },
   "format": {
     "title": "How lessons appear to students",
-    "body": "Videos play in the lesson viewer. Lesson notes are published as a slide deck (.pptx) — the format SANAD's lesson viewer shows inline with crisp Arabic and English text. It also opens in PowerPoint or Google Slides, and the course AI assistant can answer from it."
+    "body": "Videos play in the lesson viewer. Lesson notes are published as a slide deck (.pptx) - the format SANAD's lesson viewer shows inline with crisp Arabic and English text. It also opens in PowerPoint or Google Slides, and the course AI assistant can answer from it."
   }
 }

@@ -305,7 +305,7 @@ function LessonRow({
             <KindBadge kind={lesson.kind} />
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {Number.isFinite(duration) && duration > 0 ? formatMinutes(duration) : "—"}
+              {Number.isFinite(duration) && duration > 0 ? formatMinutes(duration) : "-"}
             </span>
             {hasContent ? (
               <span className="inline-flex items-center gap-1 text-success">
@@ -411,7 +411,7 @@ function LessonRow({
               >
                 {LESSON_KINDS.map((k) => (
                   <option key={k} value={k}>
-                    {t(`kinds.${k}`)} — {t(`kindHints.${k}`)}
+                    {t(`kinds.${k}`)} - {t(`kindHints.${k}`)}
                   </option>
                 ))}
               </select>

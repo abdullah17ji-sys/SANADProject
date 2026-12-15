@@ -175,7 +175,7 @@ export function SummaryScene({ scene, timing }) {
                 {item.detail ? (
                   <span
                     style={{ fontWeight: 400, color: c.textMuted }}
-                  >{` — ${item.detail}`}</span>
+                  >{` - ${item.detail}`}</span>
                 ) : null}
               </div>
             </div>

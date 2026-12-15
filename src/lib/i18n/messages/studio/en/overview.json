@@ -54,7 +54,7 @@
     "hours": "{hours, number} h",
     "durationHM": "{hours, number} h {minutes, number} min",
     "durationM": "{minutes, number} min",
-    "none": "—",
+    "none": "-",
     "languages": {
       "ar": "Arabic",
       "en": "English"

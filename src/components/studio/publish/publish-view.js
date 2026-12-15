@@ -611,7 +611,7 @@ function Outcome({ t, outcome, lessons, course, onDismiss }) {
     ["created", "updated", "unchanged", "removed"]
       .filter((k) => summary?.[group]?.[k] > 0)
       .map((k) => t(`result.${k}`, { count: summary[group][k] }))
-      .join(" · ") || "—";
+      .join(" · ") || "-";
 
   return (
     <section

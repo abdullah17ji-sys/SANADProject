@@ -93,9 +93,9 @@ export function AttendanceView({ courseId, report }) {
                     iso={session.startedAt ?? session.scheduledDate}
                     locale={locale}
                   />
-                  {" — "}
+                  {" - "}
                   {t("attendance.length", { count: session.lengthMinutes })}
-                  {" — "}
+                  {" - "}
                   {t("attendance.present", {
                     present: session.attendees.filter((a) => a.attended).length,
                     total: session.attendees.length,

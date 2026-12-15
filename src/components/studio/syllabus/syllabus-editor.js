@@ -434,7 +434,7 @@ function TotalsCard({ draft, brief }) {
       <Stat icon={Clock} label={t("totals.duration")} value={formatMinutes(totals.minutes)} />
       <div className="space-y-2 sm:border-s sm:border-border sm:ps-5">
         <p className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-ink-muted">
-          <span>{t("totals.target", { target: totals.targetMinutes ? formatMinutes(totals.targetMinutes) : "—" })}</span>
+          <span>{t("totals.target", { target: totals.targetMinutes ? formatMinutes(totals.targetMinutes) : "-" })}</span>
           <span className={cx("font-semibold", statusTone)}>{t(`totals.status.${totals.status}`)}</span>
         </p>
         <div

@@ -497,7 +497,7 @@
     "checklist": {
       "title": "خطوات متبقية",
       "percentComplete": "{percent}% مكتمل",
-      "allDone": "كل شيء جاهز — أحسنت!",
+      "allDone": "كل شيء جاهز - أحسنت!",
       "items": {
         "createCourse": {
           "title": "أنشئ أول دورة",

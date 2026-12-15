@@ -199,7 +199,7 @@ function Body({ scene, brand }) {
           <div className="grid min-h-0 flex-1 grid-cols-2 gap-1.5">
             {[scene.left, scene.right].map((col, i) => (
               <div key={i} className="min-w-0 rounded-md border p-1" style={{ borderColor: i ? brand.accentColor : brand.primaryColor }}>
-                <p className="truncate text-[8px] font-bold" style={{ color: i ? brand.accentColor : brand.primaryColor }}>{col?.title || "—"}</p>
+                <p className="truncate text-[8px] font-bold" style={{ color: i ? brand.accentColor : brand.primaryColor }}>{col?.title || "-"}</p>
                 {(col?.points ?? []).slice(0, 4).map((p, j) => (
                   <p key={j} className="truncate text-[7px]" style={muted}>{p}</p>
                 ))}
@@ -236,7 +236,7 @@ function Body({ scene, brand }) {
           ) : (
             <Placeholder width="80%" color={brand.textColor} />
           )}
-          {scene.quote?.author ? <p className="text-[7px] font-semibold" style={muted}>— {scene.quote.author}</p> : null}
+          {scene.quote?.author ? <p className="text-[7px] font-semibold" style={muted}>- {scene.quote.author}</p> : null}
         </div>
       );
     case "outro":

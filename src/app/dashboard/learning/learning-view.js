@@ -106,7 +106,7 @@ export function LearningView({ profile, dashboard }) {
               <StatTile
                 icon={Target}
                 value={
-                  stats.avgQuizScore == null ? "—" : `${stats.avgQuizScore}%`
+                  stats.avgQuizScore == null ? "-" : `${stats.avgQuizScore}%`
                 }
                 label={t("learning.stats.avgQuizScore")}
               />

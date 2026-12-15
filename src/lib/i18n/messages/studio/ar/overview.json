@@ -54,7 +54,7 @@
     "hours": "{hours, number} ساعة",
     "durationHM": "{hours, number} س {minutes, number} د",
     "durationM": "{minutes, number} دقيقة",
-    "none": "—",
+    "none": "-",
     "languages": {
       "ar": "العربية",
       "en": "الإنجليزية"

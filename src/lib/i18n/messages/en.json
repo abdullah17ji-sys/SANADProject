@@ -208,7 +208,7 @@
       "instructor": {
         "greeting": "Welcome, teacher of generations!"
       },
-      "building": "Welcome — we're still building the rest of the system!",
+      "building": "Welcome - we're still building the rest of the system!",
       "backHome": "Back to the homepage"
     },
     "dashboardGreeting": {
@@ -352,7 +352,7 @@
   },
   "Academy": {
     "createTitle": "Create your academy",
-    "createSubtitle": "Your academy is home to all your courses. Set it up once — you can change everything later.",
+    "createSubtitle": "Your academy is home to all your courses. Set it up once - you can change everything later.",
     "editTitle": "Academy settings",
     "editSubtitle": "Update how your academy looks and who can find it.",
     "sections": {
@@ -385,17 +385,17 @@
       "saving": "Saving…",
       "saved": "Saved",
       "logoDrop": "Drop your logo here, or click to choose",
-      "logoReady": "New logo ready — it's saved when you save the academy.",
+      "logoReady": "New logo ready - it's saved when you save the academy.",
       "logoAdjust": "Adjust",
       "logoClear": "Remove selection",
       "newLogo": "New academy logo",
       "viewPublic": "View public page",
       "coverLabel": "Cover banner",
-      "coverHint": "Shown across the top of your public page. PNG, JPG or WebP — you can position it before saving. Without one, your brand color is used.",
+      "coverHint": "Shown across the top of your public page. PNG, JPG or WebP - you can position it before saving. Without one, your brand color is used.",
       "coverDrop": "Drop a cover image here, or click to choose",
       "currentCover": "Current cover banner",
       "newCover": "New cover banner",
-      "coverReady": "New cover ready — it's saved when you save the academy.",
+      "coverReady": "New cover ready - it's saved when you save the academy.",
       "removeCover": "Remove the current cover (use the brand color instead)"
     },
     "fields": {
@@ -497,7 +497,7 @@
     "checklist": {
       "title": "Remaining steps",
       "percentComplete": "{percent}% complete",
-      "allDone": "All set — nice work!",
+      "allDone": "All set - nice work!",
       "items": {
         "createCourse": {
           "title": "Create your first course",

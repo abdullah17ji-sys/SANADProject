@@ -61,7 +61,7 @@
     "body": "AI generation isn't available right now. You can still write and edit lessons yourself."
   },
   "errors": {
-    "invalid": "This request isn't valid — the lesson may no longer be in the syllabus.",
+    "invalid": "This request isn't valid - the lesson may no longer be in the syllabus.",
     "unauthenticated": "Your session has expired. Sign in again.",
     "not_found": "This lesson no longer exists.",
     "not_configured": "AI generation isn't available right now.",

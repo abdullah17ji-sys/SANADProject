@@ -121,7 +121,7 @@ export function CertificateView({ code, certificate, origin = "" }) {
             dir="auto"
             className="mt-2 border-b-2 border-[#c9a45c]/60 px-6 pb-2 text-2xl font-semibold sm:mt-3 sm:text-4xl"
           >
-            {certificate.studentName || "—"}
+            {certificate.studentName || "-"}
           </p>
           <p className="mt-3 text-sm text-[#5b6b63] sm:mt-5 sm:text-base">
             {t("completed")}
