@@ -77,6 +77,7 @@ export function AuthSplitLayout({
       {/* Brand panel — decorative, so it is hidden from assistive tech order
           only by virtue of being purely presentational content. */}
       <aside
+        data-surface="dark"
         className={
           "relative hidden w-1/2 overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 " +
           theme.bg
