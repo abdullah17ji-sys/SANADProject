@@ -6,7 +6,13 @@ import { cx } from "@/components/courses/ui";
  * ExtraBold section heading over a 3px ink rule, with optional meta text and an
  * end-aligned link ("All courses"). The arrow flips in RTL.
  */
-export function SectionHead({ title, as: Heading = "h2", meta, link, className }) {
+export function SectionHead({
+  title,
+  as: Heading = "h2",
+  meta,
+  link,
+  className,
+}) {
   return (
     <div
       className={cx(

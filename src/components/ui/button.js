@@ -6,7 +6,8 @@ import { cx } from "@/components/courses/ui";
 // border keeps a visible edge in forced-colours mode, where fills are dropped.
 const KINDS = {
   gold: "border-2 border-transparent bg-warm text-warm-foreground hover:brightness-95",
-  green: "border-2 border-transparent bg-surface-green text-white hover:bg-green-deep",
+  green:
+    "border-2 border-transparent bg-surface-green text-white hover:bg-green-deep",
   outline: "border-2 border-current bg-transparent hover:bg-ink/5",
   dark: "border-2 border-transparent bg-ink text-paper hover:bg-ink-soft",
 };
@@ -36,13 +37,20 @@ export function Button({
 }) {
   const onGreen = surface === "green";
   const look =
-    kind === "outline" && onGreen ? OUTLINE_ON_GREEN : (KINDS[kind] ?? KINDS.gold);
+    kind === "outline" && onGreen
+      ? OUTLINE_ON_GREEN
+      : (KINDS[kind] ?? KINDS.gold);
   const classes = cx(BASE, look, className);
   const surfaceProps = onGreen ? { "data-surface": "green" } : {};
 
   if (href && disabled) {
     return (
-      <span {...rest} {...surfaceProps} aria-disabled="true" className={classes}>
+      <span
+        {...rest}
+        {...surfaceProps}
+        aria-disabled="true"
+        className={classes}
+      >
         {children}
       </span>
     );

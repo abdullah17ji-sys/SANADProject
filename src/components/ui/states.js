@@ -23,7 +23,9 @@ export function EmptyCard({
         </span>
       ) : null}
       <Heading className="font-display text-xl text-ink">{title}</Heading>
-      {body ? <p className="max-w-prose text-base text-ink-soft">{body}</p> : null}
+      {body ? (
+        <p className="max-w-prose text-base text-ink-soft">{body}</p>
+      ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );

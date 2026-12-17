@@ -19,7 +19,9 @@ export function StatsRow({ items, className }) {
           key={item.key ?? i}
           className="flex min-w-0 flex-col border-border sm:flex-1 sm:border-s sm:px-6 sm:first:border-s-0 sm:first:ps-0"
         >
-          <dt className="mt-3 text-base font-semibold text-ink">{item.label}</dt>
+          <dt className="mt-3 text-base font-semibold text-ink">
+            {item.label}
+          </dt>
           <dd className="order-first text-4xl font-light text-ink tabular-nums sm:text-6xl rtl:font-normal">
             {item.value}
           </dd>

@@ -103,13 +103,19 @@ export function PrimitivesPreview() {
         <section className="flex flex-col gap-6">
           <SectionHead
             title={t("sections.sectionHead")}
-            link={{ href: "/dev/primitives", label: t("sectionHead.allCourses") }}
+            link={{
+              href: "/dev/primitives",
+              label: t("sectionHead.allCourses"),
+            }}
           />
           <SectionHead
             as="h3"
             title={t("sectionHead.courses")}
             meta={t("sectionHead.meta")}
-            link={{ href: "/dev/primitives", label: t("sectionHead.allCourses") }}
+            link={{
+              href: "/dev/primitives",
+              label: t("sectionHead.allCourses"),
+            }}
           />
         </section>
 

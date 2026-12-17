@@ -8,7 +8,12 @@ import { SectionHead } from "@/components/ui/section-head";
 import { StatsRow } from "@/components/ui/stats-row";
 import { ProgressBar, StepBar } from "@/components/ui/progress";
 import { CrenellatedEdge } from "@/components/ui/crenellated-edge";
-import { EmptyCard, InlineError, SkeletonRow, Toast } from "@/components/ui/states";
+import {
+  EmptyCard,
+  InlineError,
+  SkeletonRow,
+  Toast,
+} from "@/components/ui/states";
 import { ProgressBar as LegacyProgressBar } from "@/components/courses/progress-bar";
 
 const html = (el) => renderToStaticMarkup(el);
@@ -66,7 +71,9 @@ describe("Button", () => {
   });
 
   it("does not let callers override its own semantics", () => {
-    const out = html(h(Pill, { href: "/x", active: true, "aria-current": undefined }, "x"));
+    const out = html(
+      h(Pill, { href: "/x", active: true, "aria-current": undefined }, "x"),
+    );
     expect(out).toContain('aria-current="page"');
   });
 
@@ -106,7 +113,9 @@ describe("Pill", () => {
   });
 
   it("uses a gold fill with theme-constant dark text for the active pill on green", () => {
-    const out = html(h(Pill, { href: "/x", active: true, surface: "green" }, "x"));
+    const out = html(
+      h(Pill, { href: "/x", active: true, surface: "green" }, "x"),
+    );
     expect(out).toContain("bg-warm");
     expect(out).toContain("text-warm-foreground");
   });
@@ -179,7 +188,9 @@ describe("StatsRow", () => {
 
 describe("ProgressBar", () => {
   it("exposes progressbar semantics with a clamped value", () => {
-    const out = html(h(ProgressBar, { percent: 140, label: "Course progress" }));
+    const out = html(
+      h(ProgressBar, { percent: 140, label: "Course progress" }),
+    );
     expect(out).toContain('role="progressbar"');
     expect(out).toContain('aria-valuenow="100"');
     expect(out).toContain('aria-valuemin="0"');
@@ -194,7 +205,9 @@ describe("ProgressBar", () => {
   });
 
   it("uses the deep green track and a gold fill on green surfaces", () => {
-    const out = html(h(ProgressBar, { percent: 10, label: "x", surface: "green" }));
+    const out = html(
+      h(ProgressBar, { percent: 10, label: "x", surface: "green" }),
+    );
     expect(out).toContain("bg-green-deep");
     expect(out).toContain("bg-warm");
   });
@@ -207,7 +220,12 @@ describe("ProgressBar", () => {
 
   it("keeps its role and value when callers pass extra props", () => {
     const out = html(
-      h(ProgressBar, { percent: 30, label: "x", role: "img", "aria-valuenow": 99 }),
+      h(ProgressBar, {
+        percent: 30,
+        label: "x",
+        role: "img",
+        "aria-valuenow": 99,
+      }),
     );
     expect(out).toContain('role="progressbar"');
     expect(out).toContain('aria-valuenow="30"');
