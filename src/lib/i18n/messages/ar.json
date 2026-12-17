@@ -2007,5 +2007,82 @@
     "courses": "{count, plural, one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}",
     "teachPrompt": "تريد التدريس على سند؟",
     "teachLink": "أنشئ أكاديميتك"
+  },
+  "DevPrimitives": {
+    "title": "المكوّنات الأساسية",
+    "intro": "وحدات البناء المشتركة للتصميم الجديد. تظهر هذه الصفحة في بيئة التطوير فقط.",
+    "language": "اللغة",
+    "english": "English",
+    "arabic": "العربية",
+    "sections": {
+      "buttons": "الأزرار",
+      "pills": "الأقراص",
+      "tags": "الوسوم",
+      "sectionHead": "رأس القسم",
+      "stats": "صف الأرقام",
+      "progress": "التقدّم",
+      "edges": "الحافة المسنّنة",
+      "states": "الحالات"
+    },
+    "onGreen": "على الأخضر",
+    "studentNav": "قائمة الطالب",
+    "onLight": "على الفاتح",
+    "buttons": {
+      "gold": "ابدأ الدرس",
+      "green": "احفظ التغييرات",
+      "outline": "مخطط الدورة",
+      "dark": "انسخ الرابط",
+      "disabled": "غير متاح"
+    },
+    "pills": {
+      "home": "الرئيسية",
+      "explore": "استكشف",
+      "learning": "تعلّمي",
+      "certificates": "الشهادات",
+      "all": "الكل",
+      "published": "منشورة",
+      "drafts": "مسودات"
+    },
+    "tags": {
+      "published": "منشورة",
+      "draft": "مسودة",
+      "lowScore": "منخفض - ٣ محاولات",
+      "newStudent": "جديد",
+      "live": "مباشر الآن",
+      "info": "PDF"
+    },
+    "sectionHead": {
+      "courses": "الدورات",
+      "allCourses": "كل الدورات",
+      "meta": "دورتان أخريان"
+    },
+    "stats": {
+      "revenue": "إجمالي الإيرادات المتوقعة",
+      "revenueHint": "بناءً على أسعار الدورات",
+      "enrolments": "التسجيلات",
+      "enrolmentsHint": "٦ طلاب في ٣ دورات",
+      "quiz": "متوسط درجات الاختبارات",
+      "quizHint": "من ١٢ محاولة",
+      "materials": "المواد المكتملة",
+      "materialsHint": "من أصل ١٥ مادة"
+    },
+    "progress": {
+      "course": "تقدّم الدورة",
+      "percentDone": "أُنجز {percent}٪",
+      "question": "السؤال {current} من {total}",
+      "step": "الخطوة {current} من {total}"
+    },
+    "states": {
+      "emptyTitle": "لا توجد دورات بعد",
+      "emptyBody": "أنشئ دورتك الأولى وستظهر هنا.",
+      "emptyAction": "دورة جديدة",
+      "errorTitle": "لم تُحفظ الدورة",
+      "errorBody": "تحقّق من الاتصال ثم حاول مرة أخرى.",
+      "retry": "حاول مرة أخرى",
+      "toast": "حُفظت التغييرات",
+      "dismiss": "إغلاق",
+      "showToast": "أظهر الإشعار",
+      "loading": "جارٍ تحميل الدورات"
+    }
   }
 }

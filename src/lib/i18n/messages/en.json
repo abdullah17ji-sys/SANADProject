@@ -2007,5 +2007,82 @@
     "courses": "{count, plural, one {# course} other {# courses}}",
     "teachPrompt": "Want to teach on SANAD?",
     "teachLink": "Create your academy"
+  },
+  "DevPrimitives": {
+    "title": "Primitives",
+    "intro": "Shared building blocks for the bold redesign. This page exists in development only.",
+    "language": "Language",
+    "english": "English",
+    "arabic": "العربية",
+    "sections": {
+      "buttons": "Buttons",
+      "pills": "Pills",
+      "tags": "Tags",
+      "sectionHead": "Section head",
+      "stats": "Stats row",
+      "progress": "Progress",
+      "edges": "Crenellated edge",
+      "states": "States"
+    },
+    "onGreen": "On green",
+    "studentNav": "Student menu",
+    "onLight": "On light",
+    "buttons": {
+      "gold": "Start lesson",
+      "green": "Save changes",
+      "outline": "Course outline",
+      "dark": "Copy link",
+      "disabled": "Not available"
+    },
+    "pills": {
+      "home": "Home",
+      "explore": "Explore",
+      "learning": "My learning",
+      "certificates": "Certificates",
+      "all": "All",
+      "published": "Published",
+      "drafts": "Drafts"
+    },
+    "tags": {
+      "published": "Published",
+      "draft": "Draft",
+      "lowScore": "Low - 3 attempts",
+      "newStudent": "New",
+      "live": "Live now",
+      "info": "PDF"
+    },
+    "sectionHead": {
+      "courses": "Courses",
+      "allCourses": "All courses",
+      "meta": "2 other courses"
+    },
+    "stats": {
+      "revenue": "Estimated total revenue",
+      "revenueHint": "Based on course prices",
+      "enrolments": "Enrolments",
+      "enrolmentsHint": "6 students in 3 courses",
+      "quiz": "Average quiz score",
+      "quizHint": "From 12 attempts",
+      "materials": "Materials completed",
+      "materialsHint": "Out of 15 materials"
+    },
+    "progress": {
+      "course": "Course progress",
+      "percentDone": "{percent}% done",
+      "question": "Question {current} of {total}",
+      "step": "Step {current} of {total}"
+    },
+    "states": {
+      "emptyTitle": "No courses yet",
+      "emptyBody": "Create your first course and it will show up here.",
+      "emptyAction": "New course",
+      "errorTitle": "The course was not saved",
+      "errorBody": "Check your connection, then try again.",
+      "retry": "Try again",
+      "toast": "Changes saved",
+      "dismiss": "Dismiss",
+      "showToast": "Show the toast",
+      "loading": "Loading courses"
+    }
   }
 }
