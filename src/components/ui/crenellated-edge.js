@@ -20,9 +20,14 @@ const TOOTH = {
  * The Najdi stepped edge under the student bar (horizontal, teeth pointing down)
  * and beside the instructor sidebar (vertical, teeth pointing to the inline end).
  * Decorative only. Colour comes from `currentColor` (text-surface-green by
- * default). Mirrored in RTL so the vertical teeth face the content.
+ * default; `style.color` overrides it, e.g. an academy's bar colour). Mirrored
+ * in RTL so the vertical teeth face the content.
  */
-export function CrenellatedEdge({ orientation = "horizontal", className }) {
+export function CrenellatedEdge({
+  orientation = "horizontal",
+  className,
+  style,
+}) {
   const tooth = TOOTH[orientation] ?? TOOTH.horizontal;
   const vertical = tooth === TOOTH.vertical;
   // useId returns characters such as «» or :, which url(#...) does not accept.
@@ -36,6 +41,7 @@ export function CrenellatedEdge({ orientation = "horizontal", className }) {
       focusable="false"
       width={vertical ? tooth.width : "100%"}
       height={vertical ? "100%" : tooth.height}
+      style={style}
       className={cx(
         "pointer-events-none block shrink-0 text-surface-green rtl:-scale-x-100",
         vertical ? "-ms-px" : "-mt-px",

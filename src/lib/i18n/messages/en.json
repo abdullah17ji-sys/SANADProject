@@ -301,13 +301,21 @@
       "certificates": "Certificates",
       "collapse": "Collapse sidebar",
       "expand": "Expand sidebar",
-      "poweredBy": "Powered by"
+      "poweredBy": "Powered by",
+      "navLabel": "Main menu",
+      "viewPublicPage": "View public page"
     },
     "soon": "Soon",
     "search": "Search courses and materials",
     "notifications": "Notifications",
+    "notificationsUnread": "Notifications, {count} unread",
+    "menu": "Menu",
+    "skipToContent": "Skip to content",
     "create": "Create",
-    "openNav": "Open menu",
+    "closeNav": "Close menu",
+    "studentNav": {
+      "label": "Main menu"
+    },
     "createMenu": {
       "course": {
         "title": "New course",
@@ -565,10 +573,10 @@
     "breadcrumb": "Breadcrumb",
     "home": "Home",
     "courses": "Courses",
-    "badge": "Course",
     "free": "Free",
     "createdOn": "Created {date}",
     "uploadMaterial": "Upload material",
+    "viewAsStudent": "View as student",
     "tabsLabel": "Course sections",
     "tabs": {
       "overview": "Overview",
@@ -1625,6 +1633,7 @@
     "shell": {
       "back": "My learning",
       "progress": "{percent}% done",
+      "progressLabel": "Course progress",
       "tabsLabel": "Course sections",
       "tabs": {
         "lessons": "Lessons",

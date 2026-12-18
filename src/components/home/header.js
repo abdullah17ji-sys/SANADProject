@@ -42,14 +42,18 @@ function FlagIcon({ country, className = "" }) {
   );
 }
 
-export function LanguageMenu({ locale, setLocale }) {
+/** `triggerClassName` replaces the trigger's look (the dashboard shells pass a 44px one). */
+export function LanguageMenu({ locale, setLocale, triggerClassName }) {
   const current = LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
 
   return (
     <Menu.Root>
       <Menu.Trigger
         aria-label={current.name}
-        className="group inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft transition-colors duration-200 outline-none hover:border-primary/40 hover:text-primary data-[popup-open]:border-primary/40 data-[popup-open]:text-primary"
+        className={
+          triggerClassName ??
+          "group inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft transition-colors duration-200 outline-none hover:border-primary/40 hover:text-primary data-[popup-open]:border-primary/40 data-[popup-open]:text-primary"
+        }
       >
         <FlagIcon country={current.country} className="h-4 w-[22px]" />
       </Menu.Trigger>
@@ -103,7 +107,7 @@ function ThemeIcon() {
   );
 }
 
-export function ThemeToggle({ fullWidth = false }) {
+export function ThemeToggle({ fullWidth = false, className }) {
   const t = useTranslations("Home");
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
@@ -129,7 +133,10 @@ export function ThemeToggle({ fullWidth = false }) {
       onClick={toggleTheme}
       aria-label={label}
       suppressHydrationWarning
-      className="shadow-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-paper-raised text-ink transition-colors duration-500"
+      className={
+        className ??
+        "shadow-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-paper-raised text-ink transition-colors duration-500"
+      }
     >
       <ThemeIcon />
     </button>

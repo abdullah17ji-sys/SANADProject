@@ -273,6 +273,11 @@ describe("CrenellatedEdge", () => {
     expect(out).toContain('focusable="false"');
   });
 
+  it("takes an inline colour so it can match an academy's bar", () => {
+    const out = html(h(CrenellatedEdge, { style: { color: "#1a237e" } }));
+    expect(out).toContain("color:#1a237e");
+  });
+
   it("mirrors in RTL", () => {
     expect(html(h(CrenellatedEdge))).toContain("rtl:-scale-x-100");
     expect(html(h(CrenellatedEdge, { orientation: "vertical" }))).toContain(

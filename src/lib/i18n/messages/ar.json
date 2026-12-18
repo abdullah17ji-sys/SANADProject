@@ -301,13 +301,21 @@
       "certificates": "الشهادات",
       "collapse": "طيّ الشريط الجانبي",
       "expand": "توسيع الشريط الجانبي",
-      "poweredBy": "مدعوم من"
+      "poweredBy": "مدعوم من",
+      "navLabel": "القائمة الرئيسية",
+      "viewPublicPage": "عرض الصفحة العامة"
     },
     "soon": "قريباً",
     "search": "ابحث في الدورات والمواد",
     "notifications": "الإشعارات",
+    "notificationsUnread": "الإشعارات، {count} غير مقروءة",
+    "menu": "القائمة",
+    "skipToContent": "انتقل إلى المحتوى",
     "create": "إنشاء",
-    "openNav": "فتح القائمة",
+    "closeNav": "إغلاق القائمة",
+    "studentNav": {
+      "label": "القائمة الرئيسية"
+    },
     "createMenu": {
       "course": {
         "title": "دورة جديدة",
@@ -565,10 +573,10 @@
     "breadcrumb": "مسار التنقل",
     "home": "الرئيسية",
     "courses": "الدورات",
-    "badge": "دورة",
     "free": "مجاني",
     "createdOn": "أُنشئت {date}",
     "uploadMaterial": "رفع مادة",
+    "viewAsStudent": "عرض كطالب",
     "tabsLabel": "أقسام الدورة",
     "tabs": {
       "overview": "نظرة عامة",
@@ -1625,6 +1633,7 @@
     "shell": {
       "back": "تعلّمي",
       "progress": "أنجزت {percent}٪",
+      "progressLabel": "التقدم في المقرر",
       "tabsLabel": "أقسام المقرر",
       "tabs": {
         "lessons": "الدروس",
