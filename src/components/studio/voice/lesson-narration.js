@@ -146,7 +146,7 @@ export function LessonNarration({ projectId, lesson, index, language, canGenerat
               onClick={() => run(false)}
               disabled={disabled}
               title={blockedReason || undefined}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wand2 className="h-4 w-4" aria-hidden="true" />}
               {pending ? t("lessons.generating") : started ? t("lessons.update") : t("lessons.generate")}
@@ -208,11 +208,11 @@ function SceneRow({ scene, number, media, language }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
           {t("lessons.scene", { n: number })}
-          {scene.heading ? <span className="ms-2 font-medium tracking-normal normal-case text-ink-soft" dir="auto">· {scene.heading}</span> : null}
+          {scene.heading ? <span className="ms-2 font-medium tracking-normal normal-case text-ink-soft" dir="auto">- {scene.heading}</span> : null}
         </p>
         <span
           className={cx(
-            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+            "rounded-full px-2.5 py-0.5 text-sm font-semibold",
             status === "ready" && media?.upToDate && "bg-success/10 text-success",
             status === "ready" && !media?.upToDate && "bg-warm-50 text-warm-800",
             status === "failed" && "bg-danger/10 text-danger",
@@ -221,7 +221,7 @@ function SceneRow({ scene, number, media, language }) {
           )}
         >
           {status === "ready" && !media?.upToDate ? t("status.outdated") : t(`status.${status}`)}
-          {status === "ready" && media?.durationMs ? ` · ${formatDuration(media.durationMs, locale)}` : null}
+          {status === "ready" && media?.durationMs ? ` - ${formatDuration(media.durationMs, locale)}` : null}
         </span>
       </div>
       {media?.status === "ready" && media.url ? (
@@ -287,7 +287,7 @@ function CaptionedAudio({ src, words, fallback, language }) {
   return (
     <div className="mt-3 space-y-3">
       <audio ref={audioRef} src={src} controls preload="none" className="h-10 w-full" />
-      <p className="text-[15px] leading-loose text-ink-soft" dir={language === "ar" ? "rtl" : "ltr"}>
+      <p className="text-base leading-loose text-ink-soft" dir={language === "ar" ? "rtl" : "ltr"}>
         {words?.length
           ? words.map((w, i) => {
               const active = nowMs >= w.startMs && nowMs < w.endMs;

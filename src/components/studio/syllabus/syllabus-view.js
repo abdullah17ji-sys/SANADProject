@@ -66,7 +66,7 @@ export function SyllabusView({ projectId, brief, initialSyllabus, contentLessonI
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-[2rem] border border-border bg-paper-raised shadow-soft">
+      <section className="overflow-hidden rounded-3xl border border-border bg-paper-raised shadow-soft">
         <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="space-y-5">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-warm-50 text-warm-800">
@@ -113,8 +113,8 @@ function BriefSummary({ brief }) {
   const t = useTranslations("Studio.syllabus");
   const formatMinutes = useFormatMinutes();
   return (
-    <aside className="space-y-4 rounded-[1.5rem] bg-paper-sunken p-5 sm:p-6">
-      <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-muted uppercase">{t("start.fromBrief")}</p>
+    <aside className="space-y-4 rounded-3xl bg-paper-sunken p-5 sm:p-6">
+      <p className="text-sm font-semibold tracking-[0.14em] text-ink-muted uppercase">{t("start.fromBrief")}</p>
       <p className="font-display text-lg leading-snug text-ink">{brief.title}</p>
       <dl className="flex flex-wrap gap-2 text-xs">
         <div className="rounded-full bg-paper-raised px-3 py-1 text-ink-soft">
@@ -134,7 +134,7 @@ function BriefSummary({ brief }) {
         <ol className="space-y-1.5 text-sm text-ink-soft">
           {brief.outcomes.map((o, i) => (
             <li key={i} className="flex gap-2">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-paper-raised text-[11px] font-semibold text-ink-muted">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-paper-raised text-sm font-semibold text-ink-muted">
                 {i + 1}
               </span>
               <span className="min-w-0 break-words">{o}</span>
@@ -154,7 +154,7 @@ export function EmptyCard({ icon: Icon, title, body, action, tone }) {
   return (
     <div
       className={cx(
-        "flex flex-col items-center rounded-[2rem] border border-dashed border-border bg-paper-raised px-6 py-14 text-center",
+        "flex flex-col items-center rounded-3xl border border-dashed border-border bg-paper-raised px-6 py-14 text-center",
         tone,
       )}
     >

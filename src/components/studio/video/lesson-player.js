@@ -35,7 +35,7 @@ export default function LessonPlayer({ props, label, errorLabel }) {
     <div
       dir="ltr"
       aria-label={label}
-      className="overflow-hidden rounded-[1.5rem] border border-border bg-ink shadow-soft"
+      className="overflow-hidden rounded-3xl border border-border bg-ink shadow-soft"
     >
       <Player
         component={LessonVideo}

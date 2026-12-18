@@ -232,7 +232,7 @@ export function StoryboardEditor({ projectId, language, brand, aiConfigured, les
       ) : null}
 
       {(showDirection || !board) && lesson.hasContent ? (
-        <section className="shadow-soft space-y-4 rounded-[2rem] border border-border bg-paper-raised p-6">
+        <section className="shadow-soft space-y-4 rounded-3xl border border-border bg-paper-raised p-6">
           {!board ? (
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warm-50 text-warm-800">
@@ -284,7 +284,7 @@ export function StoryboardEditor({ projectId, language, brand, aiConfigured, les
       ) : null}
 
       {!board && !lesson.hasContent ? (
-        <div className="flex flex-col items-center rounded-[2rem] border border-dashed border-border bg-paper-raised px-6 py-14 text-center">
+        <div className="flex flex-col items-center rounded-3xl border border-dashed border-border bg-paper-raised px-6 py-14 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-warm-50 text-warm-800">
             <Clapperboard className="h-5 w-5" aria-hidden="true" />
           </span>
@@ -298,7 +298,7 @@ export function StoryboardEditor({ projectId, language, brand, aiConfigured, les
 
       {board ? (
         <>
-          <div className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6">
+          <div className="shadow-soft rounded-3xl border border-border bg-paper-raised p-6">
             <label htmlFor="storyboard-title" className={label}>
               {t("fields.videoTitle")}
             </label>
@@ -361,7 +361,7 @@ export function StoryboardEditor({ projectId, language, brand, aiConfigured, les
           </ol>
 
           {scenes.length < MAX_SCENES ? (
-            <div className="flex flex-wrap items-end gap-3 rounded-[2rem] border border-dashed border-border bg-paper-raised p-5">
+            <div className="flex flex-wrap items-end gap-3 rounded-3xl border border-dashed border-border bg-paper-raised p-5">
               <div className="min-w-48">
                 <label htmlFor="new-scene-type" className={label}>
                   {t("fields.newSceneType")}

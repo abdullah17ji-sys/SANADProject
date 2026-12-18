@@ -58,7 +58,7 @@ function AreaField({ id, labelText, value, onChange, maxLength, rows = 2, conten
         rows={rows}
         maxLength={maxLength}
         onChange={(e) => onChange(e.target.value)}
-        className={cx(area, mono && "font-mono text-[13px]")}
+        className={cx(area, mono && "font-mono text-sm")}
         {...contentDir}
       />
     </div>
@@ -421,7 +421,7 @@ export function SceneCard({
     <article
       aria-labelledby={`${uid}-title`}
       className={cx(
-        "shadow-soft rounded-[2rem] border bg-paper-raised",
+        "shadow-soft rounded-3xl border bg-paper-raised",
         problems.length ? "border-danger/50" : "border-border",
       )}
     >
@@ -434,19 +434,19 @@ export function SceneCard({
             {TypeIcon ? <TypeIcon className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" /> : null}
             <span className="truncate">{t(`types.${scene.type}`)}</span>
           </h3>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-paper-sunken px-2.5 py-0.5 text-[11px] font-semibold text-ink-soft">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-paper-sunken px-2.5 py-0.5 text-sm font-semibold text-ink-soft">
             <Clock className="h-3 w-3" aria-hidden="true" />
             {formatDuration(scene.durationHintSec)}
           </span>
         </div>
         <div className="flex items-center gap-0.5">
-          <button type="button" className={btnIcon} disabled={disabled || index === 0} onClick={() => onMove(-1)} aria-label={t("actions.moveUp")} title={t("actions.moveUp")}>
+          <button type="button" className={btnIcon} disabled={disabled || index === 0} onClick={() => onMove(-1)} aria-label={t("actions.moveUp", { n: index + 1 })} title={t("actions.moveUp", { n: index + 1 })}>
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button type="button" className={btnIcon} disabled={disabled || index === total - 1} onClick={() => onMove(1)} aria-label={t("actions.moveDown")} title={t("actions.moveDown")}>
+          <button type="button" className={btnIcon} disabled={disabled || index === total - 1} onClick={() => onMove(1)} aria-label={t("actions.moveDown", { n: index + 1 })} title={t("actions.moveDown", { n: index + 1 })}>
             <ArrowDown className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button type="button" className={btnIcon} disabled={disabled} onClick={onDuplicate} aria-label={t("actions.duplicate")} title={t("actions.duplicate")}>
+          <button type="button" className={btnIcon} disabled={disabled} onClick={onDuplicate} aria-label={t("actions.duplicate", { n: index + 1 })} title={t("actions.duplicate", { n: index + 1 })}>
             <Copy className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
@@ -454,8 +454,8 @@ export function SceneCard({
             className={cx(btnIcon, "hover:bg-danger/10 hover:text-danger")}
             disabled={disabled || !canDelete}
             onClick={onDelete}
-            aria-label={t("actions.delete")}
-            title={t("actions.delete")}
+            aria-label={t("actions.delete", { n: index + 1 })}
+            title={t("actions.delete", { n: index + 1 })}
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -485,11 +485,11 @@ export function SceneCard({
         <div className="min-w-0 space-y-5">
           <div>
             <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
-              <label htmlFor={`${uid}-narration`} className="text-[13px] font-medium text-ink">
+              <label htmlFor={`${uid}-narration`} className="text-sm font-medium text-ink">
                 {t("fields.narration")}
               </label>
               <span className="text-xs text-ink-muted tabular-nums" aria-live="polite">
-                {t("wordCount", { count: words })} · {t("estimate", { duration: formatDuration(estimateSeconds(scene.narration, language)) })}
+                {t("wordCount", { count: words })} - {t("estimate", { duration: formatDuration(estimateSeconds(scene.narration, language)) })}
               </span>
             </div>
             <textarea
@@ -505,7 +505,7 @@ export function SceneCard({
               }
               placeholder={t("fields.narrationPlaceholder")}
               aria-invalid={problems.some((p) => p.code === "narration_required") || undefined}
-              className={cx(area, "text-[15px]")}
+              className={cx(area, "text-base")}
               {...contentDir}
             />
             {words > 120 ? <p className="mt-1.5 text-xs text-warm-800">{t("narrationLong")}</p> : null}

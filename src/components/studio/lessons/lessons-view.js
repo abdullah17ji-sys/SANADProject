@@ -290,7 +290,7 @@ export function LessonsView({ projectId, language, syllabus, lessons: initialLes
         {groups.map((group, g) => (
           <li key={group.module?.id ?? "orphans"} className={cx(panel, "p-0 sm:p-0")}>
             <header className="flex flex-wrap items-start gap-3 border-b border-border px-5 py-4 sm:px-7">
-              <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-ink px-2 text-xs font-bold text-paper">
+              <span className="inline-flex min-h-11 min-w-8 items-center justify-center rounded-full bg-ink px-2 text-xs font-bold text-paper">
                 {group.module ? nf.format(g + 1) : "?"}
               </span>
               <div className="min-w-0 flex-1">

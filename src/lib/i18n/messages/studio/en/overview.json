@@ -27,7 +27,7 @@
     "ideaTodo": "No idea yet",
     "briefDone": "Brief written",
     "briefTodo": "Not written yet",
-    "syllabus": "{modules, number} modules · {lessons, number} lessons",
+    "syllabus": "{modules, number} modules - {lessons, number} lessons",
     "syllabusTodo": "No syllabus yet",
     "written": "{done, number}/{total, number} lessons written",
     "quizzes": "{done, number}/{total, number} lesson quizzes",

@@ -311,7 +311,7 @@ export function SyllabusEditor({
         {!dirty && saved ? (
           <Link
             href={`/dashboard/studio/${projectId}/lessons`}
-            className="inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90"
           >
             {t("next")}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -321,7 +321,7 @@ export function SyllabusEditor({
             type="button"
             onClick={save}
             disabled={busy}
-            className="inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
             {saving ? t("saving") : t("save")}
@@ -375,7 +375,7 @@ export function SyllabusEditor({
         type="button"
         onClick={addModule}
         disabled={busy || draft.modules.length >= LIMITS.modules}
-        className="flex w-full items-center justify-center gap-2 rounded-[2rem] border border-dashed border-border bg-paper-raised/50 px-6 py-5 text-sm font-semibold text-ink-soft transition-colors hover:border-border-strong hover:text-ink disabled:opacity-40"
+        className="flex w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-border bg-paper-raised/50 px-6 py-5 text-sm font-semibold text-ink-soft transition-colors hover:border-border-strong hover:text-ink disabled:opacity-40"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
         {t("addModule")}
@@ -388,7 +388,7 @@ export function SyllabusEditor({
         onChange={(finalProject) => update((d) => ({ ...d, finalProject }))}
       />
 
-      <section className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-6">
+      <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-6">
         <div className="mb-4 flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-warm-50 text-warm-800">
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -418,8 +418,8 @@ function TotalsCard({ draft, brief }) {
   const pct = totals.targetMinutes ? Math.min(100, Math.round((totals.minutes / totals.targetMinutes) * 100)) : 0;
   const statusTone = {
     on: "text-success",
-    under: "text-warning",
-    over: "text-warning",
+    under: "text-gold-text",
+    over: "text-gold-text",
     unknown: "text-ink-muted",
   }[totals.status];
   const barTone = { on: "bg-success", under: "bg-warning", over: "bg-warning", unknown: "bg-ink-faint" }[totals.status];
@@ -427,7 +427,7 @@ function TotalsCard({ draft, brief }) {
   return (
     <section
       aria-label={t("totals.label")}
-      className="grid gap-4 rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.6fr)] sm:p-6"
+      className="grid gap-4 rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.6fr)] sm:p-6"
     >
       <Stat icon={Layers} label={t("totals.modules")} value={totals.modules} />
       <Stat icon={ListOrdered} label={t("totals.lessons")} value={totals.lessons} />
@@ -477,7 +477,7 @@ function Stat({ icon: Icon, label, value }) {
 function FinalProjectCard({ value, disabled, invalid, onChange }) {
   const t = useTranslations("Studio.syllabus");
   return (
-    <section className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-6">
+    <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-6">
       <label htmlFor="syllabus-final-project" className="mb-3 flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-paper-sunken text-ink-soft">
           <Flag className="h-4 w-4" aria-hidden="true" />

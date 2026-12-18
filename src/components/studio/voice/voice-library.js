@@ -33,7 +33,7 @@ export function VoiceLibrary({ voices, status, error, onRetry, selectedId, onSel
   const genderName = (g) => (t.has(`gender.${g}`) ? t(`gender.${g}`) : g);
 
   return (
-    <section className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
+    <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-display text-2xl text-ink">
@@ -179,7 +179,7 @@ export function VoiceLibrary({ voices, status, error, onRetry, selectedId, onSel
                         </p>
                         <p className="truncate text-xs text-ink-muted">
                           {voice.languages.length
-                            ? voice.languages.slice(0, 4).map(languageName).join(" · ")
+                            ? voice.languages.slice(0, 4).map(languageName).join(" - ")
                             : voice.category}
                         </p>
                       </div>
@@ -192,7 +192,7 @@ export function VoiceLibrary({ voices, status, error, onRetry, selectedId, onSel
                     {tags.length ? (
                       <div className="flex flex-wrap gap-1.5">
                         {tags.map((tag) => (
-                          <span key={tag} className="rounded-full bg-paper-sunken px-2.5 py-0.5 text-[11px] font-medium text-ink-soft">
+                          <span key={tag} className="rounded-full bg-paper-sunken px-2.5 py-0.5 text-sm font-medium text-ink-soft">
                             {tag}
                           </span>
                         ))}

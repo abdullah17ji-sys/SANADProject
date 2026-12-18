@@ -159,14 +159,14 @@ export function AssessmentsView({ project, lessons: initialLessons, aiConfigured
   return (
     <div className="space-y-6">
       {!aiConfigured ? (
-        <div role="status" className="flex items-start gap-3 rounded-[2rem] border border-warning/40 bg-warning/10 px-5 py-4 text-sm text-ink">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+        <div role="status" className="flex items-start gap-3 rounded-3xl border border-warning/40 bg-warning/10 px-5 py-4 text-sm text-ink">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-gold-text" aria-hidden="true" />
           <p>{t("notConfigured")}</p>
         </div>
       ) : null}
 
       {/* Overview + bulk generation */}
-      <section className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6">
+      <section className="shadow-soft rounded-3xl border border-border bg-paper-raised p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="font-display text-2xl leading-tight tracking-tight text-ink">{t("title")}</h2>
@@ -239,7 +239,7 @@ export function AssessmentsView({ project, lessons: initialLessons, aiConfigured
 
       {/* Lesson quizzes */}
       {groups.map((group, gi) => (
-        <section key={group.key} className="shadow-soft overflow-hidden rounded-[2rem] border border-border bg-paper-raised">
+        <section key={group.key} className="shadow-soft overflow-hidden rounded-3xl border border-border bg-paper-raised">
           <header className="flex items-center gap-3 border-b border-border/60 px-6 py-4">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warm-50 text-xs font-bold text-warm-800">
               {gi + 1}
@@ -404,7 +404,7 @@ function LessonRow({
           {stats ? (
             <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
               <span>{t("questionsCount", { count: stats.total })}</span>
-              <span aria-hidden="true">·</span>
+              <span aria-hidden="true">-</span>
               <span>{t("lesson.passing", { score: lesson.quiz.passingScore })}</span>
               {Object.entries(stats.byDifficulty).map(([d, n]) =>
                 n ? (
@@ -481,7 +481,7 @@ function DeleteQuiz({ label, confirmLabel, onDelete }) {
             type="button"
             autoFocus
             disabled={pending}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground disabled:opacity-60"
             onClick={async () => {
               setPending(true);
               await onDelete();

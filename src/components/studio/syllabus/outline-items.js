@@ -22,7 +22,7 @@ import { Alert, KindBadge, useFormatMinutes } from "@/components/studio/syllabus
 
 const iconBtn =
   "inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
-const fieldLabel = "mb-1 block text-[12px] font-semibold text-ink-soft";
+const fieldLabel = "mb-1 block text-sm font-semibold text-ink-soft";
 
 /**
  * One module of the outline: header (title, summary, minutes), its lessons, and the
@@ -67,7 +67,7 @@ export function ModuleCard({
     <section
       aria-labelledby={headingId}
       className={cx(
-        "rounded-[2rem] border bg-paper-raised shadow-soft transition-colors",
+        "rounded-3xl border bg-paper-raised shadow-soft transition-colors",
         highlighted ? "border-warm-300 ring-2 ring-warm-200" : "border-border",
       )}
     >
@@ -76,11 +76,11 @@ export function ModuleCard({
           {index + 1}
         </span>
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-muted uppercase">
+          <p className="text-sm font-semibold tracking-[0.14em] text-ink-muted uppercase">
             {t("moduleLabel", { n: index + 1 })}
-            <span className="mx-1.5" aria-hidden="true">·</span>
+            <span className="mx-1.5" aria-hidden="true">-</span>
             {t("lessonCount", { count: mod.lessons.length })}
-            <span className="mx-1.5" aria-hidden="true">·</span>
+            <span className="mx-1.5" aria-hidden="true">-</span>
             {formatMinutes(moduleMinutes(mod))}
           </p>
           <h3 id={headingId} className="font-display text-xl leading-snug break-words text-ink">
@@ -183,7 +183,7 @@ export function ModuleCard({
 
         {regenOpen && aiConfigured ? (
           <div className="w-full space-y-2 rounded-2xl bg-paper-sunken p-4">
-            <label htmlFor={instructionId} className="block text-[13px] font-semibold text-ink">
+            <label htmlFor={instructionId} className="block text-sm font-semibold text-ink">
               {t("regenerateModule.label")}
             </label>
             <textarea
@@ -208,7 +208,7 @@ export function ModuleCard({
                   }
                 }}
                 disabled={regenerating || disabled}
-                className="inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-50"
               >
                 {regenerating ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -472,7 +472,7 @@ function LessonRow({
 }
 
 function FieldError({ children }) {
-  return <p className="mt-1 text-[13px] text-danger">{children}</p>;
+  return <p className="mt-1 text-sm text-danger">{children}</p>;
 }
 
 export function RemovalWarning({ titles, onConfirm, onCancel, pending }) {
@@ -491,7 +491,7 @@ export function RemovalWarning({ titles, onConfirm, onCancel, pending }) {
           type="button"
           onClick={onConfirm}
           disabled={pending}
-          className="inline-flex h-9 items-center gap-2 rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground hover:opacity-90 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground hover:opacity-90 disabled:opacity-50"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
           {t("removal.confirm")}

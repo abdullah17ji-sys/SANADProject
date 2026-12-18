@@ -80,7 +80,7 @@ export function PipelineBoard({ projectId, stats, completion }) {
   return (
     <section
       aria-labelledby="studio-pipeline-title"
-      className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7"
+      className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-7"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
@@ -130,26 +130,26 @@ function StageCard({ stage, index, href }) {
       href={href}
       aria-label={t("pipeline.open", { stage: name })}
       className={cx(
-        "group flex h-full flex-col gap-3 rounded-[1.5rem] border p-4 transition-all hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "group flex h-full flex-col gap-3 rounded-3xl border p-4 transition-all hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         style.card,
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-2.5">
           <span
-            className={cx("inline-flex h-9 w-9 items-center justify-center rounded-xl", style.badge)}
+            className={cx("inline-flex h-9 w-9 items-center justify-center rounded-lg", style.badge)}
             aria-hidden="true"
           >
             {stage.state === "done" ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
           </span>
           <span className="flex flex-col">
-            <span className="text-[10px] font-semibold tracking-[0.14em] text-ink-faint uppercase tabular-nums">
+            <span className="text-sm font-semibold tracking-[0.14em] text-ink-faint uppercase tabular-nums">
               {String(index + 1).padStart(2, "0")}
             </span>
             <span className="font-display text-lg leading-tight text-ink">{name}</span>
           </span>
         </span>
-        <span className={cx("rounded-full px-2.5 py-0.5 text-[11px] font-semibold", style.pill)}>
+        <span className={cx("rounded-full px-2.5 py-0.5 text-sm font-semibold", style.pill)}>
           {t(`state.${stage.state}`)}
         </span>
       </div>
@@ -188,7 +188,7 @@ function describe(stage, t) {
       return needsLessons ? t("counts.needsSyllabus") : t("counts.written", fraction);
     case "assessments":
       if (needsLessons) return t("counts.needsSyllabus");
-      return `${t("counts.quizzes", fraction)} · ${t(
+      return `${t("counts.quizzes", fraction)} - ${t(
         stage.extra?.finalExam ? "counts.finalExamReady" : "counts.finalExamMissing",
       )}`;
     case "storyboard":

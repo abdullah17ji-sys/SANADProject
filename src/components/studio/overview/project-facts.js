@@ -32,7 +32,7 @@ export function ProjectFacts({ facts }) {
   return (
     <section
       aria-labelledby="studio-facts-title"
-      className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-6"
+      className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-6"
     >
       <h2 id="studio-facts-title" className="font-display text-xl tracking-tight text-ink">
         {t("title")}

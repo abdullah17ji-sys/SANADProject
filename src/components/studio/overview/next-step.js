@@ -48,7 +48,7 @@ export function NextStep({ projectId, stats }) {
 
   if (!next) {
     return (
-      <section className="shadow-soft rounded-[2rem] border border-success/30 bg-paper-raised p-6 sm:p-8">
+      <section className="shadow-soft rounded-3xl border border-success/30 bg-paper-raised p-6 sm:p-8">
         <div className="flex items-start gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-success/10 text-success">
             <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function NextStep({ projectId, stats }) {
 
   const stageName = t(`stages.${next.key}`);
   return (
-    <section className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6 sm:p-8">
+    <section className="shadow-soft rounded-3xl border border-border bg-paper-raised p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="flex min-w-0 items-start gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-warm-50 text-warm-800">

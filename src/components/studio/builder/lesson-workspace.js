@@ -139,10 +139,10 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
         </div>
       </div>
 
-      <section className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6 sm:p-8">
+      <section className="shadow-soft rounded-3xl border border-border bg-paper-raised p-6 sm:p-8">
         <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
           {t("workspace.eyebrow", { number: lesson.number })}
-          {lesson.moduleTitle ? <span dir="auto"> · {lesson.moduleTitle}</span> : null}
+          {lesson.moduleTitle ? <span dir="auto"> - {lesson.moduleTitle}</span> : null}
         </p>
         <h2 className="mt-1 font-display text-3xl leading-tight break-words text-ink" dir="auto">
           {lesson.title}
@@ -199,7 +199,7 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
             <li
               key={step}
               className={cx(
-                "shadow-soft rounded-[1.5rem] border bg-paper-raised p-5",
+                "shadow-soft rounded-3xl border bg-paper-raised p-5",
                 current ? "border-ink/40" : "border-border",
                 locked && "opacity-60",
               )}
@@ -207,7 +207,7 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
               <div className="flex flex-wrap items-start gap-4">
                 <span
                   className={cx(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
                     done ? "bg-success/10 text-success" : "bg-paper-sunken text-ink-soft",
                   )}
                 >
@@ -221,9 +221,9 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-ink-muted">
-                    {t("workspace.step", { n: i + 1, total: LESSON_STEPS.length })} · {t(`state.${state}`)}
+                    {t("workspace.step", { n: i + 1, total: LESSON_STEPS.length })} - {t(`state.${state}`)}
                     {isVideo && !locked && !done
-                      ? ` · ${t(planning ? "steps.video.phasePlan" : "steps.video.phaseRender")}`
+                      ? ` - ${t(planning ? "steps.video.phasePlan" : "steps.video.phaseRender")}`
                       : ""}
                   </p>
                   <h3 className="mt-0.5 text-base font-semibold text-ink">{t(`steps.${step}.name`)}</h3>
@@ -315,7 +315,7 @@ export function LessonWorkspace({ projectId, course, lesson, previous, next, aiC
         })}
       </ol>
 
-      <section className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6 sm:p-8">
+      <section className="shadow-soft rounded-3xl border border-border bg-paper-raised p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h3 className="font-display text-2xl text-ink">{t("workspace.publishTitle")}</h3>

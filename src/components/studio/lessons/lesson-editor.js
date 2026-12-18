@@ -208,7 +208,7 @@ export function LessonEditor({ projectId, language, aiConfigured, lesson: initia
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-2">
             <p className="text-xs font-semibold tracking-[0.12em] text-ink-muted uppercase">
-              {entry ? `${entry.moduleTitle} · ` : ""}
+              {entry ? `${entry.moduleTitle} - ` : ""}
               {t("lessonNumber", { number: nf.format(lesson.number) })}
             </p>
             <h2
@@ -405,7 +405,7 @@ function RewritePanel({ instruction, setInstruction, instructionRef, onPreset, o
   const t = useTranslations("Studio.lessons");
   const id = useId();
   return (
-    <div className="space-y-3 rounded-[1.5rem] border border-warm-200 bg-warm-50/60 p-4 sm:p-5">
+    <div className="space-y-3 rounded-3xl border border-warm-200 bg-warm-50/60 p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold text-ink">{t("rewrite.title")}</p>
@@ -501,7 +501,7 @@ function EmptyLesson({ canGenerate, onGenerate, onWrite, remoteGenerating }) {
 
 function SideCard({ icon: Icon, title, children }) {
   return (
-    <section className="rounded-[1.5rem] border border-border bg-paper-raised p-5 shadow-soft">
+    <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft">
       <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
         <Icon className="h-4 w-4 text-ink-muted" aria-hidden="true" />
         {title}
@@ -533,7 +533,7 @@ function Preview({ content, entry, language, dir, draftNotice }) {
             </h3>
             <div className="grid gap-3">
               {examples.map((ex, i) => (
-                <article key={i} className="rounded-[1.5rem] border border-border bg-paper-raised p-5 shadow-soft" dir={dir}>
+                <article key={i} className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft" dir={dir}>
                   <h4 className="mb-2 font-semibold text-ink">{ex.title}</h4>
                   <StudioMarkdown source={ex.body} dir={dir} compact headingOffset={3} />
                 </article>
@@ -543,7 +543,7 @@ function Preview({ content, entry, language, dir, draftNotice }) {
         ) : null}
 
         {content.activity.trim() ? (
-          <section className="rounded-[1.5rem] border border-warm-200 bg-warm-50 p-5 sm:p-6" lang={language}>
+          <section className="rounded-3xl border border-warm-200 bg-warm-50 p-5 sm:p-6" lang={language}>
             <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-warm-900">
               <NotebookPen className="h-4 w-4" aria-hidden="true" />
               {t("sections.activity")}
@@ -663,7 +663,7 @@ function Editor({ draft, setDraft, invalidFields, dir, language, dirty, saving, 
               lang={language}
               spellCheck
               aria-invalid={Boolean(bad("markdown"))}
-              className={cx(field, "min-h-[24rem] resize-y font-mono text-[13px] leading-6")}
+              className={cx(field, "min-h-[24rem] resize-y font-mono text-sm leading-6")}
             />
           </FieldBlock>
 
@@ -755,7 +755,7 @@ function Editor({ draft, setDraft, invalidFields, dir, language, dirty, saving, 
                     placeholder={t("editor.fields.exampleBody")}
                     aria-label={t("editor.fields.exampleBody")}
                     aria-invalid={Boolean(bad("examples"))}
-                    className={cx(field, "font-mono text-[13px]")}
+                    className={cx(field, "font-mono text-sm")}
                   />
                 </div>
               ))}

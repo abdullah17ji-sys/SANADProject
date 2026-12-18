@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Clock, ListChecks, Loader2, Mic, Wand2, X } from "lucide-react";
+import { AlertTriangle, Clock, ListChecks, Loader2, Wand2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { loadVoicesAction, saveVoiceAction } from "@/app/dashboard/studio/[projectId]/voice/actions";
 import { VoiceSettingsPanel } from "@/components/studio/voice/voice-settings-panel";
@@ -10,6 +10,7 @@ import { VoiceLibrary } from "@/components/studio/voice/voice-library";
 import { LessonNarration } from "@/components/studio/voice/lesson-narration";
 import { usePreviewPlayer } from "@/components/studio/voice/use-preview-player";
 import { formatDuration } from "@/components/studio/voice/format";
+import { SectionHead } from "@/components/ui/section-head";
 
 const VOICE_FIELDS = ["voiceId", "voiceName", "modelId", "stability", "similarityBoost", "style", "speed"];
 const pick = (v) => Object.fromEntries(VOICE_FIELDS.map((k) => [k, v?.[k]]));
@@ -175,18 +176,13 @@ export function VoiceView({ projectId, configured, language, voice, lessons }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <h2 className="flex items-center gap-2 font-display text-3xl text-ink">
-            <Mic className="h-6 w-6 text-ink-muted" aria-hidden="true" />
-            {t("title")}
-          </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{t("subtitle")}</p>
-        </div>
+      <div>
+        <SectionHead title={t("title")} />
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-soft">{t("subtitle")}</p>
       </div>
 
       {!configured ? (
-        <div role="status" className="flex items-start gap-3 rounded-[2rem] border border-warm-200 bg-warm-50 p-5">
+        <div role="status" className="flex items-start gap-3 rounded-3xl border border-warm-200 bg-warm-50 p-5">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warm-800" aria-hidden="true" />
           <div>
             <p className="font-semibold text-warm-900">{tShell("voiceNotConfigured")}</p>
@@ -229,7 +225,7 @@ export function VoiceView({ projectId, configured, language, voice, lessons }) {
         language={language}
       />
 
-      <section className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
+      <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 font-display text-2xl text-ink">

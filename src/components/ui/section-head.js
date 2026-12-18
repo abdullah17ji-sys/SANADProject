@@ -8,6 +8,7 @@ import { cx } from "@/components/courses/ui";
  */
 export function SectionHead({
   title,
+  id,
   as: Heading = "h2",
   meta,
   link,
@@ -21,7 +22,9 @@ export function SectionHead({
       )}
     >
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Heading className="font-display text-2xl text-ink">{title}</Heading>
+        <Heading id={id} className="font-display text-2xl text-ink">
+          {title}
+        </Heading>
         {meta ? <p className="text-sm text-ink-muted">{meta}</p> : null}
       </div>
       {link ? (

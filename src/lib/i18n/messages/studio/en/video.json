@@ -30,14 +30,14 @@
     "failed": "Render failed"
   },
   "check": {
-    "storyboard": "{count, plural, one {Storyboard ready · # scene} other {Storyboard ready · # scenes}}",
+    "storyboard": "{count, plural, one {Storyboard ready - # scene} other {Storyboard ready - # scenes}}",
     "storyboardMissing": "Storyboard not ready",
     "openStoryboard": "Open storyboard",
     "narration": "Narration {done}/{total} scenes",
     "narrationNone": "No narration yet",
     "openVoice": "Generate narration",
     "estimate": "About {duration} (estimate)",
-    "rendered": "MP4 ready · {duration}",
+    "rendered": "MP4 ready - {duration}",
     "notRendered": "No video yet"
   },
   "actions": {
@@ -68,7 +68,7 @@
   },
   "video": {
     "title": "Rendered video",
-    "meta": "Rendered {date} · {duration}"
+    "meta": "Rendered {date} - {duration}"
   },
   "errors": {
     "unauthenticated": "Your session has expired. Sign in again.",

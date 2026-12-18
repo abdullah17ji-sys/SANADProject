@@ -35,7 +35,7 @@ import { cx, formatDate } from "@/components/courses/ui";
  * except the Server Action.
  */
 
-const card = "rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7";
+const card = "rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-7";
 
 const CHECKLIST = [
   { key: "syllabus", path: "", icon: ListTree, required: true },
@@ -228,7 +228,7 @@ export function PublishView({ overview }) {
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-dashed border-border px-5 py-5 sm:px-7">
+          <section className="rounded-3xl border border-dashed border-border px-5 py-5 sm:px-7">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
               <Info className="h-4 w-4 text-ink-muted" aria-hidden="true" />
               {t("format.title")}
@@ -255,7 +255,7 @@ function Hero({ t, course, project }) {
       />
       <div className="relative flex flex-wrap items-start justify-between gap-6">
         <div className="max-w-2xl min-w-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-warm-200 bg-warm-50 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-warm-800 uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-warm-200 bg-warm-50 px-3 py-1 text-sm font-semibold tracking-[0.14em] text-warm-800 uppercase">
             <Rocket className="h-3 w-3" aria-hidden="true" />
             {t("eyebrow")}
           </span>
@@ -267,7 +267,7 @@ function Hero({ t, course, project }) {
 
         {course ? (
           <div className="w-full rounded-3xl border border-border bg-paper p-4 sm:w-auto sm:min-w-[16rem]">
-            <p className="text-[11px] font-semibold tracking-[0.12em] text-ink-muted uppercase">{t("course.title")}</p>
+            <p className="text-sm font-semibold tracking-[0.12em] text-ink-muted uppercase">{t("course.title")}</p>
             <p className="mt-1 line-clamp-2 font-medium text-ink">{course.title}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
               <span
@@ -322,7 +322,7 @@ function Checklist({ t, base, readiness }) {
                 <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
                   {t(`checklist.items.${row.key}`)}
                   {row.required ? (
-                    <span className="rounded-full bg-paper-sunken px-2 py-0.5 text-[10px] font-semibold tracking-wide text-ink-muted uppercase">
+                    <span className="rounded-full bg-paper-sunken px-2 py-0.5 text-sm font-semibold tracking-wide text-ink-muted uppercase">
                       {t("checklist.required")}
                     </span>
                   ) : null}
@@ -374,7 +374,7 @@ function AcademyPanel({ t, academies, course, academyId, onChange, disabled }) {
           <p className="text-sm text-ink">{t("academy.missing")}</p>
           <Link
             href="/dashboard/academy"
-            className="mt-3 inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-xs font-semibold hover:opacity-90"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full btn-dark px-4 text-xs font-semibold hover:opacity-90"
           >
             {t("academy.create")}
             <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
@@ -389,7 +389,7 @@ function AcademyPanel({ t, academies, course, academyId, onChange, disabled }) {
             value={academyId}
             disabled={disabled}
             onChange={(e) => onChange(e.target.value)}
-            className="h-10 w-full rounded-xl border border-border bg-paper px-3 text-sm text-ink outline-none focus:border-primary/60"
+            className="h-10 w-full rounded-lg border border-border bg-paper px-3 text-sm text-ink outline-none focus:border-primary/60"
           >
             {academies.map((a) => (
               <option key={a.id} value={a.id}>
@@ -579,7 +579,7 @@ function Notice({ tone, icon: Icon, children }) {
       )}
       role={tone === "danger" ? "alert" : "status"}
     >
-      <Icon className={cx("mt-0.5 h-4 w-4 shrink-0", tone === "danger" ? "text-danger" : "text-warning")} aria-hidden="true" />
+      <Icon className={cx("mt-0.5 h-4 w-4 shrink-0", tone === "danger" ? "text-danger" : "text-gold-text")} aria-hidden="true" />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -611,11 +611,11 @@ function Outcome({ t, outcome, lessons, course, onDismiss }) {
     ["created", "updated", "unchanged", "removed"]
       .filter((k) => summary?.[group]?.[k] > 0)
       .map((k) => t(`result.${k}`, { count: summary[group][k] }))
-      .join(" · ") || "-";
+      .join(" - ") || "-";
 
   return (
     <section
-      className="relative rounded-[2rem] border border-success/30 bg-success/5 p-5 shadow-soft sm:p-7"
+      className="relative rounded-3xl border border-success/30 bg-success/5 p-5 shadow-soft sm:p-7"
       role="status"
       aria-live="polite"
     >
@@ -653,7 +653,7 @@ function Outcome({ t, outcome, lessons, course, onDismiss }) {
           {summary?.warnings?.length ? (
             <div className="mt-4 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3">
               <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <TriangleAlert className="h-4 w-4 text-warning" aria-hidden="true" />
+                <TriangleAlert className="h-4 w-4 text-gold-text" aria-hidden="true" />
                 {t("result.warningsTitle")}
               </p>
               <ul className="mt-2 space-y-1 text-xs text-ink-soft">

@@ -70,7 +70,7 @@ export function GeneratePanel({ projectId, aiConfigured, mode, warnings = [], on
   return (
     <div className="space-y-3">
       <div>
-        <label htmlFor={fieldId} className="mb-1.5 block text-[13px] font-medium text-ink">
+        <label htmlFor={fieldId} className="mb-1.5 block text-sm font-medium text-ink">
           {mode === "first" ? t("generate.feedbackLabelFirst") : t("generate.feedbackLabel")}
           <span className="ms-1 font-normal text-ink-muted">{t("optional")}</span>
         </label>
@@ -98,7 +98,7 @@ export function GeneratePanel({ projectId, aiConfigured, mode, warnings = [], on
             <button
               type="button"
               onClick={run}
-              className="inline-flex h-9 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full btn-dark px-4 text-sm font-semibold hover:opacity-90"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               {t("generate.confirm")}
@@ -161,8 +161,8 @@ function GenerationProgress() {
       </p>
       <ol className="grid gap-2 sm:grid-cols-3">
         {PHASES.map((phase, i) => (
-          <li key={phase} className="flex items-start gap-2 rounded-xl bg-paper-raised px-3 py-2 text-xs text-ink-soft">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-paper-sunken text-[11px] font-semibold text-ink">
+          <li key={phase} className="flex items-start gap-2 rounded-2xl bg-paper-raised px-3 py-2 text-xs text-ink-soft">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-paper-sunken text-sm font-semibold text-ink">
               {i + 1}
             </span>
             <span>

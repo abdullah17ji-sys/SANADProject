@@ -22,7 +22,7 @@ export function VideoTab({ projectId, language, lessons }) {
 
   return (
     <div className="space-y-6">
-      <section className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6 sm:p-8">
+      <section className="shadow-soft rounded-3xl border border-border bg-paper-raised p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="flex min-w-0 items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-warm-50 text-warm-800">
@@ -76,7 +76,7 @@ export function VideoTab({ projectId, language, lessons }) {
       </section>
 
       {lessons.length === 0 ? (
-        <div className="flex flex-col items-center rounded-[2rem] border border-dashed border-border bg-paper-raised px-6 py-14 text-center">
+        <div className="flex flex-col items-center rounded-3xl border border-dashed border-border bg-paper-raised px-6 py-14 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-warm-50 text-warm-800">
             <Clapperboard className="h-5 w-5" aria-hidden="true" />
           </span>

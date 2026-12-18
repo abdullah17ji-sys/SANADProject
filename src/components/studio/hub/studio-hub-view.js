@@ -1,17 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import Link from "next/link";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
   BookOpenText,
-  CalendarDays,
-  CircleHelp,
-  Clapperboard,
-  FolderOpen,
-  Languages,
+  FileText,
   Lightbulb,
+  ListTree,
   Loader2,
   Mic,
   Rocket,
@@ -19,98 +15,97 @@ import {
   Wand2,
 } from "lucide-react";
 import { deleteStudioProjectAction } from "@/app/dashboard/studio/actions";
-import { NotConfiguredNotice, ReasonAlert } from "@/components/studio/brief/intake-fields";
+import {
+  NotConfiguredNotice,
+  ReasonAlert,
+} from "@/components/studio/brief/intake-fields";
+import { ProjectStep } from "@/components/studio/hub/project-step";
 import { StartForm } from "@/components/studio/hub/start-form";
 import { btnIcon, cx, formatDate } from "@/components/courses/ui";
+import { Button } from "@/components/ui/button";
+import { SectionHead } from "@/components/ui/section-head";
+import { EmptyCard } from "@/components/ui/states";
+import { HUB_STEPS } from "@/lib/studio/hub-step";
 import { LEVELS } from "@/lib/studio/schemas";
 
-/** Lesson by lesson: pick a course, then build each lesson end to end and publish it. */
-const PIPELINE = [
-  { key: "course", icon: FolderOpen },
-  { key: "lesson", icon: BookOpenText },
-  { key: "quiz", icon: CircleHelp },
-  { key: "video", icon: Clapperboard },
-  { key: "publish", icon: Rocket },
-];
-
-/** Stage badge colours, early -> late in the pipeline. */
-const STAGE_TONE = {
-  idea: "bg-paper-sunken text-ink-soft",
-  brief: "bg-warm-50 text-warm-800",
-  syllabus: "bg-warm-100 text-warm-900",
-  content: "bg-primary-soft text-primary",
-  media: "bg-primary-soft text-primary",
-  ready: "bg-green-100 text-green-800",
-  published: "bg-green-600 text-white",
-  archived: "bg-paper-sunken text-ink-muted",
+const STEP_ICONS = {
+  brief: FileText,
+  syllabus: ListTree,
+  lessons: BookOpenText,
+  media: Mic,
+  publish: Rocket,
 };
 
 /**
- * /dashboard/studio — hero, the "new course from an idea" form and the instructor's projects.
- * @param {{ configured: boolean, projects: Array<{ id: string, title: string, idea: string,
- *   stage: string, language: string, level: string, updatedAt: string, hasBrief: boolean }> }} props
+ * /dashboard/studio (76:431 / 76:675): headline, the 5 Studio steps, the start form and the
+ * instructor's projects, each placed on a step.
+ * @param {{ configured: boolean, courses: Array<object>, projects: Array<{ id: string,
+ *   title: string, idea: string, stage: string, language: string, level: string,
+ *   updatedAt: string, hasBrief: boolean }> }} props
  */
 export function StudioHubView({ configured, projects, courses }) {
   const t = useTranslations("Studio.brief");
   const b = useTranslations("Studio.builder");
-  const shell = useTranslations("Studio.shell");
 
   return (
-    <div className="w-full space-y-8 p-4 sm:p-8">
-      <section className="shadow-soft relative overflow-hidden rounded-[2rem] border border-border bg-paper-raised p-6 sm:p-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full bg-warm-100/70 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -start-16 -bottom-32 h-72 w-72 rounded-full bg-primary-soft/70 blur-3xl"
-        />
-        <div className="relative max-w-3xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-warm-200 bg-warm-50 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-warm-800 uppercase">
-            <Wand2 className="h-3 w-3" aria-hidden="true" />
-            {shell("title")}
-          </span>
-          <h1 className="mt-4 font-display text-3xl leading-tight tracking-tight text-ink sm:text-5xl">
-            {b("hub.title")}
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            {b("hub.lead")}
-          </p>
-        </div>
-        <ol
-          className="relative mt-8 flex flex-wrap items-center gap-2"
-          aria-label={t("hub.pipelineLabel")}
-        >
-          {PIPELINE.map((step, i) => {
-            const Icon = step.icon;
-            return (
-              <li key={step.key} className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-paper px-3 py-1.5 text-xs font-semibold text-ink-soft">
-                  <Icon
-                    className="h-3.5 w-3.5 text-primary"
-                    aria-hidden="true"
-                  />
-                  {b(`hub.pipeline.${step.key}`)}
+    <div className="w-full space-y-10 p-4 sm:p-8">
+      <header className="border-b-[3px] border-ink pb-6">
+        <h1 className="max-w-4xl font-display text-4xl leading-tight text-ink sm:text-6xl">
+          {b("hub.title")}
+        </h1>
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg">
+          {b("hub.lead")}
+        </p>
+      </header>
+
+      <ol
+        aria-label={t("hub.pipelineLabel")}
+        className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5"
+      >
+        {HUB_STEPS.map((key, i) => {
+          const Icon = STEP_ICONS[key];
+          const first = i === 0;
+          return (
+            <li
+              key={key}
+              data-surface={first ? "green" : undefined}
+              className={cx(
+                "flex min-h-28 flex-col justify-between gap-3 rounded-2xl border-2 p-4",
+                first
+                  ? "border-transparent bg-surface-green text-white"
+                  : "border-border bg-paper-raised text-ink",
+              )}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span
+                  className={cx(
+                    "font-display text-3xl leading-none tabular-nums",
+                    first ? "text-warm" : "text-ink",
+                  )}
+                >
+                  {i + 1}
                 </span>
-                {i < PIPELINE.length - 1 ? (
-                  <ArrowRight
-                    className="h-3.5 w-3.5 text-ink-faint rtl:rotate-180"
-                    aria-hidden="true"
-                  />
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+                <Icon
+                  className={cx(
+                    "h-5 w-5 shrink-0",
+                    first ? "text-white" : "text-ink-soft",
+                  )}
+                  aria-hidden="true"
+                />
+              </div>
+              <span className="text-sm font-bold">{b(`hub.steps.${key}`)}</span>
+            </li>
+          );
+        })}
+      </ol>
 
       {!configured ? <NotConfiguredNotice /> : null}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="max-w-4xl">
         <StartForm courses={courses} configured={configured} />
-        <ProjectList projects={projects} />
       </div>
+
+      <ProjectList projects={projects} />
     </div>
   );
 }
@@ -119,37 +114,26 @@ function ProjectList({ projects }) {
   const t = useTranslations("Studio.brief");
 
   return (
-    <section aria-labelledby="studio-projects-title" className="space-y-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2
-          id="studio-projects-title"
-          className="font-display text-2xl tracking-tight text-ink"
-        >
-          {t("hub.projects.title")}
-        </h2>
-        {projects.length ? (
-          <span className="text-xs font-medium text-ink-muted">
-            {t("hub.projects.count", { count: projects.length })}
-          </span>
-        ) : null}
-      </div>
-
+    <section className="space-y-2">
+      <SectionHead
+        title={t("hub.projects.title")}
+        meta={
+          projects.length
+            ? t("hub.projects.count", { count: projects.length })
+            : null
+        }
+      />
       {projects.length === 0 ? (
-        <div className="rounded-[2rem] border border-dashed border-border-strong bg-paper p-8 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-paper-sunken text-ink-muted">
-            <Lightbulb className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <p className="mt-4 text-sm font-semibold text-ink">
-            {t("hub.projects.empty")}
-          </p>
-          <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-            {t("hub.projects.emptyBody")}
-          </p>
-        </div>
+        <EmptyCard
+          icon={Lightbulb}
+          title={t("hub.projects.empty")}
+          body={t("hub.projects.emptyBody")}
+          className="mt-4"
+        />
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-border">
           {projects.map((p) => (
-            <ProjectCard key={p.id} project={p} />
+            <ProjectRow key={p.id} project={p} />
           ))}
         </ul>
       )}
@@ -157,15 +141,43 @@ function ProjectList({ projects }) {
   );
 }
 
-function ProjectCard({ project }) {
+function ProjectRow({ project }) {
   const t = useTranslations("Studio.brief");
-  const shell = useTranslations("Studio.shell");
+  const b = useTranslations("Studio.builder");
   const locale = useLocale();
+  const titleId = useId();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState(null);
   const [pending, startTransition] = useTransition();
+  const warningId = useId();
+  const trashRef = useRef(null);
+  const confirmRef = useRef(null);
+  // Set when the confirm panel closes, so focus goes back to the trash button
+  // instead of dropping to the page.
+  const restoreFocus = useRef(false);
+
+  useEffect(() => {
+    if (confirming) {
+      confirmRef.current?.focus();
+    } else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      trashRef.current?.focus();
+    }
+  }, [confirming]);
+
+  const closeConfirm = () => {
+    restoreFocus.current = true;
+    setConfirming(false);
+  };
   const name = project.title?.trim() || project.idea;
   const href = `/dashboard/studio/${project.id}`;
+  const facts = [
+    t(`intake.languages.${project.language === "en" ? "en" : "ar"}`),
+    LEVELS.includes(project.level) ? t(`levels.${project.level}`) : null,
+    t("hub.projects.updated", {
+      date: formatDate(project.updatedAt, locale),
+    }),
+  ].filter(Boolean);
 
   const remove = () =>
     startTransition(async () => {
@@ -173,102 +185,81 @@ function ProjectCard({ project }) {
       const res = await deleteStudioProjectAction(project.id);
       if (res?.error) {
         setError(res.error);
-        setConfirming(false);
+        closeConfirm();
       }
     });
 
   return (
-    <li
-      className={cx(
-        "group shadow-soft relative rounded-[1.5rem] border border-border bg-paper-raised p-5 transition-colors hover:border-border-strong",
-        pending && "opacity-60",
-      )}
-    >
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={cx(
-                "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                STAGE_TONE[project.stage] ?? STAGE_TONE.idea,
-              )}
-            >
-              {shell(`stage.${project.stage}`)}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
-              <Languages className="h-3 w-3" aria-hidden="true" />
-              {t(`intake.languages.${project.language === "en" ? "en" : "ar"}`)}
-            </span>
-            {LEVELS.includes(project.level) ? (
-              <span className="text-[11px] font-medium text-ink-muted">
-                · {t(`levels.${project.level}`)}
-              </span>
-            ) : null}
-          </div>
-          <h3 className="mt-2 text-[15px] leading-snug font-semibold text-ink">
-            <Link
-              href={href}
-              dir="auto"
-              className="line-clamp-2 break-words after:absolute after:inset-0 after:rounded-[1.5rem] after:content-[''] focus-visible:outline-none"
-            >
-              {name}
-            </Link>
+    <li className={cx("py-4", pending && "opacity-60")}>
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+          <Wand2 className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1 basis-56">
+          <h3
+            id={titleId}
+            dir="auto"
+            className="line-clamp-2 font-display text-xl break-words text-ink"
+          >
+            {name}
           </h3>
-          <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-muted">
-            <CalendarDays className="h-3 w-3" aria-hidden="true" />
-            {t("hub.projects.updated", {
-              date: formatDate(project.updatedAt, locale),
-            })}
-          </p>
+          <p className="mt-1 text-sm text-ink-muted">{facts.join(" - ")}</p>
         </div>
-
-        <div className="relative z-10 flex shrink-0 items-center gap-1">
-          {confirming ? (
-            <>
-              <button
-                type="button"
-                onClick={remove}
-                disabled={pending}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-danger px-3 text-xs font-semibold text-danger-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-              >
-                {pending ? (
-                  <Loader2
-                    className="h-3.5 w-3.5 animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                {t("hub.projects.confirmDelete")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                disabled={pending}
-                className="inline-flex h-8 items-center rounded-full px-3 text-xs font-medium text-ink-soft hover:bg-paper-sunken hover:text-ink"
-              >
-                {t("hub.projects.cancel")}
-              </button>
-            </>
-          ) : (
+        <ProjectStep project={project} className="w-full sm:w-56" />
+        <div className="flex shrink-0 items-center gap-2">
+          <Button kind="outline" href={href} aria-describedby={titleId}>
+            {b("hub.continue")}
+            <ArrowRight
+              className="h-4 w-4 rtl:-scale-x-100"
+              aria-hidden="true"
+            />
+          </Button>
+          {confirming ? null : (
             <button
+              ref={trashRef}
               type="button"
               onClick={() => setConfirming(true)}
-              className={cx(btnIcon, "hover:text-danger")}
+              className={cx(btnIcon, "text-ink-soft hover:text-danger")}
               aria-label={t("hub.projects.delete", { name: name.slice(0, 80) })}
               title={t("hub.projects.deleteShort")}
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <Trash2 className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
         </div>
       </div>
       {confirming ? (
-        <p className="relative z-10 mt-3 text-xs leading-relaxed text-danger">
-          {t("hub.projects.deleteWarning")}
-        </p>
+        <div
+          role="group"
+          aria-labelledby={warningId}
+          className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-danger/10 p-4"
+        >
+          <p id={warningId} className="flex-1 basis-64 text-sm text-danger">
+            {t("hub.projects.deleteWarning")}
+          </p>
+          <button
+            ref={confirmRef}
+            type="button"
+            onClick={remove}
+            disabled={pending}
+            className="btn-danger"
+          >
+            {pending ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : null}
+            {t("hub.projects.confirmDelete")}
+          </button>
+          <button
+            type="button"
+            onClick={closeConfirm}
+            disabled={pending}
+            className="btn-secondary"
+          >
+            {t("hub.projects.cancel")}
+          </button>
+        </div>
       ) : null}
-      {error ? (
-        <ReasonAlert reason={error} className="relative z-10 mt-3" />
-      ) : null}
+      {error ? <ReasonAlert reason={error} className="mt-3" /> : null}
     </li>
   );
 }
