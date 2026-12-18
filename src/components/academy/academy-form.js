@@ -20,6 +20,7 @@ import {
   logoError,
 } from "@/lib/academies/validation";
 import { createClient } from "@/lib/supabase/client";
+import { SwitchRow } from "@/components/settings/ui";
 import {
   btnPrimary,
   btnSecondary,
@@ -141,34 +142,12 @@ async function submitAcademy(prev, formData) {
 function FieldMessage({ id, error, hint }) {
   if (error) {
     return (
-      <p id={id} className="mt-1.5 text-[13px] text-danger">
+      <p id={id} className="mt-1.5 text-sm text-danger">
         {error}
       </p>
     );
   }
-  return hint ? (
-    <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p>
-  ) : null;
-}
-
-function Toggle({ name, defaultChecked, title, body, disabled }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4">
-      <input
-        type="checkbox"
-        name={name}
-        defaultChecked={defaultChecked}
-        disabled={disabled}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-      />
-      <span>
-        <span className="block text-sm font-medium text-ink">{title}</span>
-        <span className="mt-0.5 block text-[13px] leading-relaxed text-ink-soft">
-          {body}
-        </span>
-      </span>
-    </label>
-  );
+  return hint ? <p className="mt-1.5 text-sm text-ink-muted">{hint}</p> : null;
 }
 
 /** Puts `file` (or nothing) into a file input, so the form submits it like a picked file. */
@@ -270,7 +249,7 @@ function ImageField({ kind, currentUrl, pending, serverError, cleared }) {
             height={64}
             unoptimized
             className={cx(
-              "rounded-xl border border-border bg-paper",
+              "rounded-2xl border border-border bg-paper",
               text.preview.className,
             )}
           />
@@ -288,7 +267,7 @@ function ImageField({ kind, currentUrl, pending, serverError, cleared }) {
             if (!pending) pick(e.dataTransfer.files?.[0]);
           }}
           className={cx(
-            "flex min-h-16 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-3 text-center text-sm text-ink-soft transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
+            "flex min-h-16 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed px-4 py-3 text-center text-sm text-ink-soft transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
             dragOver
               ? "border-primary bg-primary/5"
               : "border-border hover:bg-paper-sunken",
@@ -312,7 +291,7 @@ function ImageField({ kind, currentUrl, pending, serverError, cleared }) {
         </label>
       </div>
       {edited ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <span>{t(text.ready)}</span>
           <button
             type="button"
@@ -404,7 +383,7 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
       {alertCode ? (
         <div
           role="alert"
-          className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+          className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
         >
           {t(
             "errors." +
@@ -417,14 +396,14 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
         <div
           key={code}
           role="alert"
-          className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-ink"
+          className="rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-ink"
         >
           {t("errors." + code)}
         </div>
       ))}
 
       <section className="space-y-5">
-        <h2 className="text-base font-semibold text-ink">
+        <h2 className="font-display text-xl text-ink">
           {t("sections.details")}
         </h2>
 
@@ -500,7 +479,7 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
             }
             hint={t("form.slugHint")}
           />
-          <p className="mt-1 text-[13px] text-ink-muted">
+          <p className="mt-1 text-sm text-ink-muted">
             {t("form.slugPreview")}{" "}
             <span dir="ltr" className="font-medium break-all text-ink-soft">
               {academyLabel(values.slug || "my-academy")}
@@ -512,7 +491,7 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
               href={academyUrl(academy.slug)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
+              className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
             >
               {t("form.viewPublic")}
               <ExternalLink
@@ -525,7 +504,7 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
       </section>
 
       <section className="space-y-5 border-t border-border pt-6">
-        <h2 className="text-base font-semibold text-ink">
+        <h2 className="font-display text-xl text-ink">
           {t("sections.branding")}
         </h2>
 
@@ -538,12 +517,12 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
             cleared={Boolean(state?.cleared?.includes("cover"))}
           />
           {academy?.coverUrl ? (
-            <label className="mt-3 inline-flex items-center gap-2 text-[13px] text-ink-soft">
+            <label className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink-soft">
               <input
                 type="checkbox"
                 name="removeCover"
                 disabled={pending}
-                className="h-4 w-4 accent-danger"
+                className="h-5 w-5 accent-danger"
               />
               {t("form.removeCover")}
             </label>
@@ -559,12 +538,12 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
             cleared={Boolean(state?.cleared?.includes("logo"))}
           />
           {academy?.logoUrl ? (
-            <label className="mt-3 inline-flex items-center gap-2 text-[13px] text-ink-soft">
+            <label className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink-soft">
               <input
                 type="checkbox"
                 name="removeLogo"
                 disabled={pending}
-                className="h-4 w-4 accent-danger"
+                className="h-5 w-5 accent-danger"
               />
               {t("form.removeLogo")}
             </label>
@@ -581,7 +560,7 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
             type="color"
             defaultValue={values.primaryColor || DEFAULT_COLOR}
             disabled={pending}
-            className="h-11 w-20 cursor-pointer rounded-xl border border-border bg-paper p-1"
+            className="h-11 w-20 cursor-pointer rounded-lg border border-border bg-paper p-1"
             {...aria("primaryColor")}
           />
           <FieldMessage
@@ -593,23 +572,25 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
       </section>
 
       <section className="space-y-3 border-t border-border pt-6">
-        <h2 className="text-base font-semibold text-ink">
+        <h2 className="font-display text-xl text-ink">
           {t("sections.visibility")}
         </h2>
-        <Toggle
-          name="visible"
-          defaultChecked={values.visible}
-          title={t("form.visibleTitle")}
-          body={t("form.visibleBody")}
-          disabled={pending}
-        />
-        <Toggle
-          name="maintenance"
-          defaultChecked={values.maintenance}
-          title={t("form.maintenanceTitle")}
-          body={t("form.maintenanceBody")}
-          disabled={pending}
-        />
+        <div className="divide-y divide-border rounded-2xl border border-border p-4">
+          <SwitchRow
+            name="visible"
+            defaultChecked={values.visible}
+            title={t("form.visibleTitle")}
+            body={t("form.visibleBody")}
+            disabled={pending}
+          />
+          <SwitchRow
+            name="maintenance"
+            defaultChecked={values.maintenance}
+            title={t("form.maintenanceTitle")}
+            body={t("form.maintenanceBody")}
+            disabled={pending}
+          />
+        </div>
       </section>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-6">
@@ -625,15 +606,18 @@ export function AcademyForm({ academy = null, siteOrigin = "" }) {
               ? t("form.creating")
               : t("form.create")}
         </button>
-        {showSaved ? (
-          <span
-            role="status"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-success"
-          >
-            <Check className="h-4 w-4" aria-hidden="true" />
-            {state.created ? t("form.created") : t("form.saved")}
-          </span>
-        ) : null}
+        {/* Always mounted, so screen readers announce the message when it appears. */}
+        <span
+          role="status"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-success"
+        >
+          {showSaved ? (
+            <>
+              <Check className="h-4 w-4" aria-hidden="true" />
+              {state.created ? t("form.created") : t("form.saved")}
+            </>
+          ) : null}
+        </span>
       </div>
     </form>
   );

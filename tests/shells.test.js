@@ -243,8 +243,6 @@ describe("StudentShell", () => {
   });
 
   it("draws the edge under the bar, except where a page band follows", () => {
-    at("/dashboard/settings/profile");
-    expect(shell()).toContain(HORIZONTAL_TOOTH);
     at("/dashboard/explore/c1/enroll");
     expect(shell()).toContain(HORIZONTAL_TOOTH);
     for (const path of [
@@ -255,6 +253,7 @@ describe("StudentShell", () => {
       "/dashboard/explore/c1",
       "/dashboard/explore/c1/quizzes/q1",
       "/dashboard/certificates",
+      "/dashboard/settings/profile",
     ]) {
       at(path);
       expect(shell()).not.toContain(HORIZONTAL_TOOTH);
@@ -302,7 +301,7 @@ describe("DashboardShell", () => {
   });
 
   it("gives students the top-bar shell inside the live call provider", () => {
-    at("/dashboard/settings/profile");
+    at("/dashboard/explore/c1/enroll");
     const out = shell({ instructor: false });
     expect(out).not.toContain("<aside");
     expect(out).toContain(HORIZONTAL_TOOTH);
@@ -324,6 +323,12 @@ describe("DashboardShell", () => {
     expect(shell({ instructor: false, portal })).not.toContain(
       HORIZONTAL_TOOTH,
     );
+  });
+
+  it("keeps the bar's edge on an academy-site instructor's settings", () => {
+    at("/dashboard/settings/general");
+    const portal = { name: "A", slug: "a", primaryColor: null };
+    expect(shell({ instructor: true, portal })).toContain(HORIZONTAL_TOOTH);
   });
 });
 

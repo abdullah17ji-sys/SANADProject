@@ -50,19 +50,23 @@ export function useBarColor() {
 
 // These pages open with their own green band, which carries the stepped edge:
 // home, Explore and a course's details, a quiz, My learning and every course
-// page, and Certificates.
+// page, Certificates and Settings.
+// An instructor on an academy site gets the instructor home and the instructor
+// settings, which have no band: those routes are marked studentOnly.
 const BAND_ROUTES = [
-  /^\/dashboard\/?$/,
-  /^\/dashboard\/explore\/?$/,
-  /^\/dashboard\/explore\/[^/]+\/?$/,
-  /^\/dashboard\/explore\/[^/]+\/quizzes\/[^/]+\/?$/,
-  /^\/dashboard\/learning(\/.*)?$/,
-  /^\/dashboard\/certificates\/?$/,
+  { re: /^\/dashboard\/?$/, studentOnly: true },
+  { re: /^\/dashboard\/settings(\/.*)?$/, studentOnly: true },
+  { re: /^\/dashboard\/explore\/?$/ },
+  { re: /^\/dashboard\/explore\/[^/]+\/?$/ },
+  { re: /^\/dashboard\/explore\/[^/]+\/quizzes\/[^/]+\/?$/ },
+  { re: /^\/dashboard\/learning(\/.*)?$/ },
+  { re: /^\/dashboard\/certificates\/?$/ },
 ];
-// An instructor on an academy site gets the instructor home, which has no band.
 function bandFollows(pathname, instructor) {
-  if (instructor && BAND_ROUTES[0].test(pathname ?? "")) return false;
-  return BAND_ROUTES.some((re) => re.test(pathname ?? ""));
+  return BAND_ROUTES.some(
+    ({ re, studentOnly }) =>
+      !(instructor && studentOnly) && re.test(pathname ?? ""),
+  );
 }
 
 function NavPills({ pathname, t, stacked = false, onNavigate }) {

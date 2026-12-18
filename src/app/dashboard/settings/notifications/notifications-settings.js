@@ -2,6 +2,7 @@
 
 import { Fragment, useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Bell } from "lucide-react";
 import { updateNotificationsAction } from "@/app/dashboard/settings/actions";
 import {
   ErrorAlert,
@@ -47,7 +48,8 @@ export function NotificationsSettings({ prefs, instructor = false }) {
       className="space-y-6"
     >
       {state?.error ? <ErrorAlert>{ta("errors.unknown")}</ErrorAlert> : null}
-      <p className="rounded-xl bg-paper-sunken px-4 py-3 text-xs text-ink-muted">
+      <p className="flex items-start gap-3 rounded-2xl bg-warm-50 px-4 py-3 text-sm font-semibold text-gold-text">
+        <Bell className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         {t("notice")}
       </p>
       {GROUPS.filter((g) => instructor || !g.instructor).map((group) => (
@@ -56,7 +58,7 @@ export function NotificationsSettings({ prefs, instructor = false }) {
           title={t(`${group.key}.title`)}
           body={t(`${group.key}.body`)}
         >
-          <div className="divide-y divide-border/60">
+          <div className="divide-y divide-border border-t border-border">
             {group.items
               .filter(([, , o]) => instructor || !o?.instructor)
               .map(([name, fallback]) => (

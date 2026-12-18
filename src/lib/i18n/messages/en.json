@@ -454,12 +454,6 @@
       "runsOn": "This academy runs on SANAD"
     },
     "page": {
-      "breadcrumb": "Breadcrumb",
-      "home": "Home",
-      "eyebrow": "Academy",
-      "manage": "Manage",
-      "myAcademy": "my academy",
-      "description": "Update your academy's identity, public page and settings in one place.",
       "visit": "Visit public page",
       "public": "Public",
       "private": "Private",
@@ -469,10 +463,7 @@
       "published": "Published",
       "students": "Students",
       "detailsTitle": "Academy details",
-      "detailsBody": "Name, address, description, logo and cover.",
-      "advancedTitle": "Advanced settings",
-      "advancedBody": "Contact details, policies, maintenance and team.",
-      "allSettings": "All settings"
+      "detailsBody": "Name, address, description, logo and cover."
     }
   },
   "Overview": {
@@ -717,9 +708,8 @@
     "surveyNote": "Course surveys are anonymous, so individual survey answers are never shown."
   },
   "Settings": {
-    "eyebrow": "Settings",
-    "title": "Academy settings",
-    "subtitle": "Manage your account, academy, team, billing and integrations in one place.",
+    "title": "Settings",
+    "subtitle": "Your account, and how your academy runs.",
     "titleStudent": "Account settings",
     "subtitleStudent": "Manage your profile, sign-in and notifications.",
     "navLabel": "Settings sections",
@@ -822,7 +812,7 @@
       "title": "Your profile",
       "body": "Your name is shown to students and on certificates you issue.",
       "name": "Full name",
-      "nameError": "Enter your name (2–80 characters).",
+      "nameError": "Enter your name (2 to 80 characters).",
       "email": "Email",
       "phone": "Phone",
       "contactHint": "Your sign-in details can't be changed here.",
@@ -838,7 +828,11 @@
         "photo_type": "Choose a PNG, JPG or WebP image.",
         "photo_size": "The photo must be 2 MB or smaller.",
         "upload_failed": "We couldn't save your photo. Please try again."
-      }
+      },
+      "nameHintStudent": "Write it the way you want it on certificates.",
+      "previewTitle": "How your name will look",
+      "previewCertificate": "Certificate of completion",
+      "previewNote": "Certificates you've already earned keep the name they were issued with."
     },
     "security": {
       "password": {
@@ -846,7 +840,7 @@
         "body": "Set or update your SANAD password. This does not change your Google password or replace the existing code/Google sign-in methods.",
         "newPassword": "New password",
         "confirmPassword": "Confirm new password",
-        "hint": "Use 8–128 characters. Spaces are preserved.",
+        "hint": "Use 8 to 128 characters. Spaces are kept.",
         "update": "Update password",
         "saving": "Updating…",
         "success": "Your SANAD password has been updated.",
@@ -864,7 +858,7 @@
         "newLink": "Request a new recovery link",
         "backToLogin": "Back to sign in",
         "errors": {
-          "passwordLength": "Enter a password of 8–128 characters and confirm it.",
+          "passwordLength": "Enter a password of 8 to 128 characters and confirm it.",
           "mismatch": "The passwords do not match.",
           "signedOut": "Sign in again before changing your password.",
           "phoneUnsupported": "Password management is unavailable for phone-linked accounts because WhatsApp sign-in replaces the underlying password. Continue using your one-time code.",
@@ -877,20 +871,25 @@
           "resetFailed": "The reset could not be completed. Request a new recovery link before trying again."
         }
       },
-      "signInTitle": "Sign-in",
+      "signInTitle": "Ways to sign in",
       "signInBody": "How you access your account.",
-      "method": "Method",
-      "account": "Account",
       "oneTimeCode": "One-time code",
       "noPassword": "SANAD sign-in continues to use a one-time code or your Google account. Supported email accounts can manage a separate SANAD password below.",
-      "sessionsTitle": "Active sessions",
-      "sessionsBody": "Where you're signed in right now.",
+      "sessionsTitle": "Where you're signed in",
+      "sessionsBody": "The browser you're using now.",
       "thisDevice": "This browser",
       "signedInOn": "Signed in {date}",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "on": "On",
+      "current": "Current",
+      "providers": {
+        "email": "Email",
+        "phone": "WhatsApp code",
+        "google": "Google"
+      }
     },
     "notifications": {
-      "notice": "These choices save your account preferences. Saving them does not enable a notification delivery service.",
+      "notice": "These choices save your preferences. Email delivery isn't switched on yet.",
       "email": {
         "title": "Email notifications",
         "body": "Choose which activity you want to hear about."

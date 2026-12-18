@@ -63,12 +63,12 @@ export function ProfilePhoto({ userId, name, photoUrl }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
-        <Avatar url={photoUrl} name={name} className="h-20 w-20 text-xl" />
+        <Avatar url={photoUrl} name={name} className="h-24 w-24 text-2xl" />
         <div className="flex flex-wrap gap-2">
           <label
             className={cx(
               btnSecondary,
-              "cursor-pointer rounded-[10px] focus-within:ring-2 focus-within:ring-ring",
+              "cursor-pointer focus-within:ring-2 focus-within:ring-ring",
               pending && "pointer-events-none opacity-60",
             )}
           >
@@ -91,7 +91,7 @@ export function ProfilePhoto({ userId, name, photoUrl }) {
               type="button"
               onClick={onRemove}
               disabled={pending}
-              className={cx(btnSecondary, "rounded-[10px] hover:text-danger")}
+              className={cx(btnSecondary, "hover:text-danger")}
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               {t("removePhoto")}
@@ -99,7 +99,7 @@ export function ProfilePhoto({ userId, name, photoUrl }) {
           ) : null}
         </div>
       </div>
-      <p className="mt-3 text-xs text-ink-muted">{t("photoHint")}</p>
+      <p className="mt-3 text-sm text-ink-muted">{t("photoHint")}</p>
       {error ? (
         <div className="mt-3">
           <ErrorAlert>{t(`photoErrors.${error}`)}</ErrorAlert>
