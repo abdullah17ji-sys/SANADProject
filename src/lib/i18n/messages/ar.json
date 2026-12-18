@@ -480,11 +480,10 @@
     "titleWithAcademy": "نظرة عامة على أكاديمية {name}",
     "subtitle": "طلابك وتسجيلاتهم وأداء دوراتك في لمحة واحدة.",
     "greeting": "أهلاً بعودتك، {name}",
-    "create": "إنشاء",
+    "allCourses": "كل الدورات",
+    "allStudents": "كل الطلاب",
     "academy": {
       "manage": "إدارة الأكاديمية",
-      "upgrade": "ترقية",
-      "soon": "قريباً",
       "status": {
         "active": "نشط",
         "hidden": "مخفي",
@@ -516,19 +515,9 @@
       "revenue": "إجمالي الإيرادات المقدرة",
       "revenueHint": "بناءً على أسعار الدورات",
       "newStudents": "طلاب جدد هذا الشهر",
-      "newStudentsHint": "مقارنة بالشهر الماضي",
       "enrolled": "الطلاب المسجلين",
-      "enrolledHint": "مقارنة بالشهر الماضي",
       "courses": "الدورات",
       "coursesHint": "{published} منشورة، {draft} مسودة"
-    },
-    "courseStatus": {
-      "title": "حالة الدورات",
-      "subtitle": "المنشورة مقابل المسودات",
-      "empty": "لا توجد بيانات",
-      "published": "المنشورة",
-      "draft": "المسودات",
-      "archived": "المؤرشفة"
     },
     "trend": {
       "title": "نمو التسجيلات",
@@ -536,8 +525,6 @@
       "thisWeek": "{count, plural, =0 {لا تسجيلات هذا الأسبوع} one {تسجيل واحد هذا الأسبوع} two {تسجيلان هذا الأسبوع} few {# تسجيلات هذا الأسبوع} many {# تسجيل هذا الأسبوع} other {# تسجيل هذا الأسبوع}}"
     },
     "metrics": {
-      "uniqueStudents": "طلاب فريدون",
-      "uniqueStudentsHint": "الطلاب المسجلون عبر دوراتك",
       "avgQuizScore": "متوسط درجات الاختبارات",
       "avgQuizScoreHint": "لا توجد محاولات بعد",
       "materialsCompletion": "نسبة إكمال المواد",
@@ -549,15 +536,8 @@
       "emptyTitle": "لا توجد محاولات بعد",
       "emptyBody": "أنشئ اختباراً وانتظر محاولات الطلاب."
     },
-    "topCourses": {
-      "title": "أفضل الدورات أداءً",
-      "subtitle": "الدورات الأكثر تسجيلاً",
-      "emptyTitle": "لا توجد تسجيلات بعد",
-      "emptyBody": "أنشئ دورة وسيظهر أداؤها هنا بعد أول تسجيل."
-    },
     "recentEnrollments": {
       "title": "آخر التسجيلات",
-      "subtitle": "آخر الطلاب الذين سجلوا في دوراتك",
       "emptyTitle": "لا توجد تسجيلات بعد",
       "emptyBody": "بمجرد أن يسجل أول طالب، سيظهر هنا."
     }
@@ -954,9 +934,6 @@
     }
   },
   "AcademyStudents": {
-    "breadcrumb": "مسار التنقّل",
-    "home": "الرئيسية",
-    "eyebrow": "المجتمع",
     "title": "الطلاب",
     "subtitle": "كل تسجيلات الطلاب في كل دوراتك في مكان واحد. تابع تقدّمهم وتفاعلهم.",
     "stats": {
@@ -981,6 +958,7 @@
     "emptyBody": "سيظهر الطلاب هنا بعد انضمامهم إلى إحدى دوراتك.",
     "noResultsTitle": "لا نتائج",
     "noResultsBody": "لا يوجد تسجيل يطابق بحثك.",
+    "resultCount": "{count, plural, zero {لا يوجد طلاب معروضون} one {طالب واحد معروض} two {طالبان معروضان} few {# طلاب معروضون} many {# طالباً معروضاً} other {# طالب معروض}}",
     "unnamed": "طالب بدون اسم",
     "quizzes": "{count, plural, =0 {0 اختبار} one {اختبار واحد} two {اختباران} few {# اختبارات} many {# اختبارًا} other {# اختبار}}",
     "progressOf": "تقدّم {name}"
@@ -1005,6 +983,7 @@
     "emptyBody": "سيظهر الطلاب هنا بعد انضمامهم إلى الدورة.",
     "noResultsTitle": "لا نتائج",
     "noResultsBody": "لا يوجد طالب يطابق «{query}».",
+    "resultCount": "{count, plural, zero {لا يوجد طلاب معروضون} one {طالب واحد معروض} two {طالبان معروضان} few {# طلاب معروضون} many {# طالباً معروضاً} other {# طالب معروض}}",
     "unnamed": "طالب بدون اسم",
     "attempts": "{count, plural, =0 {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}",
     "avgScore": "متوسط الدرجات {score}%",
@@ -1030,6 +1009,7 @@
       "materials": "{count, plural, =0 {لا توجد مواد} one {مادة واحدة} two {مادتان} few {# مواد} many {# مادة} other {# مادة}}",
       "students": "{count, plural, =0 {لا يوجد طلاب} one {طالب واحد} two {طالبان} few {# طلاب} many {# طالبًا} other {# طالب}}",
       "free": "مجاني",
+      "manage": "إدارة",
       "emptyTitle": "لا توجد دورات بعد",
       "emptyBody": "أنشئ أول دورة لك. تبدأ كمسودة، فلا يراها أحد غيرك حتى تنشره.",
       "emptyFilter": "لا توجد دورات بهذه الحالة."

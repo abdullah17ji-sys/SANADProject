@@ -21,7 +21,7 @@
 
   /* Main green action button: Save, Create course, Join course, Submit quiz… */
   .btn-primary {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-base leading-tight font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
     background-color: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
   }
@@ -29,17 +29,17 @@
   /* Dark pill button: sidebar "New course", Upload material, all AI Studio
      Generate / Publish buttons, header "Create" menu, landing "Dashboard". */
   .btn-dark {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-base leading-tight font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
     background-color: hsl(var(--ink));
     color: hsl(var(--paper));
   }
 
   /* Outlined white button: Cancel, Preview, Leave course, secondary actions. */
   .btn-secondary {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
-    background-color: hsl(var(--paper-raised));
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-5 py-2 text-base leading-tight font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: transparent;
     color: hsl(var(--ink));
-    border-color: hsl(var(--border));
+    border-color: currentColor;
   }
   .btn-secondary:hover:not(:disabled) {
     background-color: hsl(var(--paper-sunken));
@@ -47,7 +47,7 @@
 
   /* Red destructive button: Delete. */
   .btn-danger {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-base leading-tight font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
     background-color: hsl(var(--danger));
     color: hsl(var(--danger-foreground));
   }
@@ -65,7 +65,7 @@
 
   /* Square icon-only button (edit, delete, move up/down). */
   .btn-icon {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40;
     background-color: transparent;
     color: hsl(var(--ink-soft));
   }
@@ -146,20 +146,20 @@
   }
 
   .input {
-    @apply w-full rounded-xl border px-3.5 text-[15px] transition-colors outline-none placeholder:text-ink-faint disabled:opacity-60;
-    background-color: hsl(var(--paper));
+    @apply min-h-11 w-full rounded-lg border px-3.5 text-base transition-colors outline-none placeholder:text-ink-muted disabled:opacity-60;
+    background-color: hsl(var(--paper-raised));
     color: hsl(var(--ink));
-    border-color: hsl(var(--border));
+    border-color: hsl(var(--border-strong));
   }
   .input:focus {
-    border-color: hsl(var(--primary) / 0.6);
+    border-color: hsl(var(--primary));
   }
   .input[aria-invalid="true"] {
     border-color: hsl(var(--danger));
   }
 
   .field-label {
-    @apply mb-1.5 block text-sm font-medium;
+    @apply mb-1.5 block text-sm font-bold;
     color: hsl(var(--ink));
   }
 }

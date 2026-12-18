@@ -2,19 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Award,
-  CalendarDays,
-  Gauge,
-  ListChecks,
-  Search,
-  UserRound,
-  Users,
-} from "lucide-react";
-import { cx, formatDate, input } from "@/components/courses/ui";
+import { Search, Users } from "lucide-react";
+import { formatDate } from "@/components/courses/ui";
+import { Pill } from "@/components/ui/pill";
+import { ProgressBar } from "@/components/ui/progress";
+import { StatsRow } from "@/components/ui/stats-row";
+import { EmptyCard } from "@/components/ui/states";
+import { initials } from "@/lib/profiles/photo";
 
 const SORTS = ["recent", "name", "progress"];
 
+/** The course's students tab (Figma 74:1305 / 74:1578). */
 export function StudentsView({ data, materialCount }) {
   const t = useTranslations("CourseStudents");
   const locale = useLocale();
@@ -36,28 +34,35 @@ export function StudentsView({ data, materialCount }) {
   const { summary } = data;
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat icon={Users} label={t("stats.students")} value={summary.total} />
-        <Stat
-          icon={Gauge}
-          label={t("stats.avgProgress")}
-          value={`${summary.avgProgress}%`}
-          hint={t("stats.outOfMaterials", { count: materialCount })}
-        />
-        <Stat
-          icon={Award}
-          label={t("stats.attempts")}
-          value={summary.attemptsTotal}
-          hint={t("stats.outOfQuizzes", { count: data.quizCount })}
-        />
-      </div>
+    <div className="space-y-8">
+      <h2 className="sr-only">{t("stats.students")}</h2>
+      <StatsRow
+        items={[
+          {
+            key: "students",
+            value: summary.total,
+            label: t("stats.students"),
+          },
+          {
+            key: "progress",
+            value: `${summary.avgProgress}%`,
+            label: t("stats.avgProgress"),
+            hint: t("stats.outOfMaterials", { count: materialCount }),
+          },
+          {
+            key: "attempts",
+            value: summary.attemptsTotal,
+            label: t("stats.attempts"),
+            hint: t("stats.outOfQuizzes", { count: data.quizCount }),
+          },
+        ]}
+      />
 
-      <div className="shadow-soft flex flex-wrap items-center gap-3 rounded-[2rem] border border-border bg-paper-raised p-2 ps-4">
-        <label className="relative min-w-48 flex-1">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="relative min-w-56 flex-1">
           <span className="sr-only">{t("searchLabel")}</span>
           <Search
-            className="pointer-events-none absolute inset-y-0 start-0 my-auto h-4 w-4 text-ink-faint"
+            className="pointer-events-none absolute inset-y-0 start-4 my-auto h-4 w-4 text-ink-muted"
             aria-hidden="true"
           />
           <input
@@ -65,119 +70,92 @@ export function StudentsView({ data, materialCount }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("searchPlaceholder")}
-            className={cx(
-              input,
-              "h-9 border-0 bg-transparent ps-6 focus:border-0",
-            )}
+            className="min-h-11 w-full rounded-full border border-border-strong bg-paper-raised ps-11 pe-4 text-base text-ink placeholder:text-ink-muted"
           />
         </label>
-        <div role="group" aria-label={t("sortLabel")} className="flex gap-1">
+        <div
+          role="group"
+          aria-label={t("sortLabel")}
+          className="flex flex-wrap gap-2"
+        >
           {SORTS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setSort(key)}
-              aria-pressed={sort === key}
-              className={cx(
-                "inline-flex h-8 items-center rounded-full px-3 text-xs font-semibold transition-colors",
-                sort === key
-                  ? "nav-active"
-                  : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
-              )}
-            >
+            <Pill key={key} active={sort === key} onClick={() => setSort(key)}>
               {t(`sort.${key}`)}
-            </button>
+            </Pill>
           ))}
         </div>
       </div>
 
+      {/* Announces the count as search and sort change the list. */}
+      <p role="status" className="sr-only">
+        {t("resultCount", { count: rows.length })}
+      </p>
+
       {data.students.length === 0 ? (
-        <Empty icon={Users} title={t("emptyTitle")} body={t("emptyBody")} />
+        <EmptyCard icon={Users} title={t("emptyTitle")} body={t("emptyBody")} />
       ) : rows.length === 0 ? (
-        <Empty
+        <EmptyCard
           icon={Search}
           title={t("noResultsTitle")}
           body={t("noResultsBody", { query })}
         />
       ) : (
-        <ul className="space-y-3">
-          {rows.map((s) => (
-            <li
-              key={s.id}
-              className="shadow-soft flex flex-wrap items-center gap-4 rounded-[2rem] border border-border bg-paper-raised p-4"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warm-50 text-warm-800">
-                <UserRound className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-base font-semibold text-ink">
-                  {s.name || t("unnamed")}
-                </p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays className="h-3 w-3" aria-hidden="true" />
-                    {formatDate(s.enrolledAt, locale)}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <ListChecks className="h-3 w-3" aria-hidden="true" />
-                    {t("attempts", { count: s.quizAttempts })}
-                  </span>
-                  {s.avgScore != null ? (
-                    <span>{t("avgScore", { score: s.avgScore })}</span>
-                  ) : null}
-                </p>
-              </div>
-              <div className="flex w-full items-center gap-3 sm:w-64">
-                <div
-                  role="progressbar"
-                  aria-valuenow={s.progressPercent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={t("progressOf", { name: s.name || t("unnamed") })}
-                  className="h-2 flex-1 overflow-hidden rounded-full bg-paper-sunken"
+        <ul className="divide-y divide-border border-t-[3px] border-ink">
+          {rows.map((s) => {
+            const name = s.name || t("unnamed");
+            return (
+              <li
+                key={s.id}
+                className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-base font-bold text-primary"
                 >
-                  <div
-                    className="h-full rounded-full bg-warm"
-                    style={{ width: `${s.progressPercent}%` }}
-                  />
-                </div>
-                <span className="w-10 text-end text-xs font-semibold text-ink-soft tabular-nums">
-                  {s.progressPercent}%
+                  {initials(s.name)}
                 </span>
-              </div>
-            </li>
-          ))}
+                <div className="min-w-0 flex-1 basis-40">
+                  <h3
+                    dir="auto"
+                    className="truncate text-lg font-bold text-ink"
+                  >
+                    {name}
+                  </h3>
+                  <p className="text-sm text-ink-muted">
+                    {formatDate(s.enrolledAt, locale)}
+                  </p>
+                </div>
+                <div className="flex min-w-48 flex-1 items-center gap-3">
+                  <ProgressBar
+                    percent={s.progressPercent}
+                    label={t("progressOf", { name })}
+                    className="flex-1"
+                  />
+                  <span className="w-12 text-end text-sm font-bold text-ink tabular-nums">
+                    {s.progressPercent}%
+                  </span>
+                </div>
+                <p className="w-36 text-sm text-ink-soft">
+                  {s.avgScore != null ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="block text-3xl font-light text-ink tabular-nums rtl:font-normal"
+                      >
+                        {s.avgScore}%
+                      </span>
+                      <span className="sr-only">
+                        {t("avgScore", { score: s.avgScore })}
+                      </span>
+                    </>
+                  ) : null}
+                  {t("attempts", { count: s.quizAttempts })}
+                </p>
+              </li>
+            );
+          })}
         </ul>
       )}
-    </div>
-  );
-}
-
-function Stat({ icon: Icon, label, value, hint }) {
-  return (
-    <div className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-5">
-      <div className="flex items-center gap-2 text-sm text-ink-muted">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-warm-50 text-warm-800">
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </span>
-        {label}
-      </div>
-      <p className="mt-3 font-display text-4xl text-ink tabular-nums">
-        {value}
-      </p>
-      {hint ? <p className="mt-1 text-xs text-ink-muted">{hint}</p> : null}
-    </div>
-  );
-}
-
-function Empty({ icon: Icon, title, body }) {
-  return (
-    <div className="flex flex-col items-center rounded-[2rem] border border-dashed border-border bg-paper-raised px-6 py-14 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-warm-50 text-warm-800">
-        <Icon className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <p className="mt-4 text-base font-semibold text-ink">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-ink-muted">{body}</p>
     </div>
   );
 }

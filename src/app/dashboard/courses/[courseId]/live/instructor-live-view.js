@@ -10,17 +10,17 @@ import {
   Loader2,
   Radio,
   Users,
-  Video,
 } from "lucide-react";
 import {
   btnPrimary,
   btnSecondary,
-  card,
   cx,
   input,
   label,
 } from "@/components/courses/ui";
 import { PhaseBadge, SessionTimeRange } from "@/components/live/session-bits";
+import { SectionHead } from "@/components/ui/section-head";
+import { EmptyCard } from "@/components/ui/states";
 import { useLiveCall } from "@/components/live/live-call-provider";
 import { cancelSessionAction, saveSessionAction } from "./actions";
 
@@ -47,23 +47,27 @@ export function InstructorLiveView({ courseId, state }) {
     .reverse();
 
   return (
-    <div className="space-y-6">
-      {!state.configured ? (
-        <p className="flex items-start gap-2 rounded-xl border border-warm-200 bg-warm-50 px-4 py-3 text-sm text-warm-900">
+    <div className="space-y-8">
+      {state.configured ? null : (
+        <p
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border-2 border-warm bg-warm-50 px-4 py-3 text-base text-ink"
+        >
           <AlertTriangle
-            className="mt-0.5 h-4 w-4 shrink-0"
+            className="mt-0.5 h-5 w-5 shrink-0 text-gold-text"
             aria-hidden="true"
           />
           {t("notConfigured")}
         </p>
-      ) : null}
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-ink">
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl min-w-0">
+          <h2 className="font-display text-3xl text-ink">
             {t("instructor.title")}
           </h2>
-          <p className="text-sm text-ink-soft">{t("instructor.subtitle")}</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            {t("instructor.subtitle")}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -119,9 +123,13 @@ export function InstructorLiveView({ courseId, state }) {
             />
           ))
         ) : (
-          <p className="px-4 py-6 text-center text-sm text-ink-muted">
-            {t("instructor.noneUpcoming")}
-          </p>
+          <li>
+            <EmptyCard
+              as="h4"
+              icon={CalendarPlus}
+              title={t("instructor.noneUpcoming")}
+            />
+          </li>
         )}
       </Group>
 
@@ -143,12 +151,44 @@ export function InstructorLiveView({ courseId, state }) {
 
 function Group({ title, children }) {
   return (
-    <section className={cx(card, "p-0 sm:p-0")}>
-      <h3 className="border-b border-border px-5 py-3 text-sm font-semibold text-ink">
-        {title}
-      </h3>
-      <ul className="divide-y divide-border">{children}</ul>
+    <section className="space-y-4">
+      <SectionHead as="h3" title={title} />
+      <ul className="space-y-3">{children}</ul>
     </section>
+  );
+}
+
+/** Weekday, day and month of a session in the viewer's time zone (74:2). */
+function DateTile({ iso, phase, locale }) {
+  const d = new Date(iso);
+  const part = (opts) =>
+    new Intl.DateTimeFormat(
+      locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB",
+      opts,
+    ).format(d);
+  const soon = phase === "upcoming" || phase === "open" || phase === "live";
+  return (
+    <span
+      aria-hidden="true"
+      suppressHydrationWarning
+      className={cx(
+        "flex w-20 shrink-0 flex-col items-center rounded-2xl px-2 py-3 text-center",
+        soon ? "bg-warm-50 text-gold-text" : "bg-paper-sunken text-ink-soft",
+      )}
+    >
+      <span className="text-sm font-semibold" suppressHydrationWarning>
+        {part({ weekday: "short" })}
+      </span>
+      <span
+        className="text-4xl leading-none font-light text-ink tabular-nums"
+        suppressHydrationWarning
+      >
+        {part({ day: "numeric" })}
+      </span>
+      <span className="text-sm font-semibold" suppressHydrationWarning>
+        {part({ month: "short" })}
+      </span>
+    </span>
   );
 }
 
@@ -159,17 +199,17 @@ function RecordingStatus({ courseId, session }) {
   if (status === "none") return null;
   if (status === "recording" && session.phase === "live")
     return (
-      <p className="mt-1 text-[12px] font-medium text-danger">
+      <p className="mt-1 text-sm font-bold text-danger">
         {t("recording.recording")}
       </p>
     );
   if (status === "ready")
     return (
-      <p className="mt-1 text-[12px] text-ink-soft">
+      <p className="mt-1 text-sm text-ink-soft">
         {t("recording.ready")}{" "}
         <Link
           href={`/dashboard/courses/${courseId}/materials`}
-          className="font-medium text-primary underline-offset-2 hover:underline"
+          className="font-bold text-primary underline underline-offset-4"
         >
           {t("recording.openMaterials")}
         </Link>
@@ -178,7 +218,7 @@ function RecordingStatus({ courseId, session }) {
   return (
     <p
       className={cx(
-        "mt-1 text-[12px]",
+        "mt-1 text-sm",
         status === "failed" ? "text-danger" : "text-ink-muted",
       )}
     >
@@ -199,25 +239,35 @@ function SessionRow({ courseId, session, onEdit }) {
   const editable = session.status === "scheduled";
 
   return (
-    <li className="px-5 py-4">
-      <div className="flex flex-wrap items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
-          {session.phase === "live" ? (
-            <Radio className="h-4 w-4 text-danger" aria-hidden="true" />
-          ) : (
-            <Video className="h-4 w-4" aria-hidden="true" />
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
+    <li
+      className={cx(
+        "rounded-3xl border bg-paper-raised p-4 sm:p-5",
+        session.phase === "live"
+          ? "border-2 border-danger"
+          : session.phase === "upcoming" || session.phase === "open"
+            ? "border-2 border-warm"
+            : "border-border",
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-4">
+        <DateTile
+          iso={session.scheduledDate}
+          phase={session.phase}
+          locale={locale}
+        />
+        <div className="min-w-0 flex-1 basis-56">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate text-sm font-semibold text-ink">
-              <span dir="auto">{session.title}</span>
-            </p>
+            {session.phase === "live" ? (
+              <Radio className="h-5 w-5 text-danger" aria-hidden="true" />
+            ) : null}
+            <h4 dir="auto" className="text-xl font-bold break-words text-ink">
+              {session.title}
+            </h4>
             <PhaseBadge phase={session.phase} />
           </div>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12px] text-ink-muted">
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3 w-3" aria-hidden="true" />
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-4 w-4" aria-hidden="true" />
               <SessionTimeRange
                 start={session.scheduledDate}
                 minutes={session.durationMinutes}
@@ -226,7 +276,7 @@ function SessionRow({ courseId, session, onEdit }) {
             </span>
           </p>
           {session.description ? (
-            <p className="mt-1 line-clamp-2 text-[13px] text-ink-soft">
+            <p className="mt-1 line-clamp-2 text-sm text-ink-soft">
               <span dir="auto">{session.description}</span>
             </p>
           ) : null}
@@ -258,7 +308,7 @@ function SessionRow({ courseId, session, onEdit }) {
                 <button
                   type="button"
                   onClick={() => setConfirm(true)}
-                  className="inline-flex h-10 items-center rounded-xl px-3 text-sm text-danger hover:bg-danger/5"
+                  className="inline-flex min-h-11 items-center rounded-full px-4 text-base font-bold text-danger hover:bg-danger/5"
                 >
                   {t("instructor.cancel")}
                 </button>
@@ -269,8 +319,8 @@ function SessionRow({ courseId, session, onEdit }) {
       </div>
 
       {confirm ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-danger/30 bg-danger/5 px-3 py-2.5">
-          <p className="flex-1 text-[13px] text-ink">
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border-s-4 border-danger bg-danger/5 px-4 py-3">
+          <p className="flex-1 text-base text-ink">
             {t("instructor.cancelConfirm")}
           </p>
           <button
@@ -284,7 +334,7 @@ function SessionRow({ courseId, session, onEdit }) {
                 else setConfirm(false);
               })
             }
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-danger px-3 text-[13px] font-semibold text-danger-foreground disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-danger px-4 text-sm font-bold text-danger-foreground disabled:opacity-50"
           >
             {pending ? (
               <Loader2
@@ -297,14 +347,14 @@ function SessionRow({ courseId, session, onEdit }) {
           <button
             type="button"
             onClick={() => setConfirm(false)}
-            className="h-8 rounded-lg px-3 text-[13px] text-ink-soft hover:bg-paper-sunken"
+            className="min-h-11 rounded-full px-4 text-sm font-bold text-ink hover:bg-paper-sunken"
           >
             {t("instructor.keep")}
           </button>
         </div>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-2 text-[12px] text-danger">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {t(`instructor.errors.${SAVE_ERRORS.has(error) ? error : "unknown"}`)}
         </p>
       ) : null}
@@ -365,7 +415,10 @@ function SessionForm({ courseId, session, onDone }) {
       : 0;
 
   return (
-    <form action={formAction} className={cx(card, "space-y-5")}>
+    <form
+      action={formAction}
+      className="space-y-5 rounded-3xl border-2 border-ink bg-paper-raised p-6"
+    >
       <input type="hidden" name="courseId" value={courseId} />
       {session ? (
         <input type="hidden" name="sessionId" value={session.id} />
@@ -373,7 +426,7 @@ function SessionForm({ courseId, session, onDone }) {
       <input type="hidden" name="startsAt" value={iso} />
       <input type="hidden" name="endsAt" value={endIso} />
 
-      <h3 className="text-base font-semibold text-ink">
+      <h3 className="font-display text-2xl text-ink">
         {session ? t("form.editTitle") : t("form.newTitle")}
       </h3>
 
@@ -387,7 +440,7 @@ function SessionForm({ courseId, session, onDone }) {
           required
           maxLength={200}
           defaultValue={session?.title ?? ""}
-          className={cx(input, "h-11")}
+          className={input}
         />
       </div>
 
@@ -416,7 +469,7 @@ function SessionForm({ courseId, session, onDone }) {
             required
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className={cx(input, "h-11")}
+            className={input}
           />
         </div>
         <div>
@@ -429,7 +482,7 @@ function SessionForm({ courseId, session, onDone }) {
             required
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            className={cx(input, "h-11")}
+            className={input}
           />
         </div>
         <div>
@@ -443,7 +496,7 @@ function SessionForm({ courseId, session, onDone }) {
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
             aria-describedby="live-length"
-            className={cx(input, "h-11")}
+            className={input}
           />
         </div>
       </div>
@@ -451,7 +504,7 @@ function SessionForm({ courseId, session, onDone }) {
       <p
         id="live-length"
         className={cx(
-          "-mt-2 text-[13px]",
+          "-mt-2 text-sm",
           length > 0 ? "text-ink-muted" : "text-danger",
         )}
         aria-live="polite"
@@ -489,7 +542,7 @@ function SessionForm({ courseId, session, onDone }) {
           {t("form.cancel")}
         </button>
       </div>
-      <p className="text-[12px] text-ink-muted">{t("form.notifyNote")}</p>
+      <p className="text-sm text-ink-muted">{t("form.notifyNote")}</p>
     </form>
   );
 }

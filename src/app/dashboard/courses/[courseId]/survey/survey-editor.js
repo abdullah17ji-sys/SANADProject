@@ -37,6 +37,9 @@ import { SURVEY_LIMITS, SURVEY_QUESTION_TYPES } from "@/lib/surveys/validation";
 import { SUMMARY_LIMITS } from "@/lib/surveys/summary";
 import { FormAlert } from "@/components/courses/form-alert";
 import { RowActions } from "@/components/courses/row-actions";
+import { ProgressBar } from "@/components/ui/progress";
+import { EmptyCard } from "@/components/ui/states";
+import { Tag } from "@/components/ui/tag";
 
 const primaryBtn = "btn-primary";
 
@@ -53,16 +56,9 @@ const KNOWN_ERRORS = [
 export function SurveyStatusPill({ status }) {
   const t = useTranslations("Surveys");
   return (
-    <span
-      className={cx(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-        status === "published"
-          ? "bg-success/15 text-success"
-          : "bg-paper-sunken text-ink-soft",
-      )}
-    >
+    <Tag tone={status === "published" ? "green" : "neutral"}>
       {t(`status.${status}`)}
-    </span>
+    </Tag>
   );
 }
 
@@ -84,29 +80,30 @@ function CreateSurveyCard({ courseId }) {
   const t = useTranslations("Surveys");
   const [state, formAction, pending] = useActionState(createSurveyAction, {});
   return (
-    <div className="flex flex-col items-center rounded-[2rem] border border-dashed border-border bg-paper-raised px-6 py-14 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-warm-50 text-warm-800">
-        <ClipboardList className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <p className="mt-4 text-base font-semibold text-ink">{t("emptyTitle")}</p>
-      <p className="mt-1 max-w-md text-sm text-ink-muted">{t("emptyBody")}</p>
-      <form action={formAction} className="mt-5 space-y-3">
-        <input type="hidden" name="courseId" value={courseId} />
-        <FormAlert
-          namespace="Surveys"
-          known={KNOWN_ERRORS}
-          error={state?.error}
-        />
-        <button type="submit" disabled={pending} className={primaryBtn}>
-          {pending ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          )}
-          {t("create")}
-        </button>
-      </form>
-    </div>
+    <EmptyCard
+      as="h2"
+      icon={ClipboardList}
+      title={t("emptyTitle")}
+      body={t("emptyBody")}
+      action={
+        <form action={formAction} className="space-y-3">
+          <input type="hidden" name="courseId" value={courseId} />
+          <FormAlert
+            namespace="Surveys"
+            known={KNOWN_ERRORS}
+            error={state?.error}
+          />
+          <button type="submit" disabled={pending} className={primaryBtn}>
+            {pending ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            )}
+            {t("create")}
+          </button>
+        </form>
+      }
+    />
   );
 }
 
@@ -133,7 +130,7 @@ function SettingsCard({ courseId, survey }) {
     >
       <div className="space-y-4">
         {survey.locked ? (
-          <p className="flex items-start gap-2 rounded-xl bg-paper-sunken px-4 py-3 text-sm text-ink-soft">
+          <p className="flex items-start gap-2 rounded-2xl bg-paper-sunken px-4 py-3 text-sm text-ink-soft">
             <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {t("lockedNote")}
           </p>
@@ -181,18 +178,18 @@ function SettingsCard({ courseId, survey }) {
               disabled={reqPending}
               role="switch"
               aria-checked={survey.isRequired}
-              className="inline-flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-sm text-ink hover:bg-paper-sunken disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-3 rounded-full px-3 text-base font-bold text-ink hover:bg-paper-sunken disabled:opacity-60"
             >
               <span
                 aria-hidden="true"
                 className={cx(
-                  "relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors",
-                  survey.isRequired ? "bg-primary" : "bg-border",
+                  "relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors",
+                  survey.isRequired ? "bg-primary" : "bg-border-strong",
                 )}
               >
                 <span
                   className={cx(
-                    "absolute top-0.5 h-4 w-4 rounded-full bg-paper-raised shadow transition-all",
+                    "absolute top-0.5 h-5 w-5 rounded-full bg-paper-raised shadow transition-all",
                     survey.isRequired ? "end-0.5" : "start-0.5",
                   )}
                 />
@@ -201,7 +198,7 @@ function SettingsCard({ courseId, survey }) {
             </button>
           </form>
         </div>
-        <p className="text-[12px] text-ink-muted">
+        <p className="text-sm text-ink-muted">
           {published ? t("publishedHint") : t("draftHint")}
         </p>
       </div>
@@ -211,16 +208,9 @@ function SettingsCard({ courseId, survey }) {
 
 /* -------------------------------------------------------------- results */
 
-function Bar({ value, max }) {
+function Bar({ value, max, label }) {
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
-  return (
-    <div className="h-2 flex-1 overflow-hidden rounded-full bg-paper-sunken">
-      <div
-        className="h-full rounded-full bg-warm"
-        style={{ width: `${pct}%` }}
-      />
-    </div>
-  );
+  return <ProgressBar percent={pct} label={label} className="flex-1" />;
 }
 
 function ResultsCard({ survey }) {
@@ -237,13 +227,13 @@ function ResultsCard({ survey }) {
     >
       {!ready ? (
         <div className="rounded-2xl bg-paper-sunken px-4 py-8 text-center">
-          <p className="text-sm font-medium text-ink">
+          <p className="text-base font-bold text-ink">
             {t("resultsHidden", {
               count: results.responseCount,
               min: results.minResponses,
             })}
           </p>
-          <p className="mx-auto mt-1 max-w-md text-[13px] text-ink-muted">
+          <p className="mx-auto mt-1 max-w-md text-sm text-ink-soft">
             {t("privacyNote", { min: results.minResponses })}
           </p>
         </div>
@@ -262,13 +252,10 @@ function ResultsCard({ survey }) {
           </ol>
           {results.platformQuestions?.length ? (
             <section className="mt-8" aria-labelledby="platform-results">
-              <h3
-                id="platform-results"
-                className="text-[15px] font-semibold text-ink"
-              >
+              <h3 id="platform-results" className="text-lg font-bold text-ink">
                 {t("platformTitle")}
               </h3>
-              <p className="mt-1 mb-4 text-[13px] text-ink-muted">
+              <p className="mt-1 mb-4 text-sm text-ink-soft">
                 {t("platformNote")}
               </p>
               <ol className="space-y-5">
@@ -309,12 +296,12 @@ function AnswerSummary({ courseId, questionId }) {
 
   if (result?.ok) {
     return (
-      <div className="mt-3 rounded-xl bg-primary-soft/60 p-3 ring-1 ring-primary/20">
-        <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-soft">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+      <div className="mt-3 rounded-2xl bg-primary-soft/60 p-4 ring-1 ring-primary/20">
+        <p className="flex items-center gap-1.5 text-sm font-bold text-ink">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
           {t("summaryTitle")}
         </p>
-        <p dir="auto" className="mt-1.5 text-sm text-ink">
+        <p dir="auto" className="mt-1.5 text-base text-ink">
           {result.summary}
         </p>
         {result.themes.length ? (
@@ -326,9 +313,9 @@ function AnswerSummary({ courseId, questionId }) {
               <li
                 key={`${theme.label}-${i}`}
                 dir="auto"
-                className="rounded-full bg-paper-raised px-2.5 py-1 text-[12px] text-ink-soft ring-1 ring-border"
+                className="rounded-full bg-paper-raised px-3 py-1 text-sm text-ink-soft ring-1 ring-border"
               >
-                {theme.label} ·{" "}
+                <bdi>{theme.label}</bdi> -{" "}
                 <span className="tabular-nums">
                   {t("themeCount", { count: theme.count })}
                 </span>
@@ -336,7 +323,7 @@ function AnswerSummary({ courseId, questionId }) {
             ))}
           </ul>
         ) : null}
-        <p className="mt-2 text-[11px] text-ink-muted">{t("summaryNote")}</p>
+        <p className="mt-2 text-sm text-ink-muted">{t("summaryNote")}</p>
       </div>
     );
   }
@@ -357,7 +344,7 @@ function AnswerSummary({ courseId, questionId }) {
         {pending ? t("summarizing") : t("summarize")}
       </button>
       {result && !result.ok ? (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-sm text-danger">
           {t(
             `summaryErrors.${
               ["too_few", "hidden", "ai_unavailable"].includes(result.reason)
@@ -375,89 +362,90 @@ function AnswerSummary({ courseId, questionId }) {
 function ResultItem({ q, n, text, courseId }) {
   const t = useTranslations("Surveys");
   return (
-    <li className="rounded-2xl border border-border bg-paper-sunken/50 p-4">
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-        <span className="text-ink-muted">#{n}</span>
-        <span className="rounded-full bg-paper-raised px-2 py-0.5 text-ink-soft ring-1 ring-border">
-          {t(`types.${q.type}`)}
-        </span>
-        <span className="text-ink-muted">
-          {t("answered", { count: q.answered })}
-        </span>
-      </div>
-      <p
-        dir="auto"
-        className="mt-2 text-[15px] font-medium break-words text-ink"
-      >
-        {text}
-      </p>
-
-      {q.type === "rating" ? (
-        <div className="mt-3 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
-          <p className="flex items-baseline gap-1">
-            <span className="text-3xl font-semibold text-ink tabular-nums">
-              {q.average ?? "–"}
-            </span>
-            <span className="text-sm text-ink-muted">/ 5</span>
-          </p>
-          <ul className="space-y-1.5">
-            {[5, 4, 3, 2, 1].map((star) => (
-              <li
-                key={star}
-                className="flex items-center gap-2 text-[12px] text-ink-soft"
-              >
-                <span className="inline-flex w-8 items-center gap-0.5 tabular-nums">
-                  {star}
-                  <Star className="h-3 w-3" aria-hidden="true" />
-                </span>
-                <Bar value={q.distribution[star - 1] ?? 0} max={q.answered} />
-                <span className="w-6 text-end tabular-nums">
-                  {q.distribution[star - 1] ?? 0}
-                </span>
-              </li>
-            ))}
-          </ul>
+    <li className="flex gap-4 border-t border-border pt-5 first:border-t-0 first:pt-0">
+      <span className="w-8 shrink-0 text-3xl leading-none font-light text-ink tabular-nums rtl:font-normal">
+        {n}
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 dir="auto" className="text-lg font-bold break-words text-ink">
+          {text}
+        </h3>
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+          <Tag>{t(`types.${q.type}`)}</Tag>
+          <span>{t("answered", { count: q.answered })}</span>
         </div>
-      ) : q.type === "multiple_choice" ? (
-        <ul className="mt-3 space-y-2">
-          {q.options.map((o, j) => (
-            <li key={o} className="text-[13px]">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="break-words text-ink">{o}</span>
-                <span className="shrink-0 text-ink-muted tabular-nums">
-                  {q.counts[j] ?? 0}
-                </span>
-              </div>
-              <div className="mt-1 flex">
-                <Bar value={q.counts[j] ?? 0} max={q.answered} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : q.texts.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-muted">{t("noTexts")}</p>
-      ) : (
-        <>
-          {q.texts.length >= SUMMARY_LIMITS.minTexts ? (
-            <AnswerSummary courseId={courseId} questionId={q.id} />
-          ) : null}
-          <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
-            {q.texts.map((answer, j) => (
-              <li
-                key={j}
-                dir="auto"
-                className="flex gap-2 rounded-xl bg-paper-raised px-3 py-2 text-sm break-words whitespace-pre-line text-ink ring-1 ring-border"
-              >
-                <MessageSquareText
-                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0">{answer}</span>
+
+        {q.type === "rating" ? (
+          <div className="mt-3 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
+            <p className="flex items-baseline gap-1">
+              <span className="text-4xl font-light text-ink tabular-nums rtl:font-normal">
+                {q.average ?? "-"}
+              </span>
+              <span className="text-sm text-ink-muted">/ 5</span>
+            </p>
+            <ul className="space-y-1.5">
+              {[5, 4, 3, 2, 1].map((star) => (
+                <li
+                  key={star}
+                  className="flex items-center gap-2 text-sm text-ink-soft"
+                >
+                  <span className="inline-flex w-9 items-center gap-0.5 tabular-nums">
+                    {star}
+                    <Star className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <Bar
+                    value={q.distribution[star - 1] ?? 0}
+                    max={q.answered}
+                    label={`${star} / 5`}
+                  />
+                  <span className="w-6 text-end tabular-nums">
+                    {q.distribution[star - 1] ?? 0}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : q.type === "multiple_choice" ? (
+          <ul className="mt-3 space-y-2">
+            {q.options.map((o, j) => (
+              <li key={o} className="text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="break-words text-ink">{o}</span>
+                  <span className="shrink-0 text-ink-muted tabular-nums">
+                    {q.counts[j] ?? 0}
+                  </span>
+                </div>
+                <div className="mt-1 flex">
+                  <Bar value={q.counts[j] ?? 0} max={q.answered} label={o} />
+                </div>
               </li>
             ))}
           </ul>
-        </>
-      )}
+        ) : q.texts.length === 0 ? (
+          <p className="mt-3 text-sm text-ink-muted">{t("noTexts")}</p>
+        ) : (
+          <>
+            {q.texts.length >= SUMMARY_LIMITS.minTexts ? (
+              <AnswerSummary courseId={courseId} questionId={q.id} />
+            ) : null}
+            <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+              {q.texts.map((answer, j) => (
+                <li
+                  key={j}
+                  dir="auto"
+                  className="flex gap-2 rounded-2xl bg-paper-raised px-4 py-3 text-base break-words whitespace-pre-line text-ink ring-1 ring-border"
+                >
+                  <MessageSquareText
+                    className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0">{answer}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
     </li>
   );
 }
@@ -504,12 +492,9 @@ function QuestionsCard({ courseId, survey }) {
           {t("noQuestions")}
         </p>
       ) : (
-        <ol className="space-y-3">
+        <ol className="divide-y divide-border">
           {questions.map((q, i) => (
-            <li
-              key={q.id}
-              className="rounded-2xl border border-border bg-paper-sunken/50 p-4"
-            >
+            <li key={q.id} className="py-4 first:pt-0 last:pb-0">
               {editingId === q.id ? (
                 <QuestionForm
                   courseId={courseId}
@@ -558,38 +543,36 @@ function QuestionRow({
   const t = useTranslations("Surveys");
 
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
+      <span className="w-8 shrink-0 text-3xl leading-none font-light text-ink tabular-nums rtl:font-normal">
+        {index + 1}
+      </span>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span className="text-ink-muted">#{index + 1}</span>
-          <span className="rounded-full bg-paper-raised px-2 py-0.5 text-ink-soft ring-1 ring-border">
-            {t(`types.${q.type}`)}
-          </span>
-        </div>
-        <p className="mt-2 text-[15px] font-medium break-words whitespace-pre-line text-ink">
+        <h3
+          dir="auto"
+          className="text-lg font-bold break-words whitespace-pre-line text-ink"
+        >
           {q.text}
-        </p>
+        </h3>
+        <p className="mt-1 text-sm text-ink-soft">{t(`types.${q.type}`)}</p>
         {q.type === "multiple_choice" ? (
-          <ul className="mt-3 space-y-1.5">
+          <ul className="mt-3 flex flex-wrap gap-2">
             {q.options.map((o) => (
               <li
                 key={o}
-                className="flex items-center gap-2 text-sm text-ink-soft"
+                dir="auto"
+                className="rounded-full bg-paper-sunken px-3 py-1 text-sm break-words text-ink"
               >
-                <span
-                  className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-border"
-                  aria-hidden="true"
-                />
-                <span className="break-words">{o}</span>
+                {o}
               </li>
             ))}
           </ul>
         ) : q.type === "rating" ? (
-          <p className="mt-3 flex items-center gap-1 text-ink-faint">
+          <p className="mt-3 flex items-center gap-1 text-ink-muted">
             {[1, 2, 3, 4, 5].map((n) => (
-              <Star key={n} className="h-4 w-4" aria-hidden="true" />
+              <Star key={n} className="h-5 w-5" aria-hidden="true" />
             ))}
-            <span className="ms-1 text-[12px]">{t("ratingHint")}</span>
+            <span className="ms-2 text-sm">{t("ratingHint")}</span>
           </p>
         ) : null}
       </div>
@@ -689,11 +672,7 @@ function QuestionForm({ courseId, question = null, onDone }) {
           {isEdit ? t("saveQuestion") : t("addQuestion")}
         </button>
         {isEdit ? (
-          <button
-            type="button"
-            onClick={onDone}
-            className={cx(btnSecondary, "rounded-[10px]")}
-          >
+          <button type="button" onClick={onDone} className={btnSecondary}>
             {t("cancel")}
           </button>
         ) : null}
@@ -721,7 +700,7 @@ function QuestionFields({ initial, errors, pending, idPrefix }) {
             value={type}
             onChange={(e) => setType(e.target.value)}
             disabled={pending}
-            className={cx(input, "mt-1.5 h-10")}
+            className={cx(input, "mt-1.5 font-normal")}
           >
             {SURVEY_QUESTION_TYPES.map((v) => (
               <option key={v} value={v}>
@@ -748,7 +727,7 @@ function QuestionFields({ initial, errors, pending, idPrefix }) {
           className={cx(input, "py-2.5")}
         />
         {err("text") ? (
-          <p className="mt-1.5 text-[13px] text-danger">{err("text")}</p>
+          <p className="mt-1.5 text-sm text-danger">{err("text")}</p>
         ) : null}
       </div>
 
@@ -769,7 +748,7 @@ function QuestionFields({ initial, errors, pending, idPrefix }) {
                 disabled={pending}
                 placeholder={t("optionPlaceholder", { n: i + 1 })}
                 aria-label={t("optionPlaceholder", { n: i + 1 })}
-                className={cx(input, "h-10")}
+                className={input}
               />
               <button
                 type="button"
@@ -789,20 +768,20 @@ function QuestionFields({ initial, errors, pending, idPrefix }) {
               type="button"
               onClick={() => setOptions((prev) => [...prev, ""])}
               disabled={pending}
-              className={cx(btnSecondary, "h-9 rounded-[10px]")}
+              className={btnSecondary}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               {t("addOption")}
             </button>
           ) : null}
           {err("options") ? (
-            <p className="text-[13px] text-danger">{err("options")}</p>
+            <p className="text-sm text-danger">{err("options")}</p>
           ) : null}
         </fieldset>
       ) : type === "rating" ? (
-        <p className="text-[13px] text-ink-muted">{t("ratingHint")}</p>
+        <p className="text-sm text-ink-muted">{t("ratingHint")}</p>
       ) : (
-        <p className="text-[13px] text-ink-muted">{t("openTextHint")}</p>
+        <p className="text-sm text-ink-muted">{t("openTextHint")}</p>
       )}
     </>
   );

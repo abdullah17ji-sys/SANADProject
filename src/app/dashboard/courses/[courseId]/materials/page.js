@@ -13,12 +13,10 @@ export default async function CourseMaterialsPage({ params }) {
   if (!course) notFound();
 
   return (
-    <section className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6">
-      <MaterialsManager
-        key={course.id}
-        courseId={course.id}
-        materials={course.materials}
-      />
-    </section>
+    <MaterialsManager
+      key={course.id}
+      courseId={course.id}
+      materials={course.materials}
+    />
   );
 }
