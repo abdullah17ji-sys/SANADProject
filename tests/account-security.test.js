@@ -270,7 +270,6 @@ describe("notification preservation and localization", () => {
     );
     for (const messages of [en, ar]) {
       expect(messages.Settings.notifications.notice).toBeTruthy();
-      expect(messages.Auth.forgotPassword).toBeTruthy();
     }
   });
 });

@@ -151,15 +151,24 @@
     }
   },
   "Auth": {
-    "forgotPassword": "Forgot password?",
-    "title": "Sign in to SANAD",
-    "welcomeBack": "Welcome back",
-    "welcomeBackSubtitle": "Sign in to your SANAD account",
-    "noAccount": "Don't have an account?",
-    "createAccount": "Create one",
+    "noAccount": "New to SANAD?",
+    "createAccount": "Create an account",
+    "signInTitle": "Sign in",
+    "signInSubtitle": "One account for academy owners and students.",
+    "getCodeBy": "or get a code by",
+    "changeEmail": "Use another email",
+    "changePhone": "Use another number",
+    "checkEmail": "Check your email",
+    "checkWhatsapp": "Check WhatsApp",
+    "codeSentBefore": "We sent a code to",
+    "codeSentAfter": ". It works for 5 minutes.",
+    "didntGetIt": "Didn't get it?",
+    "resendAfter": "Resend in {time}",
+    "spamHint": "Check your spam folder, or switch to WhatsApp.",
+    "whatsappHint": "Make sure this number uses WhatsApp, or switch to email.",
+    "legal": "By continuing you agree to the Terms and Privacy policy.",
     "subtitle": "No password needed. We will send you a one-time code.",
     "continueWithGoogle": "Continue with Google",
-    "dividerOr": "or",
     "channelEmail": "Email",
     "channelWhatsapp": "WhatsApp",
     "emailLabel": "Email address",
@@ -167,16 +176,12 @@
     "phoneLabel": "Mobile number",
     "phonePlaceholder": "05XXXXXXXX",
     "phoneHint": "Saudi mobile numbers only.",
-    "sendCode": "Send code",
+    "sendCode": "Send me a code",
     "sending": "Sending...",
-    "codeTitle": "Enter the code",
-    "codeSentTo": "We sent your verification code to {contact}",
     "codeLabel": "Verification code",
-    "verify": "Verify and sign in",
+    "verify": "Sign in",
     "verifying": "Verifying...",
     "resend": "Resend code",
-    "resendIn": "Resend in {seconds}s",
-    "changeContact": "Use a different contact",
     "signOut": "Sign out",
     "dashboard": "Dashboard",
     "errors": {
@@ -220,55 +225,31 @@
       }
     },
     "panels": {
+      "codeHeadline": "One code and you're in.",
       "default": {
-        "headline": "Build your academy.",
-        "highlight": "Teach anywhere.",
-        "subline": "One platform for your courses, your students, and an AI tutor that never sleeps.",
-        "points": [
-          "Your own academy, under your own brand",
-          "An AI tutor that answers your students",
-          "Ready-made quizzes, plans and certificates"
-        ],
-        "footnote": "Arabic-first · Made in Saudi Arabia"
+        "headline": "Pick up where you left off.",
+        "subline": "Your lessons, plan and quizzes are where you left them. Owners land in their dashboard."
       },
       "student": {
-        "headline": "Learn from the best.",
-        "highlight": "Anytime, anywhere.",
-        "subline": "Arabic courses you choose, with an AI tutor ready whenever you are.",
-        "points": [
-          "High-quality Arabic courses",
-          "An AI tutor that answers instantly",
-          "Track your progress and earn your certificate"
-        ],
-        "footnote": "Arabic-first · Made in Saudi Arabia"
+        "headline": "Pick up where you left off.",
+        "subline": "Your lessons, plan and quizzes are where you left them."
       },
       "instructor": {
         "headline": "Build your academy.",
-        "highlight": "Teach from anywhere.",
-        "subline": "One platform for your courses and students, plus an AI tutor that never sleeps.",
-        "points": [
-          "Your own academy, your own brand",
-          "An AI tutor that answers your students",
-          "Quizzes, plans and certificates built in"
-        ],
-        "footnote": "Arabic-first · Made in Saudi Arabia"
+        "subline": "Courses, students and an AI tutor that never sleeps, under your own brand."
       }
     },
     "roles": {
       "student": {
-        "title": "Start learning on SANAD",
-        "badge": "Student access"
+        "title": "Start learning on SANAD"
       },
       "instructor": {
-        "title": "Create your academy on SANAD",
-        "badge": "Instructor access"
+        "title": "Create your academy on SANAD"
       }
     },
     "academyPanel": {
       "headline": "Sign in to {academy}",
-      "subline": "Your courses, materials, quizzes and certificates from this academy, in one place.",
-      "separate": "This academy has its own sign-in. Use the same SANAD account; signing in or out here doesn't affect other academies.",
-      "footnote": "Powered by SANAD"
+      "subline": "Your courses, materials, quizzes and certificates from this academy, in one place."
     }
   },
   "Dashboard": {
@@ -456,9 +437,21 @@
       "notFoundTitle": "Academy not found",
       "notFoundBody": "This academy doesn't exist or isn't public.",
       "home": "Back to home",
-      "joinTitle": "Join {name} as a student",
-      "joinBody": "Create a free account or sign in to enroll in its courses. You'll come straight back here.",
-      "joinCta": "Join as a student"
+      "signIn": "Sign in",
+      "onSanad": "An academy on SANAD",
+      "statCourses": "Courses",
+      "statFree": "Free",
+      "coursesMeta": "{count, plural, one {# course} other {# courses}}, {free} free",
+      "joinFree": "Join free",
+      "viewCourse": "View course",
+      "certTitle": "Finish a course, get a certificate anyone can check.",
+      "certBody": "Every certificate has its own link, so an employer or school can confirm it in one click.",
+      "certSample": "Sample",
+      "certHeading": "Certificate of completion",
+      "certName": "Student name",
+      "certIssued": "Issued on completion",
+      "certVerify": "Verified",
+      "runsOn": "This academy runs on SANAD"
     },
     "page": {
       "breadcrumb": "Breadcrumb",

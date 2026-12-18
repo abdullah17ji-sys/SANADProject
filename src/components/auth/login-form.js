@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Mail, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { Mail, ArrowLeft, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { useLocaleSwitcher } from "@/components/locale-provider";
 import { GoogleIcon, WhatsappIcon } from "@/components/auth/provider-icons";
+import { useReportAuthStep } from "@/components/auth/auth-split-layout";
+import { CodeBoxes } from "@/components/auth/code-boxes";
+import { cx } from "@/components/courses/ui";
 
 const RESEND_SECONDS = 60;
 // Authentica's code length is configured on their side, not ours — it is
@@ -26,15 +27,14 @@ const NON_DIGITS = /[^0-9]/g;
  * landing page. Instructor authority is ownership of an academies row, checked
  * server-side under RLS.
  */
-export function LoginForm({ role = null, variant = "default" }) {
+export function LoginForm({ role = null }) {
   const t = useTranslations("Auth");
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { locale } = useLocaleSwitcher();
-  const isRtl = locale === "ar";
-  const BackArrow = isRtl ? ArrowRight : ArrowLeft;
 
   const [step, setStep] = useState("contact"); // "contact" | "code"
+  const [codeFocused, setCodeFocused] = useState(false);
+  useReportAuthStep(step);
   const [channel, setChannel] = useState("email");
   const [contact, setContact] = useState("");
   const [code, setCode] = useState("");
@@ -45,6 +45,7 @@ export function LoginForm({ role = null, variant = "default" }) {
   const [error, setError] = useState(() => searchParams.get("error"));
   const [cooldown, setCooldown] = useState(0);
   const codeInputRef = useRef(null);
+  const contactInputRef = useRef(null);
 
   const next = useMemo(
     () => searchParams.get("next") || "/dashboard",
@@ -60,6 +61,13 @@ export function LoginForm({ role = null, variant = "default" }) {
   useEffect(() => {
     if (step === "code") codeInputRef.current?.focus();
   }, [step]);
+
+  // A disabled field drops focus while a request runs; when it comes back with
+  // an error, return focus to the field so keyboard users stay in place.
+  useEffect(() => {
+    if (busy || !error) return;
+    (step === "code" ? codeInputRef : contactInputRef).current?.focus();
+  }, [busy, error, step]);
 
   const errorText = error ? t("errors." + error) : null;
 
@@ -149,62 +157,63 @@ export function LoginForm({ role = null, variant = "default" }) {
     // On success the browser navigates away; leave `busy` set.
   }
 
-  const isCard = variant === "card";
-  const inputBase =
-    "h-12 w-full rounded-xl border border-border bg-paper px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-primary/50 disabled:opacity-60";
-  const primaryBtn =
-    "mt-5 h-12 w-full " + (isCard ? "btn-primary" : "btn-dark");
-  const socialBtn =
-    "inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-paper-raised text-sm font-medium text-ink shadow-soft transition-colors hover:border-primary/40 disabled:opacity-60";
+  const fieldClass =
+    "h-12 w-full rounded-2xl border border-border-strong bg-paper px-4 text-base text-ink transition-colors placeholder:text-ink-muted disabled:opacity-60";
+  const submitClass =
+    "mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-transparent bg-surface-green px-6 text-base font-bold text-white transition-colors hover:bg-green-deep disabled:opacity-50";
 
-  const heading = role
-    ? t("roles." + role + ".title")
-    : isCard
-      ? t("welcomeBack")
-      : t("title");
-  const subheading = isCard && !role ? t("welcomeBackSubtitle") : t("subtitle");
+  const isEmail = channel === "email";
+  const heading = role ? t("roles." + role + ".title") : t("signInTitle");
+  const subheading = role ? t("subtitle") : t("signInSubtitle");
 
   return (
-    <div className={"w-full max-w-sm " + (isCard ? "mx-auto text-center" : "")}>
-      {role ? (
-        <span className="mb-3 inline-flex items-center rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
-          {t("roles." + role + ".badge")}
-        </span>
+    <div className="w-full max-w-md">
+      {step === "code" ? (
+        <button
+          type="button"
+          onClick={() => {
+            setStep("contact");
+            setCode("");
+            setError(null);
+          }}
+          disabled={busy}
+          className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-bold text-primary transition-opacity hover:opacity-80 disabled:opacity-50"
+        >
+          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+          {isEmail ? t("changeEmail") : t("changePhone")}
+        </button>
       ) : null}
 
-      {isCard && !role && step === "contact" ? (
-        // The card layout leads with the logo in place of a text heading;
-        // the h1 stays for assistive tech and document outline.
-        <>
-          <Image
-            src="/logo.png"
-            alt=""
-            width={56}
-            height={56}
-            priority
-            className="mx-auto h-14 w-14"
-          />
-          <h1 className="sr-only">{heading}</h1>
-        </>
-      ) : (
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          {step === "contact" ? heading : t("codeTitle")}
+      <div className="border-b-[3px] border-ink pb-5">
+        <h1 className="font-display text-4xl text-ink sm:text-5xl">
+          {step === "contact"
+            ? heading
+            : isEmail
+              ? t("checkEmail")
+              : t("checkWhatsapp")}
         </h1>
-      )}
-      <p
-        className={
-          (isCard && !role && step === "contact" ? "mt-4" : "mt-2") +
-          " text-sm text-ink-soft"
-        }
-      >
-        {step === "contact" ? subheading : t("codeSentTo", { contact })}
-      </p>
+        <p className="mt-3 text-base text-ink-soft">
+          {step === "contact" ? (
+            subheading
+          ) : (
+            // The address reads left to right inside an Arabic sentence.
+            <>
+              {t("codeSentBefore")}{" "}
+              <bdi dir="ltr" className="font-semibold text-ink">
+                {contact}
+              </bdi>
+              {t("codeSentAfter")}
+            </>
+          )}
+        </p>
+      </div>
 
       {errorText ? (
         <div
+          id="auth-error"
           role="alert"
           aria-live="assertive"
-          className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-start text-sm text-red-600 dark:text-red-400"
+          className="mt-5 rounded-2xl border-2 border-danger bg-danger/10 px-4 py-3 text-start text-sm font-semibold text-ink"
         >
           {errorText}
         </div>
@@ -212,25 +221,24 @@ export function LoginForm({ role = null, variant = "default" }) {
 
       {step === "contact" ? (
         <>
-          <div className="mt-6">
-            <button
-              type="button"
-              onClick={() => handleOAuth("google")}
-              disabled={busy}
-              className={socialBtn}
-            >
-              <GoogleIcon className="h-4 w-4" aria-hidden="true" />
-              {t("continueWithGoogle")}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => handleOAuth("google")}
+            disabled={busy}
+            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-3 rounded-full border-2 border-border-strong bg-paper px-6 py-2.5 text-base font-bold text-ink transition-colors hover:bg-paper-sunken disabled:opacity-60"
+          >
+            <GoogleIcon className="h-4 w-4" aria-hidden="true" />
+            {t("continueWithGoogle")}
+          </button>
 
-          <div className="my-6 flex items-center gap-3">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-xs text-ink-soft">{t("dividerOr")}</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
-          <div role="tablist" aria-label={heading} className="mb-4 flex gap-2">
+          <p id="channel-label" className="mt-6 mb-2 text-sm text-ink-muted">
+            {t("getCodeBy")}
+          </p>
+          <div
+            role="group"
+            aria-labelledby="channel-label"
+            className="flex gap-1 rounded-full bg-paper-sunken p-1"
+          >
             {[
               { key: "email", Icon: Mail, label: t("channelEmail") },
               {
@@ -242,19 +250,18 @@ export function LoginForm({ role = null, variant = "default" }) {
               <button
                 key={key}
                 type="button"
-                role="tab"
-                aria-selected={channel === key}
+                aria-pressed={channel === key}
                 onClick={() => {
                   setChannel(key);
                   setContact("");
                   setError(null);
                 }}
-                className={
-                  "inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border text-[13px] font-medium transition-colors " +
-                  (channel === key
-                    ? "border-primary/40 bg-primary-soft text-primary"
-                    : "border-border text-ink-soft hover:text-ink")
-                }
+                className={cx(
+                  "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm font-bold transition-colors",
+                  channel === key
+                    ? "bg-ink text-paper"
+                    : "text-ink-soft hover:text-ink",
+                )}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 {label}
@@ -262,47 +269,49 @@ export function LoginForm({ role = null, variant = "default" }) {
             ))}
           </div>
 
-          <form onSubmit={handleSend} noValidate>
+          <form onSubmit={handleSend} noValidate className="mt-6">
             <label
               htmlFor="contact"
-              className="mb-1.5 block text-start text-[13px] font-medium text-ink"
+              className="mb-2 block text-start text-sm font-bold text-ink"
             >
-              {channel === "email" ? t("emailLabel") : t("phoneLabel")}
+              {isEmail ? t("emailLabel") : t("phoneLabel")}
             </label>
             <input
               id="contact"
+              ref={contactInputRef}
               name="contact"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               disabled={busy}
               required
               dir="ltr"
-              type={channel === "email" ? "email" : "tel"}
-              inputMode={channel === "email" ? "email" : "tel"}
-              autoComplete={channel === "email" ? "email" : "tel"}
+              type={isEmail ? "email" : "tel"}
+              inputMode={isEmail ? "email" : "tel"}
+              autoComplete={isEmail ? "email" : "tel"}
               placeholder={
-                channel === "email"
-                  ? t("emailPlaceholder")
-                  : t("phonePlaceholder")
+                isEmail ? t("emailPlaceholder") : t("phonePlaceholder")
               }
+              aria-invalid={errorText ? true : undefined}
               aria-describedby={
-                channel === "whatsapp" ? "phone-hint" : undefined
+                [errorText && "auth-error", !isEmail && "phone-hint"]
+                  .filter(Boolean)
+                  .join(" ") || undefined
               }
-              className={inputBase + " text-start"}
+              className={cx(fieldClass, "text-start")}
             />
-            {channel === "whatsapp" ? (
+            {isEmail ? null : (
               <p
                 id="phone-hint"
-                className="mt-1.5 text-start text-xs text-ink-soft"
+                className="mt-2 text-start text-sm text-ink-muted"
               >
                 {t("phoneHint")}
               </p>
-            ) : null}
+            )}
 
             <button
               type="submit"
               disabled={busy || !contact}
-              className={primaryBtn}
+              className={submitClass}
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -311,63 +320,64 @@ export function LoginForm({ role = null, variant = "default" }) {
             </button>
           </form>
 
-          {!role && isCard ? (
-            <p className="mt-6 text-center text-[13px] text-ink-soft">
+          {role ? null : (
+            <p className="mt-6 text-sm text-ink-soft">
               {t("noAccount")}{" "}
               <Link
                 href="/register"
-                className="font-medium text-primary transition-opacity hover:opacity-80"
+                className="inline-flex min-h-6 items-center font-bold text-primary underline-offset-4 hover:underline"
               >
                 {t("createAccount")}
               </Link>
             </p>
-          ) : null}
-          {channel === "email" ? (
-            <Link
-              href="/forgot-password"
-              className="mt-4 block text-center text-sm font-medium text-primary"
-            >
-              {t("forgotPassword")}
-            </Link>
-          ) : null}
+          )}
         </>
       ) : (
         <form onSubmit={handleVerify} className="mt-6" noValidate>
-          <label
-            htmlFor="otp"
-            className="mb-1.5 block text-start text-[13px] font-medium text-ink"
-          >
+          <label htmlFor="otp" className="sr-only">
             {t("codeLabel")}
           </label>
-          {/* dir="ltr" is required: under RTL the digits would render reversed. */}
-          <input
-            id="otp"
-            name="otp"
-            ref={codeInputRef}
-            value={code}
-            onChange={(e) =>
-              setCode(
-                e.target.value
-                  .replace(NON_DIGITS, "")
-                  .slice(0, MAX_CODE_LENGTH),
-              )
-            }
-            disabled={busy}
-            required
-            dir="ltr"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={MAX_CODE_LENGTH}
-            className={
-              inputBase + " text-center font-mono text-xl tracking-[0.4em]"
-            }
-          />
+          {/* The boxes are the look; the real input lies over them, transparent,
+              so typing, paste and one-time-code autofill all still work. */}
+          <div className="relative">
+            <CodeBoxes value={code} focused={codeFocused && !busy} />
+            <input
+              id="otp"
+              name="otp"
+              ref={codeInputRef}
+              aria-invalid={errorText ? true : undefined}
+              aria-describedby={errorText ? "auth-error" : undefined}
+              value={code}
+              onChange={(e) =>
+                setCode(
+                  e.target.value
+                    .replace(NON_DIGITS, "")
+                    .slice(0, MAX_CODE_LENGTH),
+                )
+              }
+              onFocus={() => setCodeFocused(true)}
+              onBlur={() => setCodeFocused(false)}
+              // The boxes always show the next digit, so keep the caret at the end.
+              onSelect={(e) => {
+                const end = e.target.value.length;
+                if (e.target.selectionStart !== end) {
+                  e.target.setSelectionRange(end, end);
+                }
+              }}
+              disabled={busy}
+              required
+              dir="ltr"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              className="focus-inset absolute inset-0 h-full w-full rounded-2xl bg-transparent text-base text-transparent caret-transparent selection:bg-transparent"
+            />
+          </div>
 
           <button
             type="submit"
             disabled={busy || code.length < MIN_CODE_LENGTH}
-            className={primaryBtn}
+            className={submitClass}
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -375,33 +385,31 @@ export function LoginForm({ role = null, variant = "default" }) {
             {busy ? t("verifying") : t("verify")}
           </button>
 
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setStep("contact");
-                setCode("");
-                setError(null);
-              }}
-              disabled={busy}
-              className="inline-flex items-center gap-1.5 text-[13px] text-ink-soft transition-colors hover:text-ink disabled:opacity-50"
-            >
-              <BackArrow className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("changeContact")}
-            </button>
+          <p className="mt-5 text-sm text-ink-soft">
+            {t("didntGetIt")}{" "}
             <button
               type="button"
               onClick={handleSend}
               disabled={busy || cooldown > 0}
-              className="text-[13px] font-medium text-primary transition-opacity hover:opacity-80 disabled:opacity-50"
+              className="inline-flex min-h-6 items-center font-bold text-ink underline-offset-4 hover:underline disabled:no-underline"
             >
               {cooldown > 0
-                ? t("resendIn", { seconds: cooldown })
+                ? t("resendAfter", { time: clock(cooldown) })
                 : t("resend")}
             </button>
-          </div>
+          </p>
+          <p className="mt-2 text-sm text-ink-muted">
+            {isEmail ? t("spamHint") : t("whatsappHint")}
+          </p>
         </form>
       )}
     </div>
   );
+}
+
+/** 42 -> "0:42", in Latin digits like the code itself. */
+function clock(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = String(seconds % 60).padStart(2, "0");
+  return `${m}:${s}`;
 }
