@@ -468,7 +468,7 @@
   },
   "Overview": {
     "title": "نظرة عامة",
-    "titleWithAcademy": "نظرة عامة على أكاديمية {name}",
+    "titleWithAcademy": "نظرة عامة على {name}",
     "subtitle": "طلابك وتسجيلاتهم وأداء دوراتك في لمحة واحدة.",
     "greeting": "أهلاً بعودتك، {name}",
     "allCourses": "كل الدورات",

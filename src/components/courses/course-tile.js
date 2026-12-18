@@ -12,8 +12,15 @@ export const COURSE_TILES = [
 /**
  * The coloured block with the course's big word (58:2, 57:2). Decorative: the
  * title is real text beside it. `children` sit at the top (a status tag).
+ * `wordSize` shrinks the word for narrow tiles so it is not clipped.
  */
-export function CourseTileArt({ course, index = 0, className, children }) {
+export function CourseTileArt({
+  course,
+  index = 0,
+  className,
+  wordSize = "text-5xl",
+  children,
+}) {
   return (
     <div
       data-surface="green"
@@ -27,7 +34,10 @@ export function CourseTileArt({ course, index = 0, className, children }) {
       <span
         aria-hidden="true"
         dir="auto"
-        className="truncate font-display text-5xl leading-none text-white"
+        className={cx(
+          "truncate font-display leading-none text-white",
+          wordSize,
+        )}
       >
         {tileWord(course)}
       </span>

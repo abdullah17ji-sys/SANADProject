@@ -136,6 +136,7 @@ function CourseRow({ course: c, index, locale, t }) {
         course={c}
         index={index}
         className="h-28 sm:h-auto sm:w-44 sm:shrink-0"
+        wordSize="text-5xl sm:text-3xl"
       />
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-4 p-5">
         <div className="min-w-0 flex-1 basis-64">
