@@ -242,11 +242,23 @@ describe("StudentShell", () => {
     expect(out).toMatch(/aria-label="Salman"[^>]*h-11 w-11/);
   });
 
-  it("draws the edge under the bar, except where a course band follows", () => {
-    at("/dashboard/learning");
+  it("draws the edge under the bar, except where a page band follows", () => {
+    at("/dashboard/settings/profile");
     expect(shell()).toContain(HORIZONTAL_TOOTH);
-    at("/dashboard/learning/c1/plan");
-    expect(shell()).not.toContain(HORIZONTAL_TOOTH);
+    at("/dashboard/explore/c1/enroll");
+    expect(shell()).toContain(HORIZONTAL_TOOTH);
+    for (const path of [
+      "/dashboard",
+      "/dashboard/learning",
+      "/dashboard/learning/c1/plan",
+      "/dashboard/explore",
+      "/dashboard/explore/c1",
+      "/dashboard/explore/c1/quizzes/q1",
+      "/dashboard/certificates",
+    ]) {
+      at(path);
+      expect(shell()).not.toContain(HORIZONTAL_TOOTH);
+    }
   });
 
   it("uses an academy colour that passes contrast", () => {
@@ -290,7 +302,7 @@ describe("DashboardShell", () => {
   });
 
   it("gives students the top-bar shell inside the live call provider", () => {
-    at("/dashboard/learning");
+    at("/dashboard/settings/profile");
     const out = shell({ instructor: false });
     expect(out).not.toContain("<aside");
     expect(out).toContain(HORIZONTAL_TOOTH);
@@ -303,6 +315,15 @@ describe("DashboardShell", () => {
       portal: { name: "A", slug: "a", primaryColor: null },
     });
     expect(out).not.toContain("<aside");
+  });
+
+  it("keeps the bar's edge on an academy-site instructor's home (no band there)", () => {
+    at("/dashboard");
+    const portal = { name: "A", slug: "a", primaryColor: null };
+    expect(shell({ instructor: true, portal })).toContain(HORIZONTAL_TOOTH);
+    expect(shell({ instructor: false, portal })).not.toContain(
+      HORIZONTAL_TOOTH,
+    );
   });
 });
 

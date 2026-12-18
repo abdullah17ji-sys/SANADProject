@@ -4,55 +4,47 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  ArrowLeft,
-  Building2,
-  Loader2,
-  Lock,
-  FileText,
-  Video,
-  Image as ImageIcon,
-  Presentation,
-  File,
+  Archive,
+  ArrowRight,
+  Award,
   BookOpenText,
   CalendarCheck,
-  GalleryVerticalEnd,
-  MessageCircleQuestion,
-  Radio,
-  Wrench,
-  Archive,
   CheckCircle2,
-  ChevronRight,
+  ClipboardList,
   Clock,
+  GalleryVerticalEnd,
   HelpCircle,
   ListChecks,
-  ClipboardList,
-  Lock as LockIcon,
-  Award,
+  Loader2,
+  Lock,
+  MessageCircleQuestion,
+  Radio,
   ShieldAlert,
+  Wrench,
   XCircle,
 } from "lucide-react";
 import { leaveAction } from "@/app/dashboard/explore/actions";
-import {
-  btnPrimary,
-  btnSecondary,
-  card,
-  cx,
-  formatBytes,
-  formatDate,
-} from "@/components/courses/ui";
+import { cx, formatBytes, formatDate } from "@/components/courses/ui";
 import { Price } from "@/components/courses/price";
+import { SectionCard } from "@/components/courses/section-card";
 import { CompletionToggle } from "@/components/learning/completion-toggle";
-import { ProgressBar } from "@/components/courses/progress-bar";
+import {
+  BandBackLink,
+  BandTitle,
+  StudentBand,
+} from "@/components/dashboard/student-band";
+import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress";
+import { SectionHead } from "@/components/ui/section-head";
+import { EmptyCard } from "@/components/ui/states";
+import { Tag } from "@/components/ui/tag";
 
-const ICONS = {
-  pdf: FileText,
-  document: FileText,
-  video: Video,
-  image: ImageIcon,
-  presentation: Presentation,
-  other: File,
-};
-
+/**
+ * Course details (69:301 / 69:479): the band with the title, the description and
+ * what's inside, and a price panel to join. Paid courses can't be self-enrolled,
+ * so their panel shows the price and the paid note instead of a join button.
+ * Also used on the academy's public course page.
+ */
 export function StudentCourseView({
   course,
   quizzes = [],
@@ -67,129 +59,134 @@ export function StudentCourseView({
   const locale = useLocale();
 
   return (
-    <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
-      <Link
-        href={
-          back?.href ??
-          (course.isEnrolled ? "/dashboard/learning" : "/dashboard/explore")
-        }
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink"
-      >
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-        {back?.label ??
-          (course.isEnrolled ? t("nav.learning") : t("nav.explore"))}
-      </Link>
+    <div className="w-full">
+      <StudentBand>
+        <BandBackLink
+          href={
+            back?.href ??
+            (course.isEnrolled ? "/dashboard/learning" : "/dashboard/explore")
+          }
+        >
+          {back?.label ??
+            (course.isEnrolled ? t("nav.learning") : t("nav.explore"))}
+        </BandBackLink>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <BandTitle className="max-w-4xl min-w-0">{course.title}</BandTitle>
+          {course.academy || course.category ? (
+            <p className="flex flex-wrap gap-2">
+              {course.academy ? (
+                <Tag tone="light">
+                  <bdi>{course.academy.name}</bdi>
+                </Tag>
+              ) : null}
+              {course.category ? (
+                <Tag tone="light">
+                  <bdi>{course.category}</bdi>
+                </Tag>
+              ) : null}
+            </p>
+          ) : null}
+        </div>
+      </StudentBand>
 
-      <div className="mt-4 grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <section className={card}>
-            {course.academy ? (
-              <p className="inline-flex items-center gap-1.5 text-[13px] text-ink-muted">
-                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                {course.academy.name}
-                {course.category ? ` · ${course.category}` : ""}
-              </p>
-            ) : null}
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight break-words text-ink">
-              {course.title}
-            </h1>
-            {course.description ? (
-              <p className="mt-4 text-[15px] leading-relaxed whitespace-pre-line text-ink-soft">
-                {course.description}
-              </p>
-            ) : null}
-            {course.isEnrolled ? <WorkspaceLinks courseId={course.id} /> : null}
-          </section>
+      <div className="mx-auto grid w-full max-w-7xl items-start gap-10 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-12">
+          {course.description || course.isEnrolled ? (
+            <div className="space-y-6">
+              {course.description ? (
+                <p
+                  dir="auto"
+                  className="max-w-prose text-lg leading-relaxed whitespace-pre-line text-ink"
+                >
+                  {course.description}
+                </p>
+              ) : null}
+              {course.isEnrolled ? (
+                <WorkspaceLinks courseId={course.id} />
+              ) : null}
+            </div>
+          ) : null}
 
-          <section aria-labelledby="student-materials" className={card}>
-            <h2
-              id="student-materials"
-              className="text-base font-semibold text-ink"
-            >
-              {tc("materials.title")}
-            </h2>
-            {course.progress && course.materials.length > 0 ? (
-              <div className="mt-3 space-y-2">
-                <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <span className="text-ink-soft">
-                    {t("course.progressCount", {
+          <section className="space-y-4">
+            <SectionHead
+              title={tc("materials.title")}
+              meta={
+                course.progress && course.materials.length > 0
+                  ? t("course.progressCount", {
                       done: course.progress.completedCount,
                       total: course.progress.totalCount,
-                    })}
-                  </span>
-                  <span className="font-semibold text-ink tabular-nums">
-                    {course.progress.percent}%
-                  </span>
-                </div>
-                <ProgressBar
-                  percent={course.progress.percent}
-                  label={t("course.progressTitle")}
-                />
-              </div>
+                    })
+                  : null
+              }
+            />
+            {course.progress && course.materials.length > 0 ? (
+              <ProgressBar
+                percent={course.progress.percent}
+                label={t("course.progressTitle")}
+              />
             ) : null}
             {course.isEnrolled || course.isOwner ? (
               course.materials.length === 0 ? (
-                <p className="mt-4 text-sm text-ink-muted">
+                <p className="text-base text-ink-muted">
                   {t("course.noMaterials")}
                 </p>
               ) : (
-                <ol className="mt-4 divide-y divide-border rounded-xl border border-border">
-                  {course.materials.map((m, i) => {
-                    const Icon = ICONS[m.type] ?? File;
-                    return (
-                      <li
-                        key={m.id}
-                        className="flex flex-wrap items-center gap-3 px-3 py-2.5"
-                      >
-                        <span className="w-5 shrink-0 text-center text-[12px] text-ink-faint tabular-nums">
-                          {i + 1}
-                        </span>
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
-                          <Icon className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p
-                            className="truncate text-sm font-medium text-ink"
-                            title={m.title}
-                          >
-                            {m.title}
-                          </p>
-                          <p className="text-[12px] text-ink-muted">
-                            {tc(`materials.types.${m.type}`)}
-                            {m.sizeBytes != null
-                              ? ` · ${formatBytes(m.sizeBytes, locale)}`
-                              : ""}
-                          </p>
-                        </div>
-                        {m.url ? (
-                          // Opens the lesson viewer (PDF, slides, video…) rather than the raw
-                          // file: a browser downloads files it can't display, like .pptx.
-                          <Link
-                            href={`/dashboard/learning/${course.id}?m=${m.id}`}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-primary-soft"
-                          >
-                            <BookOpenText
-                              className="h-4 w-4"
-                              aria-hidden="true"
-                            />
-                            {tc("materials.open")}
-                          </Link>
-                        ) : null}
-                        {course.progress ? (
-                          <CompletionToggle
-                            compact
-                            courseId={course.id}
-                            material={m}
+                <ol className="divide-y divide-border">
+                  {course.materials.map((m, i) => (
+                    <li
+                      key={m.id}
+                      className="flex flex-wrap items-center gap-4 py-4"
+                    >
+                      <span className="w-8 shrink-0 text-3xl leading-none font-light text-ink-muted tabular-nums rtl:font-normal">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          dir="auto"
+                          className="truncate text-lg font-bold text-ink"
+                          title={m.title}
+                        >
+                          {m.title}
+                        </p>
+                        <p className="text-sm text-ink-muted">
+                          {[
+                            tc(`materials.types.${m.type}`),
+                            m.sizeBytes != null
+                              ? formatBytes(m.sizeBytes, locale)
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" - ")}
+                        </p>
+                      </div>
+                      {m.url ? (
+                        // Opens the lesson viewer (PDF, slides, video…) rather than the raw
+                        // file: a browser downloads files it can't display, like .pptx.
+                        <Link
+                          href={`/dashboard/learning/${course.id}?m=${m.id}`}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-base font-bold text-primary underline-offset-4 hover:underline"
+                        >
+                          <BookOpenText
+                            className="h-5 w-5"
+                            aria-hidden="true"
                           />
-                        ) : null}
-                      </li>
-                    );
-                  })}
+                          {tc("materials.open")}
+                        </Link>
+                      ) : null}
+                      {course.progress ? (
+                        <CompletionToggle
+                          compact
+                          courseId={course.id}
+                          material={m}
+                        />
+                      ) : null}
+                    </li>
+                  ))}
                 </ol>
               )
             ) : (
-              <p className="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-border px-4 py-6 text-sm text-ink-muted">
-                <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <p className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-border-strong px-5 py-6 text-base text-ink-soft">
+                <Lock className="h-5 w-5 shrink-0" aria-hidden="true" />
                 {t("course.materialsLocked")}
               </p>
             )}
@@ -208,9 +205,9 @@ export function StudentCourseView({
           ) : null}
         </div>
 
-        <aside className="space-y-6">
-          <section className={card}>
-            <p className="text-2xl font-semibold text-ink">
+        <aside className="lg:sticky lg:top-6">
+          <div className="rounded-3xl border-2 border-ink bg-paper-raised p-6">
+            <p className="font-display text-5xl text-ink">
               <Price
                 price={course.price}
                 locale={locale}
@@ -222,7 +219,7 @@ export function StudentCourseView({
               viewerIsInstructor={viewerIsInstructor}
               joinHref={joinHref}
             />
-          </section>
+          </div>
         </aside>
       </div>
     </div>
@@ -240,16 +237,16 @@ function WorkspaceLinks({ courseId }) {
     { key: "live", path: "/live", icon: Radio },
   ];
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-5">
-      <Link href={base} className={btnPrimary}>
-        <BookOpenText className="h-4 w-4" aria-hidden="true" />
+    <div className="flex flex-wrap items-center gap-2">
+      <Button kind="gold" href={base}>
+        <BookOpenText className="h-5 w-5" aria-hidden="true" />
         {t("overview.openLessons")}
-      </Link>
+      </Button>
       {links.map(({ key, path, icon: Icon }) => (
-        <Link key={key} href={base + path} className={btnSecondary}>
-          <Icon className="h-4 w-4" aria-hidden="true" />
+        <Button key={key} kind="outline" href={base + path}>
+          <Icon className="h-5 w-5" aria-hidden="true" />
           {t(`shell.tabs.${key}`)}
-        </Link>
+        </Button>
       ))}
     </div>
   );
@@ -277,7 +274,7 @@ function CertificateSection({ certificate }) {
           (q) =>
             `${q.title}: ${q.bestScore == null ? t("criteria.notTaken") : `${q.bestScore}%`}`,
         )
-        .join(" · "),
+        .join(" - "),
     });
   if (criteria.survey.required && criteria.survey.exists)
     rows.push({
@@ -287,85 +284,71 @@ function CertificateSection({ certificate }) {
     });
 
   return (
-    <section
-      aria-labelledby="student-certificate"
-      className={cx(
-        card,
-        cert && cert.status === "valid" ? "ring-2 ring-warning/40" : "",
-      )}
+    <SectionCard
+      icon={Award}
+      title={t("cardTitle")}
+      className={cx(cert && cert.status === "valid" ? "ring-2 ring-warm" : "")}
     >
-      <h2
-        id="student-certificate"
-        className="inline-flex items-center gap-2 text-base font-semibold text-ink"
-      >
-        <Award className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-        {t("cardTitle")}
-      </h2>
-
       {cert ? (
         cert.status === "revoked" ? (
-          <p className="mt-3 flex items-start gap-2 text-sm text-danger">
+          <p className="flex items-start gap-2 text-base text-danger">
             <ShieldAlert
-              className="mt-0.5 h-4 w-4 shrink-0"
+              className="mt-0.5 h-5 w-5 shrink-0"
               aria-hidden="true"
             />
             {t("revokedNote")}
           </p>
         ) : (
-          <div className="mt-3 space-y-3">
-            <p className="text-sm text-ink-soft">
+          <div className="space-y-4">
+            <p className="text-base text-ink-soft">
               {t("earned", { date: formatDate(cert.issueDate, locale) })}
             </p>
-            <Link
+            <Button
+              kind="gold"
               href={`/certificates/${cert.code}`}
               target="_blank"
-              className={btnPrimary}
             >
               {t("open")}
-            </Link>
+            </Button>
           </div>
         )
       ) : (
         <>
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="text-base text-ink-soft">
             {rows.length ? t("toEarn") : t("noCriteria")}
           </p>
           {rows.length ? (
-            <ul className="mt-3 space-y-2">
-              {rows.map((r) => (
-                <li key={r.key} className="flex items-start gap-2 text-sm">
-                  {r.met ? (
-                    <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-success"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <XCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="min-w-0">
-                    <span className={r.met ? "text-ink" : "text-ink-soft"}>
+            <ol className="mt-2 divide-y divide-border">
+              {rows.map((r, i) => (
+                <li key={r.key} className="flex items-start gap-4 py-4">
+                  <span className="w-7 shrink-0 text-3xl leading-none font-light text-ink-muted tabular-nums rtl:font-normal">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-bold text-ink">
                       {r.label}
                     </span>
-                    <span className="sr-only">
-                      {" "}
-                      - {r.met ? t("criteria.done") : t("criteria.notDone")}
-                    </span>
                     {r.detail ? (
-                      <span className="block text-[12px] text-ink-muted">
+                      <span dir="auto" className="block text-sm text-ink-muted">
                         {r.detail}
                       </span>
                     ) : null}
                   </span>
+                  <Tag tone={r.met ? "green" : "neutral"} className="shrink-0">
+                    {r.met ? (
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {r.met ? t("criteria.done") : t("criteria.notDone")}
+                  </Tag>
                 </li>
               ))}
-            </ul>
+            </ol>
           ) : null}
         </>
       )}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -375,46 +358,31 @@ function SurveySection({ courseId, survey }) {
   const locale = useLocale();
   const open = survey.completed && !survey.submittedAt;
   return (
-    <section
-      aria-labelledby="student-survey"
-      className={cx(card, open ? "ring-2 ring-primary/30" : "")}
+    <SectionCard
+      icon={ClipboardList}
+      title={t("title")}
+      action={survey.isRequired ? <Tag tone="gold">{t("required")}</Tag> : null}
+      className={open ? "ring-2 ring-primary" : ""}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2
-          id="student-survey"
-          className="inline-flex items-center gap-2 text-base font-semibold text-ink"
-        >
-          <ClipboardList className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-          {t("title")}
-        </h2>
-        {survey.isRequired ? (
-          <span className="rounded-full bg-warning/15 px-2.5 py-0.5 text-[12px] font-semibold text-warning">
-            {t("required")}
-          </span>
-        ) : null}
-      </div>
       {survey.submittedAt ? (
-        <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-success">
-          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+        <p className="inline-flex items-center gap-2 text-base text-success">
+          <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
           {t("submittedOn", { date: formatDate(survey.submittedAt, locale) })}
         </p>
       ) : survey.completed ? (
-        <div className="mt-3 space-y-3">
-          <p className="text-sm text-ink-soft">{t("cardOpen")}</p>
-          <Link
-            href={`/dashboard/explore/${courseId}/survey`}
-            className={btnPrimary}
-          >
+        <div className="space-y-4">
+          <p className="text-base text-ink-soft">{t("cardOpen")}</p>
+          <Button kind="gold" href={`/dashboard/explore/${courseId}/survey`}>
             {t("start")}
-          </Link>
+          </Button>
         </div>
       ) : (
-        <p className="mt-3 flex items-start gap-2 text-sm text-ink-muted">
-          <LockIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <p className="flex items-start gap-2 text-base text-ink-soft">
+          <Lock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           {t("lockedBody")}
         </p>
       )}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -422,60 +390,51 @@ function SurveySection({ courseId, survey }) {
 export function QuizzesSection({ courseId, quizzes }) {
   const t = useTranslations("StudentQuizzes");
   return (
-    <section aria-labelledby="student-quizzes" className={card}>
-      <h2
-        id="student-quizzes"
-        className="inline-flex items-center gap-2 text-base font-semibold text-ink"
-      >
-        <ListChecks className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-        {t("sectionTitle")}
-      </h2>
+    <section className="space-y-4">
+      <SectionHead title={t("sectionTitle")} />
       {quizzes.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-muted">{t("empty")}</p>
+        <EmptyCard icon={ListChecks} title={t("empty")} />
       ) : (
-        <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
+        <ul className="divide-y divide-border">
           {quizzes.map((q) => (
             <li key={q.id}>
               <Link
                 href={`/dashboard/explore/${courseId}/quizzes/${q.id}`}
-                className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-paper-sunken"
+                className="flex min-h-11 items-center gap-4 rounded-2xl px-2 py-4 transition-colors hover:bg-paper-sunken"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
-                  <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warm-50 text-gold-text">
+                  <HelpCircle className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p
-                    className="truncate text-sm font-medium text-ink"
+                    dir="auto"
+                    className="truncate text-lg font-bold text-ink"
                     title={q.title}
                   >
                     {q.title}
                   </p>
-                  <p className="flex flex-wrap items-center gap-x-3 text-[12px] text-ink-muted">
+                  <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-muted">
                     <span>
                       {t("questionCount", { count: q.questionCount })}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      <Clock className="h-4 w-4" aria-hidden="true" />
                       {q.durationMinutes
                         ? t("minutes", { count: q.durationMinutes })
                         : t("untimed")}
                     </span>
                   </p>
                 </div>
-                <span
-                  className={cx(
-                    "shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums",
-                    q.bestScore == null
-                      ? "bg-paper-sunken text-ink-soft"
-                      : "bg-success/15 text-success",
-                  )}
+                <Tag
+                  tone={q.bestScore == null ? "neutral" : "green"}
+                  className="shrink-0 tabular-nums"
                 >
                   {q.bestScore == null
                     ? t("notTaken")
                     : t("best", { score: q.bestScore })}
-                </span>
-                <ChevronRight
-                  className="h-4 w-4 shrink-0 text-ink-faint rtl:rotate-180"
+                </Tag>
+                <ArrowRight
+                  className="h-5 w-5 shrink-0 text-ink rtl:-scale-x-100"
                   aria-hidden="true"
                 />
               </Link>
@@ -487,6 +446,9 @@ export function QuizzesSection({ courseId, quizzes }) {
   );
 }
 
+const DANGER_BUTTON =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-transparent bg-danger px-6 text-base font-bold text-danger-foreground disabled:opacity-50";
+
 function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
   const t = useTranslations("Learning");
   const [leaveState, leaveFormAction, leaving] = useActionState(
@@ -497,30 +459,40 @@ function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
 
   if (course.isOwner || (viewerIsInstructor && !course.isEnrolled)) return null;
 
+  // Paid courses can't be self-enrolled (payment_ready_enrollments.sql): the
+  // price above and this note, no join button.
+  if (!course.isEnrolled && course.blockReason === "paid") {
+    return (
+      <p className="mt-4 text-base leading-relaxed text-ink-soft">
+        {t("course.paidSoon")}
+      </p>
+    );
+  }
+
   // Signed-out visitor on the academy page: sign up, then come back here.
   if (joinHref) {
     return (
-      <Link href={joinHref} className={cx(btnPrimary, "mt-4 w-full")}>
+      <Button kind="gold" href={joinHref} className="mt-5 w-full">
         {t("course.enroll")}
-      </Link>
+      </Button>
     );
   }
 
   if (course.isEnrolled) {
     return (
-      <div className="mt-4 space-y-3">
-        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
-          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+      <div className="mt-5 space-y-4">
+        <p className="inline-flex items-center gap-2 text-base font-bold text-success">
+          <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
           {t("course.enrolled")}
         </p>
         {course.status === "archived" ? (
-          <p className="flex items-start gap-2 text-[13px] text-ink-soft">
+          <p className="flex items-start gap-2 text-sm text-ink-soft">
             <Archive className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {t("course.archivedNote")}
           </p>
         ) : null}
         {leaveState?.error ? (
-          <p role="alert" className="text-[13px] text-danger">
+          <p role="alert" className="text-sm text-danger">
             {t(
               "errors." +
                 (leaveState.error === "not_enrolled"
@@ -532,10 +504,10 @@ function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
         {confirmLeave ? (
           <form
             action={leaveFormAction}
-            className="space-y-2 rounded-xl border border-danger/30 bg-danger/5 p-3"
+            className="space-y-3 rounded-2xl border-2 border-danger bg-danger/5 p-4"
           >
             <input type="hidden" name="courseId" value={course.id} />
-            <p className="text-[13px] leading-relaxed text-ink">
+            <p className="text-base leading-relaxed text-ink">
               {t("course.leaveWarning")}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -543,34 +515,33 @@ function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
                 type="submit"
                 disabled={leaving}
                 autoFocus
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-danger px-3 text-[13px] font-semibold text-danger-foreground disabled:opacity-50"
+                className={DANGER_BUTTON}
               >
                 {leaving ? (
                   <Loader2
-                    className="h-3.5 w-3.5 animate-spin"
+                    className="h-4 w-4 animate-spin"
                     aria-hidden="true"
                   />
                 ) : null}
                 {t("course.confirmLeave")}
               </button>
-              <button
-                type="button"
+              <Button
+                kind="outline"
                 disabled={leaving}
                 onClick={() => setConfirmLeave(false)}
-                className="inline-flex h-9 items-center rounded-lg px-3 text-[13px] text-ink-soft hover:bg-paper-sunken"
               >
                 {t("course.cancel")}
-              </button>
+              </Button>
             </div>
           </form>
         ) : (
-          <button
-            type="button"
+          <Button
+            kind="outline"
             onClick={() => setConfirmLeave(true)}
-            className={cx(btnSecondary, "w-full")}
+            className="w-full"
           >
             {t("course.leave")}
-          </button>
+          </Button>
         )}
       </div>
     );
@@ -579,31 +550,28 @@ function EnrollPanel({ course, viewerIsInstructor, joinHref }) {
   const blocked = course.blockReason;
 
   return (
-    <div className="mt-4 space-y-3">
+    <div className="mt-5 space-y-4">
       {blocked === "maintenance" ? (
-        <p className="flex items-start gap-2 text-[13px] text-ink-soft">
-          <Wrench className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <p className="flex items-start gap-2 text-base text-ink-soft">
+          <Wrench className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           {t("course.maintenance")}
         </p>
-      ) : blocked === "paid" ? (
-        <p className="text-[13px] leading-relaxed text-ink-soft">
-          {t("course.paidSoon")}
-        </p>
       ) : blocked ? (
-        <p className="text-[13px] text-ink-soft">{t("course.unavailable")}</p>
+        <p className="text-base text-ink-soft">{t("course.unavailable")}</p>
       ) : null}
 
       {blocked ? (
-        <button type="button" disabled className={cx(btnPrimary, "w-full")}>
+        <Button kind="gold" disabled className="w-full">
           {t("course.enroll")}
-        </button>
+        </Button>
       ) : (
-        <Link
+        <Button
+          kind="gold"
           href={`/dashboard/explore/${course.id}/enroll`}
-          className={cx(btnPrimary, "w-full")}
+          className="w-full"
         >
           {t("course.enroll")}
-        </Link>
+        </Button>
       )}
     </div>
   );

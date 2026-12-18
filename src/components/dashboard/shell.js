@@ -69,6 +69,7 @@ export function DashboardShell({
           email={email}
           photoUrl={photoUrl}
           portal={portal}
+          instructor={instructor}
         >
           {children}
         </StudentShell>

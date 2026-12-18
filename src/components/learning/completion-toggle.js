@@ -35,21 +35,21 @@ export function CompletionToggle({ courseId, material, compact = false }) {
           title: material.title,
         })}
         className={cx(
-          "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors disabled:opacity-60",
-          compact && "sm:w-36",
+          "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border-2 px-3 text-base font-bold transition-colors disabled:opacity-60",
+          compact ? "sm:px-5" : "px-5",
           done
-            ? "text-success hover:bg-success/10"
-            : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
+            ? "border-transparent bg-primary-soft text-primary hover:brightness-95"
+            : "border-border-strong text-ink hover:bg-paper-sunken",
         )}
       >
         <Icon
-          className={cx("h-4 w-4", pending && "animate-spin")}
+          className={cx("h-5 w-5", pending && "animate-spin")}
           aria-hidden="true"
         />
         {compact ? <span className="hidden sm:inline">{label}</span> : label}
       </button>
       {state?.error ? (
-        <p role="alert" className="basis-full text-[12px] text-danger">
+        <p role="alert" className="basis-full text-sm text-danger">
           {t(
             "errors." +
               (KNOWN_ERRORS.includes(state.error) ? state.error : "unknown"),

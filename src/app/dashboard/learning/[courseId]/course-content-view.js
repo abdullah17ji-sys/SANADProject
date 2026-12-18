@@ -3,35 +3,20 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpenText,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Download,
   File,
-  FileText,
-  Image as ImageIcon,
-  Presentation,
-  Video,
 } from "lucide-react";
 import { CompletionToggle } from "@/components/learning/completion-toggle";
-import {
-  btnPrimary,
-  btnSecondary,
-  cx,
-  formatBytes,
-} from "@/components/courses/ui";
-import { ProgressBar } from "@/components/courses/progress-bar";
+import { cx, formatBytes } from "@/components/courses/ui";
+import { ProgressBar } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
+import { EmptyCard } from "@/components/ui/states";
 import { PresentationViewer } from "@/components/learning/presentation-viewer";
 import { viewerKind } from "@/lib/learning/viewer-kind";
-
-const TYPE_ICONS = {
-  pdf: FileText,
-  document: FileText,
-  video: Video,
-  image: ImageIcon,
-  presentation: Presentation,
-  other: File,
-};
 
 export function CourseContentView({
   course,
@@ -62,171 +47,164 @@ export function CourseContentView({
 
   // TODO: sync selectedId into the URL (?m=<id>) for bookmarking without full navigation
 
+  const typeLabel = (m) =>
+    [
+      tc(`materials.types.${m.type}`),
+      m.sizeBytes != null ? formatBytes(m.sizeBytes, locale) : null,
+    ]
+      .filter(Boolean)
+      .join(" - ");
+
   return (
-    <div className="flex min-h-full flex-col">
-      {/* Body: sidebar + content pane */}
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row">
-        {/* Sidebar: material list */}
-        <aside className="w-full shrink-0 border-b border-border lg:w-72 lg:border-e lg:border-b-0 lg:border-border">
-          <div className="p-4">
-            {course.progress && course.materials.length > 0 ? (
-              <div className="mb-4 space-y-1.5">
-                <div className="flex items-baseline justify-between text-[13px]">
-                  <span className="text-ink-soft">
-                    {t("course.progressTitle")}
-                  </span>
-                  <span className="font-semibold text-ink tabular-nums">
-                    {course.progress.percent}%
-                  </span>
-                </div>
-                <ProgressBar
-                  percent={course.progress.percent}
-                  label={t("course.progressTitle")}
-                />
-              </div>
-            ) : null}
-
-            {course.materials.length === 0 ? (
-              <p className="text-sm text-ink-muted">
-                {t("course.noMaterials")}
-              </p>
-            ) : (
-              <ol className="space-y-0.5">
-                {course.materials.map((m, i) => {
-                  const Icon = TYPE_ICONS[m.type] ?? File;
-                  const isSelected = m.id === selectedId;
-                  return (
-                    <li key={m.id}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(m.id)}
-                        className={cx(
-                          "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors",
-                          isSelected
-                            ? "bg-primary/10"
-                            : "hover:bg-paper-sunken",
-                        )}
-                      >
-                        <span className="w-5 shrink-0 text-center text-[12px] text-ink-faint tabular-nums">
-                          {i + 1}
-                        </span>
-                        <span
-                          className={cx(
-                            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                            isSelected
-                              ? "bg-primary/15 text-primary"
-                              : "bg-paper-sunken text-ink-soft",
-                          )}
-                        >
-                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span
-                            className={cx(
-                              "block truncate text-[13px] font-medium",
-                              isSelected ? "text-primary" : "text-ink",
-                            )}
-                          >
-                            {m.title}
-                          </span>
-                          <span className="block text-[11px] text-ink-muted">
-                            {tc(`materials.types.${m.type}`)}
-                            {m.sizeBytes != null
-                              ? ` · ${formatBytes(m.sizeBytes, locale)}`
-                              : ""}
-                          </span>
-                        </span>
-                        {m.completed ? (
-                          <CheckCircle2
-                            className="h-4 w-4 shrink-0 text-success"
-                            aria-hidden="true"
-                          />
-                        ) : null}
-                      </button>
-                    </li>
-                  );
+    <div className="mx-auto grid w-full max-w-7xl flex-1 items-start gap-8 p-4 sm:p-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      {/* Lesson list (60:263): big numerals, the open lesson on soft gold. */}
+      <nav aria-label={tc("materials.title")} className="min-w-0">
+        {course.progress && course.materials.length > 0 ? (
+          <div className="mb-5">
+            <p className="mb-2 flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-ink-soft">{t("course.progressTitle")}</span>
+              <span className="font-bold text-ink tabular-nums">
+                {t("course.progressCount", {
+                  done: course.progress.completedCount,
+                  total: course.progress.totalCount,
                 })}
-              </ol>
-            )}
+              </span>
+            </p>
+            <ProgressBar
+              percent={course.progress.percent}
+              label={t("course.progressTitle")}
+            />
           </div>
-        </aside>
+        ) : null}
 
-        {/* Content pane */}
-        <main className="flex min-w-0 flex-1 flex-col">
-          {selectedMaterial ? (
-            <>
-              <div className="flex-1 p-4 sm:p-6">
-                <p className="mb-1 text-[12px] tracking-wide text-ink-muted uppercase">
-                  {tc(`materials.types.${selectedMaterial.type}`)}
-                </p>
-                <h2 className="mb-4 text-lg font-semibold text-ink">
-                  {selectedMaterial.title}
-                </h2>
-                <MaterialViewer
-                  material={selectedMaterial}
-                  page={
-                    selectedMaterial.id === initialMaterialId
-                      ? initialPage
-                      : null
-                  }
-                />
-              </div>
-
-              {/* Bottom bar: navigation + mark-done */}
-              <div className="border-t border-border px-4 py-3 sm:px-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    {prevMaterial ? (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(prevMaterial.id)}
-                        className={cx(btnSecondary, "gap-1")}
+        {course.materials.length === 0 ? (
+          <p className="text-base text-ink-muted">{t("course.noMaterials")}</p>
+        ) : (
+          <ol className="space-y-1">
+            {course.materials.map((m, i) => {
+              const isSelected = m.id === selectedId;
+              return (
+                <li key={m.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(m.id)}
+                    aria-current={isSelected ? "true" : undefined}
+                    className={cx(
+                      "flex min-h-11 w-full items-start gap-4 rounded-2xl px-4 py-3 text-start transition-colors",
+                      isSelected ? "bg-warm-50" : "hover:bg-paper-sunken",
+                    )}
+                  >
+                    <span
+                      className={cx(
+                        "w-7 shrink-0 text-3xl leading-none font-light tabular-nums rtl:font-normal",
+                        isSelected ? "text-gold-text" : "text-ink-muted",
+                      )}
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        dir="auto"
+                        className="block text-base font-bold break-words text-ink"
                       >
-                        <ChevronLeft
-                          className="h-4 w-4 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
-                        {t("player.prev")}
-                      </button>
+                        {m.title}
+                      </span>
+                      <span className="block text-sm text-ink-muted">
+                        {typeLabel(m)}
+                      </span>
+                    </span>
+                    {m.completed ? (
+                      <CheckCircle2
+                        className="mt-0.5 h-5 w-5 shrink-0 text-success"
+                        aria-label={t("course.done")}
+                        role="img"
+                      />
                     ) : null}
-                    {nextMaterial ? (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(nextMaterial.id)}
-                        className={cx(btnPrimary, "gap-1")}
-                      >
-                        {t("player.next")}
-                        <ChevronRight
-                          className="h-4 w-4 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    ) : null}
-                  </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </nav>
 
-                  {/* Progress rows only exist for enrolled students, not the owner preview */}
-                  {course.progress ? (
-                    <CompletionToggle
-                      key={selectedMaterial.id}
-                      courseId={course.id}
-                      material={selectedMaterial}
-                    />
-                  ) : null}
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-              <p className="text-base font-medium text-ink">
-                {t("player.noMaterialTitle")}
+      {/* The open lesson. The shell already renders <main>. */}
+      <section className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-paper-raised">
+        {selectedMaterial ? (
+          <>
+            <div className="px-5 pt-5 sm:px-6">
+              <p className="text-sm text-ink-muted">
+                {t("course.lessonLabel", { n: selectedIdx + 1 })}
+                {" - "}
+                {tc(`materials.types.${selectedMaterial.type}`)}
               </p>
-              <p className="mt-1 text-sm text-ink-soft">
-                {t("player.noMaterialBody")}
-              </p>
+              <h2
+                dir="auto"
+                className="mt-1 font-display text-2xl break-words text-ink"
+              >
+                {selectedMaterial.title}
+              </h2>
             </div>
-          )}
-        </main>
-      </div>
+            <div className="mt-5 flex-1 bg-paper-sunken p-4 sm:p-6">
+              <MaterialViewer
+                material={selectedMaterial}
+                page={
+                  selectedMaterial.id === initialMaterialId ? initialPage : null
+                }
+              />
+            </div>
+
+            {/* Bottom bar: mark done, then previous and next. */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 sm:px-6">
+              {/* Progress rows only exist for enrolled students, not the owner preview */}
+              {course.progress ? (
+                <CompletionToggle
+                  key={selectedMaterial.id}
+                  courseId={course.id}
+                  material={selectedMaterial}
+                />
+              ) : (
+                <span />
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {prevMaterial ? (
+                  <Button
+                    kind="outline"
+                    onClick={() => setSelectedId(prevMaterial.id)}
+                  >
+                    <ArrowLeft
+                      className="h-4 w-4 rtl:-scale-x-100"
+                      aria-hidden="true"
+                    />
+                    {t("player.prev")}
+                  </Button>
+                ) : null}
+                {nextMaterial ? (
+                  <Button
+                    kind="dark"
+                    onClick={() => setSelectedId(nextMaterial.id)}
+                  >
+                    {t("player.next")}
+                    <ArrowRight
+                      className="h-4 w-4 rtl:-scale-x-100"
+                      aria-hidden="true"
+                    />
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="p-6">
+            <EmptyCard
+              as="h2"
+              icon={BookOpenText}
+              title={t("player.noMaterialTitle")}
+              body={t("player.noMaterialBody")}
+            />
+          </div>
+        )}
+      </section>
     </div>
   );
 }
@@ -237,8 +215,8 @@ function MaterialViewer({ material, page = null }) {
 
   if (!material.url) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-border">
-        <p className="text-sm text-ink-muted">{t("player.noUrl")}</p>
+      <div className="flex h-48 items-center justify-center rounded-2xl border-2 border-dashed border-border-strong">
+        <p className="text-base text-ink-soft">{t("player.noUrl")}</p>
       </div>
     );
   }
@@ -251,7 +229,7 @@ function MaterialViewer({ material, page = null }) {
         key={material.id}
         controls
         src={material.url}
-        className="w-full rounded-xl bg-black"
+        className="w-full rounded-2xl bg-black"
         style={{ maxHeight: "70vh" }}
       />
     );
@@ -265,7 +243,7 @@ function MaterialViewer({ material, page = null }) {
         key={material.id}
         src={page ? `${material.url}#page=${page}` : material.url}
         title={material.title}
-        className="w-full rounded-xl border border-border"
+        className="w-full rounded-2xl border border-border bg-paper-raised"
         style={{ height: "70vh" }}
       />
     );
@@ -290,7 +268,7 @@ function MaterialViewer({ material, page = null }) {
           key={material.id}
           src={material.url}
           alt={material.title}
-          className="max-h-[70vh] max-w-full rounded-xl object-contain"
+          className="max-h-[70vh] max-w-full rounded-2xl object-contain"
         />
       </div>
     );
@@ -298,19 +276,19 @@ function MaterialViewer({ material, page = null }) {
 
   // A file the browser can't show in the page (e.g. .docx, .ppt): say so, offer it.
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border px-6 py-12 text-center">
-      <File className="h-7 w-7 text-ink-faint" aria-hidden="true" />
-      <p className="text-sm font-medium text-ink">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border-strong px-6 py-12 text-center">
+      <File className="h-7 w-7 text-ink-muted" aria-hidden="true" />
+      <p className="text-lg font-bold text-ink">
         {t("player.cantPreviewTitle")}
       </p>
-      <p className="max-w-sm text-[13px] text-ink-soft">
+      <p className="max-w-sm text-base text-ink-soft">
         {t("player.cantPreviewBody")}
       </p>
       <a
         href={material.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={cx(btnSecondary, "gap-1.5")}
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-current px-6 text-base font-bold text-ink hover:bg-ink/5"
       >
         <Download className="h-4 w-4" aria-hidden="true" />
         {t("player.download")}

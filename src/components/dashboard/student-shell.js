@@ -48,9 +48,21 @@ export function useBarColor() {
   return useContext(BarColorContext);
 }
 
-// Course pages open with their own green band, which carries the stepped edge.
-function bandFollows(pathname) {
-  return /^\/dashboard\/learning\/[^/]+/.test(pathname ?? "");
+// These pages open with their own green band, which carries the stepped edge:
+// home, Explore and a course's details, a quiz, My learning and every course
+// page, and Certificates.
+const BAND_ROUTES = [
+  /^\/dashboard\/?$/,
+  /^\/dashboard\/explore\/?$/,
+  /^\/dashboard\/explore\/[^/]+\/?$/,
+  /^\/dashboard\/explore\/[^/]+\/quizzes\/[^/]+\/?$/,
+  /^\/dashboard\/learning(\/.*)?$/,
+  /^\/dashboard\/certificates\/?$/,
+];
+// An instructor on an academy site gets the instructor home, which has no band.
+function bandFollows(pathname, instructor) {
+  if (instructor && BAND_ROUTES[0].test(pathname ?? "")) return false;
+  return BAND_ROUTES.some((re) => re.test(pathname ?? ""));
 }
 
 function NavPills({ pathname, t, stacked = false, onNavigate }) {
@@ -82,6 +94,7 @@ export function StudentShell({
   email,
   photoUrl = null,
   portal = null,
+  instructor = false,
   children,
 }) {
   const t = useTranslations("Dashboard");
@@ -202,7 +215,7 @@ export function StudentShell({
           </nav>
         </header>
 
-        {bandFollows(pathname) ? null : (
+        {bandFollows(pathname, instructor) ? null : (
           <CrenellatedEdge style={accent ? { color: accent } : undefined} />
         )}
 
