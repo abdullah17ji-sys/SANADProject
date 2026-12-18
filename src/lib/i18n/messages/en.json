@@ -21,133 +21,56 @@
     "studentLogin": "Student login",
     "menu": "Menu",
     "hero": {
-      "headline": "The smart platform for",
-      "highlight": "learning academies",
+      "eyebrow": "The smart platform for learning academies",
       "description": "Build your academy with your own brand, an AI tutor that answers your students, and ready-made quizzes and plans. Everything in one place, in Arabic.",
-      "primaryCta": "Create your academy for free!",
-      "mockup": {
-        "title": "Your courses",
-        "domain": "yourname.sanad.app",
-        "tabs": ["Overview", "Instructor", "Topics", "Reviews"],
-        "activeTab": 2,
-        "buy": "Buy",
-        "courses": [
-          {
-            "type": "Course",
-            "count": "8 units",
-            "ribbon": "Most popular",
-            "title": "Modern Teaching Academy",
-            "subtitle": "A complete curriculum for teachers",
-            "rating": "4.9",
-            "price": "23",
-            "oldPrice": "39"
-          },
-          {
-            "type": "Path",
-            "count": "12 lessons",
-            "ribbon": "Full path",
-            "title": "Build Your Professional Academy",
-            "subtitle": "From idea to launch",
-            "rating": "4.9",
-            "price": "109",
-            "oldPrice": "351"
-          },
-          {
-            "type": "Workshop",
-            "count": "6 sessions",
-            "ribbon": "Interactive",
-            "title": "Design an Engaging Learning Experience",
-            "subtitle": "Interactive tools & content",
-            "rating": "4.9",
-            "price": "97",
-            "oldPrice": "249"
-          }
-        ],
-        "lesson": {
-          "badge": "Free",
-          "caption": "An overview of your new academy",
-          "title": "Welcome lesson",
-          "items": [
-            "Academy overview",
-            "Lesson 1 · Building your brand",
-            "Lesson 2 · Uploading content"
-          ],
-          "cta": "Start now"
-        }
+      "cta": "Create your academy for free!",
+      "preview": {
+        "course": "Course",
+        "free": "Free",
+        "join": "Join",
+        "viewCourse": "View course",
+        "c1Title": "أساسيات التخطيط الدرسي",
+        "c1Sub": "خطة درس متكاملة خطوة بخطوة",
+        "c2Title": "التقويم من أجل التعلم",
+        "c2Sub": "التقويم التكويني لتحسين التعلم",
+        "c3Title": "إدارة الصف الحديث",
+        "c3Sub": "بيئة صفية إيجابية ومنظمة",
+        "certLabel": "Course certificate",
+        "certTitle": "Certificate of Completion",
+        "certNote": "This certificate is valid and was issued by SANAD."
       }
     },
+    "plan": {
+      "eyebrow": "For your students",
+      "title": "Every student gets a week they can actually follow.",
+      "body": "Sanad turns your lessons, quizzes and live sessions into a daily plan. It covers what each student hasn't finished, the quizzes they haven't passed, and the topics their quiz feedback asked them to review.",
+      "weekHours": "3 hours this week, over 4 days.",
+      "today": "Today",
+      "liveTitle": "Q&A with your teacher",
+      "liveTime": "7:00 pm, {minutes}",
+      "lesson1": "مفهوم التقويم من أجل التعلم",
+      "lesson2": "أدوات التقويم التكويني السريع",
+      "lesson3": "التغذية الراجعة الفعالة",
+      "quiz": "اختبار: أدوات التقويم التكويني",
+      "lesson4": "بناء سلالم التقدير (الروبريك)",
+      "caption": "An example week. Each student's plan is built from your own course and their progress in it."
+    },
+    "steps": {
+      "eyebrow": "For you, the teacher",
+      "title": "From your files to a working academy in three steps.",
+      "s1Title": "Upload what you already teach",
+      "s1Body": "PDFs, slides, documents, images or video. Sanad reads your PDFs and slides so the assistant can cite the exact page.",
+      "s2Title": "Sanad prepares the study tools",
+      "s2Body": "Quizzes and flashcards from your material, and a study plan for each student. Generated quizzes stay drafts until you publish them.",
+      "s3Title": "Students join, you watch progress",
+      "s3Body": "See where they stop, how quizzes go, and who has earned a certificate."
+    },
+    "closing": {
+      "title": "Your address is waiting",
+      "note": "Free to start. Your first course can be live today."
+    },
     "footer": {
-      "tagline": "The smart learning platform · Arabic-first · Made in Saudi Arabia.",
-      "location": "Kingdom of Saudi Arabia",
-      "newsletter": {
-        "eyebrow": "Stay with us",
-        "text": "Tips for teachers and platform updates, once a week.",
-        "placeholder": "Your email",
-        "submit": "Subscribe"
-      },
-      "groups": [
-        {
-          "title": "Platform",
-          "links": [
-            {
-              "label": "Home",
-              "href": "/"
-            },
-            {
-              "label": "Blog",
-              "href": "/blog"
-            },
-            {
-              "label": "Terms & Conditions",
-              "href": "/terms"
-            },
-            {
-              "label": "FAQ",
-              "href": "/faq"
-            }
-          ]
-        },
-        {
-          "title": "Creators",
-          "links": [
-            {
-              "label": "Start your academy",
-              "href": "/register"
-            },
-            {
-              "label": "Log in",
-              "href": "/login"
-            },
-            {
-              "label": "Getting started",
-              "href": "/guide"
-            }
-          ]
-        },
-        {
-          "title": "Company",
-          "links": [
-            {
-              "label": "About us",
-              "href": "/about"
-            },
-            {
-              "label": "Contact",
-              "href": "/contact"
-            },
-            {
-              "label": "Privacy",
-              "href": "/privacy"
-            }
-          ]
-        }
-      ],
-      "copyright": "© {year} SANAD. All rights reserved.",
-      "social": {
-        "youtube": "YouTube",
-        "instagram": "Instagram",
-        "x": "X"
-      }
+      "tagline": "SANAD, the Arabic-first platform for teaching academies. Made in Saudi Arabia."
     }
   },
   "Auth": {

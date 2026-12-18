@@ -477,6 +477,8 @@
   }
 
   html {
+    /* Sticky bars (landing header, dashboard bars) must not cover the focused element. */
+    scroll-padding-top: 5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
