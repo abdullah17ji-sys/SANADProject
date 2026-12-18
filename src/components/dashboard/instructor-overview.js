@@ -42,7 +42,13 @@ export function InstructorOverview({ name, overview }) {
   return (
     <div className="w-full space-y-12 p-4 sm:p-8">
       <div className="space-y-8">
-        <Header t={t} name={name} academy={academy} totals={totals} />
+        <Header
+          t={t}
+          name={name}
+          academy={academy}
+          totals={totals}
+          students={overview.uniqueStudents}
+        />
         <StatsRow
           items={[
             {
@@ -59,9 +65,9 @@ export function InstructorOverview({ name, overview }) {
             },
             {
               key: "enrolled",
-              value: totals.enrollments,
+              value: overview.uniqueStudents,
               label: t("stats.enrolled"),
-              hint: t("academy.students", { count: overview.uniqueStudents }),
+              hint: t("stats.enrollmentsHint", { count: totals.enrollments }),
             },
             {
               key: "quiz",
@@ -136,7 +142,7 @@ export function InstructorOverview({ name, overview }) {
   );
 }
 
-function Header({ t, name, academy, totals }) {
+function Header({ t, name, academy, totals, students }) {
   const status = academy
     ? academy.maintenance
       ? "maintenance"
@@ -167,7 +173,7 @@ function Header({ t, name, academy, totals }) {
           {totals ? (
             <p className="text-sm text-ink-muted">
               {t("academy.courses", { count: totals.courses })} -{" "}
-              {t("academy.students", { count: totals.enrollments })}
+              {t("academy.students", { count: students })}
             </p>
           ) : null}
         </div>

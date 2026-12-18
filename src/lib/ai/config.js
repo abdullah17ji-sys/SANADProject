@@ -19,10 +19,7 @@ const schema = z.object({
   OPENROUTER_API_KEY: z.string().min(1),
   OPENROUTER_BASE_URL: z.string().url().default("https://openrouter.ai/api/v1"),
   AI_CHAT_MODEL: z.string().min(1).optional(),
-  AI_EMBEDDING_MODEL: z
-    .string()
-    .min(1)
-    .default("nvidia/nemotron-3.5-embed-1b:free"),
+  AI_EMBEDDING_MODEL: z.string().min(1).default("nvidia/nemotron-3.5-embed-1b"),
   // Must equal the halfvec(N) dimension in the course_chunks migration.
   AI_EMBEDDING_DIMENSIONS: int(2048),
   // Asymmetric embedding models (Nemotron, E5, ...) need different prefixes for questions

@@ -430,6 +430,7 @@
       "revenueHint": "بناءً على أسعار الدورات",
       "newStudents": "طلاب جدد هذا الشهر",
       "enrolled": "الطلاب المسجلين",
+      "enrollmentsHint": "{count, plural, =0 {لا تسجيلات} one {تسجيل واحد في الدورات} two {تسجيلان في الدورات} few {# تسجيلات في الدورات} many {# تسجيل في الدورات} other {# تسجيل في الدورات}}",
       "courses": "الدورات",
       "coursesHint": "{published} منشورة، {draft} مسودة"
     },

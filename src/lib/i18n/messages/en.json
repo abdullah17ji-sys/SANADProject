@@ -430,6 +430,7 @@
       "revenueHint": "Based on course prices",
       "newStudents": "New students this month",
       "enrolled": "Enrolled students",
+      "enrollmentsHint": "{count, plural, =0 {No enrollments} one {# enrollment across courses} other {# enrollments across courses}}",
       "courses": "Courses",
       "coursesHint": "{published} published, {draft} draft"
     },

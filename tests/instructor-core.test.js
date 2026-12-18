@@ -309,6 +309,12 @@ describe("InstructorOverview (57:2)", () => {
     expect(out).toContain("56%");
   });
 
+  it("counts unique students, not enrolments, and shows enrolments as the hint", () => {
+    expect(out).toContain("Overview.stats.enrollmentsHint(12)");
+    expect(out).toContain("Overview.academy.students(6)");
+    expect(out).not.toContain("Overview.academy.students(12)");
+  });
+
   it("lists courses as tiles with status tags and recent enrolments", () => {
     expect(out).toContain("Lesson planning basics");
     expect(out).toContain("Courses.status.draft");
