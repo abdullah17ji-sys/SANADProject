@@ -55,7 +55,7 @@ export function StudentPreview({ projectId, lesson, step, onClose }) {
         aria-labelledby="student-preview-title"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[min(72rem,100%)] rounded-[2rem] border border-border bg-paper-raised p-4 shadow-xl outline-none sm:p-6"
+        className="w-full max-w-[min(72rem,100%)] rounded-3xl border border-border bg-paper-raised p-4 shadow-xl outline-none sm:p-6"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -64,7 +64,7 @@ export function StudentPreview({ projectId, lesson, step, onClose }) {
               {t("eyebrow")}
             </p>
             <h2 id="student-preview-title" className="mt-1 text-lg font-semibold break-words text-ink" dir="auto">
-              {t(`titles.${step}`)} · {lesson.title}
+              {t(`titles.${step}`)} - {lesson.title}
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">{t(`hints.${step}`)}</p>
           </div>
@@ -83,7 +83,7 @@ export function StudentPreview({ projectId, lesson, step, onClose }) {
             <Loader2 className="h-6 w-6 animate-spin text-ink-muted" aria-hidden="true" />
           </div>
         ) : state.status === "error" ? (
-          <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+          <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             {t("error")}
           </p>
         ) : step === "content" ? (
@@ -93,7 +93,7 @@ export function StudentPreview({ projectId, lesson, step, onClose }) {
         ) : step === "storyboard" ? (
           <LessonPlayer props={state.data.props} label={lesson.title} errorLabel={t("error")} />
         ) : (
-          <video controls src={state.data.url} className="w-full rounded-xl bg-black" style={{ maxHeight: "70vh" }} />
+          <video controls src={state.data.url} className="w-full rounded-2xl bg-black" style={{ maxHeight: "70vh" }} />
         )}
       </div>
     </div>

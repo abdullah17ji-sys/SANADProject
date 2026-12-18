@@ -27,7 +27,7 @@ export function StudioMarkdown({ source, className = "", headingOffset = 1, comp
       dir,
       className: cls(
         "min-w-0 break-words text-ink",
-        compact ? "space-y-2 text-sm leading-relaxed" : "space-y-4 text-[15px] leading-7",
+        compact ? "space-y-2 text-sm leading-relaxed" : "space-y-4 text-base leading-7",
         className,
       ),
     },
@@ -75,14 +75,14 @@ function renderBlock(block, key, ctx, inList) {
               {
                 dir: "ltr",
                 className:
-                  "border-b border-border px-4 py-1.5 font-mono text-[11px] tracking-wide text-ink-muted uppercase",
+                  "border-b border-border px-4 py-1.5 font-mono text-sm tracking-wide text-ink-muted uppercase",
               },
               block.lang,
             )
           : null,
         h(
           "pre",
-          { dir: "ltr", className: "overflow-x-auto p-4 text-start text-[13px] leading-6" },
+          { dir: "ltr", className: "overflow-x-auto p-4 text-start text-sm leading-6" },
           h("code", { className: "font-mono text-ink" }, block.value),
         ),
       );
@@ -175,7 +175,7 @@ function renderInline(nodes, inLink = false) {
           {
             key,
             dir: "ltr",
-            className: "rounded-md bg-paper-sunken px-1.5 py-0.5 font-mono text-[0.88em] text-ink",
+            className: "rounded-lg bg-paper-sunken px-1.5 py-0.5 font-mono text-[0.88em] text-ink",
           },
           node.value,
         );

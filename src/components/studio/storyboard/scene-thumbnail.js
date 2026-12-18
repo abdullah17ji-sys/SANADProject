@@ -264,7 +264,7 @@ export function SceneThumbnail({ scene, brand, language, index, className }) {
       lang={language}
       aria-hidden="true"
       className={cx(
-        "relative aspect-video w-full overflow-hidden rounded-xl border border-border/70 shadow-soft",
+        "relative aspect-video w-full overflow-hidden rounded-2xl border border-border/70 shadow-soft",
         className,
       )}
       style={{ backgroundColor: colors.backgroundColor, color: colors.textColor }}

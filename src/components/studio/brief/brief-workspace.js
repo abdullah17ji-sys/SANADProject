@@ -212,7 +212,7 @@ export function BriefWorkspace({ configured, project, intake, brief, rawBrief })
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-6">
-          <section className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-6">
+          <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-6">
             <h2 className="flex items-center gap-2 font-display text-lg tracking-tight text-ink">
               <PenLine className="h-4 w-4 text-primary" aria-hidden="true" />
               {t("tab.intakeTitle")}
@@ -259,7 +259,7 @@ export function BriefWorkspace({ configured, project, intake, brief, rawBrief })
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-border bg-paper-sunken/60 p-5 sm:p-6">
+          <section className="rounded-3xl border border-border bg-paper-sunken/60 p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-ink">{t("tab.tipsTitle")}</h2>
             <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-ink-soft">
               {["one", "two", "three"].map((k) => (
@@ -285,7 +285,7 @@ function GenerateHero({ configured, disabled, onGenerate, onManual, error }) {
     { key: "titles", icon: FileText },
   ];
   return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-border bg-paper-raised p-6 shadow-soft sm:p-8">
+    <section className="relative overflow-hidden rounded-3xl border border-border bg-paper-raised p-6 shadow-soft sm:p-8">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -end-20 -top-20 h-60 w-60 rounded-full bg-warm-100/70 blur-3xl"
@@ -299,7 +299,7 @@ function GenerateHero({ configured, disabled, onGenerate, onManual, error }) {
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {parts.map(({ key, icon: Icon }) => (
             <li key={key} className="flex items-start gap-3 rounded-2xl border border-border bg-paper p-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="text-sm leading-snug text-ink-soft">{t(`tab.includes.${key}`)}</span>
@@ -345,7 +345,7 @@ function GeneratingCard({ regenerating }) {
     <section
       role="status"
       aria-live="polite"
-      className="rounded-[2rem] border border-primary/30 bg-primary-soft/40 p-6 shadow-soft sm:p-8"
+      className="rounded-3xl border border-primary/30 bg-primary-soft/40 p-6 shadow-soft sm:p-8"
     >
       <div className="flex items-start gap-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-paper">
@@ -368,7 +368,7 @@ function RefineCard({ configured, hasBrief, instruction, setInstruction, disable
   const note = instruction.trim();
 
   return (
-    <section className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
+    <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 font-display text-xl tracking-tight text-ink">
@@ -394,7 +394,7 @@ function RefineCard({ configured, hasBrief, instruction, setInstruction, disable
             onChange={(e) => setInstruction(e.target.value)}
             disabled={disabled || !configured}
             placeholder={t("tab.instructionPlaceholder")}
-            className="mt-4 w-full resize-y rounded-xl border border-border bg-paper px-3.5 py-2.5 text-[15px] leading-relaxed text-ink outline-none placeholder:text-ink-faint focus:border-primary/60 disabled:opacity-60"
+            className="mt-4 w-full resize-y rounded-lg border border-border bg-paper px-3.5 py-2.5 text-base leading-relaxed text-ink outline-none placeholder:text-ink-faint focus:border-primary/60 disabled:opacity-60"
           />
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {SUGGESTIONS.map((key) => (
@@ -470,7 +470,7 @@ function SaveBar({ projectId, dirty, saving, disabled, hasSaved, savedAt, error,
   return (
     <div className="sticky bottom-4 z-20 space-y-2">
       {error ? <ReasonAlert reason={error} /> : null}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] border border-border bg-paper-raised/95 px-4 py-3 shadow-soft backdrop-blur sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-paper-raised/95 px-4 py-3 shadow-soft backdrop-blur sm:px-5">
         <span className="text-sm text-ink-soft" aria-live="polite">
           {dirty ? (
             <span className="inline-flex items-center gap-2">

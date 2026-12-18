@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
-import { AuthCardLayout } from "@/components/auth/auth-card-layout";
+import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
 
 export const metadata = {
   title: "Sign in | SANAD",
@@ -20,14 +20,14 @@ export const dynamic = "force-dynamic";
  */
 export default function LoginPage() {
   return (
-    <AuthCardLayout>
+    <AuthSplitLayout>
       <Suspense
         fallback={
-          <div className="h-80 w-full animate-pulse rounded-xl bg-paper-sunken" />
+          <div className="h-80 w-full max-w-md animate-pulse rounded-xl bg-paper-sunken" />
         }
       >
-        <LoginForm variant="card" />
+        <LoginForm />
       </Suspense>
-    </AuthCardLayout>
+    </AuthSplitLayout>
   );
 }

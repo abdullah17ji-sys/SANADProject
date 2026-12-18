@@ -19,9 +19,10 @@ import { addLessonAction, removeLessonAction, suggestLessonAction } from "@/app/
 import { NotConfiguredNotice } from "@/components/studio/brief/intake-fields";
 import { btnIcon, cx, input, label } from "@/components/courses/ui";
 import { LESSON_KINDS, LESSON_STEPS, DEFAULT_LESSON_MINUTES } from "@/lib/studio/builder/logic";
+import { SectionHead } from "@/components/ui/section-head";
 import { StepDots } from "./step-dots";
 
-const card = "shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6 sm:p-8";
+const card = "shadow-soft rounded-3xl border border-border bg-paper-raised p-6 sm:p-8";
 
 /**
  * Project page: the course's lessons, built ONE AT A TIME. Each lesson opens its own workspace
@@ -45,7 +46,7 @@ export function BuilderView({ data, aiConfigured }) {
               {course?.title ?? project.title}
             </span>
             {course ? (
-              <span className="rounded-full bg-paper-sunken px-2.5 py-0.5 text-[11px] font-semibold text-ink-soft">
+              <span className="rounded-full bg-paper-sunken px-2.5 py-0.5 text-sm font-semibold text-ink-soft">
                 {t(`course.status.${course.status}`)}
               </span>
             ) : null}
@@ -85,7 +86,7 @@ export function BuilderView({ data, aiConfigured }) {
           <span className="min-w-0">
             <span className="block text-xs font-semibold tracking-wide uppercase">{t("continue.eyebrow")}</span>
             <span className="mt-0.5 block truncate text-sm font-semibold" dir="auto">
-              {current.number} · {current.title} - {t(`steps.${current.next}.name`)}
+              {current.number} - {current.title} - {t(`steps.${current.next}.name`)}
             </span>
           </span>
           <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
@@ -104,7 +105,7 @@ function LessonList({ base, projectId, lessons }) {
   const t = useTranslations("Studio.builder");
   if (!lessons.length) {
     return (
-      <section className="rounded-[2rem] border border-dashed border-border-strong bg-paper p-8 text-center">
+      <section className="rounded-3xl border border-dashed border-border-strong bg-paper p-8 text-center">
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-paper-sunken text-ink-muted">
           <BookOpen className="h-6 w-6" aria-hidden="true" />
         </span>
@@ -117,9 +118,7 @@ function LessonList({ base, projectId, lessons }) {
   const sectioned = lessons.some((l) => l.moduleKey !== lessons[0].moduleKey);
   return (
     <section aria-labelledby="builder-lessons" className="space-y-3">
-      <h2 id="builder-lessons" className="font-display text-2xl tracking-tight text-ink">
-        {t("list.title")}
-      </h2>
+      <SectionHead id="builder-lessons" title={t("list.title")} />
       <ol className="space-y-3">
         {lessons.map((lesson, i) => {
           const header = sectioned && (i === 0 || lessons[i - 1].moduleKey !== lesson.moduleKey);
@@ -155,11 +154,11 @@ function LessonRow({ base, projectId, lesson }) {
     });
 
   return (
-    <div className={cx("shadow-soft relative rounded-[1.5rem] border border-border bg-paper-raised p-4 sm:p-5", pending && "opacity-60")}>
+    <div className={cx("shadow-soft relative rounded-3xl border border-border bg-paper-raised p-4 sm:p-5", pending && "opacity-60")}>
       <div className="flex items-start gap-3">
         <span
           className={cx(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold tabular-nums",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold tabular-nums",
             complete ? "bg-success/10 text-success" : "bg-paper-sunken text-ink-soft",
           )}
         >
@@ -169,7 +168,7 @@ function LessonRow({ base, projectId, lesson }) {
           <Link
             href={`${base}/build/${lesson.id}`}
             dir="auto"
-            className="block text-[15px] leading-snug font-semibold break-words text-ink after:absolute after:inset-0 after:rounded-[1.5rem] after:content-['']"
+            className="block text-base leading-snug font-semibold break-words text-ink after:absolute after:inset-0 after:rounded-3xl after:content-['']"
           >
             {lesson.title}
           </Link>
@@ -179,7 +178,7 @@ function LessonRow({ base, projectId, lesson }) {
               {complete ? t("list.complete") : t("list.progress", { done: lesson.done, total: LESSON_STEPS.length })}
             </span>
             {lesson.hasPublished ? (
-              <span className="rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-800">
+              <span className="rounded-full bg-green-100 px-2 py-0.5 text-sm font-semibold text-green-800">
                 {t("list.published")}
               </span>
             ) : null}
@@ -192,7 +191,7 @@ function LessonRow({ base, projectId, lesson }) {
                 type="button"
                 onClick={remove}
                 disabled={pending}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-danger px-3 text-xs font-semibold text-danger-foreground hover:opacity-90"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-danger px-3 text-xs font-semibold text-danger-foreground hover:opacity-90"
               >
                 {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
                 {t("list.confirmDelete")}
@@ -378,7 +377,7 @@ function AddLesson({ projectId, base, hasLessons, aiConfigured }) {
         )}
 
         {error ? (
-          <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+          <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             {t(`errors.${error}`)}
           </p>
         ) : null}

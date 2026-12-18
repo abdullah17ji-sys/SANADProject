@@ -30,14 +30,14 @@
     "failed": "فشل التصدير"
   },
   "check": {
-    "storyboard": "{count, plural, one {لوحة القصة جاهزة · مشهد واحد} two {لوحة القصة جاهزة · مشهدان} few {لوحة القصة جاهزة · # مشاهد} many {لوحة القصة جاهزة · # مشهدًا} other {لوحة القصة جاهزة · # مشهد}}",
+    "storyboard": "{count, plural, one {لوحة القصة جاهزة - مشهد واحد} two {لوحة القصة جاهزة - مشهدان} few {لوحة القصة جاهزة - # مشاهد} many {لوحة القصة جاهزة - # مشهدًا} other {لوحة القصة جاهزة - # مشهد}}",
     "storyboardMissing": "لوحة القصة غير جاهزة",
     "openStoryboard": "فتح لوحة القصة",
     "narration": "التعليق الصوتي {done}/{total} مشاهد",
     "narrationNone": "لا يوجد تعليق صوتي بعد",
     "openVoice": "توليد التعليق الصوتي",
     "estimate": "حوالي {duration} (تقديري)",
-    "rendered": "ملف MP4 جاهز · {duration}",
+    "rendered": "ملف MP4 جاهز - {duration}",
     "notRendered": "لا يوجد فيديو بعد"
   },
   "actions": {
@@ -68,7 +68,7 @@
   },
   "video": {
     "title": "الفيديو المُصدَّر",
-    "meta": "صُدِّر في {date} · {duration}"
+    "meta": "صُدِّر في {date} - {duration}"
   },
   "errors": {
     "unauthenticated": "انتهت جلستك. سجّل الدخول مرة أخرى.",

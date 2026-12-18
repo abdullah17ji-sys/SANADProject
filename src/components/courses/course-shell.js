@@ -6,45 +6,40 @@ import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Archive,
-  Award,
-  BookOpen,
   CalendarDays,
   ChevronLeft,
-  CircleHelp,
-  ClipboardList,
   Eye,
   EyeOff,
-  FileText,
-  Radio,
   Loader2,
-  Tag,
+  Tag as TagIcon,
   Upload,
-  Users,
   Wallet,
 } from "lucide-react";
 import { setCourseStatusAction } from "@/app/dashboard/courses/actions";
 import { Price } from "@/components/courses/price";
 import { FormAlert } from "@/components/courses/form-alert";
 import { cx, formatDate } from "@/components/courses/ui";
+import { Button } from "@/components/ui/button";
+import { Tag } from "@/components/ui/tag";
+import { isActive } from "@/lib/navigation/active";
 
 const TABS = [
-  { key: "overview", path: "", icon: BookOpen },
-  {
-    key: "materials",
-    path: "/materials",
-    icon: FileText,
-    count: "materialCount",
-  },
-  { key: "quizzes", path: "/quizzes", icon: CircleHelp, count: "quizCount" },
-  { key: "live", path: "/live", icon: Radio },
-  { key: "survey", path: "/survey", icon: ClipboardList },
-  { key: "certificate", path: "/certificate", icon: Award },
-  { key: "students", path: "/students", icon: Users, count: "studentCount" },
+  { key: "overview", path: "" },
+  { key: "materials", path: "/materials", count: "materialCount" },
+  { key: "quizzes", path: "/quizzes", count: "quizCount" },
+  { key: "live", path: "/live" },
+  { key: "survey", path: "/survey" },
+  { key: "certificate", path: "/certificate" },
+  { key: "students", path: "/students", count: "studentCount" },
 ];
 
+// Status chips: tinted fills with dark text; never warning-coloured text.
+const STATUS_TONE = { published: "green", draft: "neutral", archived: "gold" };
+
 /**
- * Header + tabs shared by every course page (overview, materials, quizzes,
- * survey, certificate, students), so the instructor always knows which course they are in.
+ * Header + tabs shared by every course page (72:2): breadcrumb, a bold title with
+ * its status and facts, the main actions, pill tabs, and a 3px ink rule. The
+ * instructor always knows which course they are in.
  */
 export function CourseShell({ course, children }) {
   const t = useTranslations("CourseShell");
@@ -52,63 +47,61 @@ export function CourseShell({ course, children }) {
   const base = `/dashboard/courses/${course.id}`;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-8">
-      <header className="space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-8">
+      <header className="space-y-6 border-b-[3px] border-ink pb-6">
         <nav
           aria-label={t("breadcrumb")}
-          className="flex flex-wrap items-center gap-1 text-xs font-medium text-ink-muted"
+          className="flex flex-wrap items-center gap-1 text-sm text-ink-muted"
         >
           <Link
             href="/dashboard"
-            className="rounded-md px-1.5 py-0.5 hover:text-ink"
+            className="inline-flex min-h-6 items-center rounded-md px-1 hover:text-ink"
           >
             {t("home")}
           </Link>
           <ChevronLeft
-            className="h-3 w-3 shrink-0 ltr:rotate-180"
+            className="h-4 w-4 shrink-0 ltr:rotate-180"
             aria-hidden="true"
           />
           <Link
             href="/dashboard/courses"
-            className="rounded-md px-1.5 py-0.5 hover:text-ink"
+            className="inline-flex min-h-6 items-center rounded-md px-1 hover:text-ink"
           >
             {t("courses")}
           </Link>
           <ChevronLeft
-            className="h-3 w-3 shrink-0 ltr:rotate-180"
+            className="h-4 w-4 shrink-0 ltr:rotate-180"
             aria-hidden="true"
           />
           <span
             aria-current="page"
-            className="max-w-[16rem] truncate px-1.5 text-ink"
+            dir="auto"
+            className="max-w-[16rem] truncate px-1 text-ink"
           >
             {course.title}
           </span>
         </nav>
 
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div className="max-w-2xl min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-warm-200 bg-warm-50 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-warm-800 uppercase">
-              <BookOpen className="h-3 w-3" aria-hidden="true" />
-              {t("badge")}
-            </span>
-            <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight break-words text-ink">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-3xl min-w-0">
+            <h1
+              dir="auto"
+              className="font-display text-4xl leading-tight break-words text-ink sm:text-5xl"
+            >
               {course.title}
             </h1>
-            {course.description ? (
-              <p className="mt-2 text-base leading-relaxed text-ink-soft">
-                {course.description}
-              </p>
-            ) : null}
-            <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-ink-muted">
+              <Tag tone={STATUS_TONE[course.status] ?? "neutral"}>
+                {t(`status.${course.status}`)}
+              </Tag>
               {course.category ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <Tag className="h-3 w-3" aria-hidden="true" />
-                  {course.category}
+                  <TagIcon className="h-4 w-4" aria-hidden="true" />
+                  <span dir="auto">{course.category}</span>
                 </span>
               ) : null}
               <span className="inline-flex items-center gap-1.5">
-                <Wallet className="h-3 w-3" aria-hidden="true" />
+                <Wallet className="h-4 w-4" aria-hidden="true" />
                 <Price
                   price={course.price}
                   locale={locale}
@@ -116,26 +109,35 @@ export function CourseShell({ course, children }) {
                 />
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="h-3 w-3" aria-hidden="true" />
+                <CalendarDays className="h-4 w-4" aria-hidden="true" />
                 {t("createdOn", { date: formatDate(course.createdAt, locale) })}
               </span>
-            </p>
+            </div>
+            {course.description ? (
+              <p
+                dir="auto"
+                className="mt-3 max-w-prose text-base leading-relaxed text-ink-soft"
+              >
+                {course.description}
+              </p>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={`${base}/materials`}
-              className="shadow-soft btn-dark inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-opacity hover:opacity-90"
-            >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+            <Button kind="outline" href={`/dashboard/learning/${course.id}`}>
+              <Eye className="h-4 w-4" aria-hidden="true" />
+              {t("viewAsStudent")}
+            </Button>
+            <Button kind="green" href={`${base}/materials`}>
+              <Upload className="h-4 w-4" aria-hidden="true" />
               {t("uploadMaterial")}
-            </Link>
+            </Button>
             <PublishToggle course={course} />
           </div>
         </div>
-      </header>
 
-      <CourseTabs base={base} course={course} />
+        <CourseTabs base={base} course={course} />
+      </header>
 
       {children}
     </div>
@@ -146,18 +148,16 @@ function CourseTabs({ base, course }) {
   const t = useTranslations("CourseShell");
   const pathname = usePathname();
 
+  // Wraps instead of scrolling, so the outside focus ring is never clipped.
   return (
     <nav
       aria-label={t("tabsLabel")}
-      className="shadow-soft flex gap-1 overflow-x-auto rounded-full border border-border bg-paper-raised p-1"
+      className="flex w-fit max-w-full flex-wrap gap-1 rounded-3xl bg-paper-sunken p-1"
     >
       {TABS.map((tab) => {
         const href = base + tab.path;
         const active =
-          tab.path === ""
-            ? pathname === base
-            : pathname === href || pathname?.startsWith(href + "/");
-        const Icon = tab.icon;
+          tab.path === "" ? pathname === base : isActive(pathname, href);
         const count = tab.count ? course[tab.count] : null;
         return (
           <Link
@@ -165,19 +165,18 @@ function CourseTabs({ base, course }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cx(
-              "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
+              "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-base transition-colors",
               active
-                ? "nav-active"
-                : "text-ink-soft hover:bg-paper-sunken hover:text-ink",
+                ? "bg-ink font-bold text-paper"
+                : "font-semibold text-ink-soft hover:bg-paper-raised hover:text-ink",
             )}
           >
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
             {t(`tabs.${tab.key}`)}
             {count ? (
               <span
                 className={cx(
-                  "inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold",
-                  active ? "bg-warm text-ink" : "bg-warm-100 text-warm-800",
+                  "text-sm tabular-nums",
+                  active ? "text-paper" : "text-ink-muted",
                 )}
               >
                 {count}
@@ -203,18 +202,18 @@ function PublishToggle({ course }) {
     published: {
       to: "draft",
       Icon: Eye,
-      tone: "bg-success/15 text-success",
+      tone: "border-success bg-success/10 text-success",
       disabled: hasStudents,
     },
     draft: {
       to: "published",
       Icon: EyeOff,
-      tone: "bg-paper-sunken text-ink-soft hover:text-ink",
+      tone: "border-border-strong text-ink-soft hover:bg-paper-sunken hover:text-ink",
     },
     archived: {
       to: "published",
       Icon: Archive,
-      tone: "bg-warning/15 text-warning",
+      tone: "border-border-strong bg-warm-50 text-gold-text",
     },
   }[course.status];
 
@@ -232,14 +231,14 @@ function PublishToggle({ course }) {
             : t(`toggleHint.${course.status}`)
         }
         className={cx(
-          "inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-70",
+          "inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-70",
           main.tone,
         )}
       >
         {pending ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (
-          <main.Icon className="h-3.5 w-3.5" aria-hidden="true" />
+          <main.Icon className="h-4 w-4" aria-hidden="true" />
         )}
         {t(`status.${course.status}`)}
       </button>
@@ -250,9 +249,9 @@ function PublishToggle({ course }) {
           name="status"
           value="archived"
           disabled={pending}
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-sunken hover:text-ink disabled:opacity-60"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong px-5 text-base font-medium text-ink-soft transition-colors hover:bg-paper-sunken hover:text-ink disabled:opacity-60"
         >
-          <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+          <Archive className="h-4 w-4" aria-hidden="true" />
           {t("archive")}
         </button>
       ) : null}

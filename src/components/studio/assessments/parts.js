@@ -13,9 +13,9 @@ export const ghostBtn = "btn-ghost";
 export const iconBtn = "btn-icon h-8 w-8 rounded-full";
 
 export const fieldInput =
-  "w-full rounded-xl border border-border bg-paper px-3.5 py-2 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-primary/60 aria-[invalid=true]:border-danger";
+  "w-full rounded-lg border border-border bg-paper px-3.5 py-2 text-base text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-primary/60 aria-[invalid=true]:border-danger";
 
-export const fieldLabel = "mb-1.5 block text-[13px] font-medium text-ink";
+export const fieldLabel = "mb-1.5 block text-sm font-medium text-ink";
 
 const STATUS = {
   empty: { icon: CircleDashed, tone: "bg-paper-sunken text-ink-muted" },
@@ -45,7 +45,7 @@ export function StatusPill({ status }) {
 
 const DIFFICULTY_TONE = {
   easy: "bg-success/15 text-success",
-  medium: "bg-warning/15 text-warning",
+  medium: "bg-warm-50 text-gold-text",
   hard: "bg-danger/10 text-danger",
 };
 
@@ -54,7 +54,7 @@ export function DifficultyBadge({ difficulty }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center rounded-full px-2 py-0.5 text-sm font-semibold",
         DIFFICULTY_TONE[difficulty] ?? DIFFICULTY_TONE.medium,
       )}
     >

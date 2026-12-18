@@ -7,7 +7,7 @@ import { cx } from "@/components/courses/ui";
 import { FAILURE_REASONS } from "@/lib/studio/lessons/status";
 
 /** Class strings shared by the Lessons screens (AI Studio look: big rounded cards, ink buttons). */
-export const panel = "rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7";
+export const panel = "rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-7";
 
 export const btnInk = "btn-dark";
 
@@ -16,7 +16,7 @@ export const btnGhost = "btn-secondary rounded-full font-semibold";
 export const btnSmall = "btn-secondary h-8 gap-1.5 rounded-full px-3 text-xs font-semibold";
 
 export const field =
-  "w-full rounded-2xl border border-border bg-paper px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-primary/60 aria-[invalid=true]:border-danger disabled:opacity-60";
+  "w-full rounded-2xl border border-border bg-paper px-3.5 py-2.5 text-base text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-primary/60 aria-[invalid=true]:border-danger disabled:opacity-60";
 
 const STATUS_STYLE = {
   empty: { icon: Circle, className: "border-border bg-paper-sunken text-ink-muted" },
@@ -33,7 +33,7 @@ export function StatusChip({ status, className }) {
   return (
     <span
       className={cx(
-        "inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold",
+        "inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2.5 text-sm font-semibold",
         style.className,
         className,
       )}

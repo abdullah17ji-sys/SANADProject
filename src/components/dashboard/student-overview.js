@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
   Award,
-  BookOpen,
   CheckCircle2,
   ClipboardList,
   Compass,
@@ -14,24 +13,23 @@ import {
   RotateCcw,
   ShieldAlert,
   Sparkles,
-  Target,
 } from "lucide-react";
 import { Avatar } from "@/components/profile/avatar";
-import { ProgressBar } from "@/components/courses/progress-bar";
-import {
-  btnPrimary,
-  btnSecondary,
-  card,
-  cx,
-  formatDate,
-} from "@/components/courses/ui";
+import { CourseTileArt } from "@/components/courses/course-tile";
+import { cx, formatDate } from "@/components/courses/ui";
+import { StudentBand } from "@/components/dashboard/student-band";
+import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress";
+import { SectionHead } from "@/components/ui/section-head";
+import { StatsRow } from "@/components/ui/stats-row";
+import { EmptyCard } from "@/components/ui/states";
+import { Tag } from "@/components/ui/tag";
 import {
   LIMITS,
   continueCourses,
   courseHref,
   todoHref,
 } from "@/lib/dashboard/student-home";
-import { StatTile } from "@/components/dashboard/stat-tile";
 
 const TODO_ICONS = {
   certificate_ready: Award,
@@ -40,6 +38,11 @@ const TODO_ICONS = {
   survey: ClipboardList,
 };
 
+/**
+ * Student home (60:2 / 60:132): a green band with the greeting and the next
+ * course to study, the to-do list beside it, then stats, the other unfinished
+ * courses and the latest certificates.
+ */
 export function StudentOverview({ name, photoUrl, dashboard }) {
   const t = useTranslations("StudentHome");
   const locale = useLocale();
@@ -48,208 +51,238 @@ export function StudentOverview({ name, photoUrl, dashboard }) {
 
   if (stats.enrolled === 0) {
     return (
-      <div className="w-full space-y-5 p-4 sm:p-8">
-        <Header t={t} name={name} photoUrl={photoUrl} academy={academy} />
-        <div
-          className={cx(card, "flex flex-col items-center py-12 text-center")}
-        >
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-            <Compass className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h2 className="mt-4 text-lg font-semibold text-ink">
-            {t("empty.title")}
-          </h2>
-          <p className="mt-1.5 max-w-md text-sm text-ink-soft">
-            {academy
-              ? t("empty.bodyAcademy", { academy: academy.name })
-              : t("empty.body")}
-          </p>
-          <Link href="/dashboard/explore" className={cx(btnPrimary, "mt-5")}>
-            {t("empty.cta")}
-          </Link>
+      <div className="w-full">
+        <StudentBand>
+          <Greeting t={t} name={name} photoUrl={photoUrl} academy={academy} />
+        </StudentBand>
+        <div className="mx-auto w-full max-w-7xl p-4 sm:p-8">
+          <EmptyCard
+            as="h2"
+            icon={Compass}
+            title={t("empty.title")}
+            body={
+              academy
+                ? t("empty.bodyAcademy", { academy: academy.name })
+                : t("empty.body")
+            }
+            action={
+              <Button kind="green" href="/dashboard/explore">
+                {t("empty.cta")}
+              </Button>
+            }
+          />
         </div>
       </div>
     );
   }
 
+  const items = continueCourses(courses);
+  const [focus, ...others] = items;
+
   return (
-    <div className="w-full space-y-5 p-4 sm:p-8">
-      <Header t={t} name={name} photoUrl={photoUrl} academy={academy} />
+    <div className="w-full">
+      <StudentBand>
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0 space-y-8">
+            <Greeting t={t} name={name} photoUrl={photoUrl} academy={academy} />
+            {focus ? (
+              <FocusCourse t={t} course={focus} onAcademySite={onAcademySite} />
+            ) : (
+              <div className="flex items-start gap-3">
+                <Sparkles
+                  className="mt-1 h-6 w-6 shrink-0 text-warm"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-xl font-bold text-white">
+                    {t("continue.doneTitle")}
+                  </p>
+                  <p className="mt-1 text-base text-on-green">
+                    {t("continue.doneBody")}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+          <TodoCard t={t} todo={todo} onAcademySite={onAcademySite} />
+        </div>
+      </StudentBand>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          icon={BookOpen}
-          value={stats.enrolled}
-          label={t("stats.enrolled")}
-          hint={t("stats.inProgress", { count: stats.inProgress })}
+      <div className="mx-auto w-full max-w-7xl space-y-12 p-4 sm:p-8">
+        <StatsRow
+          items={[
+            {
+              key: "enrolled",
+              value: stats.enrolled,
+              label: t("stats.enrolled"),
+              hint: t("stats.inProgress", { count: stats.inProgress }),
+            },
+            {
+              key: "completed",
+              value: stats.completed,
+              label: t("stats.completed"),
+              hint: t("stats.completedHint"),
+            },
+            {
+              key: "certificates",
+              value: stats.certificates,
+              label: t("stats.certificates"),
+              hint: t("stats.certificatesHint"),
+            },
+            {
+              key: "quiz",
+              value:
+                stats.avgQuizScore == null ? "-" : `${stats.avgQuizScore}%`,
+              label: t("stats.avgQuizScore"),
+              hint:
+                stats.avgQuizScore == null
+                  ? t("stats.avgQuizScoreEmpty")
+                  : t("stats.avgQuizScoreHint"),
+            },
+          ]}
         />
-        <StatTile
-          icon={CheckCircle2}
-          value={stats.completed}
-          label={t("stats.completed")}
-          hint={t("stats.completedHint")}
-        />
-        <StatTile
-          icon={Award}
-          value={stats.certificates}
-          label={t("stats.certificates")}
-          hint={t("stats.certificatesHint")}
-        />
-        <StatTile
-          icon={Target}
-          value={stats.avgQuizScore == null ? "-" : `${stats.avgQuizScore}%`}
-          label={t("stats.avgQuizScore")}
-          hint={
-            stats.avgQuizScore == null
-              ? t("stats.avgQuizScoreEmpty")
-              : t("stats.avgQuizScoreHint")
-          }
-        />
-      </div>
 
-      <div className="grid gap-3 lg:grid-cols-3">
-        <ContinueCard
+        {others.length > 0 ? (
+          <section className="space-y-6">
+            <SectionHead
+              title={t("continue.title")}
+              meta={t("continue.subtitle")}
+              link={{ href: "/dashboard/learning", label: t("continue.all") }}
+            />
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {others.map((c, i) => (
+                <ContinueTile
+                  key={c.id}
+                  t={t}
+                  course={c}
+                  index={i + 1}
+                  onAcademySite={onAcademySite}
+                />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <CertificatesSection
           t={t}
-          courses={courses}
-          onAcademySite={onAcademySite}
-          className="lg:col-span-2"
+          locale={locale}
+          certificates={certificates}
+          total={stats.certificates}
         />
-        <TodoCard t={t} todo={todo} onAcademySite={onAcademySite} />
       </div>
-
-      <CertificatesCard
-        t={t}
-        locale={locale}
-        certificates={certificates}
-        total={stats.certificates}
-      />
     </div>
   );
 }
 
-function Header({ t, name, photoUrl, academy }) {
+function Greeting({ t, name, photoUrl, academy }) {
   return (
     <div className="flex items-center gap-4">
       <Avatar url={photoUrl} name={name} className="h-14 w-14 text-lg" />
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight break-words text-ink">
+        <h1 className="font-display text-3xl break-words text-white sm:text-4xl">
           {name ? t("greeting", { name }) : t("greetingNoName")}
         </h1>
-        <p className="mt-1 text-sm text-ink-soft">
-          {academy
-            ? t("subtitleAcademy", { academy: academy.name })
-            : t("subtitle")}
+        <p className="mt-1 text-base text-on-green">
+          {academy ? (
+            <bdi>{t("subtitleAcademy", { academy: academy.name })}</bdi>
+          ) : (
+            t("subtitle")
+          )}
         </p>
       </div>
     </div>
   );
 }
 
-function CardHeader({ title, subtitle, href, linkLabel }) {
+/** The next course to study, set large on the band (60:2). */
+function FocusCourse({ t, course: c, onAcademySite }) {
   return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
-        {subtitle ? (
-          <p className="text-[12px] text-ink-muted">{subtitle}</p>
-        ) : null}
-      </div>
-      {href ? (
-        <Link
-          href={href}
-          className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-primary hover:underline"
-        >
-          {linkLabel}
-          <ArrowRight
-            className="h-3.5 w-3.5 rtl:rotate-180"
-            aria-hidden="true"
-          />
-        </Link>
+    <div className="max-w-3xl">
+      {c.academyName && !onAcademySite ? (
+        <p dir="auto" className="text-base text-on-green">
+          {c.academyName}
+        </p>
       ) : null}
-    </div>
-  );
-}
-
-function EmptyState({ icon: Icon, title, body }) {
-  return (
-    <div className="flex flex-col items-center rounded-2xl bg-paper-sunken px-4 py-8 text-center">
-      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-paper-raised text-ink-faint">
-        <Icon className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <p className="mt-3 text-[13px] font-medium text-ink">{title}</p>
-      <p className="mt-1 max-w-xs text-[12px] text-ink-muted">{body}</p>
-    </div>
-  );
-}
-
-function ContinueCard({ t, courses, onAcademySite, className }) {
-  const items = continueCourses(courses);
-
-  return (
-    <div className={cx(card, className)}>
-      <CardHeader
-        title={t("continue.title")}
-        subtitle={t("continue.subtitle")}
-        href="/dashboard/learning"
-        linkLabel={t("continue.all")}
-      />
-
-      <div className="mt-4">
-        {items.length === 0 ? (
-          <EmptyState
-            icon={Sparkles}
-            title={t("continue.doneTitle")}
-            body={t("continue.doneBody")}
-          />
-        ) : (
-          <ul className="space-y-2.5">
-            {items.map((c) => (
-              <li
-                key={c.id}
-                className="flex flex-col gap-3 rounded-2xl bg-paper-sunken p-4 sm:flex-row sm:items-center"
-              >
-                <div className="min-w-0 flex-1">
-                  {c.academyName && !onAcademySite ? (
-                    <p className="truncate text-[12px] font-medium text-ink-muted">
-                      {c.academyName}
-                    </p>
-                  ) : null}
-                  <p className="text-[14px] font-semibold break-words text-ink">
-                    {c.title}
-                  </p>
-                  <div className="mt-2.5 flex items-center gap-3">
-                    <ProgressBar
-                      percent={c.progressPercent}
-                      label={t("continue.progressOf", { title: c.title })}
-                      className="flex-1"
-                    />
-                    <span className="w-10 text-end text-xs font-semibold text-ink-soft tabular-nums">
-                      {c.progressPercent}%
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-[12px] text-ink-muted">
-                    {c.materialsTotal === 0
-                      ? t("continue.noMaterials")
-                      : t("continue.materials", {
-                          done: c.materialsDone,
-                          total: c.materialsTotal,
-                        })}
-                  </p>
-                </div>
-                <Link
-                  href={courseHref(c.id, { onAcademySite })}
-                  className={cx(btnSecondary, "shrink-0")}
-                >
-                  {c.progressPercent > 0
-                    ? t("continue.resume")
-                    : t("continue.start")}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+      <h2
+        dir="auto"
+        className="font-display text-4xl leading-tight break-words text-white sm:text-6xl"
+      >
+        {c.title}
+      </h2>
+      <span className="mt-4 block h-1 w-full rounded-full bg-warm" />
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <ProgressBar
+          percent={c.progressPercent}
+          label={t("continue.progressOf", { title: c.title })}
+          surface="green"
+          className="w-full max-w-xs"
+        />
+        <p className="text-base text-on-green tabular-nums">
+          {c.progressPercent}% -{" "}
+          {c.materialsTotal === 0
+            ? t("continue.noMaterials")
+            : t("continue.materials", {
+                done: c.materialsDone,
+                total: c.materialsTotal,
+              })}
+        </p>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button
+          kind="gold"
+          surface="green"
+          href={courseHref(c.id, { onAcademySite })}
+        >
+          {c.progressPercent > 0 ? t("continue.resume") : t("continue.start")}
+          <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+        </Button>
+        <Button kind="outline" surface="green" href="/dashboard/learning">
+          {t("continue.all")}
+        </Button>
       </div>
     </div>
+  );
+}
+
+function ContinueTile({ t, course: c, index, onAcademySite }) {
+  return (
+    <li className="flex flex-col overflow-hidden rounded-3xl border border-border bg-paper-raised">
+      <CourseTileArt course={c} index={index} className="h-28" />
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        <div>
+          {c.academyName && !onAcademySite ? (
+            <p dir="auto" className="truncate text-sm text-ink-muted">
+              {c.academyName}
+            </p>
+          ) : null}
+          <h3 dir="auto" className="text-lg font-bold break-words text-ink">
+            {c.title}
+          </h3>
+        </div>
+        <div>
+          <ProgressBar
+            percent={c.progressPercent}
+            label={t("continue.progressOf", { title: c.title })}
+          />
+          <p className="mt-2 text-sm text-ink-soft tabular-nums">
+            {c.progressPercent}% -{" "}
+            {c.materialsTotal === 0
+              ? t("continue.noMaterials")
+              : t("continue.materials", {
+                  done: c.materialsDone,
+                  total: c.materialsTotal,
+                })}
+          </p>
+        </div>
+        <Button
+          kind="outline"
+          href={courseHref(c.id, { onAcademySite })}
+          className="mt-auto w-fit"
+        >
+          {c.progressPercent > 0 ? t("continue.resume") : t("continue.start")}
+        </Button>
+      </div>
+    </li>
   );
 }
 
@@ -276,147 +309,160 @@ function todoText(t, item) {
   }
 }
 
+/** Dark card on the band (60:2 "What's ahead"), fed by the real to-do list. */
 function TodoCard({ t, todo, onAcademySite }) {
   const items = todo.slice(0, LIMITS.todo);
   const more = todo.length - items.length;
 
   return (
-    <div className={card}>
+    <section
+      data-surface="dark"
+      aria-labelledby="todo-heading"
+      className="rounded-3xl bg-surface-dark p-6 text-white"
+    >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold text-ink">
+        <h2 id="todo-heading" className="text-lg font-bold text-white">
           {t("todo.title")}
         </h2>
         {todo.length > 0 ? (
-          <span className="rounded-full bg-warm-soft px-2 py-0.5 text-[12px] font-semibold text-warm-800 tabular-nums">
+          <span className="rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-warm-foreground tabular-nums">
             {todo.length}
           </span>
         ) : null}
       </div>
-      <p className="text-[12px] text-ink-muted">{t("todo.subtitle")}</p>
+      <p className="mt-1 text-sm text-on-green">{t("todo.subtitle")}</p>
 
-      <div className="mt-4">
-        {items.length === 0 ? (
-          <EmptyState
-            icon={CheckCircle2}
-            title={t("todo.emptyTitle")}
-            body={t("todo.emptyBody")}
+      {items.length === 0 ? (
+        <div className="mt-5 flex items-start gap-3">
+          <CheckCircle2
+            className="mt-0.5 h-5 w-5 shrink-0 text-warm"
+            aria-hidden="true"
           />
-        ) : (
-          <ul className="space-y-2">
-            {items.map((item) => {
-              const Icon = TODO_ICONS[item.kind];
-              const { title, detail } = todoText(t, item);
-              return (
-                <li key={`${item.kind}-${item.quizId ?? item.courseId}`}>
-                  <Link
-                    href={todoHref(item, { onAcademySite })}
-                    className="flex items-start gap-3 rounded-xl bg-paper-sunken p-3 transition-colors hover:bg-warm-50"
-                  >
+          <div>
+            <p className="text-base font-bold">{t("todo.emptyTitle")}</p>
+            <p className="text-sm text-on-green">{t("todo.emptyBody")}</p>
+          </div>
+        </div>
+      ) : (
+        <ul className="mt-4 divide-y divide-white/15">
+          {items.map((item) => {
+            const Icon = TODO_ICONS[item.kind] ?? ListChecks;
+            const { title, detail } = todoText(t, item);
+            return (
+              <li key={`${item.kind}-${item.quizId ?? item.courseId}`}>
+                <Link
+                  href={todoHref(item, { onAcademySite })}
+                  className="flex min-h-11 items-start gap-3 rounded-lg py-3 hover:bg-white/5"
+                >
+                  <Icon
+                    className="mt-0.5 h-5 w-5 shrink-0 text-warm"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0">
                     <span
-                      className={cx(
-                        "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                        item.kind === "certificate_ready"
-                          ? "bg-success/15 text-success"
-                          : "bg-paper-raised text-warm-800",
-                      )}
+                      dir="auto"
+                      className="block text-base font-bold break-words"
                     >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {title}
                     </span>
-                    <span className="min-w-0">
-                      <span className="block text-[13px] font-medium break-words text-ink">
-                        {title}
-                      </span>
-                      <span className="block text-[12px] break-words text-ink-muted">
-                        {detail}
-                      </span>
+                    <span
+                      dir="auto"
+                      className="block text-sm break-words text-on-green"
+                    >
+                      {detail}
                     </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {more > 0 ? (
-          <p className="mt-3 text-[12px] text-ink-muted">
-            {t("todo.more", { count: more })}
-          </p>
-        ) : null}
-      </div>
-    </div>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {more > 0 ? (
+        <p className="mt-3 text-sm text-on-green">
+          {t("todo.more", { count: more })}
+        </p>
+      ) : null}
+    </section>
   );
 }
 
-function CertificatesCard({ t, locale, certificates, total }) {
+function CertificatesSection({ t, locale, certificates, total }) {
   return (
-    <div className={card}>
-      <CardHeader
+    <section className="space-y-6">
+      <SectionHead
         title={t("certificates.title")}
-        subtitle={t("certificates.subtitle")}
-        href={total > 0 ? "/dashboard/certificates" : null}
-        linkLabel={t("certificates.all")}
+        meta={t("certificates.subtitle")}
+        link={
+          total > 0
+            ? { href: "/dashboard/certificates", label: t("certificates.all") }
+            : null
+        }
       />
-
-      <div className="mt-4">
-        {certificates.length === 0 ? (
-          <EmptyState
-            icon={GraduationCap}
-            title={t("certificates.emptyTitle")}
-            body={t("certificates.emptyBody")}
-          />
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-3">
-            {certificates.map((c) => {
-              const revoked = c.status === "revoked";
-              return (
-                <li
-                  key={c.code}
-                  className="flex flex-col rounded-2xl bg-paper-sunken p-4"
+      {certificates.length === 0 ? (
+        <EmptyCard
+          icon={GraduationCap}
+          title={t("certificates.emptyTitle")}
+          body={t("certificates.emptyBody")}
+        />
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {certificates.map((c) => {
+            const revoked = c.status === "revoked";
+            return (
+              <li
+                key={c.code}
+                className={cx(
+                  "flex flex-col rounded-3xl border-2 bg-paper-raised p-6",
+                  revoked ? "border-border" : "border-warm",
+                )}
+              >
+                {revoked ? (
+                  <ShieldAlert
+                    className="h-7 w-7 text-danger"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Award className="h-7 w-7 text-warm" aria-hidden="true" />
+                )}
+                <h3
+                  dir="auto"
+                  className="mt-3 font-display text-xl break-words text-ink"
                 >
-                  <span
-                    className={cx(
-                      "flex h-9 w-9 items-center justify-center rounded-xl",
-                      revoked
-                        ? "bg-danger/10 text-danger"
-                        : "bg-warm-soft text-warm-800",
-                    )}
+                  {c.courseTitle}
+                </h3>
+                <p dir="auto" className="truncate text-sm text-ink-soft">
+                  {c.academyName}
+                </p>
+                <p className="mt-3">
+                  {revoked ? (
+                    <Tag tone="danger">{t("certificates.revoked")}</Tag>
+                  ) : (
+                    <span className="text-sm text-ink-muted">
+                      {t("certificates.issued", {
+                        date: formatDate(c.issueDate, locale),
+                      })}{" "}
+                      - <bdi dir="ltr">{c.code}</bdi>
+                    </span>
+                  )}
+                </p>
+                {!revoked ? (
+                  <Link
+                    href={`/certificates/${c.code}`}
+                    className="mt-4 inline-flex min-h-11 w-fit items-center gap-1.5 text-base font-bold text-primary underline-offset-4 hover:underline"
                   >
-                    {revoked ? (
-                      <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Award className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </span>
-                  <p className="mt-3 text-[14px] font-semibold break-words text-ink">
-                    {c.courseTitle}
-                  </p>
-                  <p className="truncate text-[12px] text-ink-muted">
-                    {c.academyName}
-                  </p>
-                  <p className="mt-2 text-[12px] text-ink-soft">
-                    {revoked
-                      ? t("certificates.revoked")
-                      : t("certificates.issued", {
-                          date: formatDate(c.issueDate, locale),
-                        })}
-                  </p>
-                  {!revoked ? (
-                    <Link
-                      href={`/certificates/${c.code}`}
-                      className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
-                    >
-                      {t("certificates.view")}
-                      <ArrowRight
-                        className="h-3.5 w-3.5 rtl:rotate-180"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-    </div>
+                    {t("certificates.view")}
+                    <ArrowRight
+                      className="h-4 w-4 rtl:-scale-x-100"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -2,13 +2,15 @@
   "hub": {
     "title": "Build your course, one lesson at a time",
     "lead": "Pick one of your courses or start a new one, then add lessons one by one. AI helps you write each lesson, its quiz and its video, and you publish it before moving on to the next.",
-    "pipeline": {
-      "course": "Pick a course",
-      "lesson": "Write a lesson",
-      "quiz": "Add a quiz",
-      "video": "Make the video",
-      "publish": "Publish, then the next lesson"
-    }
+    "steps": {
+      "brief": "Brief",
+      "syllabus": "Syllabus",
+      "lessons": "Lessons and quizzes",
+      "media": "Storyboard, voice and video",
+      "publish": "Publish"
+    },
+    "stepOf": "Step {n} of {total}: {name}",
+    "continue": "Continue"
   },
   "start": {
     "title": "Start building",
@@ -70,7 +72,7 @@
       "published": "Published",
       "archived": "Archived"
     },
-    "summary": "{count, plural, =0 {No lessons yet} one {# lesson} other {# lessons}} · {done} complete",
+    "summary": "{count, plural, =0 {No lessons yet} one {# lesson} other {# lessons}} - {done} complete",
     "open": "Open course",
     "publish": "Publish"
   },

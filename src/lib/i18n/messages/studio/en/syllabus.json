@@ -152,7 +152,7 @@
     "duration": "Total time",
     "target": "Target from brief: {target}",
     "progress": "Total time compared with the target",
-    "kinds": "{lecture} lectures · {demo} demos · {practice} practice · {case} case studies",
+    "kinds": "{lecture} lectures, {demo} demos, {practice} practice, {case} case studies",
     "status": {
       "on": "On target",
       "under": "Shorter than planned",

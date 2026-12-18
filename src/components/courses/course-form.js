@@ -22,14 +22,12 @@ import { useSavedFlash } from "@/components/use-saved-flash";
 function FieldMessage({ name, error, hint }) {
   if (error) {
     return (
-      <p id={`${name}-error`} className="mt-1.5 text-[13px] text-danger">
+      <p id={`${name}-error`} className="mt-1.5 text-sm text-danger">
         {error}
       </p>
     );
   }
-  return hint ? (
-    <p className="mt-1.5 text-[13px] text-ink-muted">{hint}</p>
-  ) : null;
+  return hint ? <p className="mt-1.5 text-sm text-ink-muted">{hint}</p> : null;
 }
 
 /**
@@ -133,7 +131,7 @@ export function CourseForm({ mode, course = null, academies = [] }) {
           defaultValue={values.description}
           placeholder={t("form.descriptionPlaceholder")}
           disabled={pending}
-          className={cx(input, "resize-y py-2.5 leading-relaxed")}
+          className={cx(input, "resize-y py-2.5")}
           {...aria("description")}
         />
         <FieldMessage name="description" error={err("description")} />

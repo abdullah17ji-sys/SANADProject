@@ -13,6 +13,10 @@ import {
   Radio,
 } from "lucide-react";
 import { cx } from "@/components/courses/ui";
+import { useBarColor } from "@/components/dashboard/student-shell";
+import { ProgressBar } from "@/components/ui/progress";
+import { CrenellatedEdge } from "@/components/ui/crenellated-edge";
+import { isActive } from "@/lib/navigation/active";
 
 // Enrolled students get every tab; the owner previews lessons and the assistant.
 const TABS = [
@@ -34,10 +38,15 @@ const TABS = [
   { key: "quizzes", path: "/quizzes", icon: ListChecks },
 ];
 
-/** Header + tabs shared by every page of a student's course workspace. */
+/**
+ * The course band (60:263): it continues the green top bar with a back link, the
+ * course title, progress and the section tabs, and ends in the stepped edge.
+ * Shared by every page of a student's course workspace.
+ */
 export function StudentCourseShell({ course, children }) {
   const t = useTranslations("StudentAI");
   const pathname = usePathname();
+  const barColor = useBarColor();
   const base = `/dashboard/learning/${course.id}`;
   const tabs = course.isEnrolled
     ? TABS
@@ -45,56 +54,60 @@ export function StudentCourseShell({ course, children }) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="border-b border-border bg-paper-raised">
-        <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link
-              href="/dashboard/learning"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md text-sm font-medium text-ink-soft hover:text-ink"
-            >
-              <ArrowLeft
-                className="h-4 w-4 rtl:rotate-180"
-                aria-hidden="true"
-              />
-              {t("shell.back")}
-            </Link>
+      <header
+        data-surface="green"
+        style={barColor ? { backgroundColor: barColor } : undefined}
+        className={cx("text-on-green", !barColor && "bg-surface-green")}
+      >
+        <div className="mx-auto w-full max-w-7xl px-4 pt-4 pb-6 sm:px-8">
+          <Link
+            href="/dashboard/learning"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full text-base font-semibold text-on-green transition-colors hover:text-white"
+          >
+            {/* Gold for the arrow only: small gold text on green fails (B2). */}
+            <ArrowLeft
+              className="h-5 w-5 text-warm rtl:-scale-x-100"
+              aria-hidden="true"
+            />
+            {t("shell.back")}
+          </Link>
+
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+            <div className="max-w-4xl min-w-0">
+              {course.academyName ? (
+                <p dir="auto" className="text-base text-on-green">
+                  {course.academyName}
+                </p>
+              ) : null}
+              <h1
+                dir="auto"
+                className="font-display text-4xl leading-tight break-words text-white sm:text-6xl"
+              >
+                {course.title}
+              </h1>
+            </div>
             {course.progress ? (
-              <div className="ms-auto flex items-center gap-2.5">
-                <span className="text-[13px] text-ink-soft tabular-nums">
+              <div className="w-full shrink-0 sm:w-56">
+                <p className="mb-2 text-base font-semibold text-white tabular-nums sm:text-end">
                   {t("shell.progress", { percent: course.progress.percent })}
-                </span>
-                <span
-                  className="h-1.5 w-24 overflow-hidden rounded-full bg-paper-sunken"
-                  aria-hidden="true"
-                >
-                  <span
-                    className="block h-full rounded-full bg-primary"
-                    style={{ width: `${course.progress.percent}%` }}
-                  />
-                </span>
+                </p>
+                <ProgressBar
+                  percent={course.progress.percent}
+                  label={t("shell.progressLabel")}
+                  surface="green"
+                />
               </div>
             ) : null}
           </div>
 
-          <div className="mt-3 min-w-0">
-            {course.academyName ? (
-              <p className="text-[13px] text-ink-muted">{course.academyName}</p>
-            ) : null}
-            <h1 className="font-display text-3xl leading-tight tracking-tight break-words text-ink sm:text-4xl">
-              {course.title}
-            </h1>
-          </div>
-
           <nav
             aria-label={t("shell.tabsLabel")}
-            className="mt-4 -mb-px flex gap-1 overflow-x-auto"
+            className="mt-6 flex flex-wrap gap-1"
           >
             {tabs.map((tab) => {
               const href = base + tab.path;
               const active =
-                tab.path === ""
-                  ? pathname === base
-                  : pathname === href || pathname?.startsWith(href + "/");
+                tab.path === "" ? pathname === base : isActive(pathname, href);
               const Icon = tab.icon;
               return (
                 <Link
@@ -102,13 +115,14 @@ export function StudentCourseShell({ course, children }) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cx(
-                    "inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-semibold transition-colors",
+                    // Wraps rather than scrolls, so the white ring sits on green.
+                    "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-base transition-colors",
                     active
-                      ? "border-primary text-primary"
-                      : "border-transparent text-ink-soft hover:text-ink",
+                      ? "bg-white font-bold text-surface-green"
+                      : "font-semibold text-on-green hover:bg-white/10 hover:text-white",
                   )}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                   {t(`shell.tabs.${tab.key}`)}
                 </Link>
               );
@@ -116,6 +130,7 @@ export function StudentCourseShell({ course, children }) {
           </nav>
         </div>
       </header>
+      <CrenellatedEdge style={barColor ? { color: barColor } : undefined} />
 
       <div className="flex flex-1 flex-col">{children}</div>
     </div>

@@ -10,5 +10,5 @@ export default async function StudentLivePage({ params }) {
   const { courseId } = await params;
   const state = await listSessions(courseId);
   if (!state.ok) notFound();
-  return <StudentLiveView courseId={courseId} state={state} />;
+  return <StudentLiveView state={state} />;
 }

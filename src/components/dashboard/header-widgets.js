@@ -52,8 +52,9 @@ export function CreateMenu() {
 
   return (
     <Menu.Root>
-      <Menu.Trigger className="btn-dark hidden h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-opacity outline-none hover:opacity-90 data-[popup-open]:opacity-90 sm:inline-flex">
-        <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+      {/* Ring stays the page's (ink on paper): it is drawn outside the dark fill. */}
+      <Menu.Trigger className="hidden min-h-11 items-center gap-2 rounded-full border-2 border-transparent bg-surface-dark px-5 text-base font-semibold text-white transition-opacity hover:opacity-90 data-[popup-open]:opacity-90 sm:inline-flex">
+        <Plus className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
         {tc("create")}
       </Menu.Trigger>
       <Menu.Portal>
@@ -102,7 +103,8 @@ const KIND_ICON = {
   live_started: Radio,
 };
 
-export function NotificationsBell() {
+/** `triggerClassName` replaces the trigger's look (the shells pass a 44px one). */
+export function NotificationsBell({ triggerClassName } = {}) {
   const t = useTranslations("Dashboard.notificationsPanel");
   const tc = useTranslations("Dashboard");
   const locale = useLocale();
@@ -162,12 +164,23 @@ export function NotificationsBell() {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
-        aria-label={tc("notifications")}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft transition-colors outline-none hover:border-primary/40 hover:text-primary data-[popup-open]:border-primary/40"
+        aria-label={
+          state.unread > 0
+            ? tc("notificationsUnread", { count: state.unread })
+            : tc("notifications")
+        }
+        className={
+          triggerClassName ??
+          "relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-soft transition-colors outline-none hover:border-primary/40 hover:text-primary data-[popup-open]:border-primary/40"
+        }
       >
-        <Bell className="h-4 w-4" strokeWidth={1.75} />
+        <Bell className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         {state.unread > 0 ? (
-          <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-warm px-1 text-[10px] font-bold text-ink">
+          // Gold fill keeps dark text in both themes (text-ink turns light in dark mode).
+          <span
+            aria-hidden="true"
+            className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-warm px-1 text-xs font-bold text-warm-foreground tabular-nums"
+          >
             {state.unread > 9 ? "9+" : state.unread}
           </span>
         ) : null}

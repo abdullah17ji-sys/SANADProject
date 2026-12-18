@@ -67,7 +67,7 @@
       "title": "Your projects",
       "count": "{count, plural, one {# project} other {# projects}}",
       "empty": "No projects yet",
-      "emptyBody": "Start with an idea on the left - your courses in progress will appear here.",
+      "emptyBody": "Start a course above - your courses in progress will appear here.",
       "updated": "Updated {date}",
       "delete": "Delete project “{name}”",
       "deleteShort": "Delete project",
@@ -177,7 +177,7 @@
       "audience": "A sharp profile of your target learner",
       "outcomes": "Measurable learning outcomes using Bloom's verbs",
       "hours": "A realistic length, level and prerequisites",
-      "titles": "A title, subtitle, description and 4–6 title ideas"
+      "titles": "A title, subtitle, description and 4 to 6 title ideas"
     },
     "generate": "Generate brief",
     "writeManually": "Write it myself",

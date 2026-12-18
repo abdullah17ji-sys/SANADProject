@@ -86,7 +86,7 @@ export function IntakeFields({
         ) : (
           <fieldset>
             <legend className={label}>{t("intake.language")}</legend>
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-paper p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-2xl border border-border bg-paper p-1">
               {LANGUAGES.map((lang) => (
                 <label
                   key={lang}
@@ -202,7 +202,7 @@ export function ReasonAlert({ reason, className }) {
     <div
       role="alert"
       className={cx(
-        "rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-relaxed text-danger",
+        "rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-relaxed text-danger",
         className,
       )}
     >
@@ -217,7 +217,7 @@ export function NotConfiguredNotice() {
   return (
     <div className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4">
       <AlertTriangle
-        className="mt-0.5 h-5 w-5 shrink-0 text-warning"
+        className="mt-0.5 h-5 w-5 shrink-0 text-gold-text"
         aria-hidden="true"
       />
       <div>

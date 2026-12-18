@@ -1,98 +1,100 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Award, Download, ShieldAlert } from "lucide-react";
-import { btnPrimary, card, cx, formatDate } from "@/components/courses/ui";
+import { cx, formatDate } from "@/components/courses/ui";
+import { BandTitle, StudentBand } from "@/components/dashboard/student-band";
+import { Button } from "@/components/ui/button";
+import { EmptyCard } from "@/components/ui/states";
+import { Tag } from "@/components/ui/tag";
 
+/**
+ * Certificates (69:658 / 69:755). Earned certificates are drawn as certificate
+ * cards in the same gold-ruled style as the preview in the frame.
+ */
 export function MyCertificatesView({ certificates }) {
   const t = useTranslations("StudentCertificates");
   const locale = useLocale();
 
   return (
-    <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">
-        {t("title")}
-      </h1>
-      <p className="mt-1 text-sm text-ink-soft">{t("subtitle")}</p>
+    <div className="w-full">
+      <StudentBand>
+        <BandTitle>{t("title")}</BandTitle>
+        <p className="mt-3 text-lg text-on-green">{t("subtitle")}</p>
+      </StudentBand>
 
-      {certificates.length === 0 ? (
-        <div
-          className={cx(
-            card,
-            "mt-6 flex flex-col items-center py-12 text-center",
-          )}
-        >
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-            <Award className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h2 className="mt-4 text-lg font-semibold text-ink">
-            {t("emptyTitle")}
-          </h2>
-          <p className="mt-1.5 max-w-md text-sm text-ink-soft">
-            {t("emptyBody")}
-          </p>
-          <Link href="/dashboard/learning" className={cx(btnPrimary, "mt-5")}>
-            {t("toLearning")}
-          </Link>
-        </div>
-      ) : (
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {certificates.map((c) => {
-            const revoked = c.status === "revoked";
-            return (
-              <li key={c.id} className={cx(card, "flex h-full flex-col")}>
-                <div className="flex items-start justify-between gap-3">
-                  <span
-                    className={cx(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                      revoked
-                        ? "bg-danger/10 text-danger"
-                        : "bg-warning/15 text-warning",
-                    )}
-                  >
-                    {revoked ? (
-                      <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-                    ) : (
-                      <Award className="h-5 w-5" aria-hidden="true" />
-                    )}
-                  </span>
-                  {revoked ? (
-                    <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-[12px] font-semibold text-danger">
-                      {t("revoked")}
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-3 truncate text-[12px] font-medium text-ink-muted">
-                  {c.academyName}
-                </p>
-                <h2
-                  dir="auto"
-                  className="mt-0.5 text-[15px] font-semibold break-words text-ink"
+      <div className="mx-auto w-full max-w-7xl p-4 sm:p-8">
+        {certificates.length === 0 ? (
+          <EmptyCard
+            as="h2"
+            icon={Award}
+            title={t("emptyTitle")}
+            body={t("emptyBody")}
+            action={
+              <Button kind="green" href="/dashboard/learning">
+                {t("toLearning")}
+              </Button>
+            }
+          />
+        ) : (
+          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {certificates.map((c) => {
+              const revoked = c.status === "revoked";
+              return (
+                <li
+                  key={c.id}
+                  className={cx(
+                    "flex h-full flex-col items-center rounded-3xl border-2 bg-paper-raised p-6 text-center",
+                    revoked ? "border-border" : "border-warm",
+                  )}
                 >
-                  {c.courseTitle}
-                </h2>
-                <p className="mt-2 text-[12px] text-ink-muted">
-                  {t("issuedOn", { date: formatDate(c.issueDate, locale) })} ·{" "}
-                  <span dir="ltr" className="font-mono">
-                    {c.code}
-                  </span>
-                </p>
-                <div className="mt-auto pt-4">
-                  <Link
-                    href={`/certificates/${c.code}`}
-                    target="_blank"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-primary-soft"
+                  {revoked ? (
+                    <ShieldAlert
+                      className="h-8 w-8 text-danger"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Award className="h-8 w-8 text-warm" aria-hidden="true" />
+                  )}
+                  {revoked ? (
+                    <Tag tone="danger" className="mt-3">
+                      {t("revoked")}
+                    </Tag>
+                  ) : null}
+                  <h2
+                    dir="auto"
+                    className="mt-3 font-display text-2xl break-words text-ink"
                   >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    {revoked ? t("view") : t("open")}
-                  </Link>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                    {c.courseTitle}
+                  </h2>
+                  <p
+                    dir="auto"
+                    className="mt-3 w-full border-t border-border pt-3 text-base text-ink-soft"
+                  >
+                    {c.academyName}
+                  </p>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    {t("issuedOn", { date: formatDate(c.issueDate, locale) })} -{" "}
+                    <span dir="ltr" className="font-mono">
+                      {c.code}
+                    </span>
+                  </p>
+                  <div className="mt-auto pt-5">
+                    <Button
+                      kind="outline"
+                      href={`/certificates/${c.code}`}
+                      target="_blank"
+                    >
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      {revoked ? t("view") : t("open")}
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

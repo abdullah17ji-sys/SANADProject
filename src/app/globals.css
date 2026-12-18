@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@100;200;300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@100;200;300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -22,7 +21,7 @@
 
   /* Main green action button: Save, Create course, Join course, Submit quiz… */
   .btn-primary {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-base leading-tight font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
     background-color: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
   }
@@ -30,17 +29,17 @@
   /* Dark pill button: sidebar "New course", Upload material, all AI Studio
      Generate / Publish buttons, header "Create" menu, landing "Dashboard". */
   .btn-dark {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-base leading-tight font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
     background-color: hsl(var(--ink));
     color: hsl(var(--paper));
   }
 
   /* Outlined white button: Cancel, Preview, Leave course, secondary actions. */
   .btn-secondary {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
-    background-color: hsl(var(--paper-raised));
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 px-5 py-2 text-base leading-tight font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: transparent;
     color: hsl(var(--ink));
-    border-color: hsl(var(--border));
+    border-color: currentColor;
   }
   .btn-secondary:hover:not(:disabled) {
     background-color: hsl(var(--paper-sunken));
@@ -48,7 +47,7 @@
 
   /* Red destructive button: Delete. */
   .btn-danger {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-base leading-tight font-bold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
     background-color: hsl(var(--danger));
     color: hsl(var(--danger-foreground));
   }
@@ -66,7 +65,7 @@
 
   /* Square icon-only button (edit, delete, move up/down). */
   .btn-icon {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40;
     background-color: transparent;
     color: hsl(var(--ink-soft));
   }
@@ -147,104 +146,115 @@
   }
 
   .input {
-    @apply w-full rounded-xl border px-3.5 text-[15px] outline-none transition-colors placeholder:text-ink-faint disabled:opacity-60;
-    background-color: hsl(var(--paper));
+    @apply min-h-11 w-full rounded-lg border px-3.5 text-base transition-colors outline-none placeholder:text-ink-muted disabled:opacity-60;
+    background-color: hsl(var(--paper-raised));
     color: hsl(var(--ink));
-    border-color: hsl(var(--border));
+    border-color: hsl(var(--border-strong));
   }
   .input:focus {
-    border-color: hsl(var(--primary) / 0.6);
+    border-color: hsl(var(--primary));
   }
   .input[aria-invalid="true"] {
     border-color: hsl(var(--danger));
   }
 
   .field-label {
-    @apply mb-1.5 block text-[13px] font-medium;
+    @apply mb-1.5 block text-sm font-bold;
     color: hsl(var(--ink));
   }
 }
 
+/* Colours: SANAD bold redesign (Figma "11 - Redesign", with the applied a11y fixes).
+   src/lib/design/tokens.js holds the same values as hex; tests/design-tokens.test.js
+   keeps them in step and checks every pair for contrast. */
 :root {
-  --background: 40 33% 98%;
-  --foreground: 160 20% 10%;
-  --paper: 40 33% 98%;
-  --paper-raised: 0 0% 100%;
-  --paper-sunken: 40 24% 95%;
-  --ink: 160 20% 10%;
-  --ink-soft: 160 12% 28%;
-  --ink-muted: 160 8% 46%;
-  --ink-faint: 160 6% 64%;
+  --background: 120 14.3% 98.6%;
+  --foreground: 158.2 21.6% 10%;
+  --paper: 120 14.3% 98.6%;
+  --paper-raised: 0 0% 99.6%;
+  --paper-sunken: 150 15.4% 94.9%;
+  --ink: 158.2 21.6% 10%;
+  --ink-soft: 161.3 12.1% 25.9%;
+  --ink-muted: 160 8.2% 35.9%;
+  --ink-faint: 160 7.3% 40.2%;
 
-  --card: 0 0% 100%;
-  --card-foreground: 160 20% 10%;
+  --card: 0 0% 99.6%;
+  --card-foreground: 158.2 21.6% 10%;
 
-  --primary: 160 64% 20%;
-  --primary-foreground: 40 33% 98%;
-  --primary-soft: 152 45% 94%;
+  --primary: 160 64.7% 20%;
+  --primary-foreground: 0 0% 99.6%;
+  --primary-soft: 152.7 44% 95.1%;
 
-  --warm: 32 84% 54%;
-  --warm-foreground: 160 20% 10%;
-  --warm-soft: 38 92% 94%;
-  --warm-50: 38 92% 96%;
-  --warm-100: 38 88% 90%;
-  --warm-200: 36 88% 80%;
-  --warm-300: 34 86% 68%;
-  --warm-400: 32 85% 60%;
-  --warm-500: 32 84% 54%;
-  --warm-600: 28 82% 46%;
-  --warm-700: 24 78% 38%;
-  --warm-800: 22 74% 30%;
-  --warm-900: 20 68% 22%;
+  /* Gold: fills, icons and large text. Small gold text uses --gold-text. */
+  --warm: 32 83.8% 53.9%;
+  --warm-foreground: 158.2 21.6% 10%;
+  --warm-soft: 38.2 94.3% 93.1%;
+  --warm-50: 37.5 88.9% 96.5%;
+  --warm-100: 38.2 94.3% 93.1%;
+  --warm-200: 35.4 91.2% 82.2%;
+  --warm-300: 34.3 88.5% 69.4%;
+  --warm-400: 32.9 85.2% 60.2%;
+  --warm-500: 32 83.8% 53.9%;
+  --warm-600: 28.2 80.4% 40%;
+  --warm-700: 24.1 77.9% 32%;
+  --warm-800: 23.6 74.6% 24.7%;
+  --warm-900: 23.8 74.1% 16.7%;
+  --gold-text: 24.1 77.9% 32%;
 
-  --secondary: 152 45% 94%;
-  --secondary-foreground: 160 64% 20%;
+  /* Brand surfaces: the green bands and sidebar, and the dark cards. */
+  --surface-green: 160 64.7% 20%;
+  --green-deep: 159.6 68.1% 13.5%;
+  --on-green: 151.4 41.2% 90%;
+  --surface-dark: 158.2 21.6% 10%;
 
-  --accent: 158 60% 42%;
-  --accent-foreground: 0 0% 100%;
+  --secondary: 152.7 44% 95.1%;
+  --secondary-foreground: 160 64.7% 20%;
 
-  --muted: 150 20% 96%;
-  --muted-foreground: 160 8% 46%;
+  --accent: 160.5 30.1% 28%;
+  --accent-foreground: 0 0% 99.6%;
 
-  --success: 152 60% 38%;
-  --success-foreground: 0 0% 100%;
-  --warning: 38 92% 50%;
-  --warning-foreground: 160 20% 10%;
-  --danger: 0 72% 52%;
-  --danger-foreground: 0 0% 100%;
-  --info: 210 80% 50%;
-  --info-foreground: 0 0% 100%;
-  --destructive: 0 72% 52%;
-  --destructive-foreground: 0 0% 100%;
+  --muted: 150 15.4% 94.9%;
+  --muted-foreground: 160 8.2% 35.9%;
 
-  --border: 150 15% 90%;
-  --border-strong: 150 12% 82%;
-  --input: 150 15% 90%;
-  --ring: 160 64% 20%;
+  /* Status: readable as text and as fills. Warning is a fill only; use gold-text. */
+  --success: 156 59.4% 28%;
+  --success-foreground: 0 0% 99.6%;
+  --warning: 37.7 92.1% 50.2%;
+  --warning-foreground: 158.2 21.6% 10%;
+  --danger: 0 71.2% 44.9%;
+  --danger-foreground: 0 0% 99.6%;
+  --info: 210 80.4% 40%;
+  --info-foreground: 0 0% 99.6%;
+  --destructive: 0 71.2% 44.9%;
+  --destructive-foreground: 0 0% 99.6%;
+
+  /* Borders: hairlines and card edges use border; controls use border-strong and input (3:1). */
+  --border: 146.7 14.8% 88%;
+  --border-strong: 158.6 5.8% 52.5%;
+  --input: 158.6 5.8% 52.5%;
+  --ring: 158.2 21.6% 10%;
+  --focus-ring: 158.2 21.6% 10%;
 
   /* Near-black green used by the landing page buttons (.btn-cta) and the
      sign-up side panel. Same value in light and dark mode. */
-  --brand-dark: 158 22% 10%;
+  --brand-dark: 158.2 21.6% 10%;
 
-  --radius: 0.625rem;
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
+  /* The 4 radii. */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
   --radius-pill: 9999px;
 
-  --green-50: 152 45% 96%;
-  --green-100: 152 45% 92%;
-  --green-200: 155 42% 82%;
-  --green-300: 158 40% 66%;
-  --green-400: 158 50% 48%;
-  --green-500: 158 60% 42%;
-  --green-600: 160 64% 32%;
-  --green-700: 160 64% 24%;
-  --green-800: 160 64% 20%;
-  --green-900: 162 68% 12%;
+  --green-50: 152.7 44% 95.1%;
+  --green-100: 151.4 41.2% 90%;
+  --green-200: 150 35.2% 78.8%;
+  --green-300: 150 33.3% 62.4%;
+  --green-400: 153.8 38.8% 40.4%;
+  --green-500: 153.9 51.4% 29%;
+  --green-600: 157.5 58.1% 24.3%;
+  --green-700: 159.1 62.2% 21.8%;
+  --green-800: 160 64.7% 20%;
+  --green-900: 159.6 68.1% 13.5%;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
@@ -253,72 +263,119 @@
   --duration-slow: 400ms;
 }
 
+/* Dark mode: no Figma frames exist; derived to pass the same contrast checks. */
 .dark {
-  --background: 160 15% 16%;
-  --foreground: 40 20% 95%;
-  --paper: 160 15% 16%;
-  --paper-raised: 160 14% 20%;
-  --paper-sunken: 160 16% 13%;
-  --ink: 40 20% 95%;
-  --ink-soft: 40 10% 80%;
-  --ink-muted: 40 8% 60%;
-  --ink-faint: 40 6% 42%;
+  --background: 157.5 21.1% 7.5%;
+  --foreground: 144 17.2% 94.3%;
+  --paper: 157.5 21.1% 7.5%;
+  --paper-raised: 158.2 19.3% 11.2%;
+  --paper-sunken: 160 21.4% 5.5%;
+  --ink: 144 17.2% 94.3%;
+  --ink-soft: 152.7 11.3% 81%;
+  --ink-muted: 152.3 7.6% 66.5%;
+  --ink-faint: 152.3 6.2% 58.6%;
 
-  --card: 160 18% 10%;
-  --card-foreground: 40 20% 95%;
+  --card: 158.2 19.3% 11.2%;
+  --card-foreground: 144 17.2% 94.3%;
 
-  --primary: 152 55% 52%;
-  --primary-foreground: 160 30% 8%;
-  --primary-soft: 155 38% 15%;
+  --primary: 154 46.8% 56.5%;
+  --primary-foreground: 156 40.5% 7.3%;
+  --primary-soft: 158.7 41.3% 14.7%;
 
-  --warm: 32 84% 58%;
-  --warm-foreground: 20 40% 8%;
-  --warm-soft: 30 45% 15%;
-  --warm-50: 30 40% 14%;
-  --warm-100: 30 42% 18%;
-  --warm-200: 32 50% 26%;
-  --warm-300: 32 60% 34%;
-  --warm-400: 32 72% 44%;
-  --warm-500: 32 84% 58%;
-  --warm-600: 32 88% 64%;
-  --warm-700: 34 90% 72%;
-  --warm-800: 36 90% 80%;
-  --warm-900: 38 92% 88%;
+  --warm: 32 83.8% 53.9%;
+  --warm-foreground: 158.2 21.6% 10%;
+  --warm-soft: 36 48.4% 12.2%;
+  --warm-50: 33.9 46.9% 9.6%;
+  --warm-100: 36 48.4% 12.2%;
+  --warm-200: 34.6 54.2% 18.8%;
+  --warm-300: 34.3 61.8% 26.7%;
+  --warm-400: 28.2 80.4% 40%;
+  --warm-500: 32 83.8% 53.9%;
+  --warm-600: 32.9 85.2% 60.2%;
+  --warm-700: 34.3 88.5% 69.4%;
+  --warm-800: 35.4 91.2% 82.2%;
+  --warm-900: 38.2 94.3% 93.1%;
+  --gold-text: 34.3 88.5% 69.4%;
 
-  --secondary: 155 38% 15%;
-  --secondary-foreground: 152 55% 72%;
+  --surface-green: 160 64.7% 20%;
+  --green-deep: 159.6 68.1% 13.5%;
+  --on-green: 151.4 41.2% 90%;
+  --surface-dark: 160 15.8% 14.9%;
 
-  --accent: 158 55% 50%;
-  --accent-foreground: 160 30% 8%;
+  --secondary: 158.7 41.3% 14.7%;
+  --secondary-foreground: 151.5 46.6% 74.3%;
 
-  --muted: 160 14% 13%;
-  --muted-foreground: 40 8% 62%;
+  --accent: 160.5 30.1% 28%;
+  --accent-foreground: 0 0% 99.6%;
 
-  --success: 152 55% 48%;
-  --success-foreground: 160 30% 8%;
-  --warning: 38 90% 56%;
-  --warning-foreground: 160 20% 8%;
-  --danger: 0 70% 60%;
-  --danger-foreground: 0 0% 100%;
-  --info: 210 75% 60%;
-  --info-foreground: 0 0% 100%;
-  --destructive: 0 70% 60%;
-  --destructive-foreground: 0 0% 100%;
+  --muted: 158.2 19.3% 11.2%;
+  --muted-foreground: 152.3 7.6% 66.5%;
 
-  --border: 160 14% 17%;
-  --border-strong: 160 12% 26%;
-  --input: 160 14% 17%;
-  --ring: 152 55% 52%;
+  --success: 151.3 49.8% 53.1%;
+  --success-foreground: 156 40.5% 7.3%;
+  --warning: 37 91.3% 55.1%;
+  --warning-foreground: 158.2 21.6% 10%;
+  --danger: 0 81% 69%;
+  --danger-foreground: 158.2 21.6% 10%;
+  --info: 209.1 73.7% 62.7%;
+  --info-foreground: 158.2 21.6% 10%;
+  --destructive: 0 81% 69%;
+  --destructive-foreground: 158.2 21.6% 10%;
 
-  --brand-dark: 158 22% 10%;
+  --border: 156.9 14.6% 17.5%;
+  --border-strong: 158.6 5.8% 52.5%;
+  --input: 158.6 5.8% 52.5%;
+  --ring: 0 0% 99.6%;
+  --focus-ring: 0 0% 99.6%;
+
+  --brand-dark: 158.2 21.6% 10%;
 }
 
 @theme inline {
+  /* next/font variables from layout.js. English: Host Grotesk, with Arabic glyphs
+     (course names) falling through to Readex Pro or Alexandria. Arabic: Readex Pro
+     (body) and Alexandria (headings), Latin words included. The English stacks name
+     "Host Grotesk" before the Arabic font: next/font appends an Arial fallback to the
+     variable, and Arial would otherwise catch Arabic glyphs first. */
   --font-sans:
-    "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system,
+    "Host Grotesk", var(--font-readex-pro), var(--font-host-grotesk), system-ui,
     sans-serif;
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-arabic:
+    var(--font-readex-pro), var(--font-host-grotesk), system-ui, sans-serif;
+  --font-display:
+    "Host Grotesk", var(--font-alexandria), var(--font-host-grotesk), system-ui,
+    sans-serif;
+  --font-display-arabic:
+    var(--font-alexandria), var(--font-host-grotesk), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
+
+  /* Type scale (px): 14 16 18 22 28 34 44 64 84. Nothing smaller than 14. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 2.125rem;
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 2.75rem;
+  --text-5xl--line-height: 1.08;
+  --text-6xl: 4rem;
+  --text-6xl--line-height: 1.02;
+  --text-7xl: 4rem;
+  --text-7xl--line-height: 1.02;
+  --text-8xl: 5.25rem;
+  --text-8xl--line-height: 1;
+  --text-9xl: 5.25rem;
+  --text-9xl--line-height: 1;
 
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -388,12 +445,22 @@
   --color-green-800: hsl(var(--green-800));
   --color-green-900: hsl(var(--green-900));
 
-  --radius-xs: var(--radius-xs);
+  --color-gold-text: hsl(var(--gold-text));
+  --color-surface-green: hsl(var(--surface-green));
+  --color-green-deep: hsl(var(--green-deep));
+  --color-on-green: hsl(var(--on-green));
+  --color-surface-dark: hsl(var(--surface-dark));
+  --color-focus-ring: hsl(var(--focus-ring));
+
+  /* Every Tailwind radius step lands on one of the 4 radii: 8, 16, 24, pill. */
+  --radius-xs: var(--radius-sm);
   --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
-  --radius-2xl: var(--radius-2xl);
+  --radius-md: var(--radius-sm);
+  --radius-lg: var(--radius-sm);
+  --radius-xl: var(--radius-md);
+  --radius-2xl: var(--radius-md);
+  --radius-3xl: var(--radius-lg);
+  --radius-4xl: var(--radius-lg);
   --radius-pill: var(--radius-pill);
 }
 
@@ -410,6 +477,8 @@
   }
 
   html {
+    /* Sticky bars (landing header, dashboard bars) must not cover the focused element. */
+    scroll-padding-top: 5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -417,32 +486,18 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family:
-      "IBM Plex Sans",
-      "IBM Plex Sans Arabic",
-      system-ui,
-      -apple-system,
-      sans-serif;
+    font-family: var(--font-sans);
     font-feature-settings:
       "rlig" 1,
       "calt" 1,
-      "kern" 1,
-      "ss01" 1;
+      "kern" 1;
     font-weight: 400;
-    letter-spacing: 0.005em;
   }
 
   :lang(ar),
   [dir="rtl"] {
-    font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
-    font-feature-settings:
-      "rlig" 1,
-      "calt" 1,
-      "kern" 1,
-      "ss01" 1,
-      "ss02" 1;
+    font-family: var(--font-arabic);
     letter-spacing: 0;
-    word-spacing: 0.02em;
   }
 
   :lang(ar) h1,
@@ -453,8 +508,9 @@
   [dir="rtl"] h2,
   [dir="rtl"] h3,
   [dir="rtl"] h4 {
-    line-height: 1.35;
-    letter-spacing: -0.005em;
+    font-family: var(--font-display-arabic);
+    line-height: 1.4;
+    letter-spacing: 0;
   }
 
   :lang(ar) p,
@@ -470,18 +526,24 @@
   }
 }
 
-@layer utilities {
-  .font-display {
-    font-family: "Instrument Serif", Georgia, serif;
-    font-feature-settings: "ss01" 1;
-  }
+/* Bold display type. The theme gives font-display its family (Host Grotesk, with
+   Alexandria for Arabic glyphs); this adds the weight. As an @utility it sorts with
+   Tailwind's utilities, so font-semibold or tracking-tight on the same element win. */
+@utility font-display {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
 
+@layer utilities {
   .font-body {
-    font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    font-family: var(--font-sans);
+  }
+  :where([dir="rtl"], :lang(ar)) .font-body {
+    font-family: var(--font-arabic);
   }
 
   .text-eyebrow {
-    @apply text-[11px] font-semibold tracking-[0.18em] text-warm-700 uppercase;
+    @apply text-sm font-semibold tracking-[0.12em] text-gold-text uppercase;
   }
 
   .text-display-1 {
@@ -852,4 +914,52 @@
 .lk-sanad .lk-participant-tile,
 [data-lk-theme] .lk-participant-tile {
   border-radius: 0.75rem;
+}
+
+/* Focus ring (R17): 2px with a 2px gap, keyboard focus only. Ink on light surfaces;
+   white on green and dark ones (mark the surface with data-surface). Unlayered, so
+   it wins over outline-none and other utilities. */
+:root {
+  --focus-color: hsl(var(--focus-ring));
+}
+[data-surface="green"],
+[data-surface="dark"] {
+  --focus-color: #fefefe;
+}
+[data-surface="light"] {
+  --focus-color: #141f1b;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+/* Arabic: tall marks need room, and letter-spacing breaks cursive joining. Unlayered,
+   so the Latin display leading (1 to 1.1) on the same element does not clip them. */
+:where([dir="rtl"], :lang(ar)) :is(h1, h2, h3, h4, .font-display) {
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+:where([dir="rtl"], :lang(ar)) .text-eyebrow {
+  letter-spacing: 0;
+}
+
+/* Opt-in for controls inside overflow-hidden or scrolling containers, where an
+   outside ring would be clipped. */
+.focus-inset:focus-visible,
+[data-focus-inset] :focus-visible {
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  .btn-primary,
+  .btn-dark,
+  .btn-danger,
+  .btn-cta {
+    border: 1px solid ButtonText;
+  }
 }

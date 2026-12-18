@@ -28,13 +28,13 @@ export function CreateAcademyCard() {
 
   return (
     <form action={formAction} className={cx(card, "max-w-lg")} noValidate>
-      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-warm-50 text-gold-text">
         <Building2 className="h-5 w-5" aria-hidden="true" />
       </span>
-      <h2 className="mt-4 text-lg font-semibold text-ink">
+      <h2 className="mt-4 font-display text-2xl text-ink">
         {t("academy.createTitle")}
       </h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+      <p className="mt-1.5 text-base text-ink-soft">
         {t("academy.createBody")}
       </p>
 
@@ -62,7 +62,7 @@ export function CreateAcademyCard() {
         className={cx(input, "h-11")}
       />
       {state?.fields?.name ? (
-        <p id="academy-name-error" className="mt-1.5 text-[13px] text-danger">
+        <p id="academy-name-error" className="mt-1.5 text-sm text-danger">
           {t("academy.nameInvalid")}
         </p>
       ) : null}
@@ -92,22 +92,20 @@ export function AcademyNotices({ academy }) {
   return (
     <>
       {!academy.visible ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-s-4 border-warning bg-warm-50 p-4">
           <EyeOff
-            className="h-5 w-5 shrink-0 text-warning"
+            className="h-5 w-5 shrink-0 text-gold-text"
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-ink">
+            <p className="text-base font-bold text-ink">
               {t("academy.hiddenTitle")}
             </p>
-            <p className="text-[13px] text-ink-soft">
+            <p className="text-sm text-ink-soft">
               {t("academy.hiddenBody", { name: academy.name })}
             </p>
             {state?.error ? (
-              <p className="mt-1 text-[13px] text-danger">
-                {t("errors.unknown")}
-              </p>
+              <p className="mt-1 text-sm text-danger">{t("errors.unknown")}</p>
             ) : null}
           </div>
           <form action={formAction}>
@@ -129,10 +127,10 @@ export function AcademyNotices({ academy }) {
             aria-hidden="true"
           />
           <div>
-            <p className="text-sm font-semibold text-ink">
+            <p className="text-base font-bold text-ink">
               {t("academy.maintenanceTitle")}
             </p>
-            <p className="text-[13px] text-ink-soft">
+            <p className="text-sm text-ink-soft">
               {t("academy.maintenanceBody")}
             </p>
           </div>

@@ -36,14 +36,14 @@ export function VoiceSettingsPanel({
   const hasVoice = Boolean(draft.voiceId);
 
   return (
-    <section className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
+    <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-paper">
             {hasVoice ? <Mic className="h-5 w-5" aria-hidden="true" /> : <UserRound className="h-5 w-5" aria-hidden="true" />}
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-muted uppercase">{t("current.label")}</p>
+            <p className="text-sm font-semibold tracking-[0.14em] text-ink-muted uppercase">{t("current.label")}</p>
             <h2 className="truncate font-display text-2xl text-ink">
               {hasVoice ? draft.voiceName || draft.voiceId : t("current.none")}
             </h2>
@@ -98,7 +98,7 @@ export function VoiceSettingsPanel({
       <div className="mt-6">
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[13px] font-semibold text-ink">{t("settings.title")}</h3>
+            <h3 className="text-sm font-semibold text-ink">{t("settings.title")}</h3>
             <button
               type="button"
               onClick={() => onChange({ ...VOICE_DEFAULTS })}

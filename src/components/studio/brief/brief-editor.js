@@ -219,7 +219,7 @@ export function BriefEditor({ brief, onChange, errors = {}, disabled = false }) 
 
 function EditorSection({ title, hint, children }) {
   return (
-    <section className="rounded-[2rem] border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
+    <section className="rounded-3xl border border-border bg-paper-raised p-5 shadow-soft sm:p-7">
       <header className="mb-5">
         <h3 className="font-display text-xl tracking-tight text-ink">{title}</h3>
         {hint ? <p className="mt-1 text-sm leading-relaxed text-ink-soft">{hint}</p> : null}
@@ -252,7 +252,7 @@ function TitleOptions({ brief, onChange, disabled }) {
 
   return (
     <div>
-      <p className="mb-2 text-[13px] font-medium text-ink">{t("editor.titleOptions")}</p>
+      <p className="mb-2 text-sm font-medium text-ink">{t("editor.titleOptions")}</p>
       <ul className="flex flex-wrap gap-2">
         {options.map((option, i) => (
           <li
@@ -414,7 +414,7 @@ function TagInput({ tags, onChange, disabled, error }) {
       </label>
       <div
         className={cx(
-          "flex flex-wrap items-center gap-1.5 rounded-xl border bg-paper p-1.5 transition-colors focus-within:border-primary/60",
+          "flex flex-wrap items-center gap-1.5 rounded-2xl border bg-paper p-1.5 transition-colors focus-within:border-primary/60",
           error ? "border-danger" : "border-border",
         )}
       >

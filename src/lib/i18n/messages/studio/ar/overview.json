@@ -27,7 +27,7 @@
     "ideaTodo": "لا توجد فكرة بعد",
     "briefDone": "تمت كتابة الملخص",
     "briefTodo": "لم يُكتب بعد",
-    "syllabus": "{modules, number} وحدات · {lessons, number} دروس",
+    "syllabus": "{modules, number} وحدات - {lessons, number} دروس",
     "syllabusTodo": "لا يوجد منهج بعد",
     "written": "كُتب {done, number} من {total, number} دروس",
     "quizzes": "{done, number} من {total, number} اختبارات دروس",

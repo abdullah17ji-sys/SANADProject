@@ -30,12 +30,12 @@ function clock(iso, locale) {
   ).format(new Date(iso));
 }
 
-/** "Thu 12 Nov, 18:00 – 19:30" in the viewer's time zone. */
+/** "Thu 12 Nov, 18:00 - 19:30" in the viewer's time zone. */
 export function SessionTimeRange({ start, minutes, locale }) {
   const end = new Date(Date.parse(start) + minutes * 60_000).toISOString();
   return (
     <time dateTime={start} suppressHydrationWarning>
-      {formatSessionTime(start, locale)} – {clock(end, locale)}
+      {formatSessionTime(start, locale)} - {clock(end, locale)}
     </time>
   );
 }
@@ -54,7 +54,7 @@ const PHASE_STYLE = {
   open: "bg-primary/10 text-primary",
   upcoming: "bg-paper-sunken text-ink-soft",
   ended: "bg-paper-sunken text-ink-muted",
-  missed: "bg-warm-100 text-warm-800",
+  missed: "bg-warm-50 text-gold-text",
   cancelled: "bg-paper-sunken text-ink-muted line-through",
 };
 
@@ -63,7 +63,7 @@ export function PhaseBadge({ phase }) {
   return (
     <span
       className={cx(
-        "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center rounded-full px-3 py-0.5 text-sm font-semibold whitespace-nowrap",
         PHASE_STYLE[phase],
       )}
     >

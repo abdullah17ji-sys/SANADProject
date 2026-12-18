@@ -30,7 +30,7 @@ export function RowActions({
           type="button"
           onClick={onDelete}
           disabled={busy}
-          className="inline-flex h-8 items-center rounded-lg bg-danger px-2.5 text-xs font-semibold text-danger-foreground disabled:opacity-60"
+          className="inline-flex min-h-11 items-center rounded-full bg-danger px-4 text-sm font-bold text-danger-foreground disabled:opacity-60"
         >
           {t("confirmDelete")}
         </button>

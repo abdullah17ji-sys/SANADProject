@@ -306,16 +306,13 @@ export function MaterialsManager({ courseId, materials }) {
   const busy = Boolean(busyId) || isPending;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section aria-labelledby="materials-heading">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2
-            id="materials-heading"
-            className="text-base font-semibold text-ink"
-          >
+          <h2 id="materials-heading" className="font-display text-3xl text-ink">
             {t("materials.title")}
           </h2>
-          <p className="mt-0.5 text-[13px] text-ink-muted">
+          <p className="mt-1 text-sm text-ink-soft">
             {t("materials.subtitle")}
           </p>
         </div>
@@ -353,25 +350,26 @@ export function MaterialsManager({ courseId, materials }) {
       {selected.length ? (
         <form
           onSubmit={handleFiles}
-          className="mt-4 space-y-3 rounded-xl border border-border p-3"
+          className="mt-6 space-y-3 rounded-3xl border border-border bg-paper-raised p-5"
         >
-          <h3 className="text-sm font-semibold text-ink">
+          <h3 className="text-lg font-bold text-ink">
             {t("materials.review")}
           </h3>
           {selected.map((entry) => (
             <fieldset
               key={entry.id}
               disabled={busy}
-              className="grid min-w-0 gap-2 rounded-lg bg-paper-sunken p-3 sm:grid-cols-2"
+              className="grid min-w-0 gap-3 rounded-2xl bg-paper-sunken p-4 sm:grid-cols-2"
             >
               <legend className="sr-only">{entry.file.name}</legend>
-              <p className="text-xs break-all text-ink-muted sm:col-span-2">
-                {entry.file.name} · {formatBytes(entry.file.size, locale)}
+              <p className="text-sm break-all text-ink-muted sm:col-span-2">
+                <bdi>{entry.file.name}</bdi> -{" "}
+                <bdi>{formatBytes(entry.file.size, locale)}</bdi>
               </p>
-              <label className="text-sm text-ink-soft">
+              <label className="text-sm font-bold text-ink">
                 {t("materials.titleLabel")}
                 <input
-                  className={cx(input, "mt-1 h-10")}
+                  className={cx(input, "mt-1.5 font-normal")}
                   required
                   maxLength={200}
                   value={entry.title}
@@ -386,10 +384,10 @@ export function MaterialsManager({ courseId, materials }) {
                   }
                 />
               </label>
-              <label className="text-sm text-ink-soft">
+              <label className="text-sm font-bold text-ink">
                 {t("materials.typeLabel")}
                 <select
-                  className={cx(input, "mt-1 h-10")}
+                  className={cx(input, "mt-1.5 font-normal")}
                   value={entry.type}
                   onChange={(e) =>
                     setSelected((list) =>
@@ -409,7 +407,7 @@ export function MaterialsManager({ courseId, materials }) {
                 </select>
               </label>
               {entry.file.size > MAX_UPLOAD_BYTES ? (
-                <p className="text-xs text-danger sm:col-span-2">
+                <p className="text-sm text-danger sm:col-span-2">
                   {t("materials.tooLarge", { name: entry.file.name })}
                 </p>
               ) : null}
@@ -435,25 +433,34 @@ export function MaterialsManager({ courseId, materials }) {
         {uploading.map((name) => (
           <p
             key={name}
-            className="flex items-center gap-2 text-[13px] text-ink-soft"
+            className="flex items-center gap-2 text-sm text-ink-soft"
           >
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             {t("materials.uploading", { name })}
           </p>
         ))}
         {messages.map((m, i) => (
-          <p key={i} role="alert" className="text-[13px] text-danger">
+          <p key={i} role="alert" className="text-sm text-danger">
             {m}
           </p>
         ))}
       </div>
 
       {items.length === 0 && !isUploading ? (
-        <p className="mt-6 rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-ink-muted">
+        <label
+          htmlFor="material-files"
+          className={cx(
+            "mt-6 flex min-h-11 cursor-pointer flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-border-strong px-6 py-10 text-center text-base text-ink-soft hover:bg-paper-sunken",
+            busy && "pointer-events-none opacity-50",
+          )}
+        >
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+            <Upload className="h-5 w-5" aria-hidden="true" />
+          </span>
           {t("materials.empty")}
-        </p>
+        </label>
       ) : (
-        <ol className="mt-4 divide-y divide-border rounded-xl border border-border">
+        <ol className="mt-6 space-y-3">
           {items.map((m, i) => {
             const Icon = ICONS[m.type] ?? File;
             const confirming = confirmId === m.id;
@@ -475,8 +482,8 @@ export function MaterialsManager({ courseId, materials }) {
                   saveOrder(sourceId, m.id);
                 }}
                 className={cx(
-                  "flex items-center gap-3 px-3 py-2.5",
-                  dropId === m.id && "bg-primary-soft",
+                  "flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-paper-raised px-4 py-3 sm:flex-nowrap",
+                  dropId === m.id && "border-primary bg-primary-soft",
                 )}
               >
                 <span
@@ -503,24 +510,28 @@ export function MaterialsManager({ courseId, materials }) {
                 >
                   <GripVertical className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="w-5 shrink-0 text-center text-[12px] text-ink-faint tabular-nums">
+                <span className="w-8 shrink-0 text-center text-3xl font-light text-ink tabular-nums rtl:font-normal">
                   {i + 1}
                 </span>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink-soft">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p
-                    className="truncate text-sm font-medium text-ink"
+                  <h3
+                    dir="auto"
+                    className="truncate text-lg font-bold text-ink"
                     title={m.title}
                   >
                     {m.title}
-                  </p>
-                  <p className="text-[12px] text-ink-muted">
+                  </h3>
+                  <p className="text-sm text-ink-muted">
                     {t(`materials.types.${m.type}`)}
-                    {m.sizeBytes != null
-                      ? ` · ${formatBytes(m.sizeBytes, locale)}`
-                      : ""}
+                    {m.sizeBytes != null ? (
+                      <>
+                        {" - "}
+                        <bdi>{formatBytes(m.sizeBytes, locale)}</bdi>
+                      </>
+                    ) : null}
                   </p>
                   {m.ai ? (
                     <MaterialAiStatus
@@ -552,7 +563,7 @@ export function MaterialsManager({ courseId, materials }) {
                       onClick={() => remove(m.id)}
                       disabled={busy}
                       autoFocus
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-danger px-3 text-[13px] font-semibold text-danger-foreground disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-danger px-4 text-sm font-bold text-danger-foreground disabled:opacity-50"
                     >
                       {busyId === m.id ? (
                         <Loader2
@@ -566,7 +577,7 @@ export function MaterialsManager({ courseId, materials }) {
                       type="button"
                       onClick={() => setConfirmId(null)}
                       disabled={busy}
-                      className="inline-flex h-8 items-center rounded-lg px-2.5 text-[13px] text-ink-soft hover:bg-paper-sunken"
+                      className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-ink hover:bg-paper-sunken"
                     >
                       {t("form.cancel")}
                     </button>
@@ -639,6 +650,6 @@ export function MaterialsManager({ courseId, materials }) {
           })}
         </ol>
       )}
-    </div>
+    </section>
   );
 }

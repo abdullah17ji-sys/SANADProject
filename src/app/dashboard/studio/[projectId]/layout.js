@@ -27,6 +27,7 @@ export default async function StudioProjectLayout({ children, params }) {
         idea: project.idea,
         stage: project.stage,
         language: project.language,
+        hasBrief: Boolean(project.brief),
       }}
     >
       {children}

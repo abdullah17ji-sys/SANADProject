@@ -3,15 +3,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, EyeOff, GraduationCap, Wrench } from "lucide-react";
-import { Header } from "@/components/home/header";
-import { Footer } from "@/components/home/footer";
-import { btnPrimary, card, cx } from "@/components/courses/ui";
+import { Award, BookOpen, Check, EyeOff, Wrench } from "lucide-react";
+import { LanguageMenu } from "@/components/home/header";
+import { useLocaleSwitcher } from "@/components/locale-provider";
+import { iconButtonClass } from "@/components/dashboard/shell-controls";
 import { Price } from "@/components/courses/price";
+import { cx } from "@/components/courses/ui";
+import { Button } from "@/components/ui/button";
+import { SectionHead } from "@/components/ui/section-head";
+import { Tag } from "@/components/ui/tag";
+import { portalBarColor } from "@/lib/design/portal-color";
+import { tileWord } from "@/lib/academies/tile-word";
+
+// Course tiles rotate through the brand's deep fills; white text reads on all.
+// The gold-brown is fixed: the gold-text token turns light in dark mode.
+const TILES = ["bg-surface-green", "bg-green-deep", "bg-[#914512]"];
 
 /**
- * The public academy page. The cover image (or, without one, the brand color)
- * and card accents are decoration only, never behind text, so any choice stays readable.
+ * The public academy page (Figma 56:254): a green band with the academy's name
+ * over a gold rule, its courses in a white panel that overlaps the band, and a
+ * note on certificates. The academy's colour tints the band only when its text
+ * stays readable; otherwise it is SANAD green.
  */
 export function AcademyPublicView({
   academy,
@@ -22,185 +34,262 @@ export function AcademyPublicView({
   const t = useTranslations("Academy.public");
   const tc = useTranslations("Courses");
   const locale = useLocale();
-  const brand = academy.primaryColor ?? "var(--color-primary)";
+  const { setLocale } = useLocaleSwitcher();
+  const accent = portalBarColor(academy.primaryColor);
+  const name = academy.name ?? "";
+  const courses = academy.courses ?? [];
+  const free = courses.filter((c) => !c.price).length;
 
   return (
-    <div className="flex flex-1 flex-col bg-paper">
-      <Header studentLoginHref={loginHref} />
-      <main className="flex-1">
-        {academy.coverUrl ? (
-          // 4:1 like the editor's frame; very wide screens trim a little top/bottom (max-h).
-          <div
-            className="relative aspect-[4/1] max-h-80 w-full overflow-hidden"
-            style={{ background: brand }}
-          >
-            <Image
-              src={academy.coverUrl}
-              alt=""
-              fill
-              priority
-              unoptimized
-              sizes="100vw"
-              className="object-cover"
-            />
-          </div>
-        ) : (
-          <div
-            aria-hidden="true"
-            className="h-28 sm:h-36"
-            style={{ background: brand }}
+    <div className="flex min-h-screen flex-col bg-paper">
+      <div
+        data-surface="green"
+        style={accent ? { backgroundColor: accent } : undefined}
+        className={cx(accent ? "" : "bg-surface-green", "text-on-green")}
+      >
+        <header className="mx-auto flex w-full max-w-6xl items-center gap-3 px-5 py-5 sm:px-8">
+          <span className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-lg font-bold text-surface-green">
+              {academy.logoUrl ? (
+                <Image
+                  src={academy.logoUrl}
+                  alt=""
+                  width={44}
+                  height={44}
+                  unoptimized
+                  className="h-full w-full object-contain p-1"
+                />
+              ) : (
+                <span aria-hidden="true">{Array.from(name)[0] ?? ""}</span>
+              )}
+            </span>
+            <span
+              dir="auto"
+              className="truncate font-display text-lg text-white"
+            >
+              {name}
+            </span>
+          </span>
+          <LanguageMenu
+            locale={locale}
+            setLocale={setLocale}
+            triggerClassName={iconButtonClass("green")}
           />
-        )}
-
-        <div className="mx-auto w-full max-w-5xl px-4 pb-12 sm:px-8">
-          {/* relative: the logo overlaps the cover, which is positioned (next/image fill). */}
-          <div className="relative -mt-12 flex flex-col items-start gap-4 sm:-mt-14 sm:flex-row sm:items-end">
-            {academy.logoUrl ? (
-              <Image
-                src={academy.logoUrl}
-                alt=""
-                width={112}
-                height={112}
-                unoptimized
-                className="shadow-soft h-24 w-24 rounded-2xl border border-border bg-paper-raised object-contain p-1 sm:h-28 sm:w-28"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="shadow-soft flex h-24 w-24 items-center justify-center rounded-2xl border border-border bg-paper-raised text-3xl font-semibold text-ink sm:h-28 sm:w-28"
-              >
-                {academy.name.trim().charAt(0).toUpperCase()}
-              </span>
-            )}
-            <h1 className="text-2xl font-semibold tracking-tight break-words text-ink sm:pb-1 sm:text-3xl">
-              {academy.name}
-            </h1>
-          </div>
-
           {joinHref ? (
-            // FR49: sign up from the academy's own link, then come back here.
-            <div
-              className={cx(
-                card,
-                "mt-6 flex flex-col gap-4 sm:flex-row sm:items-center",
-              )}
+            <Link
+              href={loginHref}
+              className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-base font-bold text-surface-green transition-colors hover:bg-on-green"
             >
-              <span
-                aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
-                style={{ background: brand }}
+              {t("signIn")}
+            </Link>
+          ) : null}
+        </header>
+
+        <div className="mx-auto w-full max-w-6xl px-5 pt-6 pb-40 sm:px-8 sm:pt-10">
+          <p className="text-base">{t("onSanad")}</p>
+          <h1
+            dir="auto"
+            className="mt-3 w-fit max-w-full border-b-4 border-warm pb-3 font-display text-5xl break-words text-white sm:text-7xl"
+          >
+            {name}
+          </h1>
+          <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            {academy.description ? (
+              <p
+                dir="auto"
+                className="max-w-xl text-lg leading-relaxed whitespace-pre-line"
               >
-                <GraduationCap className="h-5 w-5" />
-              </span>
-              <div className="min-w-0 flex-1 text-sm">
-                <p className="font-semibold text-ink">
-                  {t("joinTitle", { name: academy.name })}
-                </p>
-                <p className="mt-1 text-ink-soft">{t("joinBody")}</p>
-              </div>
-              <Link href={joinHref} className={cx(btnPrimary, "shrink-0")}>
-                {t("joinCta")}
-              </Link>
-            </div>
-          ) : null}
-
-          {academy.mode === "preview" ? (
-            <div
-              role="status"
-              className={cx(
-                card,
-                "mt-6 flex items-start gap-3 border-warning/40 bg-warning/10",
-              )}
-            >
-              <EyeOff
-                className="mt-0.5 h-5 w-5 shrink-0 text-warning"
-                aria-hidden="true"
+                {academy.description}
+              </p>
+            ) : (
+              <span />
+            )}
+            <dl className="flex gap-10">
+              <Stat value={courses.length} label={t("statCourses")} />
+              <Stat value={free} label={t("statFree")} />
+            </dl>
+          </div>
+          {academy.coverUrl ? (
+            <div className="relative mt-10 aspect-[4/1] max-h-72 w-full overflow-hidden rounded-3xl">
+              <Image
+                src={academy.coverUrl}
+                alt=""
+                fill
+                priority
+                unoptimized
+                sizes="100vw"
+                className="object-cover"
               />
-              <div className="text-sm">
-                <p className="font-semibold text-ink">{t("previewTitle")}</p>
-                <p className="mt-1 text-ink-soft">{t("previewBody")}</p>
-                <Link
-                  href="/dashboard/academy"
-                  className="mt-2 inline-block font-medium text-primary hover:underline"
-                >
-                  {t("settings")}
-                </Link>
-              </div>
             </div>
           ) : null}
+        </div>
+      </div>
 
-          {academy.maintenance ? (
-            <p
-              role="status"
-              className={cx(
-                card,
-                "mt-6 flex items-start gap-3 text-sm text-ink-soft",
-              )}
+      <main className="mx-auto -mt-28 w-full max-w-6xl flex-1 px-5 pb-16 sm:px-8">
+        {academy.mode === "preview" ? (
+          <Notice icon={EyeOff}>
+            <p className="font-bold">{t("previewTitle")}</p>
+            <p className="mt-1 text-ink-soft">{t("previewBody")}</p>
+            <Link
+              href="/dashboard/academy"
+              className="mt-2 inline-flex min-h-6 items-center font-bold text-primary underline-offset-4 hover:underline"
             >
-              <Wrench className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-              {t("maintenance")}
-            </p>
-          ) : null}
+              {t("settings")}
+            </Link>
+          </Notice>
+        ) : null}
+        {academy.maintenance ? (
+          <Notice icon={Wrench}>
+            <p>{t("maintenance")}</p>
+          </Notice>
+        ) : null}
 
-          {academy.description ? (
-            <p className="mt-6 max-w-3xl text-[15px] leading-relaxed break-words whitespace-pre-line text-ink-soft">
-              {academy.description}
-            </p>
-          ) : null}
-
-          <h2 className="mt-10 text-lg font-semibold text-ink">
-            {t("courses")}
-          </h2>
-          {academy.courses.length === 0 ? (
-            <div
-              className={cx(
-                card,
-                "mt-4 flex flex-col items-center py-10 text-center",
-              )}
-            >
-              <BookOpen className="h-6 w-6 text-ink-faint" aria-hidden="true" />
-              <p className="mt-3 text-sm text-ink-soft">{t("noCourses")}</p>
+        <section className="shadow-soft rounded-3xl bg-paper-raised p-5 sm:p-8">
+          <SectionHead
+            title={t("courses")}
+            meta={t("coursesMeta", { count: courses.length, free })}
+          />
+          {courses.length === 0 ? (
+            <div className="flex flex-col items-center py-12 text-center">
+              <BookOpen className="h-6 w-6 text-ink-muted" aria-hidden="true" />
+              <p className="mt-3 text-base text-ink-soft">{t("noCourses")}</p>
             </div>
           ) : (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {academy.courses.map((c) => (
-                <li key={c.id}>
-                  <Link
-                    href={`${coursesBase}/${c.id}`}
-                    style={{ borderTopColor: brand }}
-                    className={cx(
-                      card,
-                      "flex h-full flex-col border-t-4 transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary",
-                    )}
-                  >
-                    {c.category ? (
-                      <p className="truncate text-[12px] font-medium text-ink-muted">
-                        {c.category}
-                      </p>
-                    ) : null}
-                    <h3 className="mt-1 text-[15px] leading-snug font-semibold break-words text-ink">
-                      {c.title}
-                    </h3>
-                    {c.description ? (
-                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-soft">
-                        {c.description}
-                      </p>
-                    ) : null}
-                    <p className="mt-auto pt-4 text-[12px] font-semibold text-ink">
-                      <Price
-                        price={c.price}
-                        locale={locale}
-                        freeLabel={tc("list.free")}
-                      />
-                    </p>
-                  </Link>
-                </li>
+            <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {courses.map((c, i) => (
+                <CourseCard
+                  key={c.id}
+                  course={c}
+                  tile={TILES[i % TILES.length]}
+                  href={`${coursesBase}/${c.id}`}
+                  locale={locale}
+                  freeLabel={tc("list.free")}
+                  t={t}
+                />
               ))}
             </ul>
           )}
-        </div>
+        </section>
+
+        <section className="mt-16 grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+          <div className="max-w-xl">
+            <h2 className="font-display text-4xl text-ink">{t("certTitle")}</h2>
+            <p className="mt-4 text-lg text-ink-soft">{t("certBody")}</p>
+          </div>
+          <SampleCertificate t={t} course={courses[0]?.title} />
+        </section>
       </main>
-      <Footer />
+
+      <footer className="bg-paper-sunken">
+        <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-5 py-6 text-sm text-ink-soft sm:px-8">
+          <Image
+            src="/logo.png"
+            alt=""
+            width={24}
+            height={24}
+            className="h-6 w-6"
+          />
+          <span>{t("runsOn")}</span>
+        </div>
+      </footer>
     </div>
+  );
+}
+
+function Stat({ value, label }) {
+  return (
+    <div className="flex flex-col">
+      <dt className="mt-1 text-sm">{label}</dt>
+      <dd className="order-first font-display text-5xl leading-none text-white tabular-nums sm:text-6xl">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function Notice({ icon: Icon, children }) {
+  return (
+    <div
+      role="status"
+      className="mb-5 flex items-start gap-3 rounded-3xl border-2 border-warm bg-warm-50 p-5 text-base text-ink"
+    >
+      <Icon
+        className="mt-0.5 h-5 w-5 shrink-0 text-gold-text"
+        aria-hidden="true"
+      />
+      <div>{children}</div>
+    </div>
+  );
+}
+
+function CourseCard({ course, tile, href, locale, freeLabel, t }) {
+  const word = tileWord(course);
+  return (
+    <li className="flex flex-col overflow-hidden rounded-3xl border border-border bg-paper">
+      <div
+        data-surface="green"
+        className={cx(tile, "flex h-36 flex-col justify-between p-4")}
+      >
+        {course.category ? (
+          <Tag tone="light" className="w-fit max-w-full truncate">
+            {course.category}
+          </Tag>
+        ) : (
+          <span />
+        )}
+        <span
+          aria-hidden="true"
+          dir="auto"
+          className="truncate font-display text-5xl leading-none text-white"
+        >
+          {word}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 dir="auto" className="text-lg font-bold break-words text-ink">
+          {course.title}
+        </h3>
+        {course.description ? (
+          <p dir="auto" className="mt-2 line-clamp-2 text-sm text-ink-soft">
+            {course.description}
+          </p>
+        ) : null}
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+          <span className="text-base font-bold text-ink">
+            <Price price={course.price} locale={locale} freeLabel={freeLabel} />
+          </span>
+          <Button kind="dark" href={href} className="px-5">
+            {course.price ? t("viewCourse") : t("joinFree")}
+          </Button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function SampleCertificate({ t, course }) {
+  return (
+    <figure className="relative w-full max-w-md rounded-3xl border-2 border-warm bg-paper p-6 text-center lg:w-[26rem]">
+      <span className="absolute start-6 -top-3 rounded-full bg-ink px-3 py-0.5 text-sm font-bold text-paper">
+        {t("certSample")}
+      </span>
+      <Award className="mx-auto h-7 w-7 text-gold-text" aria-hidden="true" />
+      <p className="mt-2 text-sm font-bold text-gold-text">
+        {t("certHeading")}
+      </p>
+      <p className="mt-2 font-display text-3xl text-ink">{t("certName")}</p>
+      {course ? (
+        <p dir="auto" className="mt-1 text-base text-ink-soft">
+          {course}
+        </p>
+      ) : null}
+      <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-sm text-ink-soft">
+        <span>{t("certIssued")}</span>
+        <span className="inline-flex items-center gap-1 font-bold text-primary">
+          <Check className="h-4 w-4" aria-hidden="true" />
+          {t("certVerify")}
+        </span>
+      </div>
+    </figure>
   );
 }

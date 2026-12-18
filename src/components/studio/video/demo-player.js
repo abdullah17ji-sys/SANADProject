@@ -25,7 +25,7 @@ export default function DemoPlayer({ language, label, errorLabel, unavailableLab
   const props = useMemo(() => pickSampleProps(samples, language), [language]);
   if (!props) {
     return (
-      <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-[1.5rem] border border-dashed border-border bg-paper-sunken p-6 text-center">
+      <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-border bg-paper-sunken p-6 text-center">
         <Sparkles className="h-6 w-6 text-ink-muted" aria-hidden="true" />
         <p className="text-sm text-ink-muted">{unavailableLabel}</p>
       </div>

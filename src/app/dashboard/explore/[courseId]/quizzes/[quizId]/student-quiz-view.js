@@ -12,31 +12,35 @@ import Link from "next/link";
 import { QuizText, quizPlainText } from "@/components/learning/quiz-text";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  AlarmClock,
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
   Clock,
   HelpCircle,
   Loader2,
   RotateCcw,
   Timer,
+  X,
   XCircle,
 } from "lucide-react";
 import {
   startQuizAction,
   submitQuizAction,
 } from "@/app/dashboard/explore/[courseId]/quizzes/actions";
-import { ProgressBar } from "@/components/courses/progress-bar";
 import { AiFeedback, QuestionNote } from "@/components/learning/quiz-feedback";
-import {
-  btnPrimary,
-  btnSecondary,
-  card,
-  cx,
-  formatDate,
-  input,
-} from "@/components/courses/ui";
+import { cx, formatDate, input } from "@/components/courses/ui";
 import { FormAlert } from "@/components/courses/form-alert";
+import {
+  BandBackLink,
+  BandTitle,
+  StudentBand,
+} from "@/components/dashboard/student-band";
+import { Button } from "@/components/ui/button";
+import { StepBar } from "@/components/ui/progress";
+import { SectionHead } from "@/components/ui/section-head";
+import { Tag } from "@/components/ui/tag";
 
 const STORAGE_PREFIX = "sanad:quiz-attempt:";
 const KNOWN_ERRORS = [
@@ -97,39 +101,34 @@ function useIsClient() {
   );
 }
 
+/**
+ * One quiz (66:2 / 66:261): a green band with the quiz title, then the intro,
+ * the questions or the result.
+ */
 export function StudentQuizView({ quiz, result }) {
   const t = useTranslations("StudentQuizzes");
   const taking = !result && quiz.openAttempt;
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <Link
-        href={coursePath(quiz)}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink"
-      >
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-        {t("back")}
-      </Link>
-
-      <header className="mt-4">
-        <h1 className="text-2xl font-semibold tracking-tight break-words text-ink">
-          {quiz.title}
-        </h1>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+    <div className="w-full">
+      <StudentBand>
+        <BandBackLink href={coursePath(quiz)}>{t("back")}</BandBackLink>
+        <BandTitle className="mt-2">{quiz.title}</BandTitle>
+        <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-base text-on-green">
+          <span className="inline-flex items-center gap-2">
+            <HelpCircle className="h-5 w-5 text-warm" aria-hidden="true" />
             {t("questionCount", { count: quiz.questionCount })}
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2">
+            <Clock className="h-5 w-5 text-warm" aria-hidden="true" />
             {quiz.durationMinutes
               ? t("minutes", { count: quiz.durationMinutes })
               : t("untimed")}
           </span>
         </p>
-      </header>
+      </StudentBand>
 
-      <div className="mt-6">
+      <div className="mx-auto w-full max-w-4xl p-4 sm:p-8">
         {result ? (
           <QuizResult quiz={quiz} result={result} />
         ) : taking ? (
@@ -160,10 +159,11 @@ function StartButton({ quiz, retake = false, className }) {
         known={KNOWN_ERRORS}
         error={state?.error}
       />
-      <button
+      <Button
         type="submit"
+        kind={retake ? "outline" : "gold"}
         disabled={pending}
-        className={cx(retake ? btnSecondary : btnPrimary, className)}
+        className={className}
       >
         {pending ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -171,7 +171,7 @@ function StartButton({ quiz, retake = false, className }) {
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
         ) : null}
         {pending ? t("starting") : retake ? t("retake") : t("start")}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -185,16 +185,16 @@ function QuizIntro({ quiz }) {
   );
 
   return (
-    <div className="space-y-6">
-      <section className={card}>
-        <p className="text-[15px] leading-relaxed text-ink-soft">
+    <div className="space-y-12">
+      <section className="rounded-3xl border border-border bg-paper-raised p-6 sm:p-8">
+        <p className="max-w-prose text-lg leading-relaxed text-ink">
           {quiz.durationMinutes
             ? t("introTimed", {
                 minutes: t("minutes", { count: quiz.durationMinutes }),
               })
             : t("introUntimed")}
         </p>
-        <div className="mt-5">
+        <div className="mt-6">
           <StartButton
             quiz={quiz}
             retake={quiz.attempts.length > 0}
@@ -204,34 +204,29 @@ function QuizIntro({ quiz }) {
       </section>
 
       {quiz.attempts.length > 0 ? (
-        <section aria-labelledby="past-attempts" className={card}>
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="past-attempts" className="text-base font-semibold text-ink">
-              {t("pastAttempts")}
-            </h2>
-            {best >= 0 ? (
-              <span className="text-[13px] text-ink-soft">
-                {t("best", { score: best })}
-              </span>
-            ) : null}
-          </div>
-          <ol className="mt-4 divide-y divide-border rounded-xl border border-border">
+        <section className="space-y-4">
+          <SectionHead
+            title={t("pastAttempts")}
+            meta={best >= 0 ? t("best", { score: best }) : null}
+          />
+          <ol className="divide-y divide-border">
             {quiz.attempts.map((a) => (
-              <li
-                key={a.id}
-                className="flex flex-wrap items-center gap-3 px-3 py-2.5"
-              >
-                <span className="w-12 text-sm font-semibold text-ink tabular-nums">
+              <li key={a.id} className="flex flex-wrap items-center gap-4 py-3">
+                <span className="w-24 text-3xl font-light text-ink tabular-nums rtl:font-normal">
                   {a.score ?? 0}%
                 </span>
-                <span className="min-w-0 flex-1 text-[13px] text-ink-muted">
+                <span className="min-w-0 flex-1 text-base text-ink-soft">
                   {formatDate(a.submittedAt, locale)}
                 </span>
                 <Link
                   href={`${quizPath(quiz)}?attempt=${a.id}`}
-                  className="inline-flex h-9 items-center rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-primary-soft"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-base font-bold text-primary underline-offset-4 hover:underline"
                 >
                   {t("viewResult")}
+                  <ArrowRight
+                    className="h-4 w-4 rtl:-scale-x-100"
+                    aria-hidden="true"
+                  />
                 </Link>
               </li>
             ))}
@@ -249,6 +244,110 @@ function formatClock(ms) {
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+/**
+ * Which warning the timer is in (M9): null, "five" (5 minutes or less), "one"
+ * (1 minute or less) or "end". It only changes at those points, so the live
+ * region built on it speaks three times at most, never every second.
+ */
+export function timerStage(remaining) {
+  if (remaining == null) return null;
+  if (remaining <= 0) return "end";
+  if (remaining <= 60_000) return "one";
+  if (remaining <= 5 * 60_000) return "five";
+  return null;
+}
+
+const STAGE_LOOK = {
+  calm: "bg-paper-raised text-ink border-border-strong",
+  five: "bg-warning text-warning-foreground border-transparent",
+  one: "bg-danger text-danger-foreground border-transparent",
+  end: "bg-danger text-danger-foreground border-transparent",
+};
+// The end is announced by the form's own "Time's up" status line.
+const STAGE_MESSAGE = {
+  five: "timeWarningFive",
+  one: "timeWarningOne",
+};
+
+/**
+ * The countdown pill. role="timer" is not live, so the seconds are never read
+ * out; the polite region beside it only changes at 5 minutes, 1 minute and the
+ * end. Almost up: a gold fill and an alarm icon, then red in the last minute.
+ */
+export function QuizTimer({ remaining }) {
+  const t = useTranslations("StudentQuizzes");
+  const stage = timerStage(remaining);
+  const Icon = stage ? AlarmClock : Timer;
+  return (
+    <div className="shrink-0">
+      <div
+        role="timer"
+        aria-label={t("timeLeft")}
+        data-stage={stage ?? "calm"}
+        className={cx(
+          "inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-5 text-base font-bold tabular-nums",
+          STAGE_LOOK[stage ?? "calm"],
+        )}
+      >
+        <Icon className="h-5 w-5" aria-hidden="true" />
+        <span dir="ltr">
+          {remaining == null ? "--:--" : formatClock(remaining)}
+        </span>
+      </div>
+      <p aria-live="polite" className="sr-only">
+        {STAGE_MESSAGE[stage] ? t(STAGE_MESSAGE[stage]) : ""}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Jump-to circles (B3): the current question is a solid green circle (and
+ * aria-current), answered ones get a check mark and say so in their name.
+ */
+export function QuestionJump({ questions, answers, index, onJump, disabled }) {
+  const t = useTranslations("StudentQuizzes");
+  return (
+    <nav
+      aria-label={t("questionsNav")}
+      className="flex flex-wrap items-center gap-2"
+    >
+      {questions.map((q, i) => {
+        const done = Boolean((answers[q.id] ?? "").trim());
+        const current = i === index;
+        return (
+          <button
+            key={q.id}
+            type="button"
+            onClick={() => onJump(i)}
+            disabled={disabled}
+            aria-current={current ? "step" : undefined}
+            aria-label={
+              done ? t("goToAnswered", { n: i + 1 }) : t("goTo", { n: i + 1 })
+            }
+            className={cx(
+              "relative inline-flex h-11 w-11 items-center justify-center rounded-full border-2 text-base font-bold tabular-nums transition-colors",
+              current
+                ? "border-transparent bg-surface-green text-white"
+                : done
+                  ? "border-ink bg-paper-raised text-ink"
+                  : "border-border-strong bg-transparent text-ink-soft hover:bg-paper-sunken",
+            )}
+          >
+            {i + 1}
+            {done ? (
+              <Check
+                className="absolute -end-1 -top-1 h-5 w-5 rounded-full bg-primary p-0.5 text-primary-foreground"
+                aria-hidden="true"
+              />
+            ) : null}
+          </button>
+        );
+      })}
+    </nav>
+  );
 }
 
 function QuizTaker({ quiz, attempt }) {
@@ -316,13 +415,11 @@ function QuizTaker({ quiz, attempt }) {
     }
   }
 
-  const lowTime = remaining != null && remaining <= 60_000;
-
   if (!isClient) {
     return (
-      <div className={cx(card, "flex justify-center py-12")}>
+      <div className="flex justify-center rounded-3xl border border-border bg-paper-raised py-12">
         <Loader2
-          className="h-5 w-5 animate-spin text-ink-faint"
+          className="h-6 w-6 animate-spin text-ink-muted"
           aria-hidden="true"
         />
       </div>
@@ -334,7 +431,7 @@ function QuizTaker({ quiz, attempt }) {
       ref={formRef}
       action={formAction}
       onSubmit={onSubmit}
-      className="space-y-4"
+      className="space-y-8"
     >
       <input type="hidden" name="courseId" value={quiz.courseId} />
       <input type="hidden" name="quizId" value={quiz.id} />
@@ -342,43 +439,34 @@ function QuizTaker({ quiz, attempt }) {
       <input type="hidden" name="answers" value={JSON.stringify(answers)} />
       <input type="hidden" name="locale" value={locale} />
 
-      <div className={cx(card, "flex flex-wrap items-center gap-x-4 gap-y-3")}>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-3 text-[13px]">
-            <span className="font-medium text-ink">
+      {/* Progress (B3): "Question x of y" in text, one current marker. */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div className="min-w-0 flex-1 basis-64">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-base">
+            <span className="font-bold text-ink">
               {t("questionOf", { n: index + 1, total })}
             </span>
-            <span className="text-ink-muted">
+            <span className="text-sm text-ink-soft">
               {t("answeredCount", { answered: answeredCount, total })}
             </span>
-          </div>
-          <ProgressBar
-            percent={(answeredCount / Math.max(1, total)) * 100}
-            label={t("answeredCount", { answered: answeredCount, total })}
-            className="mt-2"
+          </p>
+          <StepBar
+            total={total}
+            done={questions
+              .map((q, i) => ((answers[q.id] ?? "").trim() ? i : -1))
+              .filter((i) => i >= 0)}
+            current={index}
+            label={t("questionOf", { n: index + 1, total })}
+            className="mt-3"
           />
         </div>
-        {attempt.deadline ? (
-          <div
-            role="timer"
-            aria-label={t("timeLeft")}
-            className={cx(
-              "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold tabular-nums",
-              lowTime ? "bg-danger/10 text-danger" : "bg-paper-sunken text-ink",
-            )}
-          >
-            <Timer className="h-4 w-4" aria-hidden="true" />
-            <span dir="ltr">
-              {remaining == null ? "--:--" : formatClock(remaining)}
-            </span>
-          </div>
-        ) : null}
+        {attempt.deadline ? <QuizTimer remaining={remaining} /> : null}
       </div>
 
       {timeUp ? (
         <p
           role="status"
-          className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-ink"
+          className="rounded-2xl bg-warning px-5 py-4 text-base font-bold text-warning-foreground"
         >
           {t("timeUpSubmitting")}
         </p>
@@ -390,29 +478,23 @@ function QuizTaker({ quiz, attempt }) {
         error={state?.error}
       />
       {state?.error === "time_up" || state?.error === "already_submitted" ? (
-        <Link href={quizPath(quiz)} className={btnSecondary}>
+        <Button kind="outline" href={quizPath(quiz)}>
           {t("backToQuiz")}
-        </Link>
+        </Button>
       ) : null}
 
-      <section
-        aria-labelledby="current-question"
-        className={card}
-        key={question.id}
-      >
-        <p className="text-[12px] font-medium text-ink-muted">
-          {tq(`types.${question.type}`)}
-        </p>
+      <section aria-labelledby="current-question" key={question.id}>
+        <Tag tone="gold">{tq(`types.${question.type}`)}</Tag>
         <QuizText
           text={question.text}
-          className="mt-1 text-lg leading-relaxed font-semibold break-words text-ink"
+          className="mt-3 font-display text-2xl leading-snug break-words text-ink sm:text-3xl"
           id="current-question"
           role="heading"
           aria-level={2}
         />
 
         {question.type === "mcq" ? (
-          <fieldset className="mt-5 space-y-2.5" disabled={pending}>
+          <fieldset className="mt-6 space-y-3" disabled={pending}>
             <legend className="sr-only">{quizPlainText(question.text)}</legend>
             {question.options.map((option, i) => {
               const checked = answers[question.id] === option;
@@ -420,10 +502,10 @@ function QuizTaker({ quiz, attempt }) {
                 <label
                   key={`${question.id}-${i}`}
                   className={cx(
-                    "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[15px] transition-colors",
+                    "flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl border-2 px-5 py-3 text-lg transition-colors",
                     checked
-                      ? "border-primary bg-primary-soft text-ink"
-                      : "border-border text-ink hover:bg-paper-sunken",
+                      ? "border-ink bg-warm-50 font-bold text-ink"
+                      : "border-border-strong text-ink hover:bg-paper-sunken",
                   )}
                 >
                   <input
@@ -432,19 +514,25 @@ function QuizTaker({ quiz, attempt }) {
                     value={option}
                     checked={checked}
                     onChange={() => setAnswer(question.id, option)}
-                    className="h-4 w-4 shrink-0 accent-primary"
+                    className="h-5 w-5 shrink-0 accent-primary"
                   />
                   <QuizText
                     as="span"
                     text={option}
-                    className="min-w-0 break-words"
+                    className="min-w-0 flex-1 break-words"
                   />
+                  {checked ? (
+                    <Check
+                      className="h-5 w-5 shrink-0 text-ink"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                 </label>
               );
             })}
           </fieldset>
         ) : (
-          <div className="mt-5">
+          <div className="mt-6">
             <label htmlFor={`a-${question.id}`} className="sr-only">
               {t("answerPlaceholder")}
             </label>
@@ -457,109 +545,87 @@ function QuizTaker({ quiz, attempt }) {
               value={answers[question.id] ?? ""}
               onChange={(e) => setAnswer(question.id, e.target.value)}
               placeholder={t("answerPlaceholder")}
-              className={cx(input, "py-3")}
+              className={cx(input, "py-3 text-lg")}
             />
           </div>
         )}
       </section>
 
-      <nav
-        aria-label={t("questionsNav")}
-        className="flex flex-wrap justify-center gap-1.5"
-      >
-        {questions.map((q, i) => {
-          const done = Boolean((answers[q.id] ?? "").trim());
-          return (
-            <button
-              key={q.id}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-current={i === index ? "step" : undefined}
-              aria-label={t("goTo", { n: i + 1 })}
-              className={cx(
-                "h-8 min-w-8 rounded-lg px-2 text-[12px] font-semibold tabular-nums transition-colors",
-                i === index
-                  ? "bg-primary text-primary-foreground"
-                  : done
-                    ? "bg-success/15 text-success"
-                    : "bg-paper-sunken text-ink-soft hover:text-ink",
-              )}
-            >
-              {i + 1}
-            </button>
-          );
-        })}
-      </nav>
-
       {confirming && !timeUp ? (
         <div
           role="alertdialog"
           aria-labelledby="confirm-submit"
-          className="space-y-3 rounded-xl border border-warning/40 bg-warning/10 p-4"
+          className="space-y-4 rounded-2xl border-2 border-warm bg-warm-50 p-5"
         >
-          <p id="confirm-submit" className="text-sm leading-relaxed text-ink">
+          <p id="confirm-submit" className="text-base font-bold text-ink">
             {t("unansweredWarning", { count: unanswered })}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={pending}
-              autoFocus
-              className={btnPrimary}
-            >
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" kind="gold" disabled={pending} autoFocus>
               {pending ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : null}
               {t("confirmSubmit")}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              kind="outline"
               disabled={pending}
               onClick={() => setConfirming(false)}
-              className={btnSecondary}
             >
               {t("keepAnswering")}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2">
-          <button
-            type="button"
+        <div className="flex flex-wrap gap-2">
+          <Button
+            kind="outline"
             onClick={() => setIndex((i) => Math.max(0, i - 1))}
             disabled={index === 0 || pending}
-            className={btnSecondary}
           >
-            <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            <ArrowLeft
+              className="h-4 w-4 rtl:-scale-x-100"
+              aria-hidden="true"
+            />
             {t("prev")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            kind="outline"
             onClick={() => setIndex((i) => Math.min(total - 1, i + 1))}
             disabled={index === total - 1 || pending}
-            className={btnSecondary}
           >
             {t("next")}
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </button>
+            <ArrowRight
+              className="h-4 w-4 rtl:-scale-x-100"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
         {!confirming || timeUp ? (
-          <button
+          <Button
             type="submit"
+            kind="gold"
             disabled={pending}
-            className={cx(
-              btnPrimary,
-              index === total - 1 ? "" : "max-sm:w-full",
-            )}
+            className={index === total - 1 ? "" : "max-sm:w-full"}
           >
             {pending ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : null}
             {pending ? t("submitting") : t("submit")}
-          </button>
+          </Button>
         ) : null}
+      </div>
+
+      <div className="border-t border-border pt-6">
+        <QuestionJump
+          questions={questions}
+          answers={answers}
+          index={index}
+          onJump={setIndex}
+          disabled={pending}
+        />
       </div>
     </form>
   );
@@ -579,115 +645,138 @@ function QuizResult({ quiz, result }) {
   }, [result.id]);
 
   return (
-    <div className="space-y-6">
-      <section className={card} aria-labelledby="result-title">
-        <h2
-          id="result-title"
-          className="text-[13px] font-medium text-ink-muted"
-        >
-          {t("resultTitle")}
-        </h2>
-        <p className="mt-1 text-4xl font-semibold tracking-tight text-ink tabular-nums">
-          {result.score ?? 0}%
-        </p>
-        <p className="mt-1 text-sm text-ink-soft">
-          {t("scoreSummary", {
-            correct: result.correctCount,
-            total: result.total,
-          })}
-          {" · "}
-          {t("submittedOn", { date: formatDate(result.submittedAt, locale) })}
-        </p>
-        <ProgressBar
-          percent={result.score ?? 0}
-          label={t("resultTitle")}
-          className="mt-4"
-        />
-        <div className="mt-5 flex flex-wrap gap-2">
-          <StartButton quiz={quiz} retake />
-          <Link href={coursePath(quiz)} className={btnSecondary}>
-            {t("back")}
-          </Link>
+    <div className="space-y-12">
+      <section
+        aria-labelledby="result-title"
+        className="flex flex-col gap-6 rounded-3xl bg-primary-soft p-6 sm:flex-row sm:items-center sm:p-8"
+      >
+        <div className="shrink-0 text-center sm:border-e sm:border-border-strong sm:pe-8">
+          <p className="text-6xl font-light text-primary tabular-nums sm:text-8xl rtl:font-normal">
+            {result.score ?? 0}%
+          </p>
+          <p className="mt-1 text-sm font-bold text-ink">
+            {t("scoreSummary", {
+              correct: result.correctCount,
+              total: result.total,
+            })}
+          </p>
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 id="result-title" className="font-display text-3xl text-ink">
+            {t("resultTitle")}
+          </h2>
+          <p className="mt-1 text-base text-ink-soft">
+            {t("submittedOn", { date: formatDate(result.submittedAt, locale) })}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <StartButton quiz={quiz} retake />
+            <Button kind="outline" href={coursePath(quiz)}>
+              {t("back")}
+            </Button>
+          </div>
         </div>
       </section>
 
       <AiFeedback quiz={quiz} result={result} />
 
-      <ol className="space-y-3">
-        {result.items.map((item, i) => (
-          <li
-            key={item.questionId ?? i}
-            className={cx(
-              card,
-              "border-s-4",
-              item.isCorrect ? "border-s-success" : "border-s-danger",
-            )}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-[12px] font-medium text-ink-muted">
-                {t("questionOf", { n: i + 1, total: result.total })}
-                {" · "}
-                {tq(`types.${item.type}`)}
-              </p>
-              <span
-                className={cx(
-                  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold",
-                  item.isCorrect
-                    ? "bg-success/15 text-success"
-                    : "bg-danger/10 text-danger",
-                )}
-              >
-                {item.isCorrect ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                {item.isCorrect ? t("correct") : t("incorrect")}
+      <section className="space-y-2">
+        <SectionHead
+          title={t("answersTitle")}
+          meta={t("scoreSummary", {
+            correct: result.correctCount,
+            total: result.total,
+          })}
+        />
+        <ol className="divide-y divide-border">
+          {result.items.map((item, i) => (
+            <li
+              key={item.questionId ?? i}
+              className={cx(
+                "flex gap-4 px-2 py-5 sm:gap-5",
+                !item.isCorrect && "rounded-2xl bg-warm-50 px-4",
+              )}
+            >
+              <span className="w-8 shrink-0 text-3xl leading-none font-light text-ink-muted tabular-nums rtl:font-normal">
+                {i + 1}
               </span>
-            </div>
-            <QuizText
-              text={item.text}
-              className="mt-2 text-[15px] font-semibold break-words text-ink"
-            />
-            <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-              <div className="rounded-xl bg-paper-sunken px-3 py-2">
-                <dt className="text-[12px] text-ink-muted">
-                  {t("yourAnswer")}
-                </dt>
-                <dd
-                  dir="auto"
-                  className={cx(
-                    "mt-0.5 break-words",
-                    item.answer ? "text-ink" : "text-ink-faint italic",
-                  )}
-                >
-                  {item.answer ? (
-                    <QuizText as="span" text={item.answer} />
-                  ) : (
-                    t("noAnswer")
-                  )}
-                </dd>
-              </div>
-              {!item.isCorrect ? (
-                <div className="rounded-xl bg-success/10 px-3 py-2">
-                  <dt className="text-[12px] text-ink-muted">
-                    {t("correctAnswer")}
-                  </dt>
-                  <dd dir="auto" className="mt-0.5 break-words text-ink">
-                    <QuizText as="span" text={item.correctAnswer} />
-                  </dd>
+              {item.isCorrect ? (
+                <CheckCircle2
+                  className="h-7 w-7 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+              ) : (
+                <XCircle
+                  className="h-7 w-7 shrink-0 text-danger"
+                  aria-hidden="true"
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Tag tone={item.isCorrect ? "green" : "danger"}>
+                    {item.isCorrect ? (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {item.isCorrect ? t("correct") : t("incorrect")}
+                  </Tag>
+                  <span className="text-sm text-ink-muted">
+                    {tq(`types.${item.type}`)}
+                  </span>
                 </div>
-              ) : null}
-            </dl>
-            {!item.isCorrect && result.feedback?.notes?.[item.questionId] ? (
-              <QuestionNote text={result.feedback.notes[item.questionId]} />
-            ) : null}
-          </li>
-        ))}
-      </ol>
+                <QuizText
+                  text={item.text}
+                  className="mt-2 text-lg font-bold break-words text-ink"
+                />
+                <dl className="mt-2 space-y-1 text-base">
+                  <div className="flex flex-wrap gap-x-2">
+                    <dt className="text-sm text-ink-muted">
+                      {t("yourAnswer")}
+                    </dt>
+                    <dd
+                      dir="auto"
+                      className={cx(
+                        "min-w-0 break-words",
+                        item.answer
+                          ? item.isCorrect
+                            ? "text-ink"
+                            : "font-bold text-ink"
+                          : "text-ink-muted italic",
+                      )}
+                    >
+                      {item.answer ? (
+                        <QuizText as="span" text={item.answer} />
+                      ) : (
+                        t("noAnswer")
+                      )}
+                    </dd>
+                  </div>
+                  {!item.isCorrect ? (
+                    <div className="flex flex-wrap gap-x-2">
+                      <dt className="text-sm text-ink-muted">
+                        {t("correctAnswer")}
+                      </dt>
+                      <dd
+                        dir="auto"
+                        className="min-w-0 font-bold break-words text-primary"
+                      >
+                        <QuizText as="span" text={item.correctAnswer} />
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+                {!item.isCorrect &&
+                result.feedback?.notes?.[item.questionId] ? (
+                  <QuestionNote text={result.feedback.notes[item.questionId]} />
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {hasShortAnswers ? (
-        <p className="text-[12px] text-ink-muted">{t("shortAnswerNote")}</p>
+        <p className="text-sm text-ink-muted">{t("shortAnswerNote")}</p>
       ) : null}
     </div>
   );

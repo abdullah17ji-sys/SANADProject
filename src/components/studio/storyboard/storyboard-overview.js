@@ -15,7 +15,7 @@ import {
 } from "@/components/studio/storyboard/storyboard-ui";
 
 const primary = "btn-dark";
-const small = cx(btnSecondary, "h-9 rounded-full px-3.5 text-[13px]");
+const small = cx(btnSecondary, "h-9 rounded-full px-3.5 text-sm");
 
 /** Display status of a row: no content yet, an interrupted run, or the stored status. */
 function displayStatus(row, running, now) {
@@ -106,7 +106,7 @@ export function StoryboardOverview({ projectId, language, aiConfigured, modules,
 
   return (
     <div className="space-y-6">
-      <section className="shadow-soft overflow-hidden rounded-[2rem] border border-border bg-paper-raised">
+      <section className="shadow-soft overflow-hidden rounded-3xl border border-border bg-paper-raised">
         <div className="flex flex-wrap items-start justify-between gap-6 p-6 sm:p-8">
           <div className="flex min-w-0 items-start gap-4">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warm-50 text-warm-800">
@@ -176,7 +176,7 @@ export function StoryboardOverview({ projectId, language, aiConfigured, modules,
       ) : null}
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center rounded-[2rem] border border-dashed border-border bg-paper-raised px-6 py-14 text-center">
+        <div className="flex flex-col items-center rounded-3xl border border-dashed border-border bg-paper-raised px-6 py-14 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-warm-50 text-warm-800">
             <Film className="h-5 w-5" aria-hidden="true" />
           </span>
@@ -188,7 +188,7 @@ export function StoryboardOverview({ projectId, language, aiConfigured, modules,
         </div>
       ) : (
         groups.map((group) => (
-          <section key={group.key} className="shadow-soft overflow-hidden rounded-[2rem] border border-border bg-paper-raised">
+          <section key={group.key} className="shadow-soft overflow-hidden rounded-3xl border border-border bg-paper-raised">
             {group.title ? (
               <h3 className="border-b border-border/60 px-6 py-4 font-display text-lg leading-tight text-ink" lang={language}>
                 {group.title}

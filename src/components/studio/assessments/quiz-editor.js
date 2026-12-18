@@ -330,7 +330,7 @@ function QuestionCard({ index, count, question: q, language, open, errors, onTog
           </span>
         </button>
         <div className="flex shrink-0 items-center">
-          <button type="button" className={iconBtn} disabled={index === 0} onClick={() => onMove(-1)} aria-label={t("moveUp")} title={t("moveUp")}>
+          <button type="button" className={iconBtn} disabled={index === 0} onClick={() => onMove(-1)} aria-label={t("moveUp", { n: index + 1 })} title={t("moveUp", { n: index + 1 })}>
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
@@ -338,12 +338,12 @@ function QuestionCard({ index, count, question: q, language, open, errors, onTog
             className={iconBtn}
             disabled={index === count - 1}
             onClick={() => onMove(1)}
-            aria-label={t("moveDown")}
-            title={t("moveDown")}
+            aria-label={t("moveDown", { n: index + 1 })}
+            title={t("moveDown", { n: index + 1 })}
           >
             <ArrowDown className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button type="button" className={iconBtn} onClick={onToggle} aria-label={open ? t("collapse") : t("expand")}>
+          <button type="button" className={iconBtn} onClick={onToggle} aria-label={open ? t("collapse", { n: index + 1 }) : t("expand", { n: index + 1 })}>
             <ChevronDown className={cx("h-4 w-4 transition-transform", open && "rotate-180")} aria-hidden="true" />
           </button>
         </div>
@@ -534,7 +534,7 @@ function QuestionCard({ index, count, question: q, language, open, errors, onTog
                   type="button"
                   autoFocus
                   onClick={onRemove}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                   {t("remove")}

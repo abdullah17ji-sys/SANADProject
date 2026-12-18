@@ -26,7 +26,7 @@ function inline(text, keyPrefix, { onCite, citedSet, citeLabel }) {
           key={`${keyPrefix}-c${i}`}
           type="button"
           onClick={() => onCite?.(n)}
-          className="mx-0.5 inline-flex h-[1.15rem] min-w-[1.15rem] -translate-y-px items-center justify-center rounded-md bg-primary/10 px-1 align-middle text-[11px] font-semibold text-primary tabular-nums hover:bg-primary/20"
+          className="mx-0.5 inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-warm px-1.5 align-middle text-sm leading-none font-bold text-warm-foreground tabular-nums hover:brightness-95"
           aria-label={citeLabel ? citeLabel(n) : String(n)}
         >
           {n}
@@ -34,7 +34,7 @@ function inline(text, keyPrefix, { onCite, citedSet, citeLabel }) {
       ) : (
         <span
           key={`${keyPrefix}-c${i}`}
-          className="mx-0.5 inline-flex h-[1.15rem] min-w-[1.15rem] items-center justify-center rounded-md bg-paper-sunken px-1 align-middle text-[11px] text-ink-muted tabular-nums"
+          className="mx-0.5 inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-paper-sunken px-1.5 align-middle text-sm leading-none text-ink-muted tabular-nums"
         >
           {n}
         </span>
@@ -56,14 +56,14 @@ function bold(text, keyPrefix) {
     if (match.index > last) out.push(text.slice(last, match.index));
     out.push(
       match[1] != null ? (
-        <strong key={`${keyPrefix}-b${i++}`} className="font-semibold text-ink">
+        <strong key={`${keyPrefix}-b${i++}`} className="font-bold text-ink">
           {match[1]}
         </strong>
       ) : (
         <code
           key={`${keyPrefix}-b${i++}`}
           dir="ltr"
-          className="rounded bg-paper-sunken px-1 py-0.5 font-mono text-[13px] text-ink"
+          className="rounded-lg bg-paper-sunken px-1.5 py-0.5 font-mono text-sm text-ink"
         >
           {match[2]}
         </code>
@@ -83,7 +83,7 @@ export function AnswerText({ text, citations = [], onCite, citeLabel }) {
   };
 
   return (
-    <div className="space-y-3 text-[15px] leading-7 text-ink-soft">
+    <div className="space-y-3 text-base leading-8 text-ink">
       {toBlocks(text).map((block, bi) => {
         if (block.type === "list") {
           const List = block.ordered ? "ol" : "ul";

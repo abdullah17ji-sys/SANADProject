@@ -58,7 +58,7 @@ export function QuizPreview({ quiz }) {
           <div className="min-w-0 flex-1">
             <p className="font-display text-3xl leading-none text-ink tabular-nums">{t("percent", { value: score.percent })}</p>
             <p className="mt-1 text-sm text-ink-soft">
-              {score.passed ? t("passed") : t("notPassed")} · {t("correctCount", { correct: score.correct, total: score.total })}
+              {score.passed ? t("passed") : t("notPassed")} - {t("correctCount", { correct: score.correct, total: score.total })}
             </p>
           </div>
           <button type="button" className={ghostBtn} onClick={retake}>
@@ -86,7 +86,7 @@ export function QuizPreview({ quiz }) {
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-paper-sunken text-xs font-semibold text-ink-soft">
                     {i + 1}
                   </span>
-                  <QuizText as="span" text={q.prompt} className="min-w-0 flex-1 text-[15px] font-medium leading-relaxed text-ink" />
+                  <QuizText as="span" text={q.prompt} className="min-w-0 flex-1 text-base font-medium leading-relaxed text-ink" />
                   {submitted ? <DifficultyBadge difficulty={q.difficulty} /> : null}
                 </legend>
                 <div className={cx("mt-3 grid gap-2 ps-10", q.type === "true_false" && "sm:grid-cols-2")}>

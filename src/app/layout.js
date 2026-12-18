@@ -1,4 +1,9 @@
-import { Geist_Mono } from "next/font/google";
+import {
+  Alexandria,
+  Geist_Mono,
+  Host_Grotesk,
+  Readex_Pro,
+} from "next/font/google";
 import "./globals.css";
 import { LocaleProvider } from "@/components/locale-provider";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -9,6 +14,27 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// Host Grotesk: English. Readex Pro: Arabic body. Alexandria: Arabic display headings.
+// The Arabic fonts preload only their Arabic subset. globals.css orders the stacks so
+// Arabic glyphs in English pages reach Readex Pro / Alexandria, not the Arial fallback.
+const hostGrotesk = Host_Grotesk({
+  variable: "--font-host-grotesk",
+  subsets: ["latin"],
+});
+const readexPro = Readex_Pro({
+  variable: "--font-readex-pro",
+  subsets: ["arabic"],
+});
+// Headings only, so it is not preloaded on every route.
+const alexandria = Alexandria({
+  variable: "--font-alexandria",
+  subsets: ["arabic"],
+  preload: false,
+});
+const fontVariables = [geistMono, hostGrotesk, readexPro, alexandria]
+  .map((font) => font.variable)
+  .join(" ");
 
 export const metadata = {
   title: "SANAD",
@@ -30,7 +56,7 @@ export default function RootLayout({ children }) {
     <html
       lang={defaultLocale}
       dir={localeDirections[defaultLocale]}
-      className={`${geistMono.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
       // THEME_INIT_SCRIPT below adds the `dark` class to this element before
       // React hydrates, so its class list intentionally differs from what the
       // server rendered. This is the only element that mismatch applies to.

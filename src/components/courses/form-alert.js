@@ -28,7 +28,7 @@ export function FormAlert({
     <div
       role="alert"
       aria-live="assertive"
-      className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+      className="rounded-lg border-s-4 border-danger bg-danger/10 px-4 py-3 text-base text-ink"
     >
       {t("errors." + (known.includes(error) ? error : "unknown"))}
     </div>

@@ -21,145 +21,77 @@
     "studentLogin": "Student login",
     "menu": "Menu",
     "hero": {
-      "headline": "The smart platform for",
-      "highlight": "learning academies",
+      "eyebrow": "The smart platform for learning academies",
       "description": "Build your academy with your own brand, an AI tutor that answers your students, and ready-made quizzes and plans. Everything in one place, in Arabic.",
-      "primaryCta": "Create your academy for free!",
-      "mockup": {
-        "title": "Your courses",
-        "domain": "yourname.sanad.app",
-        "tabs": ["Overview", "Instructor", "Topics", "Reviews"],
-        "activeTab": 2,
-        "buy": "Buy",
-        "courses": [
-          {
-            "type": "Course",
-            "count": "8 units",
-            "ribbon": "Most popular",
-            "title": "Modern Teaching Academy",
-            "subtitle": "A complete curriculum for teachers",
-            "rating": "4.9",
-            "price": "23",
-            "oldPrice": "39"
-          },
-          {
-            "type": "Path",
-            "count": "12 lessons",
-            "ribbon": "Full path",
-            "title": "Build Your Professional Academy",
-            "subtitle": "From idea to launch",
-            "rating": "4.9",
-            "price": "109",
-            "oldPrice": "351"
-          },
-          {
-            "type": "Workshop",
-            "count": "6 sessions",
-            "ribbon": "Interactive",
-            "title": "Design an Engaging Learning Experience",
-            "subtitle": "Interactive tools & content",
-            "rating": "4.9",
-            "price": "97",
-            "oldPrice": "249"
-          }
-        ],
-        "lesson": {
-          "badge": "Free",
-          "caption": "An overview of your new academy",
-          "title": "Welcome lesson",
-          "items": [
-            "Academy overview",
-            "Lesson 1 · Building your brand",
-            "Lesson 2 · Uploading content"
-          ],
-          "cta": "Start now"
-        }
+      "cta": "Create your academy for free!",
+      "preview": {
+        "course": "Course",
+        "free": "Free",
+        "join": "Join",
+        "viewCourse": "View course",
+        "c1Title": "أساسيات التخطيط الدرسي",
+        "c1Sub": "خطة درس متكاملة خطوة بخطوة",
+        "c2Title": "التقويم من أجل التعلم",
+        "c2Sub": "التقويم التكويني لتحسين التعلم",
+        "c3Title": "إدارة الصف الحديث",
+        "c3Sub": "بيئة صفية إيجابية ومنظمة",
+        "certLabel": "Course certificate",
+        "certTitle": "Certificate of Completion",
+        "certNote": "This certificate is valid and was issued by SANAD."
       }
     },
+    "plan": {
+      "eyebrow": "For your students",
+      "title": "Every student gets a week they can actually follow.",
+      "body": "Sanad turns your lessons, quizzes and live sessions into a daily plan. It covers what each student hasn't finished, the quizzes they haven't passed, and the topics their quiz feedback asked them to review.",
+      "weekHours": "3 hours this week, over 4 days.",
+      "today": "Today",
+      "liveTitle": "Q&A with your teacher",
+      "liveTime": "7:00 pm, {minutes}",
+      "lesson1": "مفهوم التقويم من أجل التعلم",
+      "lesson2": "أدوات التقويم التكويني السريع",
+      "lesson3": "التغذية الراجعة الفعالة",
+      "quiz": "اختبار: أدوات التقويم التكويني",
+      "lesson4": "بناء سلالم التقدير (الروبريك)",
+      "caption": "An example week. Each student's plan is built from your own course and their progress in it."
+    },
+    "steps": {
+      "eyebrow": "For you, the teacher",
+      "title": "From your files to a working academy in three steps.",
+      "s1Title": "Upload what you already teach",
+      "s1Body": "PDFs, slides, documents, images or video. Sanad reads your PDFs and slides so the assistant can cite the exact page.",
+      "s2Title": "Sanad prepares the study tools",
+      "s2Body": "Quizzes and flashcards from your material, and a study plan for each student. Generated quizzes stay drafts until you publish them.",
+      "s3Title": "Students join, you watch progress",
+      "s3Body": "See where they stop, how quizzes go, and who has earned a certificate."
+    },
+    "closing": {
+      "title": "Your address is waiting",
+      "note": "Free to start. Your first course can be live today."
+    },
     "footer": {
-      "tagline": "The smart learning platform · Arabic-first · Made in Saudi Arabia.",
-      "location": "Kingdom of Saudi Arabia",
-      "newsletter": {
-        "eyebrow": "Stay with us",
-        "text": "Tips for teachers and platform updates, once a week.",
-        "placeholder": "Your email",
-        "submit": "Subscribe"
-      },
-      "groups": [
-        {
-          "title": "Platform",
-          "links": [
-            {
-              "label": "Home",
-              "href": "/"
-            },
-            {
-              "label": "Blog",
-              "href": "/blog"
-            },
-            {
-              "label": "Terms & Conditions",
-              "href": "/terms"
-            },
-            {
-              "label": "FAQ",
-              "href": "/faq"
-            }
-          ]
-        },
-        {
-          "title": "Creators",
-          "links": [
-            {
-              "label": "Start your academy",
-              "href": "/register"
-            },
-            {
-              "label": "Log in",
-              "href": "/login"
-            },
-            {
-              "label": "Getting started",
-              "href": "/guide"
-            }
-          ]
-        },
-        {
-          "title": "Company",
-          "links": [
-            {
-              "label": "About us",
-              "href": "/about"
-            },
-            {
-              "label": "Contact",
-              "href": "/contact"
-            },
-            {
-              "label": "Privacy",
-              "href": "/privacy"
-            }
-          ]
-        }
-      ],
-      "copyright": "© {year} SANAD. All rights reserved.",
-      "social": {
-        "youtube": "YouTube",
-        "instagram": "Instagram",
-        "x": "X"
-      }
+      "tagline": "SANAD, the Arabic-first platform for teaching academies. Made in Saudi Arabia."
     }
   },
   "Auth": {
-    "forgotPassword": "Forgot password?",
-    "title": "Sign in to SANAD",
-    "welcomeBack": "Welcome back",
-    "welcomeBackSubtitle": "Sign in to your SANAD account",
-    "noAccount": "Don't have an account?",
-    "createAccount": "Create one",
+    "noAccount": "New to SANAD?",
+    "createAccount": "Create an account",
+    "signInTitle": "Sign in",
+    "signInSubtitle": "One account for academy owners and students.",
+    "getCodeBy": "or get a code by",
+    "changeEmail": "Use another email",
+    "changePhone": "Use another number",
+    "checkEmail": "Check your email",
+    "checkWhatsapp": "Check WhatsApp",
+    "codeSentBefore": "We sent a code to",
+    "codeSentAfter": ". It works for 5 minutes.",
+    "didntGetIt": "Didn't get it?",
+    "resendAfter": "Resend in {time}",
+    "spamHint": "Check your spam folder, or switch to WhatsApp.",
+    "whatsappHint": "Make sure this number uses WhatsApp, or switch to email.",
+    "legal": "By continuing you agree to the Terms and Privacy policy.",
     "subtitle": "No password needed. We will send you a one-time code.",
     "continueWithGoogle": "Continue with Google",
-    "dividerOr": "or",
     "channelEmail": "Email",
     "channelWhatsapp": "WhatsApp",
     "emailLabel": "Email address",
@@ -167,16 +99,12 @@
     "phoneLabel": "Mobile number",
     "phonePlaceholder": "05XXXXXXXX",
     "phoneHint": "Saudi mobile numbers only.",
-    "sendCode": "Send code",
+    "sendCode": "Send me a code",
     "sending": "Sending...",
-    "codeTitle": "Enter the code",
-    "codeSentTo": "We sent your verification code to {contact}",
     "codeLabel": "Verification code",
-    "verify": "Verify and sign in",
+    "verify": "Sign in",
     "verifying": "Verifying...",
     "resend": "Resend code",
-    "resendIn": "Resend in {seconds}s",
-    "changeContact": "Use a different contact",
     "signOut": "Sign out",
     "dashboard": "Dashboard",
     "errors": {
@@ -220,55 +148,31 @@
       }
     },
     "panels": {
+      "codeHeadline": "One code and you're in.",
       "default": {
-        "headline": "Build your academy.",
-        "highlight": "Teach anywhere.",
-        "subline": "One platform for your courses, your students, and an AI tutor that never sleeps.",
-        "points": [
-          "Your own academy, under your own brand",
-          "An AI tutor that answers your students",
-          "Ready-made quizzes, plans and certificates"
-        ],
-        "footnote": "Arabic-first · Made in Saudi Arabia"
+        "headline": "Pick up where you left off.",
+        "subline": "Your lessons, plan and quizzes are where you left them. Owners land in their dashboard."
       },
       "student": {
-        "headline": "Learn from the best.",
-        "highlight": "Anytime, anywhere.",
-        "subline": "Arabic courses you choose, with an AI tutor ready whenever you are.",
-        "points": [
-          "High-quality Arabic courses",
-          "An AI tutor that answers instantly",
-          "Track your progress and earn your certificate"
-        ],
-        "footnote": "Arabic-first · Made in Saudi Arabia"
+        "headline": "Pick up where you left off.",
+        "subline": "Your lessons, plan and quizzes are where you left them."
       },
       "instructor": {
         "headline": "Build your academy.",
-        "highlight": "Teach from anywhere.",
-        "subline": "One platform for your courses and students, plus an AI tutor that never sleeps.",
-        "points": [
-          "Your own academy, your own brand",
-          "An AI tutor that answers your students",
-          "Quizzes, plans and certificates built in"
-        ],
-        "footnote": "Arabic-first · Made in Saudi Arabia"
+        "subline": "Courses, students and an AI tutor that never sleeps, under your own brand."
       }
     },
     "roles": {
       "student": {
-        "title": "Start learning on SANAD",
-        "badge": "Student access"
+        "title": "Start learning on SANAD"
       },
       "instructor": {
-        "title": "Create your academy on SANAD",
-        "badge": "Instructor access"
+        "title": "Create your academy on SANAD"
       }
     },
     "academyPanel": {
       "headline": "Sign in to {academy}",
-      "subline": "Your courses, materials, quizzes and certificates from this academy, in one place.",
-      "separate": "This academy has its own sign-in. Use the same SANAD account; signing in or out here doesn't affect other academies.",
-      "footnote": "Powered by SANAD"
+      "subline": "Your courses, materials, quizzes and certificates from this academy, in one place."
     }
   },
   "Dashboard": {
@@ -301,13 +205,21 @@
       "certificates": "Certificates",
       "collapse": "Collapse sidebar",
       "expand": "Expand sidebar",
-      "poweredBy": "Powered by"
+      "poweredBy": "Powered by",
+      "navLabel": "Main menu",
+      "viewPublicPage": "View public page"
     },
     "soon": "Soon",
     "search": "Search courses and materials",
     "notifications": "Notifications",
+    "notificationsUnread": "Notifications, {count} unread",
+    "menu": "Menu",
+    "skipToContent": "Skip to content",
     "create": "Create",
-    "openNav": "Open menu",
+    "closeNav": "Close menu",
+    "studentNav": {
+      "label": "Main menu"
+    },
     "createMenu": {
       "course": {
         "title": "New course",
@@ -448,17 +360,23 @@
       "notFoundTitle": "Academy not found",
       "notFoundBody": "This academy doesn't exist or isn't public.",
       "home": "Back to home",
-      "joinTitle": "Join {name} as a student",
-      "joinBody": "Create a free account or sign in to enroll in its courses. You'll come straight back here.",
-      "joinCta": "Join as a student"
+      "signIn": "Sign in",
+      "onSanad": "An academy on SANAD",
+      "statCourses": "Courses",
+      "statFree": "Free",
+      "coursesMeta": "{count, plural, one {# course} other {# courses}}, {free} free",
+      "joinFree": "Join free",
+      "viewCourse": "View course",
+      "certTitle": "Finish a course, get a certificate anyone can check.",
+      "certBody": "Every certificate has its own link, so an employer or school can confirm it in one click.",
+      "certSample": "Sample",
+      "certHeading": "Certificate of completion",
+      "certName": "Student name",
+      "certIssued": "Issued on completion",
+      "certVerify": "Verified",
+      "runsOn": "This academy runs on SANAD"
     },
     "page": {
-      "breadcrumb": "Breadcrumb",
-      "home": "Home",
-      "eyebrow": "Academy",
-      "manage": "Manage",
-      "myAcademy": "my academy",
-      "description": "Update your academy's identity, public page and settings in one place.",
       "visit": "Visit public page",
       "public": "Public",
       "private": "Private",
@@ -468,10 +386,7 @@
       "published": "Published",
       "students": "Students",
       "detailsTitle": "Academy details",
-      "detailsBody": "Name, address, description, logo and cover.",
-      "advancedTitle": "Advanced settings",
-      "advancedBody": "Contact details, policies, maintenance and team.",
-      "allSettings": "All settings"
+      "detailsBody": "Name, address, description, logo and cover."
     }
   },
   "Overview": {
@@ -479,11 +394,10 @@
     "titleWithAcademy": "Overview of {name}",
     "subtitle": "Your students, enrollments, and course performance at a glance.",
     "greeting": "Welcome back, {name}",
-    "create": "Create",
+    "allCourses": "All courses",
+    "allStudents": "All students",
     "academy": {
       "manage": "Manage academy",
-      "upgrade": "Upgrade",
-      "soon": "Soon",
       "status": {
         "active": "Active",
         "hidden": "Hidden",
@@ -515,19 +429,10 @@
       "revenue": "Estimated total revenue",
       "revenueHint": "Based on course prices",
       "newStudents": "New students this month",
-      "newStudentsHint": "Compared to last month",
       "enrolled": "Enrolled students",
-      "enrolledHint": "Compared to last month",
+      "enrollmentsHint": "{count, plural, =0 {No enrollments} one {# enrollment across courses} other {# enrollments across courses}}",
       "courses": "Courses",
       "coursesHint": "{published} published, {draft} draft"
-    },
-    "courseStatus": {
-      "title": "Course status",
-      "subtitle": "Published vs. drafts",
-      "empty": "No data",
-      "published": "Published",
-      "draft": "Draft",
-      "archived": "Archived"
     },
     "trend": {
       "title": "Enrollment growth",
@@ -535,8 +440,6 @@
       "thisWeek": "{count, plural, =0 {No enrollments this week} one {# enrollment this week} other {# enrollments this week}}"
     },
     "metrics": {
-      "uniqueStudents": "Unique students",
-      "uniqueStudentsHint": "Students enrolled across your courses",
       "avgQuizScore": "Average quiz scores",
       "avgQuizScoreHint": "No attempts yet",
       "materialsCompletion": "Materials completion rate",
@@ -548,15 +451,8 @@
       "emptyTitle": "No attempts yet",
       "emptyBody": "Create a quiz and wait for student attempts."
     },
-    "topCourses": {
-      "title": "Best performing courses",
-      "subtitle": "Most enrolled courses",
-      "emptyTitle": "No enrollments yet",
-      "emptyBody": "Create a course and its performance will show up here once students join."
-    },
     "recentEnrollments": {
       "title": "Recent enrollments",
-      "subtitle": "The latest students who joined your courses",
       "emptyTitle": "No enrollments yet",
       "emptyBody": "Once your first student enrolls, they'll show up here."
     }
@@ -565,10 +461,10 @@
     "breadcrumb": "Breadcrumb",
     "home": "Home",
     "courses": "Courses",
-    "badge": "Course",
     "free": "Free",
     "createdOn": "Created {date}",
     "uploadMaterial": "Upload material",
+    "viewAsStudent": "View as student",
     "tabsLabel": "Course sections",
     "tabs": {
       "overview": "Overview",
@@ -736,9 +632,8 @@
     "surveyNote": "Course surveys are anonymous, so individual survey answers are never shown."
   },
   "Settings": {
-    "eyebrow": "Settings",
-    "title": "Academy settings",
-    "subtitle": "Manage your account, academy, team, billing and integrations in one place.",
+    "title": "Settings",
+    "subtitle": "Your account, and how your academy runs.",
     "titleStudent": "Account settings",
     "subtitleStudent": "Manage your profile, sign-in and notifications.",
     "navLabel": "Settings sections",
@@ -841,7 +736,7 @@
       "title": "Your profile",
       "body": "Your name is shown to students and on certificates you issue.",
       "name": "Full name",
-      "nameError": "Enter your name (2–80 characters).",
+      "nameError": "Enter your name (2 to 80 characters).",
       "email": "Email",
       "phone": "Phone",
       "contactHint": "Your sign-in details can't be changed here.",
@@ -857,7 +752,11 @@
         "photo_type": "Choose a PNG, JPG or WebP image.",
         "photo_size": "The photo must be 2 MB or smaller.",
         "upload_failed": "We couldn't save your photo. Please try again."
-      }
+      },
+      "nameHintStudent": "Write it the way you want it on certificates.",
+      "previewTitle": "How your name will look",
+      "previewCertificate": "Certificate of completion",
+      "previewNote": "Certificates you've already earned keep the name they were issued with."
     },
     "security": {
       "password": {
@@ -865,7 +764,7 @@
         "body": "Set or update your SANAD password. This does not change your Google password or replace the existing code/Google sign-in methods.",
         "newPassword": "New password",
         "confirmPassword": "Confirm new password",
-        "hint": "Use 8–128 characters. Spaces are preserved.",
+        "hint": "Use 8 to 128 characters. Spaces are kept.",
         "update": "Update password",
         "saving": "Updating…",
         "success": "Your SANAD password has been updated.",
@@ -883,7 +782,7 @@
         "newLink": "Request a new recovery link",
         "backToLogin": "Back to sign in",
         "errors": {
-          "passwordLength": "Enter a password of 8–128 characters and confirm it.",
+          "passwordLength": "Enter a password of 8 to 128 characters and confirm it.",
           "mismatch": "The passwords do not match.",
           "signedOut": "Sign in again before changing your password.",
           "phoneUnsupported": "Password management is unavailable for phone-linked accounts because WhatsApp sign-in replaces the underlying password. Continue using your one-time code.",
@@ -896,20 +795,25 @@
           "resetFailed": "The reset could not be completed. Request a new recovery link before trying again."
         }
       },
-      "signInTitle": "Sign-in",
+      "signInTitle": "Ways to sign in",
       "signInBody": "How you access your account.",
-      "method": "Method",
-      "account": "Account",
       "oneTimeCode": "One-time code",
       "noPassword": "SANAD sign-in continues to use a one-time code or your Google account. Supported email accounts can manage a separate SANAD password below.",
-      "sessionsTitle": "Active sessions",
-      "sessionsBody": "Where you're signed in right now.",
+      "sessionsTitle": "Where you're signed in",
+      "sessionsBody": "The browser you're using now.",
       "thisDevice": "This browser",
       "signedInOn": "Signed in {date}",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "on": "On",
+      "current": "Current",
+      "providers": {
+        "email": "Email",
+        "phone": "WhatsApp code",
+        "google": "Google"
+      }
     },
     "notifications": {
-      "notice": "These choices save your account preferences. Saving them does not enable a notification delivery service.",
+      "notice": "These choices save your preferences. Email delivery isn't switched on yet.",
       "email": {
         "title": "Email notifications",
         "body": "Choose which activity you want to hear about."
@@ -953,9 +857,6 @@
     }
   },
   "AcademyStudents": {
-    "breadcrumb": "Breadcrumb",
-    "home": "Home",
-    "eyebrow": "Community",
     "title": "Students",
     "subtitle": "Every student enrolment across your courses in one place. Follow their progress and engagement.",
     "stats": {
@@ -980,6 +881,7 @@
     "emptyBody": "Students appear here once they join one of your courses.",
     "noResultsTitle": "No results",
     "noResultsBody": "No enrolment matches your search.",
+    "resultCount": "{count, plural, one {# student shown} other {# students shown}}",
     "unnamed": "Unnamed student",
     "quizzes": "{count, plural, one {# quiz} other {# quizzes}}",
     "progressOf": "{name}'s progress"
@@ -1004,6 +906,7 @@
     "emptyBody": "Students appear here once they join the course.",
     "noResultsTitle": "No results",
     "noResultsBody": "No student matches “{query}”.",
+    "resultCount": "{count, plural, one {# student shown} other {# students shown}}",
     "unnamed": "Unnamed student",
     "attempts": "{count, plural, =0 {No attempts} one {# attempt} other {# attempts}}",
     "avgScore": "Average score {score}%",
@@ -1029,6 +932,7 @@
       "materials": "{count, plural, =0 {No materials} one {# material} other {# materials}}",
       "students": "{count, plural, =0 {No students} one {# student} other {# students}}",
       "free": "Free",
+      "manage": "Manage",
       "emptyTitle": "No courses yet",
       "emptyBody": "Create your first course. It starts as a draft, so only you can see it until you publish it.",
       "emptyFilter": "No courses with this status."
@@ -1230,6 +1134,7 @@
       "progressTitle": "Your progress",
       "progressCount": "{done} of {total} materials done",
       "markDone": "Mark as done",
+      "lessonLabel": "Lesson {n}",
       "done": "Done",
       "markDoneAria": "Mark “{title}” as done",
       "markNotDoneAria": "“{title}” is done. Mark as not done"
@@ -1316,9 +1221,12 @@
     "questionOf": "Question {n} of {total}",
     "answeredCount": "{answered} of {total} answered",
     "timeLeft": "Time left",
+    "timeWarningFive": "Less than 5 minutes left.",
+    "timeWarningOne": "Less than 1 minute left. Your answers are sent when time runs out.",
     "timeUpSubmitting": "Time's up. Sending your answers…",
     "questionsNav": "Questions",
     "goTo": "Go to question {n}",
+    "goToAnswered": "Go to question {n}, answered",
     "answerPlaceholder": "Type your answer",
     "prev": "Previous",
     "next": "Next",
@@ -1328,6 +1236,7 @@
     "confirmSubmit": "Yes, submit",
     "keepAnswering": "Keep answering",
     "resultTitle": "Your score",
+    "answersTitle": "Your answers",
     "scoreSummary": "{correct} of {total} correct",
     "submittedOn": "Submitted {date}",
     "correct": "Correct",
@@ -1597,7 +1506,7 @@
       "subtitle": "Quizzes, surveys and certificates waiting for you",
       "certificateReady": "Your certificate is ready",
       "quizRetry": "Retake \"{quiz}\"",
-      "quizRetryDetail": "{course} · best {best}%, certificate needs {min}%",
+      "quizRetryDetail": "{course} - best {best}%, certificate needs {min}%",
       "quizNew": "Take \"{quiz}\"",
       "survey": "Rate the course",
       "more": "{count, plural, one {+# more} other {+# more}}",
@@ -1625,6 +1534,7 @@
     "shell": {
       "back": "My learning",
       "progress": "{percent}% done",
+      "progressLabel": "Course progress",
       "tabsLabel": "Course sections",
       "tabs": {
         "lessons": "Lessons",
@@ -1652,12 +1562,15 @@
       "placeholder": "Ask a question about the course…",
       "send": "Send question",
       "thinking": "Reading the course materials…",
+      "answerReady": "The answer is ready.",
       "sources": "Sources",
       "sourceN": "Source {n}",
       "page": "p. {page}",
-      "pages": "pp. {from}–{to}",
+      "pages": "pp. {from}-{to}",
       "remaining": "{count, plural, one {# question} other {# questions}} left today",
       "capReached": "You've used today's questions. You can ask again tomorrow.",
+      "dailyCap": "{count, plural, one {# question} other {# questions}} a day",
+      "checkAnswers": "Check important answers against the material.",
       "notReady": {
         "preparing": {
           "title": "The assistant is reading the materials",
@@ -1687,8 +1600,13 @@
       "previewNote": "Preview: you're seeing the assistant as your students do. Your questions aren't saved and don't count toward any limit."
     },
     "flashcards": {
-      "progressLabel": "Deck progress",
-      "summary": "{total, plural, one {# card} other {# cards}}: {known} learned, {review} to review",
+      "deckTitle": "This deck",
+      "ofCards": "of {total, plural, one {# card} other {# cards}}",
+      "stats": {
+        "cards": "cards",
+        "learned": "learned",
+        "review": "to review"
+      },
       "previewNote": "Preview: these are the cards your students study. Your marks aren't saved.",
       "preparing": "Making flashcards from {count, plural, one {# material} other {# materials}}. New cards appear here on their own.",
       "chooseMaterial": "Study cards from",
@@ -1708,7 +1626,7 @@
       "answer": "Answer",
       "tapToFlip": "Tap the card or press Space to see the answer",
       "showAnswer": "Show answer",
-      "showQuestion": "Show question",
+      "flip": "Flip card",
       "spaceKey": "Space",
       "reviewAgain": "Review again",
       "gotIt": "Got it",
@@ -1767,6 +1685,7 @@
       "previewNote": "Preview: as the course owner, this plan is only for you. Each student builds their own from their progress and quiz results.",
       "setupTitle": "Plan your study",
       "editTitle": "Change your plan",
+      "settingsTitle": "Your plan settings",
       "setupBody": "Tell us how much time you have. Your plan covers the lessons you haven't finished, quizzes you haven't passed yet, and the topics your quiz feedback asked you to review.",
       "hoursLabel": "Hours a week",
       "hoursValue": "{count, plural, one {# hour} other {# hours}} a week",
@@ -1788,7 +1707,6 @@
         "unknown": "The plan couldn't be built. Try again."
       },
       "title": "Your study plan",
-      "settingsLine": "{hours} hours a week over {days, plural, one {# day} other {# days}}.",
       "finishOn": "Last task on {date}.",
       "change": "Change plan",
       "progress": "{done} of {total} tasks done",
@@ -1800,8 +1718,6 @@
       "flashcardSession": "Flashcard review",
       "overdue": "Overdue",
       "minutes": "{count} min",
-      "markDone": "Mark “{title}” as done",
-      "markNotDone": "Mark “{title}” as not done",
       "kinds": {
         "material": "Lesson",
         "quiz": "Quiz",
@@ -1943,8 +1859,7 @@
       "didNotJoin": "Didn't join"
     },
     "student": {
-      "title": "Live sessions",
-      "subtitle": "Join your instructor live with video, screen sharing and chat.",
+      "next": "Next live session",
       "liveNow": "Live now",
       "join": "Join",
       "upcoming": "Upcoming",
@@ -2007,5 +1922,82 @@
     "courses": "{count, plural, one {# course} other {# courses}}",
     "teachPrompt": "Want to teach on SANAD?",
     "teachLink": "Create your academy"
+  },
+  "DevPrimitives": {
+    "title": "Primitives",
+    "intro": "Shared building blocks for the bold redesign. This page exists in development only.",
+    "language": "Language",
+    "english": "English",
+    "arabic": "العربية",
+    "sections": {
+      "buttons": "Buttons",
+      "pills": "Pills",
+      "tags": "Tags",
+      "sectionHead": "Section head",
+      "stats": "Stats row",
+      "progress": "Progress",
+      "edges": "Crenellated edge",
+      "states": "States"
+    },
+    "onGreen": "On green",
+    "studentNav": "Student menu",
+    "onLight": "On light",
+    "buttons": {
+      "gold": "Start lesson",
+      "green": "Save changes",
+      "outline": "Course outline",
+      "dark": "Copy link",
+      "disabled": "Not available"
+    },
+    "pills": {
+      "home": "Home",
+      "explore": "Explore",
+      "learning": "My learning",
+      "certificates": "Certificates",
+      "all": "All",
+      "published": "Published",
+      "drafts": "Drafts"
+    },
+    "tags": {
+      "published": "Published",
+      "draft": "Draft",
+      "lowScore": "Low - 3 attempts",
+      "newStudent": "New",
+      "live": "Live now",
+      "info": "PDF"
+    },
+    "sectionHead": {
+      "courses": "Courses",
+      "allCourses": "All courses",
+      "meta": "2 other courses"
+    },
+    "stats": {
+      "revenue": "Estimated total revenue",
+      "revenueHint": "Based on course prices",
+      "enrolments": "Enrolments",
+      "enrolmentsHint": "6 students in 3 courses",
+      "quiz": "Average quiz score",
+      "quizHint": "From 12 attempts",
+      "materials": "Materials completed",
+      "materialsHint": "Out of 15 materials"
+    },
+    "progress": {
+      "course": "Course progress",
+      "percentDone": "{percent}% done",
+      "question": "Question {current} of {total}",
+      "step": "Step {current} of {total}"
+    },
+    "states": {
+      "emptyTitle": "No courses yet",
+      "emptyBody": "Create your first course and it will show up here.",
+      "emptyAction": "New course",
+      "errorTitle": "The course was not saved",
+      "errorBody": "Check your connection, then try again.",
+      "retry": "Try again",
+      "toast": "Changes saved",
+      "dismiss": "Dismiss",
+      "showToast": "Show the toast",
+      "loading": "Loading courses"
+    }
   }
 }

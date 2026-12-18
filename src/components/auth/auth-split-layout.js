@@ -1,56 +1,39 @@
 "use client";
 
+import { createContext, useContext, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Check } from "lucide-react";
 import { useLocaleSwitcher } from "@/components/locale-provider";
+import { LanguageMenu } from "@/components/home/header";
+import { CrenellatedEdge } from "@/components/ui/crenellated-edge";
+import { portalBarColor } from "@/lib/design/portal-color";
+
+// The form tells the panel which step it is on, so the headline can follow it.
+const AuthStepContext = createContext(null);
+
+/** Called by the sign-in form: reports "contact" or "code" to the panel. */
+export function useReportAuthStep(step) {
+  const setStep = useContext(AuthStepContext);
+  useEffect(() => {
+    setStep?.(step);
+  }, [setStep, step]);
+}
+
+const PANELS = ["default", "student", "instructor"];
 
 /**
- * Two-pane auth shell: brand panel on the physical left, form on the right.
+ * Two-pane auth shell (Figma 56:2, 56:133): a green panel with a stepped edge at
+ * its inline end and the form beside it. The panel sits at the inline start, so
+ * it is on the right in Arabic (56:67). Phones get a short green band instead.
  *
- * The panel is kept on the physical left in BOTH directions. Under RTL a plain
- * flex row would put the first child on the right, so the row is reversed for
- * Arabic — the panel stays left while the text inside each pane keeps the
- * document's own direction.
+ * `variant` only changes the copy. It is decoration reflecting which door the
+ * visitor came through, never a permission: see academy-repository.js for what
+ * actually decides instructor access.
  *
- * Below `lg` the decorative panel is dropped entirely rather than stacked, so
- * phones go straight to the form instead of scrolling past artwork.
- *
- * `variant` only changes the artwork and copy. It is decoration reflecting
- * which door the visitor came through, never a permission — see
- * academy-repository.js for what actually decides instructor access.
- */
-const VARIANTS = {
-  default: {
-    bg: "bg-brand-dark",
-    accent: "text-warm",
-    check: "text-warm",
-    washOne: "from-warm-400/25 to-orange-500/10",
-    washTwo: "from-violet-500/20 to-transparent",
-  },
-  // Deep green, matching the "create your academy" hero button.
-  instructor: {
-    bg: "bg-brand-dark",
-    accent: "text-warm",
-    check: "text-warm",
-    washOne: "from-warm-400/30 to-orange-500/10",
-    washTwo: "from-emerald-400/20 to-transparent",
-  },
-  // Deliberately a different family from the instructor panel so the two doors
-  // are distinguishable at a glance.
-  student: {
-    bg: "bg-[#101826]",
-    accent: "text-sky-300",
-    check: "text-sky-300",
-    washOne: "from-sky-400/25 to-cyan-500/10",
-    washTwo: "from-indigo-500/25 to-transparent",
-  },
-};
-
-/**
- * `academy` ({ name, description, logoUrl, primaryColor }) turns the panel into that
- * academy's: on an academy's own site students sign in to the academy, not to SANAD.
+ * `academy` ({ name, description, logoUrl, primaryColor }) turns the panel into
+ * that academy's: on an academy's own site students sign in to the academy. Its
+ * colour tints the panel only when bar text stays readable on it.
  */
 export function AuthSplitLayout({
   children,
@@ -59,134 +42,111 @@ export function AuthSplitLayout({
 }) {
   const t = useTranslations("Auth");
   const tHome = useTranslations("Home");
-  const { locale } = useLocaleSwitcher();
-  const isRtl = locale === "ar";
+  const { locale, setLocale } = useLocaleSwitcher();
+  const [step, setStep] = useState("contact");
 
-  const theme = VARIANTS[variant] ?? VARIANTS.default;
-  const key = VARIANTS[variant] ? variant : "default";
-  const panel = "panels." + key;
-  const points = t.raw(panel + ".points");
+  const key = PANELS.includes(variant) ? variant : "default";
+  const accent = academy ? portalBarColor(academy.primaryColor) : null;
+  const surface = accent ? "" : "bg-surface-green";
+  const tint = accent ? { backgroundColor: accent } : undefined;
+  const edgeTint = accent ? { color: accent } : undefined;
+
+  const headline = academy
+    ? t("academyPanel.headline", { academy: academy.name || tHome("brand") })
+    : step === "code"
+      ? t("panels.codeHeadline")
+      : t(`panels.${key}.headline`);
+  const subline = academy
+    ? academy.description || t("academyPanel.subline")
+    : t(`panels.${key}.subline`);
 
   return (
-    <div
-      className={
-        "flex min-h-screen w-full " +
-        (isRtl ? "lg:flex-row-reverse" : "lg:flex-row")
-      }
-    >
-      {/* Brand panel — decorative, so it is hidden from assistive tech order
-          only by virtue of being purely presentational content. */}
-      <aside
-        className={
-          "relative hidden w-1/2 overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 " +
-          theme.bg
-        }
-      >
-        {/* Ambient wash, matching the landing hero */}
-        <div
-          aria-hidden="true"
-          className={
-            "pointer-events-none absolute start-[-6rem] -top-24 h-96 w-96 rounded-full bg-gradient-to-br blur-3xl " +
-            theme.washOne
-          }
-        />
-        <div
-          aria-hidden="true"
-          className={
-            "pointer-events-none absolute end-[-4rem] bottom-[-8rem] h-96 w-96 rounded-full bg-gradient-to-br blur-3xl " +
-            theme.washTwo
-          }
-        />
-
-        {academy ? (
-          <Link href="/" className="relative flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white text-lg font-bold text-ink">
-              {academy.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={academy.logoUrl}
-                  alt=""
-                  className="h-full w-full object-contain p-1"
-                />
-              ) : (
-                academy.name.slice(0, 1)
-              )}
-            </span>
-            <span
-              dir="auto"
-              className="text-lg font-semibold tracking-tight text-white"
-            >
-              {academy.name}
-            </span>
-          </Link>
-        ) : (
-          <Link href="/" className="relative flex items-center gap-2.5">
-            <Image
-              src="/logo.png"
-              alt=""
-              width={36}
-              height={36}
-              className="h-9 w-9"
-            />
-            <span className="text-lg font-semibold tracking-tight text-white">
-              {tHome("brand")}
-            </span>
-          </Link>
-        )}
-
-        {academy ? (
-          <div className="relative max-w-md">
-            <h2 className="text-4xl leading-tight font-semibold tracking-tight text-white">
-              {t("academyPanel.headline", { academy: academy.name })}
-            </h2>
-            <p
-              dir="auto"
-              className="mt-4 text-[15px] leading-relaxed text-white/70"
-            >
-              {academy.description || t("academyPanel.subline")}
-            </p>
-            <p className="mt-6 text-sm text-white/55">
-              {t("academyPanel.separate")}
-            </p>
+    <AuthStepContext.Provider value={setStep}>
+      <div className="flex min-h-screen w-full flex-col lg:flex-row">
+        {/* Phones and tablets: a short band with the brand, then the edge. */}
+        <div data-surface="green" className="lg:hidden">
+          <div style={tint} className={`${surface} px-5 pt-5 pb-3`}>
+            <Brand academy={academy} />
           </div>
-        ) : (
-          <div className="relative max-w-md">
-            <h2 className="text-4xl leading-tight font-semibold tracking-tight text-white">
-              {t(panel + ".headline")}{" "}
-              <span className={theme.accent}>{t(panel + ".highlight")}</span>
-            </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-white/60">
-              {t(panel + ".subline")}
-            </p>
+          <CrenellatedEdge style={edgeTint} />
+        </div>
 
-            <ul className="mt-8 flex flex-col gap-3.5">
-              {(Array.isArray(points) ? points : []).map((point) => (
-                <li
-                  key={point}
-                  className="flex items-start gap-3 text-sm text-white/75"
-                >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10">
-                    <Check
-                      className={"h-3 w-3 " + theme.check}
-                      aria-hidden="true"
-                    />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
+        <aside
+          data-surface="green"
+          className="sticky top-0 hidden h-dvh w-[44%] max-w-2xl shrink-0 lg:flex"
+        >
+          <div
+            style={tint}
+            className={`${surface} flex flex-1 flex-col justify-between p-12 text-on-green`}
+          >
+            <Brand academy={academy} />
+            <div className="max-w-md">
+              <p
+                dir="auto"
+                className="font-display text-5xl leading-[1.05] text-white xl:text-6xl"
+              >
+                {headline}
+              </p>
+              <p dir="auto" className="mt-5 text-lg leading-relaxed">
+                {subline}
+              </p>
+            </div>
           </div>
+          <CrenellatedEdge orientation="vertical" style={edgeTint} />
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col px-5 py-6 sm:px-10 lg:py-8">
+          <div className="flex justify-end">
+            <LanguageMenu locale={locale} setLocale={setLocale} />
+          </div>
+          <main className="flex flex-1 items-center justify-center py-10">
+            {children}
+          </main>
+          <p className="text-center text-sm text-ink-muted lg:text-start">
+            {t("legal")}
+          </p>
+        </div>
+      </div>
+    </AuthStepContext.Provider>
+  );
+}
+
+function Brand({ academy }) {
+  const tHome = useTranslations("Home");
+  if (!academy) {
+    return (
+      <Link href="/" className="flex w-fit items-center gap-2.5 rounded-full">
+        <Image
+          src="/logo.png"
+          alt=""
+          width={32}
+          height={32}
+          className="h-8 w-8 brightness-0 invert"
+        />
+        <span className="font-display text-xl text-white">
+          {tHome("brand")}
+        </span>
+      </Link>
+    );
+  }
+  const name = academy.name ?? "";
+  return (
+    <Link href="/" className="flex w-fit items-center gap-3 rounded-full">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-lg font-bold text-surface-green">
+        {academy.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={academy.logoUrl}
+            alt=""
+            className="h-full w-full object-contain p-1"
+          />
+        ) : (
+          <span aria-hidden="true">{Array.from(name)[0] ?? ""}</span>
         )}
-
-        <p className="relative text-xs text-white/35">
-          {academy ? t("academyPanel.footnote") : t(panel + ".footnote")}
-        </p>
-      </aside>
-
-      {/* Form pane */}
-      <main className="flex w-full items-center justify-center px-5 py-12 sm:px-8 lg:w-1/2">
-        {children}
-      </main>
-    </div>
+      </span>
+      <span dir="auto" className="font-display text-xl text-white">
+        {name || tHome("brand")}
+      </span>
+    </Link>
   );
 }

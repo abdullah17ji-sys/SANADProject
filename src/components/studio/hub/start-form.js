@@ -64,7 +64,7 @@ export function StartForm({ courses, configured }) {
   return (
     <section
       aria-labelledby="studio-start-title"
-      className="shadow-soft rounded-[2rem] border border-border bg-paper-raised p-6 sm:p-8"
+      className="shadow-soft rounded-3xl border border-border bg-paper-raised p-6 sm:p-8"
     >
       <div className="flex items-start gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-paper">
@@ -194,7 +194,7 @@ export function StartForm({ courses, configured }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <fieldset>
                 <legend className={label}>{t("language")}</legend>
-                <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-paper p-1">
+                <div className="grid grid-cols-2 gap-1 rounded-2xl border border-border bg-paper p-1">
                   {LANGUAGES.map((lang) => (
                     <label
                       key={lang}
@@ -250,7 +250,7 @@ export function StartForm({ courses, configured }) {
           {state.error ? (
             <p
               role="alert"
-              className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+              className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
               {t(`errors.${state.error}`)}
             </p>

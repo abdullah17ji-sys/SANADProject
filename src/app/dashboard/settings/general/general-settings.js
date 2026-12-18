@@ -104,8 +104,8 @@ export function GeneralSettings({ academy, siteHost }) {
                 className={cx(fieldInput, "min-w-0 flex-1")}
               />
               {domain ? (
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-paper-sunken px-3 py-1.5 font-mono text-[11px] text-ink-muted">
-                  <Globe className="h-3 w-3" aria-hidden="true" />
+                <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-paper-sunken px-3 font-mono text-sm text-ink-soft">
+                  <Globe className="h-4 w-4" aria-hidden="true" />
                   {domain}
                 </span>
               ) : null}
