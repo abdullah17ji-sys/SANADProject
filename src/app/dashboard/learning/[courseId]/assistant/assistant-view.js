@@ -4,15 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  ArrowUp,
   FileText,
   Hourglass,
   Loader2,
-  MessageSquarePlus,
+  MessageSquare,
   MessagesSquare,
+  Plus,
+  SendHorizontal,
+  Sparkles,
 } from "lucide-react";
 import { cx, formatDate } from "@/components/courses/ui";
 import { AnswerText } from "@/components/learning/answer-text";
+import { Button } from "@/components/ui/button";
+import { EmptyCard, InlineError } from "@/components/ui/states";
 
 const KNOWN_ERRORS = new Set([
   "not_ready",
@@ -63,6 +67,8 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // Read out once per question: "reading" while busy, "ready" when it lands.
+  const [announcement, setAnnouncement] = useState("");
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -90,6 +96,7 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
     if (q.length < 2 || disabled) return;
     setError(null);
     setBusy(true);
+    setAnnouncement(t("assistant.thinking"));
     setQuestion("");
     setMessages((list) => [
       ...list,
@@ -104,6 +111,7 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
     ]);
 
     let failed = null;
+    let answered = false;
     try {
       const response = await fetch(`/api/courses/${courseId}/chat`, {
         method: "POST",
@@ -146,6 +154,7 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
               );
             }
           } else if (event.type === "delta") {
+            answered = true;
             updateLast((last) => ({ content: last.content + event.text }));
           } else if (event.type === "done") {
             updateLast(() => ({
@@ -176,6 +185,8 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
       if (failed === "daily_cap") setRemaining(0);
       setError(KNOWN_ERRORS.has(failed) ? failed : "unknown");
     }
+    // A kept partial answer counts as ready; with nothing to read, the alert speaks.
+    setAnnouncement(failed && !answered ? "" : t("assistant.answerReady"));
     setBusy(false);
     inputRef.current?.focus();
   }
@@ -193,134 +204,173 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
   return (
     <div
       className={cx(
-        "mx-auto grid w-full max-w-7xl flex-1",
-        !preview && "lg:grid-cols-[16rem_minmax(0,1fr)]",
+        "mx-auto grid w-full max-w-7xl flex-1 items-start gap-8 p-4 sm:p-8",
+        !preview && "lg:grid-cols-[18rem_minmax(0,1fr)]",
       )}
     >
       {/* Conversations (students only: the owner preview keeps nothing) */}
-      <aside
-        className={cx(
-          "border-b border-border p-4 lg:border-e lg:border-b-0",
-          preview && "hidden",
-        )}
-      >
-        <Link
-          href={base}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-border bg-paper-raised text-sm font-semibold text-ink transition-colors hover:bg-paper-sunken"
-        >
-          <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-          {t("assistant.newChat")}
-        </Link>
-        <details className="group mt-4" open>
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-medium text-ink-muted lg:pointer-events-none">
-            <MessagesSquare className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("assistant.history")}
-          </summary>
-          {sessions.length === 0 ? (
-            <p className="mt-2 text-[13px] text-ink-faint">
-              {t("assistant.noHistory")}
-            </p>
-          ) : (
-            <ul className="mt-2 max-h-72 space-y-0.5 overflow-y-auto lg:max-h-none">
-              {sessions.map((s) => (
-                <li key={s.id}>
-                  <Link
-                    href={`${base}?s=${s.id}`}
-                    aria-current={s.id === sessionId ? "page" : undefined}
-                    className={cx(
-                      "block rounded-lg px-2.5 py-2 transition-colors",
-                      s.id === sessionId
-                        ? "bg-primary/10"
-                        : "hover:bg-paper-sunken",
-                    )}
-                  >
-                    <span
-                      className={cx(
-                        "block truncate text-[13px] font-medium",
-                        s.id === sessionId ? "text-primary" : "text-ink",
-                      )}
-                    >
-                      {s.title || t("assistant.untitled")}
-                    </span>
-                    <span className="block text-[11px] text-ink-muted">
-                      {formatDate(s.updatedAt, locale)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </details>
-      </aside>
+      {preview ? null : (
+        <aside className="min-w-0 space-y-5">
+          <Button kind="gold" href={base} className="w-full">
+            <Plus className="h-5 w-5" aria-hidden="true" />
+            {t("assistant.newChat")}
+          </Button>
+          <section aria-labelledby="assistant-history">
+            <h2
+              id="assistant-history"
+              className="flex min-h-11 items-center gap-2 text-sm font-semibold text-ink-muted"
+            >
+              <MessagesSquare className="h-4 w-4" aria-hidden="true" />
+              {t("assistant.history")}
+            </h2>
+            {sessions.length === 0 ? (
+              <p className="mt-1 text-sm text-ink-muted">
+                {t("assistant.noHistory")}
+              </p>
+            ) : (
+              <ul className="mt-1 max-h-72 space-y-1 overflow-y-auto lg:max-h-none">
+                {sessions.map((s) => {
+                  const current = s.id === sessionId;
+                  return (
+                    <li key={s.id}>
+                      <Link
+                        href={`${base}?s=${s.id}`}
+                        aria-current={current ? "page" : undefined}
+                        className={cx(
+                          "focus-inset flex min-h-11 items-start gap-3 rounded-2xl px-4 py-3 transition-colors",
+                          current ? "bg-warm-50" : "hover:bg-paper-sunken",
+                        )}
+                      >
+                        <MessageSquare
+                          className={cx(
+                            "mt-0.5 h-4 w-4 shrink-0",
+                            current ? "text-gold-text" : "text-ink-muted",
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span
+                            dir="auto"
+                            className={cx(
+                              "block truncate text-base text-ink",
+                              current ? "font-bold" : "font-semibold",
+                            )}
+                          >
+                            {s.title || t("assistant.untitled")}
+                          </span>
+                          <span className="block text-sm text-ink-muted">
+                            {formatDate(s.updatedAt, locale)}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          {/* What the assistant reads, and the daily limit (67:2). */}
+          <div className="space-y-2 rounded-2xl bg-paper-sunken p-5">
+            <FileText className="h-5 w-5 text-ink-soft" aria-hidden="true" />
+            {/* The empty chat already says this in its intro. */}
+            {ready && messages.length === 0 ? null : (
+              <p className="text-sm text-ink-soft">
+                {t("assistant.emptyBody", { course: courseTitle })}
+              </p>
+            )}
+            {state.dailyCap ? (
+              <p className="text-sm font-semibold text-ink">
+                {t("assistant.dailyCap", { count: state.dailyCap })}
+              </p>
+            ) : null}
+          </div>
+        </aside>
+      )}
 
       {/* Conversation */}
       <section
-        className="flex min-h-[60vh] min-w-0 flex-col"
+        className="flex min-h-[60vh] min-w-0 flex-col rounded-3xl border border-border bg-paper-raised"
         aria-label={t("assistant.title")}
       >
-        <div className="flex-1 px-4 py-6 sm:px-8">
-          <div className="mx-auto max-w-[44rem]">
-            {preview ? (
-              <p className="mb-6 rounded-xl border border-warm-200 bg-warm-50 px-4 py-3 text-[13px] leading-relaxed text-warm-900">
-                {t("assistant.previewNote")}
+        <div className="flex-1 px-5 py-6 sm:px-8">
+          {preview ? (
+            <p className="mb-6 rounded-2xl border border-warm bg-warm-50 px-5 py-4 text-base text-ink">
+              {t("assistant.previewNote")}
+            </p>
+          ) : null}
+          {!ready ? (
+            <NotReady state={state} />
+          ) : messages.length === 0 ? (
+            <div className="py-4 sm:py-8">
+              <h2 className="font-display text-3xl leading-tight text-ink">
+                {t("assistant.emptyTitle")}
+              </h2>
+              <p className="mt-2 max-w-prose text-base text-ink-soft">
+                {t("assistant.emptyBody", { course: courseTitle })}
               </p>
-            ) : null}
-            {!ready ? (
-              <NotReady state={state} />
-            ) : messages.length === 0 ? (
-              <div className="pt-6 sm:pt-12">
-                <h2 className="font-display text-3xl leading-tight text-ink">
-                  {t("assistant.emptyTitle")}
-                </h2>
-                <p className="mt-2 max-w-prose text-[15px] leading-relaxed text-ink-soft">
-                  {t("assistant.emptyBody", { course: courseTitle })}
-                </p>
-                <ul className="mt-6 space-y-2">
-                  {starters.map((s) => (
-                    <li key={s}>
-                      <button
-                        type="button"
-                        onClick={() => send(s)}
-                        disabled={disabled}
-                        className="w-full rounded-xl border border-border bg-paper-raised px-4 py-3 text-start text-sm text-ink transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50"
-                      >
-                        {s}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <ol className="space-y-8">
-                {messages.map((m) =>
-                  m.role === "user" ? (
-                    <li key={m.id} className="flex justify-end">
-                      <p
-                        dir="auto"
-                        className="max-w-[85%] rounded-2xl rounded-ee-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-line text-primary-foreground"
-                      >
-                        {m.content}
-                      </p>
-                    </li>
-                  ) : (
-                    <li key={m.id}>
+              <ul className="mt-6 space-y-2">
+                {starters.map((s) => (
+                  <li key={s}>
+                    <button
+                      type="button"
+                      onClick={() => send(s)}
+                      disabled={disabled}
+                      className="flex min-h-11 w-full items-center gap-3 rounded-2xl border border-border-strong bg-paper px-4 py-3 text-start text-base font-semibold text-ink transition-colors hover:bg-paper-sunken disabled:opacity-50"
+                    >
+                      <Sparkles
+                        className="h-5 w-5 shrink-0 text-warm"
+                        aria-hidden="true"
+                      />
+                      <span dir="auto">{s}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            // The conversation as a log; the status line below announces answers.
+            <ol
+              role="log"
+              aria-label={t("assistant.title")}
+              className="space-y-8"
+            >
+              {messages.map((m) =>
+                m.role === "user" ? (
+                  <li key={m.id} className="flex justify-end">
+                    <p
+                      dir="auto"
+                      className="max-w-[85%] rounded-2xl rounded-ee-lg bg-ink px-4 py-2.5 text-base font-semibold whitespace-pre-line text-paper"
+                    >
+                      {m.content}
+                    </p>
+                  </li>
+                ) : (
+                  <li key={m.id} className="flex items-start gap-3">
+                    <span
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-green text-warm"
+                      aria-hidden="true"
+                    >
+                      <Sparkles className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
                       <AssistantMessage message={m} courseId={courseId} />
-                    </li>
-                  ),
-                )}
-              </ol>
-            )}
+                    </div>
+                  </li>
+                ),
+              )}
+            </ol>
+          )}
 
-            {error ? (
-              <p
-                role="alert"
-                className="mt-6 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-              >
-                {t(`assistant.errors.${error}`)}
-              </p>
-            ) : null}
-            <div ref={endRef} />
-          </div>
+          {error ? (
+            <InlineError className="mt-6">
+              {t(`assistant.errors.${error}`)}
+            </InlineError>
+          ) : null}
+          <p role="status" className="sr-only">
+            {announcement}
+          </p>
+          <div ref={endRef} />
         </div>
 
         {/* Composer */}
@@ -329,57 +379,66 @@ export function AssistantView({ courseId, courseTitle, materials, state }) {
             e.preventDefault();
             send(question);
           }}
-          className="sticky bottom-0 border-t border-border bg-paper/95 px-4 py-3 backdrop-blur sm:px-8"
+          className="sticky bottom-0 rounded-b-3xl border-t border-border bg-paper-raised px-4 py-4 sm:px-8"
         >
-          <div className="mx-auto max-w-[44rem]">
-            <label htmlFor="assistant-question" className="sr-only">
-              {t("assistant.inputLabel")}
-            </label>
-            <div className="flex items-end gap-2 rounded-2xl border border-border bg-paper-raised p-2 focus-within:border-primary/50">
-              <textarea
-                id="assistant-question"
-                ref={inputRef}
-                rows={1}
-                value={question}
-                maxLength={2000}
-                disabled={!ready || capped}
-                onChange={(e) => setQuestion(e.target.value)}
-                onKeyDown={(e) => {
-                  if (
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    !e.nativeEvent.isComposing
-                  ) {
-                    e.preventDefault();
-                    send(question);
-                  }
-                }}
-                placeholder={t("assistant.placeholder")}
-                className="[field-sizing:content] max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-ink outline-none placeholder:text-ink-faint disabled:opacity-60"
-              />
-              <button
-                type="submit"
-                disabled={disabled || question.trim().length < 2}
-                aria-label={t("assistant.send")}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
-              >
-                {busy ? (
-                  <Loader2
-                    className="h-4 w-4 animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
+          <label htmlFor="assistant-question" className="sr-only">
+            {t("assistant.inputLabel")}
+          </label>
+          <div className="flex items-end gap-2 rounded-3xl border-2 border-border-strong bg-paper p-1.5 ps-4 focus-within:border-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-color)]">
+            <textarea
+              id="assistant-question"
+              ref={inputRef}
+              rows={1}
+              value={question}
+              maxLength={2000}
+              disabled={!ready || capped}
+              onChange={(e) => setQuestion(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  send(question);
+                }
+              }}
+              placeholder={t("assistant.placeholder")}
+              // The pill around it draws the focus ring (focus-within); inline
+              // so it beats the unlayered global :focus-visible rule.
+              style={{ outline: "none" }}
+              className="[field-sizing:content] max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-ink-muted disabled:opacity-60"
+            />
+            <button
+              type="submit"
+              disabled={disabled || question.trim().length < 2}
+              aria-label={t("assistant.send")}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-transparent bg-warm text-warm-foreground transition-[filter] hover:brightness-95 disabled:opacity-40"
+            >
+              {busy ? (
+                <Loader2
+                  className="h-5 w-5 animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+              ) : (
+                <SendHorizontal
+                  className="h-5 w-5 rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          </div>
+          <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-ink-muted">
             {remaining !== null ? (
-              <p className="mt-1.5 text-[12px] text-ink-muted">
+              <p>
                 {remaining > 0
                   ? t("assistant.remaining", { count: remaining })
                   : t("assistant.capReached")}
               </p>
-            ) : null}
+            ) : (
+              <span />
+            )}
+            <p>{t("assistant.checkAnswers")}</p>
           </div>
         </form>
       </section>
@@ -395,18 +454,12 @@ function NotReady({ state }) {
       ? "noMaterial"
       : "preparing";
   return (
-    <div className="mt-8 rounded-2xl border border-dashed border-border px-6 py-10 text-center">
-      <Hourglass
-        className="mx-auto h-6 w-6 text-ink-faint"
-        aria-hidden="true"
-      />
-      <p className="mt-3 text-base font-semibold text-ink">
-        {t(`assistant.notReady.${key}.title`)}
-      </p>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">
-        {t(`assistant.notReady.${key}.body`)}
-      </p>
-    </div>
+    <EmptyCard
+      as="h2"
+      icon={Hourglass}
+      title={t(`assistant.notReady.${key}.title`)}
+      body={t(`assistant.notReady.${key}.body`)}
+    />
   );
 }
 
@@ -423,8 +476,11 @@ function AssistantMessage({ message, courseId }) {
   return (
     <article>
       {message.streaming && !message.content ? (
-        <p className="inline-flex items-center gap-2 text-sm text-ink-muted">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <p className="inline-flex min-h-9 items-center gap-2 text-base text-ink-muted">
+          <Loader2
+            className="h-5 w-5 animate-spin motion-reduce:animate-none"
+            aria-hidden="true"
+          />
           {t("assistant.thinking")}
         </p>
       ) : (
@@ -438,10 +494,10 @@ function AssistantMessage({ message, courseId }) {
 
       {message.citations.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[12px] font-medium text-ink-muted">
+          <p className="text-sm font-semibold text-ink-muted">
             {t("assistant.sources")}
           </p>
-          <ol className="mt-1.5 flex flex-wrap gap-2">
+          <ol className="mt-2 flex flex-wrap gap-2">
             {message.citations.map((c) => {
               const page = pageLabel(t, c);
               const href = `/dashboard/learning/${courseId}?m=${c.materialId}${c.pageStart ? `&p=${c.pageStart}` : ""}`;
@@ -451,19 +507,16 @@ function AssistantMessage({ message, courseId }) {
                     id={`${listId}-${c.index}`}
                     href={href}
                     className={cx(
-                      "inline-flex max-w-[18rem] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12px] transition-colors",
+                      "inline-flex min-h-9 max-w-[20rem] items-center gap-2 rounded-full border py-1 ps-1 pe-3 text-sm transition-colors",
                       highlight === c.index
-                        ? "border-primary/50 bg-primary/10 text-primary"
-                        : "border-border bg-paper-raised text-ink-soft hover:border-primary/40 hover:text-ink",
+                        ? "border-ink bg-warm-50 text-ink"
+                        : "border-border-strong bg-paper text-ink-soft hover:bg-paper-sunken hover:text-ink",
                     )}
                   >
-                    <span className="font-semibold tabular-nums">
+                    <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-warm px-1 font-bold text-warm-foreground tabular-nums">
                       {c.index}
                     </span>
-                    <FileText
-                      className="h-3.5 w-3.5 shrink-0"
-                      aria-hidden="true"
-                    />
+                    <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span dir="auto" className="truncate">
                       {c.materialTitle}
                     </span>

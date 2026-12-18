@@ -1639,12 +1639,15 @@
       "placeholder": "Ask a question about the course…",
       "send": "Send question",
       "thinking": "Reading the course materials…",
+      "answerReady": "The answer is ready.",
       "sources": "Sources",
       "sourceN": "Source {n}",
       "page": "p. {page}",
-      "pages": "pp. {from}–{to}",
+      "pages": "pp. {from}-{to}",
       "remaining": "{count, plural, one {# question} other {# questions}} left today",
       "capReached": "You've used today's questions. You can ask again tomorrow.",
+      "dailyCap": "{count, plural, one {# question} other {# questions}} a day",
+      "checkAnswers": "Check important answers against the material.",
       "notReady": {
         "preparing": {
           "title": "The assistant is reading the materials",
@@ -1674,8 +1677,13 @@
       "previewNote": "Preview: you're seeing the assistant as your students do. Your questions aren't saved and don't count toward any limit."
     },
     "flashcards": {
-      "progressLabel": "Deck progress",
-      "summary": "{total, plural, one {# card} other {# cards}}: {known} learned, {review} to review",
+      "deckTitle": "This deck",
+      "ofCards": "of {total, plural, one {# card} other {# cards}}",
+      "stats": {
+        "cards": "cards",
+        "learned": "learned",
+        "review": "to review"
+      },
       "previewNote": "Preview: these are the cards your students study. Your marks aren't saved.",
       "preparing": "Making flashcards from {count, plural, one {# material} other {# materials}}. New cards appear here on their own.",
       "chooseMaterial": "Study cards from",
@@ -1695,7 +1703,7 @@
       "answer": "Answer",
       "tapToFlip": "Tap the card or press Space to see the answer",
       "showAnswer": "Show answer",
-      "showQuestion": "Show question",
+      "flip": "Flip card",
       "spaceKey": "Space",
       "reviewAgain": "Review again",
       "gotIt": "Got it",
@@ -1754,6 +1762,7 @@
       "previewNote": "Preview: as the course owner, this plan is only for you. Each student builds their own from their progress and quiz results.",
       "setupTitle": "Plan your study",
       "editTitle": "Change your plan",
+      "settingsTitle": "Your plan settings",
       "setupBody": "Tell us how much time you have. Your plan covers the lessons you haven't finished, quizzes you haven't passed yet, and the topics your quiz feedback asked you to review.",
       "hoursLabel": "Hours a week",
       "hoursValue": "{count, plural, one {# hour} other {# hours}} a week",
@@ -1775,7 +1784,6 @@
         "unknown": "The plan couldn't be built. Try again."
       },
       "title": "Your study plan",
-      "settingsLine": "{hours} hours a week over {days, plural, one {# day} other {# days}}.",
       "finishOn": "Last task on {date}.",
       "change": "Change plan",
       "progress": "{done} of {total} tasks done",
@@ -1787,8 +1795,6 @@
       "flashcardSession": "Flashcard review",
       "overdue": "Overdue",
       "minutes": "{count} min",
-      "markDone": "Mark “{title}” as done",
-      "markNotDone": "Mark “{title}” as not done",
       "kinds": {
         "material": "Lesson",
         "quiz": "Quiz",
@@ -1930,8 +1936,7 @@
       "didNotJoin": "Didn't join"
     },
     "student": {
-      "title": "Live sessions",
-      "subtitle": "Join your instructor live with video, screen sharing and chat.",
+      "next": "Next live session",
       "liveNow": "Live now",
       "join": "Join",
       "upcoming": "Upcoming",
