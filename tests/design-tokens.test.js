@@ -216,7 +216,7 @@ describe("globals.css matches tokens.js", () => {
 
   it("keeps Arabic display type at a 1.4 line height or more", () => {
     const rule = css.match(
-      /\n:where\(\[dir="rtl"\], :lang\(ar\)\)\s*:is\(h1, h2, h3, h4, \.font-display\)\s*{([^}]*)}/,
+      /\n:where\(\[dir="rtl"\], :lang\(ar\)\)\s*:is\(h1, h2, h3, h4, \.font-display\)(?::not\(:lang\(en\)\))?\s*{([^}]*)}/,
     );
     expect(rule).not.toBeNull();
     expect(

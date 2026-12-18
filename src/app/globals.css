@@ -936,8 +936,10 @@
 }
 
 /* Arabic: tall marks need room, and letter-spacing breaks cursive joining. Unlayered,
-   so the Latin display leading (1 to 1.1) on the same element does not clip them. */
-:where([dir="rtl"], :lang(ar)) :is(h1, h2, h3, h4, .font-display) {
+   so the Latin display leading (1 to 1.1) on the same element does not clip them.
+   Latin text marked lang="en" (the academy address) keeps its Latin leading and
+   tracking, so it looks the same on Arabic and English pages. */
+:where([dir="rtl"], :lang(ar)) :is(h1, h2, h3, h4, .font-display):not(:lang(en)) {
   line-height: 1.4;
   letter-spacing: 0;
 }

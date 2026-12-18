@@ -234,4 +234,18 @@ describe("Home messages", () => {
       expect(JSON.stringify(m.Home)).not.toMatch(/[·–—]/);
     }
   });
+
+  it("keeps English copy in English (only the language switch is Arabic)", () => {
+    const { toggle, ...rest } = en.Home;
+    expect(toggle).toBe("العربية");
+    expect(JSON.stringify(rest)).not.toMatch(/[\u0600-\u06FF]/);
+  });
+});
+
+describe("Latin address looks the same in both languages", () => {
+  it("marks the academy address and preview names lang=en", () => {
+    const out = page();
+    expect(out).toMatch(/<span dir="ltr" lang="en" class="[^"]*font-display/);
+    expect(count(out, /lang="en"[^>]*>\s*(<b[^>]*>)?yourname/g)).toBe(3);
+  });
 });

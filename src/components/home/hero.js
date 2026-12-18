@@ -64,14 +64,18 @@ function AcademyPreview({ t, locale }) {
       className="rounded-t-3xl bg-paper px-5 pt-6 pb-8 shadow-[0_-20px_60px_-20px_rgb(5_26_18/0.5)] sm:px-8 sm:pb-10"
     >
       <div className="flex items-center gap-3.5 border-b border-border pb-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface-green text-xl font-extrabold text-white">
+        <span
+          lang="en"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surface-green text-xl font-extrabold text-white"
+        >
           y
         </span>
-        <span dir="ltr" className="text-2xl font-bold text-ink">
+        <span dir="ltr" lang="en" className="text-2xl font-bold text-ink">
           yourname
         </span>
         <span
           dir="ltr"
+          lang="en"
           className="ms-auto hidden items-center rounded-full border border-border px-3.5 py-1 text-sm sm:inline-flex"
         >
           <b className="text-primary">yourname</b>
@@ -90,7 +94,7 @@ function AcademyPreview({ t, locale }) {
         ))}
         <div className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-paper-raised p-5 text-center">
           <p className="text-sm text-ink-soft">{t("preview.certLabel")}</p>
-          <p dir="ltr" className="text-base font-bold text-primary">
+          <p dir="ltr" lang="en" className="text-base font-bold text-primary">
             yourname
           </p>
           <p className="text-xl font-bold text-ink">{t("preview.certTitle")}</p>
