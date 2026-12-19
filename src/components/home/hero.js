@@ -113,11 +113,11 @@ export function Hero() {
   return (
     <section data-surface="green" className="bg-surface-green">
       <div className="mx-auto max-w-[1256px] px-5 pt-10 sm:px-9 lg:pt-14">
-        <h1 className="@container flex flex-col items-start gap-4">
+        <h1 className="@container flex flex-col items-center gap-4 text-center">
           <span className="font-body text-lg leading-normal font-normal text-on-green sm:text-xl">
             {t("eyebrow")}
           </span>{" "}
-          <AcademyAddress className="text-[2.75rem] sm:text-[min(7rem,9.2cqi)]" />
+          <AcademyAddress className="justify-center text-[2.75rem] sm:text-[min(7rem,9.2cqi)]" />
         </h1>
         <div className="mt-8 flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
           <p className="max-w-[640px] text-lg leading-[1.55] text-on-green">
