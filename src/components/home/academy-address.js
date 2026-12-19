@@ -19,7 +19,7 @@ export function AcademyAddress({ className }) {
       dir="ltr"
       lang="en"
       className={cx(
-        "inline-flex max-w-full flex-wrap items-end font-display leading-none tracking-[-0.045em] [overflow-wrap:anywhere] sm:flex-nowrap rtl:justify-end",
+        "inline-flex max-w-full flex-wrap items-end font-display leading-none tracking-[-0.045em] [overflow-wrap:anywhere] sm:flex-nowrap",
         className,
       )}
     >

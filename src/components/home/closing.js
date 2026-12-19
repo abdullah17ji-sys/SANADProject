@@ -22,7 +22,7 @@ export function ClosingSection() {
           {t("closing.title")}
         </h2>
         <p className="@container w-full">
-          <AcademyAddress className="text-[2.5rem] sm:text-[min(5.5rem,9.2cqi)]" />
+          <AcademyAddress className="text-[2.5rem] sm:text-[min(5.5rem,9.2cqi)] rtl:justify-end" />
         </p>
         <div className="flex w-full flex-col items-start gap-6 lg:flex-row lg:items-center">
           <p className="flex-1 text-lg text-on-green">{t("closing.note")}</p>
